@@ -323,10 +323,17 @@ class _CategoryBand extends StatelessWidget {
 /// which cannot spread inwards. A host that names its own elevation gets
 /// Material's shadow instead, because that is what it asked for.
 class _CardSurface extends StatelessWidget {
-  const _CardSurface({required this.style, required this.child});
+  const _CardSurface({
+    required this.style,
+    required this.child,
+    this.onHeight,
+  });
 
   final SeatLayerSurfaceStyle style;
   final Widget child;
+
+  /// Told the card's height each time it changes, for the card's room.
+  final ValueChanged<double>? onHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -345,7 +352,9 @@ class _CardSurface extends StatelessWidget {
             side: BorderSide(color: Color.lerp(theme.divider, theme.text, .3)!),
           ),
       clipBehavior: Clip.antiAlias,
-      child: child,
+      child: onHeight == null
+          ? child
+          : SeatLayerHeightReporter(onHeight: onHeight!, child: child),
     );
     if (style.elevation != null) return surface;
     return DecoratedBox(
