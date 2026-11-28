@@ -362,7 +362,16 @@ class _SeatCardFrame extends StatelessWidget {
                 seatLayerConfirmCardTopInset -
                 bottomInset -
                 seatLayerConfirmCardRestInset,
-            child: child,
+            // The card's own room keeps a strip free under the top chrome
+            // for the seat it asks about; past that its notes scroll.
+            child: SeatLayerConfirmCardRoomScope(
+              room: seatLayerConfirmCardRoom(
+                mapHeight: constraints.maxHeight,
+                topInset: topInset,
+                bottomInset: bottomInset,
+              ),
+              child: child,
+            ),
           ),
         ),
       );

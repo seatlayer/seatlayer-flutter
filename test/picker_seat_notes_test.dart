@@ -52,6 +52,30 @@ Map<String, Object?> _seatWith({
   };
 }
 
+/// The fixture seat with every kind of note, more than a short map holds.
+Map<String, Object?> _everyNote() => _seatWith(
+      accessibility: <String>['companion', 'hearing'],
+      wheelchairSpaceType: 'no-seat',
+      commercial: <String, Object?>{
+        'restrictedView': true,
+        'obstructedView': true,
+        'premium': true,
+        'note': 'Handrail at the aisle end',
+      },
+    );
+
+/// The card's own surface.
+Rect _cardRect(WidgetTester tester) => tester.getRect(
+      find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
+    );
+
+/// The card at rest, after it has measured itself and taken its height.
+Future<void> _settleCard(WidgetTester tester) async {
+  await pumpToRest(tester);
+  await tester.pump();
+  await tester.pump();
+}
+
 /// WCAG relative contrast, the same formula the theme's own inks are held to.
 double _contrast(Color a, Color b) {
   final first = a.computeLuminance() + 0.05;
@@ -303,6 +327,89 @@ void main() {
       await pumpToRest(tester);
 
       expect(find.byType(SeatLayerSeatIcon), findsNothing);
+    });
+
+    testWidgets('scroll inside the room the card is given', (tester) async {
+      final map = FakePickerMap();
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+      final seat = _everyNote();
+
+      await tester.pumpWidget(
+        pickerHarness(map, const SeatLayerConfirmCard()),
+      );
+      map.emit(seat);
+      await _settleCard(tester);
+      // Without a room the card is as tall as its notes, well past 300.
+      expect(_cardRect(tester).height, greaterThan(320));
+
+      await tester.pumpWidget(
+        pickerHarness(map, const SeatLayerConfirmCard(maxHeight: 300)),
+      );
+      map.emit(seat);
+      await _settleCard(tester);
+
+      expect(tester.takeException(), isNull);
+      final card = _cardRect(tester);
+      expect(card.height, lessThanOrEqualTo(300.5));
+      // The answers stay on the card; the first note is still in view.
+      expect(tester.getRect(find.text('Add seat')).bottom,
+          lessThan(card.bottom));
+      expect(tester.getRect(find.text('Companion')).bottom,
+          lessThan(card.bottom));
+    });
+
+    testWidgets('keep one note row on a tiny map', (tester) async {
+      final map = FakePickerMap();
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+
+      await tester.pumpWidget(
+        pickerHarness(map, const SeatLayerConfirmCard(maxHeight: 120)),
+      );
+      map.emit(_everyNote());
+      await _settleCard(tester);
+
+      expect(tester.takeException(), isNull);
+      final card = _cardRect(tester);
+      final body = tester.getRect(find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('seatlayer.confirm-card.surface'),
+        ),
+        matching: find.byType(SingleChildScrollView),
+      ));
+      final firstRow = tester.getRect(find.descendant(
+        of: find.byType(SeatLayerSeatNotes),
+        matching: find.byType(SeatLayerHeightReporter),
+      ));
+      // Taller than 120: the parts that never scroll and the first note row
+      // whole, and no more of the notes than that.
+      expect(card.height, greaterThan(120));
+      expect(body.height, closeTo(firstRow.height, 0.5));
+      expect(tester.getRect(find.text('Companion')).bottom,
+          lessThan(card.bottom));
+      expect(find.text('Premium seat').hitTestable(), findsNothing);
+    });
+
+    testWidgets('take the room the picker gives them', (tester) async {
+      final map = FakePickerMap();
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          const SeatLayerConfirmCardRoomScope(
+            room: 280,
+            child: SeatLayerConfirmCard(),
+          ),
+        ),
+      );
+      map.emit(_everyNote());
+      await _settleCard(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(_cardRect(tester).height, lessThanOrEqualTo(280.5));
     });
 
     for (final brightness in Brightness.values) {

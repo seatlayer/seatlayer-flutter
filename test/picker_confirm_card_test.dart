@@ -1094,6 +1094,53 @@ void main() {
       );
     });
 
+    test("the card's room leaves the seat strip free", () {
+      // A 661 pt map with 90 pt of top chrome and a 56 pt dock: the room is
+      // what is left once the 88 pt seat strip and the rest inset are kept.
+      expect(
+        seatLayerConfirmCardRoom(mapHeight: 661, topInset: 90, bottomInset: 56),
+        661 - 90 - 56 - seatLayerConfirmCardSeatStrip - 14,
+      );
+      expect(seatLayerConfirmCardSeatStrip, 88);
+      // A map too short for the strip leaves no room; one not measured yet
+      // gives none, and the card keeps its screen bound.
+      expect(seatLayerConfirmCardRoom(mapHeight: 120, topInset: 90), 0);
+      expect(seatLayerConfirmCardRoom(mapHeight: 0), isNull);
+    });
+
+    test('the card takes its room, and one note row on a tiny map', () {
+      expect(
+        seatLayerConfirmCardMaxHeight(
+          room: 400,
+          fixed: 220,
+          firstNoteRow: 50,
+          hasNotes: true,
+        ),
+        400,
+      );
+      // 150 pt of room under 220 pt that never scroll: the card grows to show
+      // the first note whole rather than none of it.
+      expect(
+        seatLayerConfirmCardMaxHeight(
+          room: 150,
+          fixed: 220,
+          firstNoteRow: 50,
+          hasNotes: true,
+        ),
+        270,
+      );
+      // Price choices alone keep one hit target.
+      expect(
+        seatLayerConfirmCardMaxHeight(
+          room: 150,
+          fixed: 220,
+          firstNoteRow: null,
+          hasNotes: false,
+        ),
+        264,
+      );
+    });
+
     test('a host with no band left to frame into is left alone', () {
       // A compact embed whose card fills it has nowhere to put the seat, and
       // an inset taller than the viewport would ask the runtime to frame into

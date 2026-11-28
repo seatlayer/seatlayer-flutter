@@ -75,6 +75,7 @@ class SeatLayerConfirmCard extends StatefulWidget {
     this.show3D = true,
     this.mode = SeatLayerConfirmCardMode.add,
     this.style,
+    this.maxHeight,
   });
 
   /// The seat being decided on; defaults to the most recent selection.
@@ -103,6 +104,12 @@ class SeatLayerConfirmCard extends StatefulWidget {
 
   /// Overrides [SeatLayerPickerStyles.confirmCardStyle] for this card.
   final SeatLayerSurfaceStyle? style;
+
+  /// The room a layout of your own gives the card, in logical pixels. The
+  /// picker's own layout gives it what the map leaves under a strip for the
+  /// seat; without either, the card takes at most 72% of the screen. Past
+  /// the room the notes and the price choices scroll inside the card.
+  final double? maxHeight;
 
   @override
   State<SeatLayerConfirmCard> createState() => _SeatLayerConfirmCardState();
@@ -148,6 +155,41 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   /// depends on it: a photograph that fails takes the strip with it and the 3D
   /// square has to appear in its place, one row further down.
   bool _photoMissed = false;
+
+  /// The card and its body as last laid out, and the first note row: the
+  /// parts that never scroll are the card less its body, and the body never
+  /// shows less than one note.
+  double? _cardHeight;
+  double? _bodyHeight;
+  double? _firstNoteRow;
+
+  void _rememberCard(double height) => _remember(() => _cardHeight = height);
+  void _rememberBody(double height) => _remember(() => _bodyHeight = height);
+  void _rememberFirstNoteRow(double height) =>
+      _remember(() => _firstNoteRow = height);
+
+  void _remember(VoidCallback change) {
+    if (mounted) setState(change);
+  }
+
+  /// How tall the card may be: its room, or the parts that never scroll and
+  /// one note row where the room is less. Until the card has been laid out
+  /// once, 72% of the screen, as before.
+  double _maxHeight(BuildContext context, bool bodyContent, bool hasNotes) {
+    final screen = MediaQuery.sizeOf(context).height *
+        seatLayerConfirmCardMaxHeightShare;
+    final card = _cardHeight;
+    final body = _bodyHeight;
+    if (!bodyContent || card == null || body == null) return screen;
+    return seatLayerConfirmCardMaxHeight(
+      room: widget.maxHeight ??
+          SeatLayerConfirmCardRoomScope.maybeOf(context) ??
+          screen,
+      fixed: card - body,
+      firstNoteRow: _firstNoteRow,
+      hasNotes: hasNotes,
+    );
+  }
 
   /// The photograph is not coming; collapse the strip and hand 3D the row.
   void _dropPhoto() {
@@ -353,7 +395,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                     maxWidth: immersive
                         ? SeatLayerSizeTokens.confirmCardImmersiveMaxWidth
                         : layout.confirmCardMaxWidth,
-                    maxHeight: MediaQuery.sizeOf(context).height * .72,
+                    maxHeight: _maxHeight(
+                      context,
+                      bodyContent,
+                      notes.isNotEmpty,
+                    ),
                   ),
                   child: Listener(
                     onPointerDown: (_) => _endInvite(),
@@ -379,6 +425,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                         offset: Offset(0, _rubberBand(_drag)),
                         child: _CardSurface(
                           style: cardStyle,
+                          onHeight: _rememberCard,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -431,37 +478,45 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                               // carries the card's gutter itself.
                               if (bodyContent)
                                 Flexible(
-                                  child: SingleChildScrollView(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        SeatLayerSeatNotes(rows: notes),
-                                        if (tierContent)
-                                          Padding(
-                                            padding: EdgeInsets.fromLTRB(
-                                              10,
-                                              notes.isEmpty ? 8 : 10,
-                                              10,
-                                              0,
+                                  child: SeatLayerHeightReporter(
+                                    onHeight: _rememberBody,
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.stretch,
+                                        children: [
+                                          SeatLayerFirstNoteRowListener(
+                                            onHeight: _rememberFirstNoteRow,
+                                            child: SeatLayerSeatNotes(
+                                              rows: notes,
                                             ),
-                                            child: tiers.length > 1
-                                                ? _TierPicker(
-                                                    tiers: tiers,
-                                                    currency:
-                                                        seat.currency ?? 'USD',
-                                                    selectedId: _tierId,
-                                                    enabled: !controller
-                                                        .state.isBusy,
-                                                    onSelected: (id) =>
-                                                        setState(
-                                                            () => _tierId = id),
-                                                  )
-                                                : _TierNote(
-                                                    note: loneTierNote!,
-                                                  ),
                                           ),
-                                      ],
+                                          if (tierContent)
+                                            Padding(
+                                              padding: EdgeInsets.fromLTRB(
+                                                10,
+                                                notes.isEmpty ? 8 : 10,
+                                                10,
+                                                0,
+                                              ),
+                                              child: tiers.length > 1
+                                                  ? _TierPicker(
+                                                      tiers: tiers,
+                                                      currency:
+                                                          seat.currency ?? 'USD',
+                                                      selectedId: _tierId,
+                                                      enabled: !controller
+                                                          .state.isBusy,
+                                                      onSelected: (id) =>
+                                                          setState(
+                                                              () => _tierId = id),
+                                                    )
+                                                  : _TierNote(
+                                                      note: loneTierNote!,
+                                                    ),
+                                            ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

@@ -28,6 +28,7 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
@@ -301,6 +302,7 @@ class SeatLayerSeatNotes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();
+    final firstRow = SeatLayerFirstNoteRowListener.maybeOf(context);
     final theme = seatLayerPickerThemeOf(context);
     final hairline = pickerAlpha(
       theme.divider,
@@ -311,13 +313,23 @@ class SeatLayerSeatNotes extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         for (var index = 0; index < rows.length; index++)
-          _NoteBand(
-            row: rows[index],
-            compact: compact,
-            // Only BETWEEN bands: a line above the first one would fight the
-            // category band's own edge.
-            hairline: index == 0 ? null : hairline,
-          ),
+          if (index == 0 && firstRow != null)
+            SeatLayerHeightReporter(
+              onHeight: firstRow,
+              child: _NoteBand(
+                row: rows[index],
+                compact: compact,
+                hairline: null,
+              ),
+            )
+          else
+            _NoteBand(
+              row: rows[index],
+              compact: compact,
+              // Only BETWEEN bands: a line above the first one would fight
+              // the category band's own edge.
+              hairline: index == 0 ? null : hairline,
+            ),
       ],
     );
   }
@@ -409,5 +421,73 @@ class _NoteBand extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Hears the first note band's height: the seat card's body never shows less
+/// than one note. Not exported.
+class SeatLayerFirstNoteRowListener extends InheritedWidget {
+  /// Hands [onHeight] to the [SeatLayerSeatNotes] below.
+  const SeatLayerFirstNoteRowListener({
+    super.key,
+    required this.onHeight,
+    required super.child,
+  });
+
+  /// Called after a layout that changed the first band's height.
+  final ValueChanged<double> onHeight;
+
+  /// The listener above [context], if any.
+  static ValueChanged<double>? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<SeatLayerFirstNoteRowListener>()
+      ?.onHeight;
+
+  @override
+  bool updateShouldNotify(SeatLayerFirstNoteRowListener oldWidget) =>
+      oldWidget.onHeight != onHeight;
+}
+
+/// Reports its child's laid-out height after the frame that changed it.
+/// Not exported.
+class SeatLayerHeightReporter extends SingleChildRenderObjectWidget {
+  /// Reports [child]'s height to [onHeight].
+  const SeatLayerHeightReporter({
+    super.key,
+    required this.onHeight,
+    required super.child,
+  });
+
+  /// Called after a layout that changed the height.
+  final ValueChanged<double> onHeight;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderSeatLayerHeightReporter(onHeight);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderSeatLayerHeightReporter renderObject,
+  ) =>
+      renderObject.onHeight = onHeight;
+}
+
+/// The render box of [SeatLayerHeightReporter]. Not exported.
+class RenderSeatLayerHeightReporter extends RenderProxyBox {
+  /// Reports to [onHeight].
+  RenderSeatLayerHeightReporter(this.onHeight);
+
+  /// Called after a layout that changed the height.
+  ValueChanged<double> onHeight;
+  double? _reported;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    final height = size.height;
+    if (_reported != null && (_reported! - height).abs() < .5) return;
+    _reported = height;
+    // Layout is no place to rebuild from; the next frame is.
+    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }

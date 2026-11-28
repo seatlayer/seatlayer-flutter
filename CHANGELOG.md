@@ -4,6 +4,7 @@
 
 **Changed**
 
+- **A seat card with many notes leaves its seat in view.** Over the map the card is at most what the map leaves under its top controls, less a strip of two hit targets (88) for the seat the map frames there. Past that its notes and price choices scroll, and one note always shows whole. The seat's name, its price band, the photograph and the answers stay put. `SeatLayerConfirmCard` takes `maxHeight` for a layout of your own; without it or the picker's map the card keeps its bound of 72% of the screen.
 - **A party table in the cart names its party.** Asked about again from the cart, the seat card reads "Guests 3", the number of guests the buyer chose, where it read the table's range, "Guests 2–6". Everywhere else, before the buyer chooses and in the 3D view's caption, a party table keeps its range.
 
 ## 0.15.1

@@ -23,6 +23,71 @@ const double seatLayerConfirmCardRestInset =
 const double seatLayerConfirmCardTopInset =
     SeatLayerSizeTokens.confirmCardTopInset;
 
+/// The strip the card leaves free above itself, under the map's top chrome:
+/// two hit targets, where `picker.frameSeat` puts the seat it asks about.
+const double seatLayerConfirmCardSeatStrip =
+    SeatLayerSizeTokens.minimumHitTarget * 2;
+
+/// The share of the screen a card may take where no map gives it a room.
+const double seatLayerConfirmCardMaxHeightShare = .72;
+
+/// How tall a seat card may be over a map [mapHeight] tall.
+///
+/// The map less its top chrome and its dock, less the seat strip and the
+/// card's rest inset, so the card never covers the seat it asks about.
+/// Returns null for a map not measured yet.
+double? seatLayerConfirmCardRoom({
+  required double mapHeight,
+  double topInset = 0,
+  double bottomInset = 0,
+}) {
+  if (!(mapHeight > 0)) return null;
+  return math.max(
+    0,
+    mapHeight -
+        math.max(0, topInset) -
+        math.max(0, bottomInset) -
+        seatLayerConfirmCardSeatStrip -
+        seatLayerConfirmCardRestInset,
+  );
+}
+
+/// How tall the card may be in [room]: the room itself, unless the parts that
+/// never scroll ([fixed]: the seat's name, its band, the photograph and the
+/// answers) and one note row need more, so a tiny map still shows one note.
+double seatLayerConfirmCardMaxHeight({
+  required double room,
+  required double fixed,
+  required double? firstNoteRow,
+  required bool hasNotes,
+}) {
+  final floor =
+      hasNotes ? firstNoteRow ?? 0 : SeatLayerSizeTokens.minimumHitTarget;
+  return math.max(room, fixed + floor);
+}
+
+/// Hands the seat card the room the map leaves it. Not exported.
+class SeatLayerConfirmCardRoomScope extends InheritedWidget {
+  /// Gives the card below [room] points.
+  const SeatLayerConfirmCardRoomScope({
+    super.key,
+    required this.room,
+    required super.child,
+  });
+
+  /// The room, or null before the map has a height.
+  final double? room;
+
+  /// The room above [context], if any.
+  static double? maybeOf(BuildContext context) => context
+      .dependOnInheritedWidgetOfExactType<SeatLayerConfirmCardRoomScope>()
+      ?.room;
+
+  @override
+  bool updateShouldNotify(SeatLayerConfirmCardRoomScope oldWidget) =>
+      oldWidget.room != room;
+}
+
 /// Where the card's top edge belongs over a [area]-sized map.
 ///
 /// **One home, and the map moves instead.** The phone card is a fixed bottom
