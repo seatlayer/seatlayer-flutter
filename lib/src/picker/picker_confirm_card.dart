@@ -291,7 +291,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     // numbers, a colour swatch, a word and an amount — in the order they are
     // painted. The card is a dialog, so it is NAMED, and the name is the
     // question it is asking: this seat, this category, this price.
-    final table = pickerTableIdentity(seat, strings);
+    final table = pickerTableIdentity(seat, strings, inCart: removing);
     final spokenIdentity = strings.seatIdentity(<String>[
       if (seat.sectionLabel?.trim().isNotEmpty ?? false)
         seat.sectionLabel!.trim(),
@@ -383,7 +383,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _IdentityGrid(seat: seat, immersive: immersive),
+                              _IdentityGrid(
+                                seat: seat,
+                                immersive: immersive,
+                                inCart: removing,
+                              ),
                               // The band is the category speaking for itself:
                               // its colour, its name and what it costs — and
                               // nothing else. Without a category there is

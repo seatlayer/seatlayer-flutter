@@ -23,9 +23,17 @@ part of 'picker_confirm_card.dart';
 /// A screen reader still hears the sentence: the grid is one semantics node
 /// carrying the same identity the rest of the picker reads out.
 class _IdentityGrid extends StatelessWidget {
-  const _IdentityGrid({required this.seat, this.immersive = false});
+  const _IdentityGrid({
+    required this.seat,
+    this.immersive = false,
+    this.inCart = false,
+  });
 
   final SelectedSeat seat;
+
+  /// Whether the card asks about a line already in the cart (the remove
+  /// card), whose party a party table then names.
+  final bool inCart;
 
   /// Whether the card is being read over the 3D venue, where the cells take a
   /// point more padding and a point less type: the scene is behind the card
@@ -53,7 +61,7 @@ class _IdentityGrid extends StatelessWidget {
     final seatWord = _seatWord(seat, strings);
     final layout = theme.layout;
     final hasSection = section.isNotEmpty;
-    final table = pickerTableIdentity(seat, strings);
+    final table = pickerTableIdentity(seat, strings, inCart: inCart);
     final cells = <(String, String)>[
       if (hasSection) (strings.sectionWord, section),
       if (table != null)
@@ -1102,23 +1110,35 @@ String pickerSeatWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
     seat.objectType == ObjectType.booth ? strings.placeWord : strings.seatWord;
 
 /// The cells a table booked as one names itself with, after the section:
-/// its party size and its name, "Guests 4 · Table T2" ("Guests 2–6" where the
-/// buyer chooses how many), or null for anything else.
+/// its party size and its name, "Guests 4 · Table T2", or null for anything
+/// else. A party table gives its range ("Guests 2–6"); in the cart
+/// ([inCart]), the party it carries ("Guests 3"). Before the buyer chooses,
+/// the runtime sends the least as the count, so only a line in the cart
+/// names one.
 ///
 /// The runtime sends such a table with its name as the row and no seat
 /// number, so the row-and-seat cells would print the name twice. The name is
 /// drawn with or without a section.
 List<(String, String)>? pickerTableIdentity(
   SelectedSeat seat,
-  SeatLayerPickerStrings strings,
-) {
+  SeatLayerPickerStrings strings, {
+  bool inCart = false,
+}) {
   final mode = seat.bookingMode?.trim() ?? '';
   if (seat.objectType != ObjectType.table || mode.isEmpty) return null;
   final min = seat.minOccupancy;
   final max = seat.maxOccupancy;
-  final guests = mode == 'variable' && min != null && max != null
-      ? (min == max ? '$min' : '$min–$max')
-      : seat.capacity?.toString();
+  final party = seat.quantity;
+  final chosen = inCart &&
+      party != null &&
+      party > 0 &&
+      (min == null || party >= min) &&
+      (max == null || party <= max);
+  final guests = mode == 'variable' && chosen
+      ? '$party'
+      : mode == 'variable' && min != null && max != null
+          ? (min == max ? '$min' : '$min–$max')
+          : seat.capacity?.toString();
   final name = <String?>[seat.rowLabel, seat.displayLabel]
           .map((value) => value?.trim() ?? '')
           .where((value) => value.isNotEmpty)
