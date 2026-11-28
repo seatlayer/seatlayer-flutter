@@ -3,6 +3,7 @@ import 'package:seatlayer/seatlayer.dart';
 
 import 'run_demo.dart';
 import 'season_demo.dart';
+import 'text_direction.dart';
 
 const _eventKey = String.fromEnvironment('SEATLAYER_EVENT');
 const _seasonKey = String.fromEnvironment('SEATLAYER_SEASON');
@@ -20,8 +21,6 @@ Locale? get _locale {
   return Locale(parts.first, parts.length > 1 ? parts[1] : null);
 }
 
-/// Right-to-left languages the picker ships.
-const Set<String> _rightToLeft = <String>{'ar', 'he', 'fa', 'ku'};
 const _themeModeName = String.fromEnvironment(
   'SEATLAYER_THEME_MODE',
   defaultValue: 'auto',
@@ -63,12 +62,9 @@ class DemoApp extends StatelessWidget {
     // Every picker, including the routes the run and Season pickers push,
     // reads its direction from here.
     builder: (context, child) => Directionality(
-      textDirection:
-          _rightToLeft.contains(
-            (_locale ?? Localizations.localeOf(context)).languageCode,
-          )
-          ? TextDirection.rtl
-          : TextDirection.ltr,
+      textDirection: exampleTextDirection(
+        (_locale ?? Localizations.localeOf(context)).languageCode,
+      ),
       child: child!,
     ),
     home: const _Home(),
