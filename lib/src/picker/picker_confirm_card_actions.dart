@@ -8,6 +8,16 @@
 part of 'picker_confirm_card.dart';
 
 /// The card's quiet answer: no fill, so it never competes with `Add seat`.
+/// The answers' words: 13 heavy in the picker's font, under the host's own
+/// style. The card measures them with the same style to lay the answers out.
+TextStyle _answerLabelStyle(BuildContext context, ButtonStyle? style) =>
+    TextStyle(
+      fontSize: 13,
+      height: 1.15,
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+      fontFamily: seatLayerPickerThemeOf(context).fontFamily,
+    ).merge(seatLayerStyleRole(style?.textStyle));
+
 class _CancelButton extends StatelessWidget {
   const _CancelButton({
     required this.label,
@@ -55,11 +65,7 @@ class _CancelButton extends StatelessWidget {
                     (disabled
                         ? pickerAlpha(theme.mutedText, .5)
                         : theme.mutedText),
-                fontSize: 13,
-                height: 1.15,
-                fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                fontFamily: theme.fontFamily,
-              ).merge(seatLayerStyleRole(style?.textStyle)),
+              ).merge(_answerLabelStyle(context, style)),
             ),
           ),
         ),
@@ -319,17 +325,8 @@ class _AddSeatButtonState extends State<_AddSeatButton>
                                   widget.label,
                                   maxLines: 1,
                                   softWrap: false,
-                                  style: TextStyle(
-                                    color: ink,
-                                    fontSize: 13,
-                                    height: 1.15,
-                                    fontWeight: seatLayerBoldWeight(
-                                        context, FontWeight.w800),
-                                    fontFamily: theme.fontFamily,
-                                  ).merge(
-                                    seatLayerStyleRole(
-                                      widget.style?.textStyle,
-                                    ),
+                                  style: TextStyle(color: ink).merge(
+                                    _answerLabelStyle(context, widget.style),
                                   ),
                                 ),
                               ),

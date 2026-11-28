@@ -586,85 +586,123 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                           .confirmImmersiveBodyBottom
                                       : 10,
                                 ),
-                                child: SizedBox(
-                                  // Forty-four points of answer at the
-                                  // platform's default, and proportionally
-                                  // more once the buyer has scaled their text
-                                  // up: a fixed box would clip the word the
-                                  // whole card exists to offer. It stays a
-                                  // HEIGHT rather than a minimum because the
-                                  // button paints its arrival sweep in a
-                                  // Stack, which has no intrinsic height.
-                                  height: seatLayerScaledExtent(
-                                    context,
-                                    layout.confirmActionHeight,
-                                    max: SeatLayerTypeScaleTokens.card,
-                                  ),
-                                  child: LayoutBuilder(
-                                    builder: (context, constraints) => Row(
-                                      children: [
-                                        // With no photograph to ride, the 3D
-                                        // way in is a square in front of the
-                                        // two answers: still one tap away, and
-                                        // it costs the card no row of its own.
-                                        if (show3dSquare) ...[
-                                          FocusTraversalOrder(
+                                child: LayoutBuilder(
+                                  builder: (context, constraints) {
+                                    // Forty-four points of answer at the platform's default,
+                                    // and proportionally more once the buyer has scaled their
+                                    // text up: a fixed box would clip the word the whole card
+                                    // exists to offer. It stays a HEIGHT rather than a minimum
+                                    // because the button paints its arrival sweep in a Stack,
+                                    // which has no intrinsic height.
+                                    final height = seatLayerScaledExtent(
+                                      context,
+                                      layout.confirmActionHeight,
+                                      max: SeatLayerTypeScaleTokens.card,
+                                    );
+                                    // With no photograph to ride, the 3D way in is a square in
+                                    // front of the two answers: still one tap away, and it
+                                    // costs the card no row of its own.
+                                    final square = show3dSquare
+                                        ? FocusTraversalOrder(
                                             order: const NumericFocusOrder(3),
                                             child: _See3dSquare(
                                               onPressed: controller.state.isBusy
                                                   ? null
-                                                  : () => _inspect(
-                                                        seat,
-                                                        venue3D,
-                                                      ),
+                                                  : () => _inspect(seat, venue3D),
+                                            ),
+                                          )
+                                        : null;
+                                    final cancel = FocusTraversalOrder(
+                                      order: const NumericFocusOrder(2),
+                                      child: _CancelButton(
+                                        label: strings.cancel,
+                                        style: theme.styles.secondaryButtonStyle,
+                                        onPressed: controller.state.isBusy
+                                            ? null
+                                            : () => _cancel(controller, seat),
+                                      ),
+                                    );
+                                    final primary = FocusTraversalOrder(
+                                      order: const NumericFocusOrder(1),
+                                      child: _AddSeatButton(
+                                        label: _added ? strings.added : primaryLabel,
+                                        added: _added,
+                                        destructive: removing,
+                                        invite: invite,
+                                        onInviteEnd: _endInvite,
+                                        style: theme.styles.primaryButtonStyle,
+                                        onPressed: controller.state.isBusy
+                                            ? null
+                                            : () => _answer(controller, seat),
+                                      ),
+                                    );
+                                    final answers = seatLayerAnswerLayout(
+                                      available: constraints.maxWidth,
+                                      reservedFor3d: square == null
+                                          ? 0
+                                          : _see3dSide(context) + seatLayerAnswerGap,
+                                      cancelLabel: _answerLabelWidth(
+                                        context,
+                                        strings.cancel,
+                                        theme.styles.secondaryButtonStyle,
+                                      ),
+                                      // The wider of the question and its receipt, so the
+                                      // row does not change shape under the press.
+                                      primaryLabel: math.max(
+                                        _answerLabelWidth(
+                                          context,
+                                          primaryLabel,
+                                          theme.styles.primaryButtonStyle,
+                                        ),
+                                        _answerLabelWidth(
+                                          context,
+                                          strings.added,
+                                          theme.styles.primaryButtonStyle,
+                                        ),
+                                      ),
+                                    );
+                                    if (answers.stacked) {
+                                      // The primary answer on top at full width, then the way
+                                      // out with the 3D square in front of it.
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                                        children: [
+                                          SizedBox(height: height, child: primary),
+                                          const SizedBox(height: seatLayerAnswerGap),
+                                          SizedBox(
+                                            height: height,
+                                            child: Row(
+                                              children: [
+                                                if (square != null) ...[
+                                                  square,
+                                                  const SizedBox(width: seatLayerAnswerGap),
+                                                ],
+                                                Expanded(child: cancel),
+                                              ],
                                             ),
                                           ),
-                                          const SizedBox(width: 8),
                                         ],
-                                        // Just over a third to leave, the rest to
-                                        // accept: the two answers are not equally
-                                        // likely, and the card should not pretend
-                                        // that they are.
-                                        FocusTraversalOrder(
-                                          order: const NumericFocusOrder(2),
-                                          child: SizedBox(
-                                            width: constraints.maxWidth *
-                                                _cancelShare,
-                                            child: _CancelButton(
-                                              label: strings.cancel,
-                                              style: theme
-                                                  .styles.secondaryButtonStyle,
-                                              onPressed: controller.state.isBusy
-                                                  ? null
-                                                  : () =>
-                                                      _cancel(controller, seat),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: FocusTraversalOrder(
-                                            order: const NumericFocusOrder(1),
-                                            child: _AddSeatButton(
-                                              label: _added
-                                                  ? strings.added
-                                                  : primaryLabel,
-                                              added: _added,
-                                              destructive: removing,
-                                              invite: invite,
-                                              onInviteEnd: _endInvite,
-                                              style: theme
-                                                  .styles.primaryButtonStyle,
-                                              onPressed: controller.state.isBusy
-                                                  ? null
-                                                  : () =>
-                                                      _answer(controller, seat),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                      );
+                                    }
+                                    // Just over a third to leave, the rest to accept: the two
+                                    // answers are not equally likely, and the card should not
+                                    // pretend that they are. Cancel takes more where its own
+                                    // word needs it.
+                                    return SizedBox(
+                                      height: height,
+                                      child: Row(
+                                        children: [
+                                          if (square != null) ...[
+                                            square,
+                                            const SizedBox(width: seatLayerAnswerGap),
+                                          ],
+                                          SizedBox(width: answers.cancelWidth, child: cancel),
+                                          const SizedBox(width: seatLayerAnswerGap),
+                                          Expanded(child: primary),
+                                        ],
+                                      ),
+                                    );
+                                  },
                                 ),
                               ),
                             ],
@@ -680,6 +718,35 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         ),
       ),
     );
+  }
+
+  /// The 3D square's side, as `_See3dSquare` draws it.
+  double _see3dSide(BuildContext context) => seatLayerScaledExtent(
+        context,
+        SeatLayerSizeTokens.minimumHitTarget,
+        max: SeatLayerTypeScaleTokens.card,
+      );
+
+  /// How wide an answer's word draws, at the card's text size.
+  double _answerLabelWidth(
+    BuildContext context,
+    String label,
+    ButtonStyle? style,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: DefaultTextStyle.of(context)
+            .style
+            .merge(_answerLabelStyle(context, style)),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
   }
 
   void _dismiss(SelectedSeat seat) {
