@@ -3,6 +3,7 @@
 // card draws its eyebrow words upper-case.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
@@ -15,6 +16,8 @@ Future<void> _pumpTable(
   required String bookingMode,
   String? sectionLabel = 'Gallery',
   String locale = 'en',
+  int? quantity,
+  SeatLayerConfirmCardMode mode = SeatLayerConfirmCardMode.add,
 }) async {
   final map = FakePickerMap();
   addTearDown(map.dispose);
@@ -22,7 +25,7 @@ Future<void> _pumpTable(
   await tester.pumpWidget(
     pickerHarness(
       map,
-      const SeatLayerConfirmCard(),
+      SeatLayerConfirmCard(mode: mode),
       options: SeatLayerPickerOptions(
         strings: SeatLayerPickerStrings.forLocale(Locale(locale)),
       ),
@@ -51,6 +54,7 @@ Future<void> _pumpTable(
               'maxOccupancy': 6,
             },
             if (sectionLabel != null) 'sectionLabel': sectionLabel,
+            if (quantity != null) 'quantity': quantity,
           })
       .toList();
   map.emit(<String, Object?>{...snapshot, 'selection': selection});
@@ -82,6 +86,55 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'Guests 2–6 · Table T2\b')),
         findsWidgets);
     semantics.dispose();
+  });
+
+  testWidgets('a party table asked about from the cart names its party',
+      (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpTable(
+      tester,
+      bookingMode: 'variable',
+      quantity: 3,
+      mode: SeatLayerConfirmCardMode.remove,
+    );
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('2–6'), findsNothing);
+    expect(
+        find.bySemanticsLabel(RegExp(r'Guests 3 · Table T2\b')), findsWidgets);
+    semantics.dispose();
+  });
+
+  testWidgets(
+      'before the buyer chooses, a party table keeps its range though the '
+      'runtime sends the least as the count', (tester) async {
+    // At the first tap the runtime sends quantity = minOccupancy.
+    await _pumpTable(tester, bookingMode: 'variable', quantity: 2);
+    expect(find.text('2–6'), findsOneWidget);
+    final strings = SeatLayerPickerStrings.forLocale(const Locale('en'));
+    final pending = SelectedSeat.fromJson(<String, Object?>{
+      'id': 'c1',
+      'label': 'T2',
+      'rowLabel': 'T2',
+      'objectType': 'table',
+      'bookingMode': 'variable',
+      'minOccupancy': 2,
+      'maxOccupancy': 6,
+      'quantity': 2,
+    })!;
+    // The 3D caption and the wide confirmation never ask about a cart line.
+    expect(pickerTableIdentity(pending, strings)?.first.$2, '2–6');
+    expect(pickerTableIdentity(pending, strings, inCart: true)?.first.$2, '2');
+  });
+
+  testWidgets('a count outside a party table\'s range keeps the range',
+      (tester) async {
+    await _pumpTable(
+      tester,
+      bookingMode: 'variable',
+      quantity: 9,
+      mode: SeatLayerConfirmCardMode.remove,
+    );
+    expect(find.text('2–6'), findsOneWidget);
   });
 
   testWidgets('the table is named without a section too', (tester) async {

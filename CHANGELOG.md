@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+
+- **A party table in the cart names its party.** Asked about again from the cart, the seat card reads "Guests 3", the number of guests the buyer chose, where it read the table's range, "Guests 2–6". Everywhere else, before the buyer chooses and in the 3D view's caption, a party table keeps its range.
+
 ## 0.15.1
 
 **Changed**
