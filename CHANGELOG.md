@@ -6,6 +6,7 @@
 
 - **The seat card's answers fit at any text size.** `Cancel` takes the width its word needs where 34% of the row is too little, so a long word, such as "Abbrechen" at a large text size, is no longer cut short. The primary answer takes the rest and may shrink its word to 70%. Where even that does not fit, the answers stack: the primary answer on top at full width, then `Cancel` with the 3D square in front of it.
 - **A seat card with many notes leaves its seat in view.** Over the map the card is at most what the map leaves under its top controls, less a strip of two hit targets (88) for the seat the map frames there. Past that its notes and price choices scroll, and one note always shows whole. The seat's name, its price band, the photograph and the answers stay put. `SeatLayerConfirmCard` takes `maxHeight` for a layout of your own; without it or the picker's map the card keeps its bound of 72% of the screen.
+- **The example app reads Kurdish left to right.** The picker takes its direction from the app around it, and the example counted `ku` as right to left, mirroring Kurdish, which the picker speaks in Latin script. The example now lays out right to left only Arabic, Persian and Hebrew, as the web does.
 - **A party table in the cart names its party.** Asked about again from the cart, the seat card reads "Guests 3", the number of guests the buyer chose, where it read the table's range, "Guests 2–6". Everywhere else, before the buyer chooses and in the 3D view's caption, a party table keeps its range.
 
 ## 0.15.1
