@@ -142,3 +142,39 @@ double seatLayerConfirmSheetBand({
   if (area.height - topInset - band <= 0) return 0;
   return band;
 }
+
+/// The gap between the two answers, and between the 3D square and `Cancel`.
+const double seatLayerAnswerGap = 8;
+
+/// What `Cancel` adds to its word: 12 either side.
+const double seatLayerCancelChrome = 24;
+
+/// What the primary answer adds to its word: 12 either side, and the
+/// 16-point tick with 7 before the word.
+const double seatLayerPrimaryChrome = 47;
+
+/// How far the primary answer's word may shrink before the answers stack.
+const double seatLayerPrimaryMinimumScale = .7;
+
+/// How the seat card lays out its two answers in a row [available] wide.
+///
+/// `Cancel` takes its 34% of the row, or the width its own word needs where
+/// that is more, so it never prints as "Can…". The primary answer takes the
+/// rest, and its word may shrink to 70%. Where even that does not fit, the
+/// answers stack: the primary answer on top, then `Cancel` with the 3D square
+/// in front of it. Word widths are at the size the card draws them.
+({bool stacked, double cancelWidth}) seatLayerAnswerLayout({
+  required double available,
+  required double reservedFor3d,
+  required double cancelLabel,
+  required double primaryLabel,
+}) {
+  final cancel = math.max(
+    available * _cancelShare,
+    cancelLabel.ceilToDouble() + seatLayerCancelChrome,
+  );
+  final room = available - reservedFor3d - seatLayerAnswerGap - cancel;
+  final primary = primaryLabel.ceilToDouble() * seatLayerPrimaryMinimumScale +
+      seatLayerPrimaryChrome;
+  return (stacked: room < primary, cancelWidth: cancel);
+}
