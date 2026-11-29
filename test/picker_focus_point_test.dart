@@ -228,4 +228,49 @@ void main() {
 
     expect(_hole(tester), const Offset(195, 380));
   });
+
+  group("the remove card's glass", () {
+    /// Add A-1, then tap it again. The runtime reports the second tap with
+    /// the seat and no `screenPoint`.
+    Future<SeatLayerPickerController> retapped(
+      WidgetTester tester,
+      FakePickerMap map,
+    ) async {
+      final picker = await _cardUp(tester, map);
+      await tester.tap(find.text(_strings.addSeat));
+      await pumpToRest(tester);
+      final selection = _seatDrawnAt(195, 500)['selection']! as Map;
+      final seat = Map<String, Object?>.from(
+        (selection['seats']! as List).first as Map<String, Object?>,
+      )..remove('screenPoint');
+      map.emitEvent('seat.retap', <String, Object?>{'seat': seat});
+      await pumpToRest(tester);
+      expect(picker.seatAwaitingRemoval?.id, _seatId);
+      expect(picker.seatAwaitingRemoval?.screenPoint, isNull);
+      return picker;
+    }
+
+    testWidgets('is cut where the selection drew the seat', (tester) async {
+      final map = _map(focusPoints: false);
+      addTearDown(map.dispose);
+      await retapped(tester, map);
+
+      final anchor = tester
+          .widget<PickerPromptTransition>(find.byType(PickerPromptTransition))
+          .anchor;
+      expect(anchor?.dx, 195);
+      expect(_hole(tester), anchor);
+    });
+
+    testWidgets("follows the runtime's point for its seat", (tester) async {
+      final map = _map();
+      addTearDown(map.dispose);
+      await retapped(tester, map);
+
+      _point(map, 195, 410);
+      await tester.pump();
+
+      expect(_hole(tester), const Offset(195, 410));
+    });
+  });
 }

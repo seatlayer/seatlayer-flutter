@@ -197,6 +197,21 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// it, and by a retap of a different seat — one card, one question.
   SelectedSeat? get seatAwaitingRemoval => _retapSeat;
 
+  /// Where the runtime drew [seat] when it last built a snapshot.
+  ///
+  /// `seat.retap` reports its seat without a `screenPoint`, so the seat a
+  /// remove card asks about carries none of its own. It is still in the
+  /// selection, and its entry there, found by id, does.
+  @internal
+  Offset? screenPointOf(SelectedSeat seat) {
+    final own = seat.screenPoint;
+    if (own != null) return own;
+    for (final selected in value.selection) {
+      if (selected.id == seat.id) return selected.screenPoint;
+    }
+    return null;
+  }
+
   /// Take a `seat.retap` event off the bridge.
   ///
   /// A retap of the seat an ADD card is already open about is ignored: that
