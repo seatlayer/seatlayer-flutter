@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'picker_a11y.dart';
 import 'picker_confirm_card.dart';
 import 'picker_motion.dart';
+import 'picker_selection_focus.dart';
 import 'picker_tokens.g.dart';
 
 /// The loading/failure overlay, fading out rather than popping.
@@ -50,6 +51,7 @@ class PickerPromptTransition extends StatelessWidget {
     required this.child,
     this.seatCard = false,
     this.anchor,
+    this.follow,
     this.topInset = 0,
     this.bottomInset = 0,
     this.onDismiss,
@@ -74,6 +76,12 @@ class PickerPromptTransition extends StatelessWidget {
   /// the glass behind the card cuts its hole around, so the seat under
   /// discussion stays visible while the map around it recedes.
   final Offset? anchor;
+
+  /// Where the runtime reports the card's seat, every camera frame.
+  ///
+  /// Once a point has been heard for the seat, the hole is cut there instead
+  /// of at [anchor], and only the glass rebuilds per point.
+  final PickerSpotlightFollow? follow;
 
   /// The band of map the picker's own chrome is standing on, at the top.
   final double topInset;
@@ -190,6 +198,7 @@ class PickerPromptTransition extends StatelessWidget {
                       // around, and in the immersive scene the seat IS the
                       // picture.
                       spotlight: seatCard ? anchor : null,
+                      follow: follow,
                       onDismiss: onDismiss,
                       // Each prompt owns its own insets: the phone confirm card is
                       // specified as the screen less one 16pt gutter, and a shared
@@ -252,6 +261,7 @@ class _PromptBackdrop extends StatelessWidget {
     required this.onDismiss,
     required this.child,
     this.spotlight,
+    this.follow,
   });
 
   final Color scrimColor;
@@ -263,6 +273,9 @@ class _PromptBackdrop extends StatelessWidget {
   /// prompt about no seat in particular — the backdrop is flat.
   final Offset? spotlight;
 
+  /// See [PickerPromptTransition.follow].
+  final PickerSpotlightFollow? follow;
+
   final VoidCallback? onDismiss;
   final Widget child;
 
@@ -270,7 +283,7 @@ class _PromptBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final backdrop = spotlight == null
         ? ColoredBox(color: scrimColor)
-        : PickerSpotlightGlass(at: spotlight!);
+        : PickerSpotlightGlass(at: spotlight!, follow: follow);
     return Stack(
       children: [
         // The dismissing tap belongs to the backdrop, not to the whole area:
@@ -547,7 +560,34 @@ class _SeatCardLayout extends SingleChildLayoutDelegate {
 /// dismissing detector underneath, exactly as a press on bare map does.
 class PickerSpotlightGlass extends StatelessWidget {
   /// Creates the glass.
-  const PickerSpotlightGlass({super.key, required this.at});
+  const PickerSpotlightGlass({super.key, required this.at, this.follow});
+
+  /// The centre of the clear hole, until [follow] has a point for its seat.
+  final Offset at;
+
+  /// The runtime's own reports of where the seat is, every camera frame.
+  ///
+  /// The page moves the map on its own — a re-frame after a resize or new
+  /// insets, a glide still under way — and publishes no snapshot for it, so
+  /// [at] can only be where the seat was. A reported point is where it is.
+  final PickerSpotlightFollow? follow;
+
+  @override
+  Widget build(BuildContext context) {
+    final follow = this.follow;
+    if (follow == null) return PickerSpotlightHole(at: at);
+    return ListenableBuilder(
+      listenable: follow.points,
+      builder: (context, _) =>
+          PickerSpotlightHole(at: follow.points.of(follow.seatId) ?? at),
+    );
+  }
+}
+
+/// The glass itself: the veil, clear around [at].
+class PickerSpotlightHole extends StatelessWidget {
+  /// Creates the veil with its hole at [at].
+  const PickerSpotlightHole({super.key, required this.at});
 
   /// The centre of the clear hole.
   final Offset at;

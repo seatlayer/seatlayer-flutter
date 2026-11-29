@@ -1392,6 +1392,28 @@ the hole as far above the seat as it used to sit below it. It follows the
 re-frames too: the 350/800 ms re-asks and every later revision each move the
 hole with the seat.
 
+**On a runtime with `seat-focus-point-v1` the page says where the seat is.**
+The sum above counts only the pans the lift made itself. The page also moves
+the map on its own — keeping the seat above the card after a resize or new
+insets, a glide still under way — and publishes no snapshot for those either,
+so the counted hole could stay where the seat had been or land rows above it.
+While a seat is focused (§3.8.1a) the runtime sends `picker.focusPoint
+{ seatId, x, y }`, in the same space as `screenPoint`: once when the focus is
+set, then on every camera frame, whoever moved the camera. The hole is cut at
+the newest point for the card's own seat, and the sum is not used.
+
+- Until the first point for that seat arrives, and on a runtime without the
+  capability, the hole is placed by the sum, as above.
+- A point for another seat is ignored. A point heard before the card opened is
+  never used, even for the same seat: the map may have moved since.
+- When the focus is cleared the last point is kept, so the glass fading out
+  with its card does not jump.
+- Only the glass redraws for a point. It is one small message a frame while the
+  camera moves (a lift is about 25 to 70), and nothing at rest.
+
+Dart files: the event and its store in `picker_selection_focus.dart`, heard in
+`picker_seat_answers.dart`; the glass in `picker_prompt_presentation.dart`.
+
 **Capability.** The seat's screen point requires `seat-screen-point-v1`
 (`selection[].screenPoint`). It no longer decides where the card goes — the
 sheet has one home either way — but it is what cuts the spotlight hole around

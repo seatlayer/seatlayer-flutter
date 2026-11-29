@@ -345,6 +345,9 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       _applyRetap(event.payload);
       return;
     }
+    if (event.name == seatLayerFocusPointEvent) {
+      return _hearFocusPoint(event.payload);
+    }
     if (event.name == 'connection.changed') {
       if (supportsConnectionState) {
         _connection.heard(

@@ -178,7 +178,9 @@ class _SeatLayerPickerAdaptiveLayoutState
   /// moved by the lift standing over that snapshot, and the hole has to move
   /// with it or it is cut a whole lift band below the seat it is showing.
   /// Both are in the map surface's own coordinates, which is also this
-  /// backdrop's: the prompt and the map fill the same stack.
+  /// backdrop's: the prompt and the map fill the same stack. A runtime with
+  /// `seat-focus-point-v1` reports where the seat is on every camera frame, and
+  /// the glass follows that once it has a point; this is then the fallback.
   Offset? _spotlightAnchor(Offset? point) {
     if (point == null) return null;
     final dy = _seatLift.anchorDy;
@@ -1111,6 +1113,12 @@ class _SeatLayerPickerAdaptiveLayoutState
                               anchor: seatCard3D || !chrome.seatCardGlass
                                   ? null
                                   : _spotlightAnchor(cardSeat?.screenPoint),
+                              follow: cardSeat == null
+                                  ? null
+                                  : (
+                                      points: controller.focusPoint,
+                                      seatId: cardSeat.id,
+                                    ),
                               topInset: topBand,
                               // With no anchor in 3D this band only sets where the
                               // card rests, so the lift is spent here.

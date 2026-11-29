@@ -399,7 +399,9 @@ override** `style:`
   `size.confirmScrimClearRadius` around the tapped seat and reaching full
   strength at `size.confirmScrimFeatherRadius`. A spotlight, not a curtain.
   Only drawn when there is a seat point to centre on, and never takes a
-  pointer event.
+  pointer event. Where the bundle advertises `seat-focus-point-v1`, the hole
+  is centred on the newest `picker.focusPoint` for the card's seat (event
+  `{ seatId, x, y }`, every camera frame), and only the glass redraws for it.
 - **Anatomy** `size.confirmCardMaxWidth`, capped at the map width less
   `2 × size.confirmCardGutter`, radius `radius.confirmCard`, elevation
   `elevation.confirmCard`.

@@ -258,6 +258,21 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// The seat id the runtime is currently painting as the candidate.
   String? _focusedSeatId;
 
+  /// Where the runtime reports the candidate seat on screen, on a runtime with
+  /// `seat-focus-point-v1`; the glass behind the seat card follows it.
+  final PickerFocusPoint _focusPoint = PickerFocusPoint();
+
+  @internal
+  PickerFocusPoint get focusPoint => _focusPoint;
+
+  void _hearFocusPoint(Object? payload) {
+    final bundle = _controller.mapController.bundleInfo;
+    if (bundle?.supportsCapability(seatLayerSeatFocusPointCapability) != true) {
+      return;
+    }
+    _focusPoint.hear(payload);
+  }
+
   /// Keep the runtime's candidate paint on the seat a card is asking about.
   ///
   /// Both questions focus: an add card and a remove card are each standing
@@ -276,6 +291,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     final next = _disposed ? null : (_confirmCardSeat ?? _retapSeat)?.id;
     if (next == _focusedSeatId) return;
     _focusedSeatId = next;
+    if (next != null) _focusPoint.focus(next);
     if (_disposed) return;
     scheduleMicrotask(() {
       // A later change has already claimed the paint, or the picker is gone.
@@ -293,4 +309,10 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// drops the candidate with the session anyway.
   @internal
   void forgetSelectionFocus() => _focusedSeatId = null;
+
+  @override
+  void dispose() {
+    _focusPoint.dispose();
+    super.dispose();
+  }
 }
