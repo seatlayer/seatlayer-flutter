@@ -1110,9 +1110,13 @@ class _SeatLayerPickerAdaptiveLayoutState
                               // there is nothing to spotlight and the card simply
                               // rests over it.
                               seatCard: seatCardUp,
-                              anchor: seatCard3D || !chrome.seatCardGlass
+                              anchor: seatCard3D ||
+                                      !chrome.seatCardGlass ||
+                                      cardSeat == null
                                   ? null
-                                  : _spotlightAnchor(cardSeat?.screenPoint),
+                                  : _spotlightAnchor(
+                                      controller.screenPointOf(cardSeat),
+                                    ),
                               follow: cardSeat == null
                                   ? null
                                   : (
