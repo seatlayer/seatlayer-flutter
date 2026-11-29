@@ -5,7 +5,7 @@ import 'payloads.dart';
 import 'seat_layer_surface_configuration.dart';
 
 /// This SDK's version.
-const String seatLayerSdkVersion = '0.15.1';
+const String seatLayerSdkVersion = '0.16.0';
 
 /// The SeatLayer renderer version this SDK release is pinned to.
 const String seatLayerHostedWebVersion = '1.2.0';
