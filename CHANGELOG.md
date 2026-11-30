@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.16.0
 
 **Changed**
 
+- **Map 1.2.0** (was 1.0.9). A Season opened with an `initialOperationId` that this buyer session may not read (another session's hold, for example after your token server made a new session, or an unknown id) opens with nothing held, and the controller's `onError` gets a `SeatLayerError` with code `season_operation_not_found`, so your app can forget the kept id. With 1.0.9 the page failed to load and the Season showed its failure card. The other session's hold is not released: it runs out on its own clock. A second tap on a whole or party table in the cart opens the Remove card, as it does for a seat: the card names the table and its guests ("Guests 2 | Table T3"). Cancel keeps the table and its guest count; Remove takes the whole table out. With 1.0.9 the table left the cart with no question. The map also names `seat-focus-point-v1` and reports `picker.focusPoint`, which the next two lines use.
 - **The clear circle behind the seat card stays on its seat.** With a page that names `seat-focus-point-v1`, the page reports where the card's seat is on every camera frame (`picker.focusPoint`), and the circle is drawn there. It was placed from the last snapshot plus the card's own pans, so a move the page made by itself, such as keeping the seat above the card after a resize, left the circle where the seat had been or rows above it. An older page places it as before.
 - **The card that asks to remove a seat has its clear circle.** A second tap on a seat in the cart reports the seat without where it is drawn, so that card stood over flat glass. The circle now takes the seat's place from the selection, and on a page that names `seat-focus-point-v1` it follows the page's reports, as the add card's does.
 - **The seat card's answers fit at any text size.** `Cancel` takes the width its word needs where 34% of the row is too little, so a long word, such as "Abbrechen" at a large text size, is no longer cut short. The primary answer takes the rest and may shrink its word to 70%. Where even that does not fit, the answers stack: the primary answer on top at full width, then `Cancel` with the 3D square in front of it.
