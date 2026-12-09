@@ -145,6 +145,7 @@ class _SeatLayerPickerAdaptiveLayoutState
       _pillWidth = pill ?? _pillWidth;
     });
   }
+
   SeatLayerPickerController? _picker;
   Timer? _framingGraceTimer;
   bool _framingGraceLapsed = false;
@@ -318,13 +319,13 @@ class _SeatLayerPickerAdaptiveLayoutState
                   return false;
                 },
                 child: _part(
-                context,
-                widget.builders.floorStrip,
-                chrome.showFloorStrip
-                    ? SeatLayerFloorStripTouch(
-                        compact: !wide, enabled: stripRoom > 0)
-                    : const SizedBox.shrink(),
-              ));
+                  context,
+                  widget.builders.floorStrip,
+                  chrome.showFloorStrip
+                      ? SeatLayerFloorStripTouch(
+                          compact: !wide, enabled: stripRoom > 0)
+                      : const SizedBox.shrink(),
+                ));
         // Nothing is drawn on a venue with one floor, so nothing is reserved
         // either: the band is reported only when the strip is really there.
         final floorStripUp = !panoramaUp &&
@@ -376,8 +377,8 @@ class _SeatLayerPickerAdaptiveLayoutState
           context,
           widget.builders.checkoutBar,
           wide
-              ? SeatLayerWideCheckoutFoot(onCheckout: widget.onCheckout)
-              : SeatLayerBookButton(onCheckout: widget.onCheckout),
+              ? SeatLayerWideCheckoutFoot(onCheckout: _checkoutAndAnnounce)
+              : SeatLayerBookButton(onCheckout: _checkoutAndAnnounce),
         );
         final sheet = _part(
           context,
@@ -715,7 +716,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                             // --- toasts and buyer-facing states (P4) ---
                             Positioned.fill(
                               child: SeatLayerPickerToastLayer(
-                                onCheckout: widget.onCheckout,
+                                onCheckout: _checkoutAndAnnounce,
                               ),
                             ),
                             Positioned.fill(
@@ -759,7 +760,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                   // layout reports no band for it.
                                   if (floorStripUp)
                                     Padding(
-                                      padding: EdgeInsets.only(top: 8 - stripRoom),
+                                      padding:
+                                          EdgeInsets.only(top: 8 - stripRoom),
                                       child: floorStrip,
                                     ),
                                   sections,
@@ -933,264 +935,267 @@ class _SeatLayerPickerAdaptiveLayoutState
                 // some without falls back to geometry for the unkeyed ones,
                 // which is how the map came to be read before the prices.
                 child: PickerMapOverSheet(
-                map: seatLayerReadingOrder(
-                  SeatLayerPickerReadingOrder.map,
-                  SeatLayerMapChromeStack(
-                    latch: _mapChromeLatch,
-                    children: [
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.map,
-                          mapSurface,
+                  map: seatLayerReadingOrder(
+                    SeatLayerPickerReadingOrder.map,
+                    SeatLayerMapChromeStack(
+                      latch: _mapChromeLatch,
+                      children: [
+                        Positioned.fill(
+                          child: seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.map,
+                            mapSurface,
+                          ),
                         ),
-                      ),
-                      // The floors are the one piece of "which seats am I looking
-                      // at" chrome that stays on the map, so they start at the
-                      // map's own edge.
-                      if (floorStripUp && !venue3DUp)
+                        // The floors are the one piece of "which seats am I looking
+                        // at" chrome that stays on the map, so they start at the
+                        // map's own edge.
+                        if (floorStripUp && !venue3DUp)
+                          PositionedDirectional(
+                            top: (floorOneLine
+                                    ? _railTop +
+                                        (SeatLayerPickerViewModeControl.height -
+                                                floorStripHeight) /
+                                            2
+                                    : PickerPhoneTop.floorStripTop(
+                                        viewModeControl: viewModeControlUp)) -
+                                stripRoom,
+                            // The map's own margin on both sides; on the top
+                            // line, the room between the badge and the control.
+                            start: _mapInset +
+                                (floorOneLine && state.isTestEvent
+                                    ? _badgeWidth + _badgeGap
+                                    : 0),
+                            end: _mapInset +
+                                (floorOneLine && viewModeControlUp
+                                    ? _controlWidth + _badgeGap
+                                    : 0),
+                            child: SeatLayerMapChromeRegion(
+                              child: seatLayerReadingOrder(
+                                SeatLayerPickerReadingOrder.mapChrome,
+                                floorStrip,
+                              ),
+                            ),
+                          ),
+                        // The immersive scene puts `‹ Back to venue` in this
+                        // corner; the badge steps below that pill rather than under
+                        // it, and only while the pill is actually drawn.
                         PositionedDirectional(
-                          top: (floorOneLine
-                                  ? _railTop +
-                                      (SeatLayerPickerViewModeControl.height -
-                                              floorStripHeight) /
-                                          2
-                                  : PickerPhoneTop.floorStripTop(
-                                      viewModeControl: viewModeControlUp)) -
-                              stripRoom,
-                          // The map's own margin on both sides; on the top
-                          // line, the room between the badge and the control.
-                          start: _mapInset +
-                              (floorOneLine && state.isTestEvent
-                                  ? _badgeWidth + _badgeGap
-                                  : 0),
-                          end: _mapInset +
-                              (floorOneLine && viewModeControlUp
-                                  ? _controlWidth + _badgeGap
-                                  : 0),
+                          top: badgeTop,
+                          start: _mapInset,
                           child: SeatLayerMapChromeRegion(
                             child: seatLayerReadingOrder(
                               SeatLayerPickerReadingOrder.mapChrome,
-                              floorStrip,
-                            ),
-                          ),
-                        ),
-                      // The immersive scene puts `‹ Back to venue` in this
-                      // corner; the badge steps below that pill rather than under
-                      // it, and only while the pill is actually drawn.
-                      PositionedDirectional(
-                        top: badgeTop,
-                        start: _mapInset,
-                        child: SeatLayerMapChromeRegion(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.mapChrome,
-                            PickerMeasuredWidth(
-                              onWidth: (width) => _measuredTop(badge: width),
-                              child: testBadge,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (!panoramaUp)
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.mapChrome,
-                            SeatLayerPickerConnectionStatus(
-                              place: PickerPhoneTop.connectionPlace(
-                                top: badgeTop,
-                                badgeWidth:
-                                    state.isTestEvent ? _badgeWidth : 0,
-                                controlWidth:
-                                    viewModeControlUp ? _controlWidth : 0,
-                                levelsOnLine: floorOneLine,
+                              PickerMeasuredWidth(
+                                onWidth: (width) => _measuredTop(badge: width),
+                                child: testBadge,
                               ),
                             ),
                           ),
                         ),
-                      if (viewModeControlUp)
-                        PositionedDirectional(
-                          top: _railTop,
-                          end: _mapInset,
-                          child: seatLayerReadingOrder(
-                            // It shares the rail's band, so it is read with the
-                            // prices rather than with the map's own corners.
-                            SeatLayerPickerReadingOrder.rail,
-                            SeatLayerMapChromeRegion(
-                              child: PickerMeasuredWidth(
-                                onWidth: (width) =>
-                                    _measuredTop(control: width),
-                                child: const SizedBox(
-                                  height:
-                                      SeatLayerPickerViewModeControl.height,
-                                  child: SeatLayerPickerViewModeControl(),
+                        if (!panoramaUp)
+                          Positioned.fill(
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.mapChrome,
+                              SeatLayerPickerConnectionStatus(
+                                place: PickerPhoneTop.connectionPlace(
+                                  top: badgeTop,
+                                  badgeWidth:
+                                      state.isTestEvent ? _badgeWidth : 0,
+                                  controlWidth:
+                                      viewModeControlUp ? _controlWidth : 0,
+                                  levelsOnLine: floorOneLine,
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                      if (floorListUp(chrome, widget.builders, venue3DUp))
-                        PositionedDirectional(
-                          start: _mapInset,
-                          // The map's own bottom-left edge again: the ♿ disc
-                          // that used to stand above it moved into the map's
-                          // control column on the other side.
-                          bottom: dockLift + _mapInset,
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.mapChrome,
-                            const SeatLayerMapChromeRegion(
-                              child: SeatLayerPickerFloorSelector(),
-                            ),
-                          ),
-                        ),
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.mapChrome,
-                          // The discs step out of the way of a seat card: a
-                          // column of controls poking out beside the sheet
-                          // asking about a seat read as clutter, and none of
-                          // them may be pressed while it asks.
-                          IgnorePointer(
-                            ignoring: seatCardUp && !wide,
-                            child: AnimatedOpacity(
-                              opacity: seatCardUp && !wide ? 0 : 1,
-                              duration: SeatLayerPickerMotion.of(
-                                context,
-                                SeatLayerPickerMotion.crossfade,
+                        if (viewModeControlUp)
+                          PositionedDirectional(
+                            top: _railTop,
+                            end: _mapInset,
+                            child: seatLayerReadingOrder(
+                              // It shares the rail's band, so it is read with the
+                              // prices rather than with the map's own corners.
+                              SeatLayerPickerReadingOrder.rail,
+                              SeatLayerMapChromeRegion(
+                                child: PickerMeasuredWidth(
+                                  onWidth: (width) =>
+                                      _measuredTop(control: width),
+                                  child: const SizedBox(
+                                    height:
+                                        SeatLayerPickerViewModeControl.height,
+                                    child: SeatLayerPickerViewModeControl(),
+                                  ),
+                                ),
                               ),
-                              child: controls,
                             ),
                           ),
-                        ),
-                      ),
-                      if (chrome.showVenue3DChrome)
+                        if (floorListUp(chrome, widget.builders, venue3DUp))
+                          PositionedDirectional(
+                            start: _mapInset,
+                            // The map's own bottom-left edge again: the ♿ disc
+                            // that used to stand above it moved into the map's
+                            // control column on the other side.
+                            bottom: dockLift + _mapInset,
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.mapChrome,
+                              const SeatLayerMapChromeRegion(
+                                child: SeatLayerPickerFloorSelector(),
+                              ),
+                            ),
+                          ),
                         Positioned.fill(
                           child: seatLayerReadingOrder(
                             SeatLayerPickerReadingOrder.mapChrome,
-                            venue3D,
-                          ),
-                        ),
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.mapChrome,
-                          seatViewChrome,
-                        ),
-                      ),
-                      if (dockUp)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.dock,
-                            SeatLayerMapChromeRegion(
-                              child: SeatLayerTypeScale.dock(child: dock),
+                            // The discs step out of the way of a seat card: a
+                            // column of controls poking out beside the sheet
+                            // asking about a seat read as clutter, and none of
+                            // them may be pressed while it asks.
+                            IgnorePointer(
+                              ignoring: seatCardUp && !wide,
+                              child: AnimatedOpacity(
+                                opacity: seatCardUp && !wide ? 0 : 1,
+                                duration: SeatLayerPickerMotion.of(
+                                  context,
+                                  SeatLayerPickerMotion.crossfade,
+                                ),
+                                child: controls,
+                              ),
                             ),
                           ),
                         ),
-                      if (!immersiveUp || seatCard3D)
+                        if (chrome.showVenue3DChrome)
+                          Positioned.fill(
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.mapChrome,
+                              venue3D,
+                            ),
+                          ),
                         Positioned.fill(
-                          key: const ValueKey<String>(
-                            'seatlayer-picker-prompt-transition',
+                          child: seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.mapChrome,
+                            seatViewChrome,
                           ),
-                          child: SeatLayerMapChromeRegion(
-                            enabled: buyerPrompt != null,
-                            child: PickerPromptTransition(
-                              readingOrder: SeatLayerPickerReadingOrder.prompt,
-                              // No wash by default: the runtime itself pales the
-                              // venue outside the focused seat's section while a
-                              // card asks, and the neighbours keep their ink and
-                              // numbers, as on the web. A host that wants a wash
-                              // over the whole map sets the slot.
-                              scrimColor: seatCard3D
-                                  ? const Color(0x00000000)
-                                  : resolved.styles.scrimColor ??
-                                      const Color(0x00000000),
-                              // The card is the phone's fixed sheet, and the seat
-                              // it asks about is what the glass behind it leaves
-                              // clear. In the scene the seat IS the picture, so
-                              // there is nothing to spotlight and the card simply
-                              // rests over it.
-                              seatCard: seatCardUp,
-                              anchor: seatCard3D ||
-                                      !chrome.seatCardGlass ||
-                                      cardSeat == null
-                                  ? null
-                                  : _spotlightAnchor(
-                                      controller.screenPointOf(cardSeat),
-                                    ),
-                              follow: cardSeat == null
-                                  ? null
-                                  : (
-                                      points: controller.focusPoint,
-                                      seatId: cardSeat.id,
-                                    ),
-                              topInset: topBand,
-                              // With no anchor in 3D this band only sets where the
-                              // card rests, so the lift is spent here.
-                              bottomInset:
-                                  bottomBand - (seatCard3D ? _cardLift3D : 0),
-                              onDismiss: seatCardUp && cardSeat != null
-                                  ? () => _dismissSeatCard(
-                                        controller,
-                                        cardSeat,
-                                        removing: removing,
-                                      )
-                                  : null,
-                              onSheetBand: seatCardUp ? _reportSheetBand : null,
-                              child: buyerPrompt,
+                        ),
+                        if (dockUp)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.dock,
+                              SeatLayerMapChromeRegion(
+                                child: SeatLayerTypeScale.dock(child: dock),
+                              ),
+                            ),
+                          ),
+                        if (!immersiveUp || seatCard3D)
+                          Positioned.fill(
+                            key: const ValueKey<String>(
+                              'seatlayer-picker-prompt-transition',
+                            ),
+                            child: SeatLayerMapChromeRegion(
+                              enabled: buyerPrompt != null,
+                              child: PickerPromptTransition(
+                                readingOrder:
+                                    SeatLayerPickerReadingOrder.prompt,
+                                // No wash by default: the runtime itself pales the
+                                // venue outside the focused seat's section while a
+                                // card asks, and the neighbours keep their ink and
+                                // numbers, as on the web. A host that wants a wash
+                                // over the whole map sets the slot.
+                                scrimColor: seatCard3D
+                                    ? const Color(0x00000000)
+                                    : resolved.styles.scrimColor ??
+                                        const Color(0x00000000),
+                                // The card is the phone's fixed sheet, and the seat
+                                // it asks about is what the glass behind it leaves
+                                // clear. In the scene the seat IS the picture, so
+                                // there is nothing to spotlight and the card simply
+                                // rests over it.
+                                seatCard: seatCardUp,
+                                anchor: seatCard3D ||
+                                        !chrome.seatCardGlass ||
+                                        cardSeat == null
+                                    ? null
+                                    : _spotlightAnchor(
+                                        controller.screenPointOf(cardSeat),
+                                      ),
+                                follow: cardSeat == null
+                                    ? null
+                                    : (
+                                        points: controller.focusPoint,
+                                        seatId: cardSeat.id,
+                                      ),
+                                topInset: topBand,
+                                // With no anchor in 3D this band only sets where the
+                                // card rests, so the lift is spent here.
+                                bottomInset:
+                                    bottomBand - (seatCard3D ? _cardLift3D : 0),
+                                onDismiss: seatCardUp && cardSeat != null
+                                    ? () => _dismissSeatCard(
+                                          controller,
+                                          cardSeat,
+                                          removing: removing,
+                                        )
+                                    : null,
+                                onSheetBand:
+                                    seatCardUp ? _reportSheetBand : null,
+                                child: buyerPrompt,
+                              ),
+                            ),
+                          ),
+                        // --- toasts and buyer-facing states (P4) ---
+                        // Above the card, never over it: the message is the reply to
+                        // the tap that opened the card, and a reply printed across
+                        // Cancel / Add seat is a reply the buyer has to move to read.
+                        Positioned.fill(
+                          child: seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.notice,
+                            SeatLayerTypeScale.state(
+                              child: SeatLayerPickerToastLayer(
+                                bottomInset: bottomBand,
+                                lifted: seatCardUp,
+                                onCheckout: _checkoutAndAnnounce,
+                              ),
                             ),
                           ),
                         ),
-                      // --- toasts and buyer-facing states (P4) ---
-                      // Above the card, never over it: the message is the reply to
-                      // the tap that opened the card, and a reply printed across
-                      // Cancel / Add seat is a reply the buyer has to move to read.
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.notice,
-                          SeatLayerTypeScale.state(
-                            child: SeatLayerPickerToastLayer(
-                              bottomInset: bottomBand,
-                              lifted: seatCardUp,
-                              onCheckout: _checkoutAndAnnounce,
+                        Positioned.fill(
+                          child: seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.notice,
+                            SeatLayerTypeScale.state(
+                              child: SeatLayerPickerStateLayer(
+                                bottomInset: bottomBand,
+                                showExtendHoldPrompt:
+                                    chrome.extendHoldPromptFor(phone: !wide),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.notice,
-                          SeatLayerTypeScale.state(
-                            child: SeatLayerPickerStateLayer(
-                              bottomInset: bottomBand,
-                              showExtendHoldPrompt:
-                                  chrome.extendHoldPromptFor(phone: !wide),
+                        // --- end toasts and buyer-facing states ---
+                        Positioned.fill(
+                          child: seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.notice,
+                            SeatLayerTypeScale.state(
+                              child:
+                                  PickerStatusOverlay(overlay: statusOverlay),
                             ),
                           ),
                         ),
-                      ),
-                      // --- end toasts and buyer-facing states ---
-                      Positioned.fill(
-                        child: seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.notice,
-                          SeatLayerTypeScale.state(
-                            child: PickerStatusOverlay(overlay: statusOverlay),
-                          ),
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                sheet: !chrome.showTicketPanel
-                    ? null
-                    : seatLayerReadingOrder(
-                        SeatLayerPickerReadingOrder.sheet,
-                        PickerPausedWhileConfirming(
-                          key: const ValueKey<String>(
-                              'seatlayer-picker-sheet-pause'),
-                          confirming: seatCardUp,
-                          child: sheet,
+                  sheet: !chrome.showTicketPanel
+                      ? null
+                      : seatLayerReadingOrder(
+                          SeatLayerPickerReadingOrder.sheet,
+                          PickerPausedWhileConfirming(
+                            key: const ValueKey<String>(
+                                'seatlayer-picker-sheet-pause'),
+                            confirming: seatCardUp,
+                            child: sheet,
+                          ),
                         ),
-                      ),
                 ),
               ),
             ],
@@ -1314,6 +1319,8 @@ class _SeatLayerPickerAdaptiveLayoutState
     });
   }
 
+  /// Every checkout control on either layout hands over through here, so a
+  /// host's `onContinue` hears the same handoff its `onCheckout` gets.
   Future<void> _checkoutAndAnnounce(SeatLayerCheckoutHandoff handoff) async {
     SeatLayerPickerScope.callbacksOf(context).onContinue?.call(handoff);
     await widget.onCheckout(handoff);
