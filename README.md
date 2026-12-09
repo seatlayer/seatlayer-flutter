@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/seatlayer/seatlayer-flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/seatlayer/seatlayer-flutter/actions/workflows/ci.yml)
 [![pub package](https://img.shields.io/pub/v/seatlayer.svg)](https://pub.dev/packages/seatlayer)
-[![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.19-02569B.svg)](https://flutter.dev/)
-[![Dart](https://img.shields.io/badge/Dart-%E2%89%A53.4-0175C2.svg)](https://dart.dev/)
+[![Flutter](https://img.shields.io/badge/Flutter-%E2%89%A53.27-02569B.svg)](https://flutter.dev/)
+[![Dart](https://img.shields.io/badge/Dart-%E2%89%A53.6-0175C2.svg)](https://dart.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111827.svg)](LICENSE)
 
 The official SeatLayer Flutter seat map SDK adds an interactive seating chart
@@ -612,7 +612,7 @@ credits you buy never expire.
 
 ### Which Flutter platforms are supported?
 
-iOS and Android, on Flutter 3.19 or newer and Dart 3.4 or newer. For a web page,
+iOS and Android, on Flutter 3.27 or newer and Dart 3.6 or newer. For a web page,
 the SeatLayer web SDK shows the same charts in JavaScript, React, Vue or
 Angular.
 
