@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- The stated minimums are now Flutter 3.27 and Dart 3.6, the floor `webview_flutter` ^4.13.0 already needed. The README said Flutter 3.19 and Dart 3.4, which `pub get` could never resolve.
+
 ## 0.16.0
 
 **Changed**

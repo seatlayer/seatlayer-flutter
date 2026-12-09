@@ -35,8 +35,10 @@ platforms:
   ios:
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
-  flutter: ">=3.19.0"
+  # The floor webview_flutter ^4.13.0 and webview_flutter_platform_interface
+  # ^2.14.0 set: both need Dart 3.6 and Flutter 3.27.
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
