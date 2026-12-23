@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
 import 'package:seatlayer/src/picker/picker_map_over_sheet.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_face.dart';
 import 'package:seatlayer/src/picker/picker_wide_panel.dart';
 
 import 'phone_matrix_harness.dart';
@@ -137,21 +138,23 @@ void main() {
               tableCard: true,
             );
             expectPhoneLayout(tester, phone, strings);
-            for (final words in <String>[
-              strings.guestsWord.toUpperCase(),
-              '8',
-              strings.tableWord.toUpperCase(),
-              'T12',
-            ]) {
-              final text = tester.renderObject<RenderParagraph>(
-                find
-                    .descendant(
-                      of: find.text(words),
-                      matching: find.byType(RichText),
-                    )
-                    .first,
-              );
-              expect(text.didExceedMaxLines, isFalse, reason: words);
+            // Every word of the name, and none of it cut.
+            final name = tester
+                .renderObjectList<RenderParagraph>(
+                  find.descendant(
+                    of: find.byType(PickerPlaceText),
+                    matching: find.byType(RichText),
+                  ),
+                )
+                .toList();
+            final words = name
+                .map((text) => text.text.toPlainText())
+                .join(' ')
+                .replaceAll('\u00a0', ' ');
+            expect(words, contains('${strings.guestsWord} 8'));
+            expect(words, contains('${strings.tableWord} T12'));
+            for (final text in name) {
+              expect(text.didExceedMaxLines, isFalse);
             }
           });
         }

@@ -102,7 +102,7 @@ void main() {
     addTearDown(map.dispose);
     await _cardUp(tester, map);
 
-    await tester.tap(find.text(_strings.cancel));
+    await tester.tap(find.byTooltip(_strings.cancel));
     await pumpToRest(tester);
 
     expect(_focusIds(map), <Object?>[_seatId, null]);
@@ -125,7 +125,7 @@ void main() {
     expect(_focusIds(map), <Object?>[_seatId]);
 
     // Cancelling a remove keeps the seat, and hands the paint back with it.
-    await tester.tap(find.text(_strings.cancel));
+    await tester.tap(find.byTooltip(_strings.cancel));
     await pumpToRest(tester);
     expect(_focusIds(map), <Object?>[_seatId, null]);
   });

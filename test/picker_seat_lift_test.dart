@@ -532,7 +532,7 @@ void main() {
     final lifted = _frames(map).length;
     final liftFraction = _frames(map).first['fraction']! as double;
 
-    await tester.tap(find.text(_strings.cancel));
+    await tester.tap(find.byTooltip(_strings.cancel));
     await pumpToRest(tester);
 
     final frames = _frames(map);
