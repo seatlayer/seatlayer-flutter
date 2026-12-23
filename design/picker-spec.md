@@ -2881,7 +2881,7 @@ of it carries `suiteId`. The words arrive in the page's language.
 - **For a moment `suites` can lack a suite** that a seat names. The card then
   shows `suite.name` and `suite.seats`, and a band without a price, until the
   next snapshot.
-- **The handoff** keeps one line per seat, each with its `suiteId`.
+- **The handoff** keeps one line per seat, each with `suite` (`{ id, name, seats }`).
 
 ### 3.14 3D chrome
 
