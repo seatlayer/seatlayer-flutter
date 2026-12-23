@@ -61,14 +61,16 @@ class SeatLayerPickerSeatConfirmation extends StatefulWidget {
 class _SeatLayerPickerSeatConfirmationState
     extends State<SeatLayerPickerSeatConfirmation> {
   String? _tierId;
-  String? _dismissedLabel;
+
+  /// The seat, and which question about it, that was answered here.
+  (String, int)? _answered;
 
   @override
   void didUpdateWidget(covariant SeatLayerPickerSeatConfirmation oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.seat?.label != widget.seat?.label) {
       _tierId = widget.seat?.tierId;
-      _dismissedLabel = null;
+      _answered = null;
     }
   }
 
@@ -81,9 +83,9 @@ class _SeatLayerPickerSeatConfirmationState
     final seat = widget.seat ?? controller.state.selection.lastOrNull;
     final immersiveUp = controller.seatView?.hasContent == true ||
         (controller.state.snapshot?.map.isVenue3D ?? false);
-    if (seat == null || immersiveUp || seat.label == _dismissedLabel) {
-      return const SizedBox.shrink();
-    }
+    if (seat == null || immersiveUp) return const SizedBox.shrink();
+    final question = (seat.label, controller.seatQuestion(seat.label));
+    if (question == _answered) return const SizedBox.shrink();
     // No card over a seat the buyer cannot take, whichever runtime reported it.
     if (!controller.mayAskAboutSeat(seat)) return const SizedBox.shrink();
     // A seat of a whole suite stands for all of it; see SeatLayerConfirmCard.
@@ -395,6 +397,7 @@ class _SeatLayerPickerSeatConfirmationState
     SelectedSeat seat,
   ) async {
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
+    final question = (seat.label, controller.seatQuestion(seat.label));
     try {
       var taken = seat;
       if (seat.suite == null && _tierId != null && _tierId != seat.tierId) {
@@ -403,7 +406,7 @@ class _SeatLayerPickerSeatConfirmationState
       }
       await widget.onConfirm?.call(taken);
       callbacks.onSeatSelected?.call(taken);
-      if (mounted) setState(() => _dismissedLabel = seat.label);
+      if (mounted) setState(() => _answered = question);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.
     }
@@ -413,13 +416,14 @@ class _SeatLayerPickerSeatConfirmationState
     SeatLayerPickerController controller,
     SelectedSeat seat,
   ) async {
+    final question = (seat.label, controller.seatQuestion(seat.label));
     try {
       if (widget.onCancel != null) {
         await widget.onCancel!(seat);
       } else {
         await controller.removeObject(seat.label);
       }
-      if (mounted) setState(() => _dismissedLabel = seat.label);
+      if (mounted) setState(() => _answered = question);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.
     }

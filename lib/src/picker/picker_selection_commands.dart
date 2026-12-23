@@ -13,19 +13,19 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
         SeatLayerPickerBusyAction.updatingSelection,
       );
 
-  Future<void> removeObject(String objectId) {
+  Future<void> removeObject(String objectId) async {
     final line = value.cartLines
         .where(
           (candidate) =>
               candidate.objectId == objectId || candidate.label == objectId,
         )
         .firstOrNull;
-    return _controller._inventoryMutation(
+    final label = line?.label ?? objectId;
+    final result = await _controller._inventoryMutation(
         'picker.removeCartLine',
-        <String, Object?>{
-          'label': line?.label ?? objectId,
-        },
+        <String, Object?>{'label': label},
         SeatLayerPickerBusyAction.removingCartLine);
+    _controller._seatGivenBack(label, revision: jInt(jGet(result, 'revision')));
   }
 
   Future<void> setSeatTier(String seatId, String? tierId) =>

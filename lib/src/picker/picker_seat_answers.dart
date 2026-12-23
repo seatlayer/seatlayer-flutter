@@ -39,6 +39,22 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// the seats of each.
   final Set<String> _answeredSuites = <String>{};
 
+  /// The labels in the selection when it was last read.
+  Set<String> _live = const <String>{};
+
+  /// Labels that have left the selection. Their next time in it is a new
+  /// question, whatever was answered before.
+  final Set<String> _left = <String>{};
+
+  /// How often each label has come back.
+  final Map<String, int> _returns = <String, int>{};
+
+  /// Which question a card about [label] is: another number each time the seat
+  /// has left the selection and come back. A card keyed by it starts afresh,
+  /// also where no snapshot ever showed the seat gone.
+  @internal
+  int seatQuestion(String label) => _returns[label] ?? 0;
+
   bool _isAnswered(SelectedSeat seat) => switch (seat.suite) {
         null => _confirmedLabels.contains(seat.label),
         final suite => _answeredSuites.contains(suite.id),
@@ -159,9 +175,9 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
 
   /// Record that the buyer answered for [label], and take its card down.
   ///
-  /// Either question: a seat that has just been added is answered for, and so
-  /// is one that has just been taken back out. An answer for one seat of a
-  /// suite is the answer for all of them.
+  /// For a seat that stays in the selection. One that is given back goes
+  /// through [_seatGivenBack], because its answer must not outlive it. An
+  /// answer for one seat of a suite is the answer for all of them.
   @internal
   void markSeatAnswered(String label) {
     var answered = _confirmedLabels.add(label);
@@ -176,6 +192,44 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (retapped) _retapSeat = null;
     _syncSelectionFocus();
     notifyListeners();
+  }
+
+  /// The page has taken [label] out of the selection, by [revision].
+  ///
+  /// The answer leaves with the seat: kept, it would put the next tap on the
+  /// same seat in the cart with no question. A selection newer than the
+  /// removal that still has the seat means that the buyer has tapped it again
+  /// and one snapshot carried both, so the card comes up anew at once. Any
+  /// other selection that still has it is from before the removal: its card
+  /// stays away until the next snapshot says where the seat is.
+  void _seatGivenBack(String label, {required int? revision}) {
+    if (_disposed) return;
+    _left.add(label);
+    if (_confirmCardSeat?.label == label) _confirmCardSeat = null;
+    if (_retapSeat?.label == label) _retapSeat = null;
+    final seat =
+        value.selection.where((seat) => seat.label == label).firstOrNull;
+    if (seat != null) {
+      final now = value.snapshot?.revision;
+      if (revision != null && now != null && now > revision) {
+        _askAgain(label);
+      } else {
+        _confirmedLabels.add(label);
+        if (seat.suite case final suite?) _answeredSuites.add(suite.id);
+      }
+    }
+    _syncSelectionFocus();
+    notifyListeners();
+  }
+
+  /// [label] is in the selection again after it had left.
+  void _askAgain(String label) {
+    _left.remove(label);
+    _returns.update(label, (count) => count + 1, ifAbsent: () => 1);
+    _confirmedLabels.remove(label);
+    for (final seat in value.selection) {
+      if (seat.label == label) _answeredSuites.remove(seat.suite?.id);
+    }
   }
 
   /// The cart the buyer has actually agreed to.
@@ -332,6 +386,9 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// longer there cannot be the one a remove card is asking about.
   void _syncSeatAnswers(Set<String> live) {
     final focused = _confirmCardSeat ?? _retapSeat;
+    _left.where(live.contains).toList().forEach(_askAgain);
+    _left.addAll(_live.difference(live));
+    _live = live;
     _confirmedLabels.removeWhere((label) => !live.contains(label));
     _answeredSuites.removeWhere(
       (id) => value.selection.every((seat) => seat.suite?.id != id),

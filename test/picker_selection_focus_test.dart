@@ -81,7 +81,24 @@ void main() {
   });
 
   testWidgets('cancelling the card clears it too', (tester) async {
-    final map = FakePickerMap(bundle: selectionFocusBundle());
+    late final FakePickerMap map;
+    map = FakePickerMap(
+      bundle: selectionFocusBundle(),
+      handler: (command, payload) async {
+        // The page answers a focus with nothing, and no snapshot.
+        if (command == seatLayerSelectionFocusCommand) {
+          return const <String, Object?>{};
+        }
+        map.current = <String, Object?>{
+          ...map.current,
+          'revision': map.revision + 1,
+        };
+        return <String, Object?>{
+          'revision': map.revision,
+          'snapshot': map.current,
+        };
+      },
+    );
     addTearDown(map.dispose);
     await _cardUp(tester, map);
 

@@ -494,7 +494,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             context,
             widget.builders.tablePrompt,
             SeatLayerPickerTablePrompt(
-              key: ValueKey<String>(pendingSeat!.label),
+              key: ValueKey<String>(_question(controller, pendingSeat!)),
               table: pendingSeat,
               onConfirm: _confirmSeat,
               onCancel: (seat) => _removeSeat(controller, seat.label),
@@ -523,15 +523,15 @@ class _SeatLayerPickerAdaptiveLayoutState
           final onSecondary = removing
               ? (SelectedSeat seat) => controller.dismissSeatRemoval()
               : (SelectedSeat seat) => _removeSeat(controller, seat.label);
-          // The identity grid is the wide layout's way of asking, but only the
-          // card carries the second question, so a retap raises the card in
-          // either width.
-          buyerPrompt = wide && !removing
+          // The identity grid is the wide layout's way of asking over the map,
+          // but only the card carries the second question, so a retap raises
+          // the card in either width.
+          buyerPrompt = wide && !removing && !venue3DUp
               ? _part(
                   context,
                   widget.builders.seatConfirmation,
                   SeatLayerPickerSeatConfirmation(
-                    key: ValueKey<String>(cardSeat.label),
+                    key: ValueKey<String>(_question(controller, cardSeat)),
                     seat: cardSeat,
                     onConfirm: onPrimary,
                     onCancel: onSecondary,
@@ -547,7 +547,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                     // An add and a remove about the same seat are two
                     // different questions, so they are two different cards.
                     key: ValueKey<String>(
-                      '${removing ? 'remove' : 'add'}:${cardSeat.label}',
+                      '${removing ? 'remove' : 'add'}:'
+                      '${_question(controller, cardSeat)}',
                     ),
                     seat: cardSeat,
                     mode: removing
@@ -1281,6 +1282,11 @@ class _SeatLayerPickerAdaptiveLayoutState
     }
   }
 
+  /// What a prompt about [seat] is keyed by: the seat, and which question
+  /// about it this is, so a seat tapped again gets a card of its own.
+  String _question(SeatLayerPickerController controller, SelectedSeat seat) =>
+      '${seat.label}#${controller.seatQuestion(seat.label)}';
+
   bool _dockVisible(SeatLayerPickerState state) =>
       state.snapshot?.map.rung == 'seats' &&
       state.snapshot?.map.focusedSectionId != null;
@@ -1477,15 +1483,10 @@ class _SeatLayerPickerAdaptiveLayoutState
     SeatLayerPickerController controller,
     String label,
   ) async {
-    try {
-      await controller.removeObject(label);
-    } finally {
-      if (mounted) {
-        controller.markSeatAnswered(label);
-        // Giving a seat back ends the same dialog accepting one does, so the
-        // buyer is put back in the same place either way.
-        _returnFocusToMap();
-      }
-    }
+    // A removal the page refuses throws, and the card stays to be answered.
+    await controller.removeObject(label);
+    // Giving a seat back ends the same dialog accepting one does, so the
+    // buyer is put back in the same place either way.
+    if (mounted) _returnFocusToMap();
   }
 }

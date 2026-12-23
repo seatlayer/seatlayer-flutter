@@ -919,7 +919,7 @@ handle and its scrim are the only ways out, plus the count-as-jump below.
 **Opening the sheet clears a pending seat card.** Only one decision surface may
 hold the screen; the web picker clears them all before another goes up
 (`SeatPicker.clearDecisionSurfaces`). An unanswered confirm card is cancelled
-first — the seat given back and marked answered, exactly as an outside tap on
+first — the seat given back, exactly as an outside tap on
 the card does it — so the sheet never comes up over a dimmed question the buyer
 can neither read nor answer.
 
@@ -1647,6 +1647,32 @@ question away with `dismissSeatRemoval()`; both live in
 `lib/src/picker/picker_seat_answers.dart` beside `seatAwaitingConfirmation`.
 The remove card focuses its seat exactly as the add card does (§3.8.1a) — the
 buyer has to find the seat they are being asked to give back too.
+
+#### 3.8.4b A seat that is given back and tapped again
+
+**An answer belongs to one time the seat is chosen.** It leaves with the seat:
+kept, it would put the next tap on the same seat in the cart with no card. So
+once `picker.removeCartLine` has answered, nothing about the seat is remembered
+as answered, and its next time in the selection is a **new question** with a
+card of its own — also for the very same seat, and also when the card on screen
+is the one that was just cancelled.
+
+The page merges the snapshots of one frame, so a removal and the tap after it
+can arrive as ONE snapshot that never shows the seat gone. The revision tells
+them apart. With `r` the revision in the reply to `picker.removeCartLine`:
+
+| The selection in hand | The seat is in it | What to do |
+| --- | --- | --- |
+| newer than `r` | yes | the buyer has tapped it again: ask at once |
+| any | no | nothing; ask when it comes back |
+| `r` itself, or a reply without a revision | yes | no card until the next snapshot; ask if the seat is still in that one |
+
+**A removal the page refuses answers nothing.** The card stays up, the error is
+shown as any action error is, and the seat stays out of the count and the total.
+
+A second tap of a double tap can overtake the snapshot of the first as a
+`seat.retap`. The add question outranks it, and the answer to the add question
+clears it, so a double tap never adds a seat by itself.
 
 #### 3.8.5 Gestures and haptics
 

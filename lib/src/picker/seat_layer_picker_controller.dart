@@ -1332,14 +1332,13 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         }
       });
 
-  Future<void> _inventoryMutation(
+  Future<Object?> _inventoryMutation(
     String command,
     Object? payload,
     SeatLayerPickerBusyAction busy,
-  ) {
-    final rejected = _rejectReadOnly<void>(command);
-    return rejected ?? _mutation(command, payload, busy);
-  }
+  ) =>
+      _rejectReadOnly<Object?>(command) ??
+      runPickerMutation(command, payload, busy);
 
   Future<T>? _rejectReadOnly<T>(String command) {
     if (!_options.readOnly) return null;

@@ -118,7 +118,10 @@ class SeatLayerConfirmCard extends StatefulWidget {
 class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   String? _seatKey;
   String? _tierId;
-  String? _dismissedLabel;
+
+  /// The question that was answered here, as [_seatKey] names it: an answer
+  /// never hides the card of a later one.
+  String? _answered;
 
   /// Whether the buyer has found this card yet.
   ///
@@ -203,7 +206,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         oldWidget.mode != widget.mode) {
       _seatKey = null;
       _tierId = widget.seat?.tierId;
-      _dismissedLabel = null;
+      _answered = null;
       _touched = false;
       _added = false;
       _drag = 0;
@@ -233,7 +236,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     // same rule rather than a card asking for a seat that is already gone.
     if (seat == null || panoramaUp) return const SizedBox.shrink();
     if (!controller.mayAskAboutSeat(seat)) return const SizedBox.shrink();
-    final seatKey = '${seat.id}\u0000${seat.label}';
+    final seatKey = '${seat.id}\u0000${seat.label}'
+        '\u0000${controller.seatQuestion(seat.label)}';
     // A seat of a whole suite stands for all of it: the card names the suite
     // and says its price, and has no ticket type to choose.
     final suite = controller.state.suiteBehind(seat.suite);
@@ -243,7 +247,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     if (_seatKey != seatKey) {
       _seatKey = seatKey;
       _tierId = seat.tierId ?? tiers.firstOrNull?.id;
-      _dismissedLabel = null;
+      _answered = null;
       _touched = false;
       _added = false;
       _drag = 0;
@@ -251,7 +255,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       _photoMissed = false;
       _announceArrival(controller);
     }
-    if (seat.label == _dismissedLabel) return const SizedBox.shrink();
+    if (seatKey == _answered) return const SizedBox.shrink();
     _tierId ??= seat.tierId ?? tiers.firstOrNull?.id;
 
     final theme = seatLayerPickerThemeOf(context);
@@ -758,8 +762,9 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     return width;
   }
 
-  void _dismiss(SelectedSeat seat) {
-    if (mounted) setState(() => _dismissedLabel = seat.label);
+  /// Take the card down for the [question] that was answered.
+  void _dismiss(String? question) {
+    if (mounted) setState(() => _answered = question);
   }
 
   /// A light cue the first time this card asks about a seat.
@@ -818,15 +823,15 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   ) async {
     if (_answering) return;
     _answering = true;
+    final question = _seatKey;
     controller.emitHaptic(PickerHapticCue.ticketRemoved);
     try {
       if (widget.onConfirm != null) {
         await widget.onConfirm!(seat);
       } else {
         await controller.removeObject(seat.label);
-        controller.markSeatAnswered(seat.label);
       }
-      _dismiss(seat);
+      _dismiss(question);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.
       // The card stays, so the answer must be offerable again.
@@ -841,6 +846,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   ) async {
     if (_answering) return;
     _answering = true;
+    final question = _seatKey;
     // The tap that put the seat on the map earned the policy's light click;
     // this is a different moment and a heavier one, because it is the press
     // that decides what the buyer is going to pay for.
@@ -866,7 +872,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         if (!mounted) return;
       }
       _flyToPeek(origin, seat, controller);
-      _dismiss(seat);
+      _dismiss(question);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.
       // The card stays, so the answer must be offerable again.
@@ -896,6 +902,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   ) async {
     if (_answering) return;
     _answering = true;
+    final question = _seatKey;
     // A tick, not an impact: giving a seat back is the buyer changing their
     // mind, and nothing about that is worth a thump.
     controller.emitHaptic(PickerHapticCue.cardCancelled);
@@ -912,7 +919,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       } else {
         await controller.removeObject(seat.label);
       }
-      _dismiss(seat);
+      _dismiss(question);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.
       _answering = false;
