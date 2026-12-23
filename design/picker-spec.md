@@ -541,7 +541,7 @@ filters and drills in, the second clears.
 Built only where the event offers 3D **and** the device can render it.
 
 **Anatomy.** A segmented track at `radius.pill` on the plate of the map's
-buttons (§3.4), height `size.viewModeControlHeight`, holding two
+buttons (§3.5), height `size.viewModeControlHeight`, holding two
 segments of `size.viewModeButtonMinWidth` × `size.viewModeButtonHeight` at
 `size.viewModeLabelFontSize`, letter-spaced, in `color.*.mutedText`. The
 segments sit on a 3 pt bed **inside** the track's own line — the hairline is
@@ -1202,7 +1202,7 @@ ellipsis. It rides above a dock, and above the colour-blind toggle where a host
 puts that in the same corner. While a seat card is up it fades and is made inert
 with the other controls.
 
-**Anatomy.** The plate of every control that floats on the map (§3.4), a pill
+**Anatomy.** The plate of every control that floats on the map (§3.5), a pill
 `size.levelButtonHeight` (36) tall that takes a tap over
 `size.minimumHitTarget`: a glyph of stacked layers at
 `size.levelButtonIconSize`, the name of the active level at
