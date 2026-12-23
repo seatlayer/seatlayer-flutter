@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Added**
+
+- **The page's own sentence for a refusal.** Where the page writes a sentence for the buyer (`details.buyerMessage`), the picker says it as it is, before its own words for the code. For your own error UI it is `SeatLayerError.buyerMessage`; without one it is null and the code decides, as before.
+
 **Fixed**
 
 - The stated minimums are now Flutter 3.27 and Dart 3.6, the floor `webview_flutter` ^4.13.0 already needed. The README said Flutter 3.19 and Dart 3.4, which `pub get` could never resolve.

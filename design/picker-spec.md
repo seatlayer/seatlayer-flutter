@@ -2474,6 +2474,7 @@ a title `strings.mapDidNotLoad`, a line `strings.checkConnection`, and an action
 picker rather than patching a half-built one.
 
 Between the title and that line stands the host's own sentence (`message`, else
+the page's sentence for the buyer, `details.buyerMessage`, else
 `strings.errorMessage`) only when it says something the title does not; the
 default `errorMessage` is the title's words, so by default there is none. **The
 error's own message is never drawn**: it is a developer's line in English

@@ -1,8 +1,9 @@
 /// What a refused action says to the buyer, in the web picker's own sentences.
 ///
 /// The machine code and the server's message stay with the host's `onError`.
-/// Which sentence a code gets follows the web picker: the code decides where it
-/// names its own sentence, and otherwise the action the buyer asked for does.
+/// A sentence the page wrote for the buyer comes first. Which sentence a code
+/// gets then follows the web picker: the code decides where it names its own
+/// sentence, and otherwise the action the buyer asked for does.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -56,6 +57,10 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
 
 /// One buyer sentence, with the line under it where the picker has one.
 typedef PickerErrorWords = ({String message, String? detail});
+
+/// A hold asked for outside the buyer's turn on an event with a waiting line.
+/// Its message is what to say.
+const String seatLayerLineWaitingCode = 'line_waiting';
 
 /// Commands that secure seats, where any refusal means the seats were not
 /// secured.
@@ -132,6 +137,9 @@ PickerErrorWords pickerErrorWords(
   if (error is! SeatLayerError) return line(strings.checkConnection);
 
   final payload = error is BridgeFailure ? error.payload : null;
+  final written = payload?.buyerMessage;
+  if (written != null) return line(written);
+
   final details = payload?.details;
   final status = jInt(jGet(details, 'status'));
   final command = failure?.command;
@@ -149,6 +157,10 @@ PickerErrorWords pickerErrorWords(
   );
 
   switch (code) {
+    case seatLayerLineWaitingCode:
+      // The seats are free: it is the buyer's turn that has not come.
+      final sentence = payload?.message.trim() ?? '';
+      return line(sentence.isEmpty ? strings.takingLonger : sentence);
     case 'maintenance_mode':
       final notice = jStr(jGet(details, 'notice'))?.trim() ?? '';
       if (notice.isNotEmpty) return line(notice);
@@ -328,6 +340,10 @@ PickerFailureKind pickerFailureKind(Object error) {
   }
   if (error is! BridgeFailure) return PickerFailureKind.other;
   final payload = error.payload;
+  // It has words of its own, which the two kinds above would not say.
+  if (payload.buyerMessage != null || error.code == seatLayerLineWaitingCode) {
+    return PickerFailureKind.other;
+  }
   final status = jInt(jGet(payload.details, 'status'));
   if (error.code == 'sl_timeout' || error.code == 'host_timeout') {
     return PickerFailureKind.connection;

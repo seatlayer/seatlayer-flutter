@@ -53,9 +53,10 @@ class SeatLayerPickerActionError extends StatelessWidget {
     String? detail;
     VoidCallback? release;
     if (code != null && _holdOwnershipCodes.contains(code)) {
+      final written = error is SeatLayerError ? error.buyerMessage : null;
       if (handoff != null || state.hasHostOwnedHold) {
-        message = strings.holdInCheckoutTitle;
-        detail = strings.holdInCheckoutBody;
+        message = written ?? strings.holdInCheckoutTitle;
+        detail = written == null ? strings.holdInCheckoutBody : null;
         if (handoff != null) {
           release = () => ignorePickerAction(
                 controller.rejectCheckoutHandoff(handoff).then((_) {
@@ -66,8 +67,8 @@ class SeatLayerPickerActionError extends StatelessWidget {
               );
         }
       } else {
-        message = strings.holdAlreadyHeldTitle;
-        detail = strings.holdAlreadyHeldBody;
+        message = written ?? strings.holdAlreadyHeldTitle;
+        detail = written == null ? strings.holdAlreadyHeldBody : null;
       }
     } else {
       final words = pickerErrorWords(
