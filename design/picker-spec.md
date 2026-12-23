@@ -764,7 +764,7 @@ white one on a light map and a raised dark one on a dark map:
 | Ground | `color.*.chrome`: white on light, `#2B3550` on dark. Lighter than the map in both |
 | Edge | one point of `color.*.chromeLine`: 8 per cent of the ink on light, 14 per cent of a pale ink on dark. It is hardly there |
 | Shadow | `color.*.chromeShadow`, `size.mapControlShadowBlur` (14) wide and `size.mapControlShadowDrop` (4) down, and the same colour at half its strength 2 wide and 1 down, which draws the plate's edge on a map of its own colour |
-| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent |
+| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent. A host's accent that does not reach 3:1 on that ground is blended toward the ink until the glyph does |
 
 The plate is the same over the flat map and over the 3D scene, and its colours
 are its own. The panel's `surface` and `divider` are the colours of a plate
@@ -1545,7 +1545,8 @@ same card over flat glass, which is a correct state, not a degraded one.
    `strings.ticketType`, is only spoken: rows with a name and a price say what
    they are. Gap `size.confirmTierGap`; rows of `size.confirmTierHeight` at `radius.button`,
    name, note and price; the selected row takes an accent hairline, an accent
-   tint and an accent rail. A single tier renders as a guidance line
+   tint and an accent rail. The hairline and the rail are blended toward the
+   ink where the accent does not reach 3:1 on the tint. A single tier renders as a guidance line
    (`strings.tierCompanionGuidance` and its kin), never as a one-option choice.
    File `lib/src/picker/picker_ticket_tiers.dart`.
 6. **Seat notes** — everything the organizer has marked on this seat, as
@@ -1685,7 +1686,9 @@ same placement, same spotlight glass, same lines, photograph and answer row. Onl
   `picker.removeSeat`, so both pickers say it the same way in every locale). It
   is painted in `color.*.error` rather than the accent, and it carries a bin
   where the add card draws its tick — a tick is the wrong promise on a remove,
-  and a cross is the button beside it that closes the card.
+  and a cross is the button beside it that closes the card. Its ink is white
+  where white reaches 4.5:1 on that colour, else the darker ink: the dark
+  theme's error colour is a pale red.
   Pressing it takes the seat back out down the **same path the cart's ✕ uses**
   (`picker.removeCartLine`), and the seat is then answered for.
 - **Cancel keeps the seat.** So does the tap outside, the downward drag and the

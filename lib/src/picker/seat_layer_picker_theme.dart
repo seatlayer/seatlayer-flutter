@@ -659,16 +659,18 @@ const double _accentTextContrastFloor = 4.5;
 /// [accent] if it can be read on both grounds, else a blend toward [text].
 ///
 /// Mirrors `readableAccentText` in the web runtime, step for step, so the word
-/// the two pickers print in the accent is the same colour.
+/// the two pickers print in the accent is the same colour. [floor] is the
+/// contrast to reach: 4.5 for words, 3 for a glyph.
 Color seatLayerAccentTextFor(
   Color accent,
   Color background,
   Color surface,
-  Color text,
-) {
+  Color text, {
+  double floor = _accentTextContrastFloor,
+}) {
   bool readable(Color candidate) =>
-      _contrast(candidate, background) >= _accentTextContrastFloor &&
-      _contrast(candidate, surface) >= _accentTextContrastFloor;
+      _contrast(candidate, background) >= floor &&
+      _contrast(candidate, surface) >= floor;
   if (readable(accent)) return accent;
   for (var textWeight = 0.15; textWeight <= 1.0; textWeight += 0.05) {
     final candidate = Color.lerp(accent, text, textWeight)!;

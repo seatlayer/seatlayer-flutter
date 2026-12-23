@@ -188,12 +188,7 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
     final ink = styledInk ??
         (disabled
             ? pickerAlpha(theme.mutedText, .58)
-            : (widget.destructive
-                ? (ThemeData.estimateBrightnessForColor(ground) ==
-                        Brightness.dark
-                    ? const Color(0xFFFFFFFF)
-                    : const Color(0xFF000000))
-                : theme.onAccent));
+            : (widget.destructive ? _inkOnError(ground) : theme.onAccent));
     final shape = seatLayerStyleRole(widget.style?.shape) ??
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SeatLayerRadiusTokens.button),
@@ -312,6 +307,13 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
         : 1 - _inviteEase.transform((phase - .5) * 2);
   }
 }
+
+/// White where a small word in white can be read on the failure colour, else
+/// the darker ink: the dark theme's failure colour is a pale red.
+Color _inkOnError(Color ground) =>
+    1.05 / (ground.computeLuminance() + .05) >= 4.5
+        ? const Color(0xFFFFFFFF)
+        : seatLayerHighestContrastInk(ground);
 
 /// The invitation's clock: the wait before the breathing, then one breath.
 ///
