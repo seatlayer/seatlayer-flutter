@@ -38,7 +38,7 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
     final map = controller.state.snapshot?.map;
     final floors = map?.floors ?? const <FloorInfo>[];
     if (map == null || floors.length < 2) return const SizedBox.shrink();
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final style = theme.styles.floorStripStyle ?? const SeatLayerSurfaceStyle();
     final active =
@@ -123,7 +123,7 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
   ) async {
     final map = controller.state.snapshot?.map;
     if (map == null) return;
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final levels = <(String, String)>[
       if (map.hasFloorModes && controller.supportsFloorStack)

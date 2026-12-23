@@ -565,7 +565,7 @@ void main() {
     expect(find.byType(SeatLayerPickerViewModeControl), findsOneWidget);
   });
 
-  testWidgets('the legend over the scene takes the scene palette',
+  testWidgets('the legend over the scene keeps its own look',
       (tester) async {
     final map = FakePickerMap(bundle: _venueBundle());
     addTearDown(map.dispose);
@@ -583,7 +583,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.text('€25')).style!.color,
-      const Color(0xFFEEF1F8),
+      const Color(0xFF172033),
     );
   });
 

@@ -142,7 +142,7 @@ void main() {
     expect(_style().statusBarBrightness, Brightness.dark);
   });
 
-  testWidgets('the immersive scene forces the dark style on a light picker',
+  testWidgets('the 3D scene leaves the bars and the page as they are',
       (tester) async {
     useFakeWebViewPlatform();
     usePhoneSurface(tester);
@@ -167,13 +167,10 @@ void main() {
     map.emit(_in3D());
     await pumpToRest(tester);
 
-    // A white clock over a black venue is the only legible answer, whatever
-    // side the picker itself resolved to.
-    expect(_style().statusBarIconBrightness, Brightness.light);
-    expect(_style().statusBarBrightness, Brightness.dark);
-    // …and the page's own top strip goes with it, which is the residual round
-    // five recorded: a white band above a black 3D scene.
-    expect(_scaffoldGround(tester), SeatLayerDarkTokens.surface);
+    // The clock stands over the header, which is light in 3D as well.
+    expect(_style().statusBarIconBrightness, Brightness.dark);
+    expect(_style().statusBarBrightness, Brightness.light);
+    expect(_scaffoldGround(tester), SeatLayerLightTokens.surface);
   });
 
   testWidgets('manageSystemOverlays: false leaves the host bars alone',

@@ -294,8 +294,8 @@ class SeatLayerPickerChromeOptions {
   /// battery legible: the surface behind those bars is the picker's, so the
   /// picker is the only thing that can know whether they need light icons or
   /// dark ones. The style follows the resolved theme mode live — including an
-  /// `auto` device flip — and goes dark for the immersive 3D scene whatever
-  /// side the picker is painted on.
+  /// `auto` device flip. The 3D scene does not change it: the picker's own
+  /// surfaces stand behind the bars there too.
   ///
   /// Turn it off when the host application owns the bars, for example because
   /// it presents the picker inside its own chrome and sets one style for the

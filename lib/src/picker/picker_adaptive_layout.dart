@@ -834,18 +834,13 @@ class _SeatLayerPickerAdaptiveLayoutState
         // chip is never clipped under the control and no seat number is read
         // through either of them.
         //
-        // The immersive scene has no rail: a price is a fact about a seat, and
-        // in 3D the buyer is choosing where to stand, not what to spend. The
-        // band would also cost the scene forty-four points of sky.
-        final railUp = !panoramaUp && !venue3DUp && chrome.showPriceRail;
-        // The band caps the map the way the header does, so it takes the map
-        // chrome palette and goes dark with the immersive scene.
-        final railTheme = seatLayerMapChromeThemeOf(context);
+        // It stays over the 3D scene too, in the picker's own look.
+        final railUp = !panoramaUp && chrome.showPriceRail;
         final topRail = Material(
-          color: railTheme.surface,
+          color: resolved.surface,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: railTheme.divider)),
+              border: Border(bottom: BorderSide(color: resolved.divider)),
             ),
             child: SizedBox(
               // The band grows with the chips inside it, to the rail's clamp.

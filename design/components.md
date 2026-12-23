@@ -207,8 +207,7 @@ override** `style:`
 
 - **Inputs** `categories[]`, `map.categoryFilter`, `event.currency`.
 - **States** chip idle / selected / sold out; empty (the band is not drawn);
-  not drawn at all while the immersive scene is up. The band takes the map
-  chrome's palette, so it darkens with the scene.
+  drawn over the 3D scene as over the map, in the picker's own palette.
 - **Anatomy** a band of `size.topRailHeight` on `color.*.surface` with a
   hairline beneath, holding one horizontally scrolling row. Each chip:
   `size.legendChipHeight` of ink inside a `size.minimumHitTarget` reach, a dot
@@ -315,7 +314,7 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
 - **Plate** white on a light map and raised dark on a dark one
   (`color.*.chrome`), an edge that is hardly there (`color.*.chromeLine`) and a
   soft shadow (`color.*.chromeShadow`, `size.mapControlShadowBlur`,
-  `size.mapControlShadowDrop`), from the **map chrome's** side, never the
+  `size.mapControlShadowDrop`), the same over the 3D scene, and never the
   panel's `surface`/`divider`. Where the platform asks for more contrast the
   edge is `color.*.text`. Applies to every floating control, the accessibility
   disc, its stepper and the Map/3D track included.
@@ -682,7 +681,7 @@ sheet merges `continueButtonStyle` over it) · **Instance override** `style:`
   a confirm card is up the button keeps the label it already had and is simply
   disabled** — never a sentence about the card — and offers no finder. Disabled is a designed state — a
   surface-toned ground, muted ink, an inset hairline — not Material's own
-  greys, which vanish on the dark scene sheet. The label ladder is in
+  greys, which vanish on a dark sheet. The label ladder is in
   `picker-spec.md` §3.10.3.
 - **Commands** `picker.checkout`, then `picker.rejectHandoff` if the host
   refuses the handoff, so a rejected hold is never stranded.

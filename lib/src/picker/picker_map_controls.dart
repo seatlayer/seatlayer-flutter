@@ -430,7 +430,7 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
     if (state.snapshot?.capabilities.contains('venue3d') != true) {
       return const SizedBox.shrink();
     }
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final is3D = state.snapshot?.map.isVenue3D ?? false;
     // A track with the two halves inside it: the pill the buyer is in is
@@ -493,7 +493,7 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     return PickerTapArea(
       enabled: onPressed != null,
       child: Semantics(

@@ -926,12 +926,12 @@ ThemeData seatLayerPickerMaterialTheme(
   );
 }
 
-/// The palette for chrome that sits ON the map surface.
+/// The palette for what the picker says ON the map surface: the test badge, the
+/// connection status, the toasts and the notices.
 ///
-/// Identical to [seatLayerPickerThemeOf] except while the immersive scene is
-/// up, when it returns the dark scene palette: white chrome over a dark venue
-/// reads as a mistake, and the header, legend and 3D controls all cap the same
-/// surface.
+/// Identical to [seatLayerPickerThemeOf] except while the 3D scene is up, when
+/// it returns the dark palette of the scene's own glass. The surfaces around
+/// the map (header, prices, cart) and the map's buttons keep the picker's look.
 SeatLayerResolvedPickerTheme seatLayerMapChromeThemeOf(BuildContext context) {
   final base = seatLayerPickerThemeOf(context);
   final venue3D =

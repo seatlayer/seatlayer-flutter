@@ -169,7 +169,7 @@ void main() {
     expectBadgeReadable(tester);
   });
 
-  testWidgets('the cart sheet takes the scene palette, like the header',
+  testWidgets('the cart sheet keeps its own look under the 3D scene',
       (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -192,7 +192,7 @@ void main() {
 
     map.emit(_inVenue3D(revision: 4));
     await tester.pumpAndSettle();
-    expect(_sheetGround(tester), SeatLayerDarkTokens.background);
+    expect(_sheetGround(tester), SeatLayerLightTokens.background);
   });
 
   test('a floating control is a light plate on light and a raised one on dark',

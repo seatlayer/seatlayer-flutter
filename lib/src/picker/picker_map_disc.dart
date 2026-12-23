@@ -97,8 +97,7 @@ class PickerMapDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The MAP's palette, not the panel's: these float on the venue.
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final enabled = onPressed != null;
     return PickerTapArea(
       enabled: enabled,

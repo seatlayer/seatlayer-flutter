@@ -459,8 +459,8 @@ dark. Reach for a preset when you want one fixed side; pick the preset yourself
 if you want both.
 
 The status and navigation bars are the picker's surface, so the picker dresses
-them: light glyphs on a dark picker, dark on a light one, dark for the
-immersive scene either way, re-evaluated on every `auto` flip.
+them: light glyphs on a dark picker, dark on a light one, in the 3D venue too,
+re-evaluated on every `auto` flip.
 `SeatLayerPickerChromeOptions(manageSystemOverlays: false)` opts out;
 `seatLayerPickerOverlayStyle(resolvedTheme)` still says what it would have set.
 

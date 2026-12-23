@@ -65,9 +65,7 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
     final compact = widget.compact;
     final controller = SeatLayerPickerScope.controllerOf(context);
     final state = controller.state;
-    // Over the immersive scene this rail is white chrome on a dark venue, so
-    // it takes the scene's palette the way the 3D chrome does.
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final categories = state.categories
         .where((category) => !category.notForSale)
         .toList(growable: false);

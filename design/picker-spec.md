@@ -89,6 +89,13 @@ Three surfaces deliberately ignore the resolved mode and are always dark: the 3D
 scene chrome (`color.dark.immersive*`), the seat card's photo-strip pills, and
 the seat-view caption — each floats over imagery that can be any colour.
 
+**The picker keeps its look around the 3D scene.** The header, the price band,
+the cart sheet with its button, the map's buttons and the Map | 3D control are
+drawn in the resolved mode while the scene is up, exactly as over the flat map,
+and the system bars stay with them. Only what is written straight on the scene
+is dark glass: the scene's own controls and captions (§3.14), the test chip, the
+connection status, the toasts and the notices.
+
 ---
 
 ## 2. Layout and breakpoints
@@ -434,8 +441,7 @@ pushes the buyer's seats out of the panel. The phone's grey "not available"
 key is not part of the list. Accessible name: the chip's (name — price, and
 `strings.soldOutTitle` when sold out), as a button with its selected state.
 
-The band takes the **map chrome's** palette, so it darkens with the 3D scene,
-and it is not drawn at all while the immersive scene is up.
+The band keeps the picker's own palette and its place while the 3D scene is up.
 
 **Chips.** Height `size.legendChipHeight` of ink inside a
 `size.minimumHitTarget` reach, `radius.chip`, ground `color.*.background`,
@@ -507,7 +513,7 @@ strength and keeps the strike. Its accessible name ends with
 an **absent** figure means *unknown*, never zero, and is never struck.
 
 **States.** idle / selected / sold out (struck, still a toggle) / selected and
-sold out; empty (the band is not drawn); over the immersive scene (not drawn).
+sold out; empty (the band is not drawn); over the 3D scene (as over the map).
 
 **Motion.** On first reveal the chips stagger in on `motion.duration.stagger`
 between children, each on `motion.curve.easeEnter`. Filtering does not re-animate
@@ -534,8 +540,8 @@ filters and drills in, the second clears.
 
 Built only where the event offers 3D **and** the device can render it.
 
-**Anatomy.** A segmented track at `radius.pill` on `color.*.surface` with a
-hairline and a soft shadow, height `size.viewModeControlHeight`, holding two
+**Anatomy.** A segmented track at `radius.pill` on the plate of the map's
+buttons (§3.4), height `size.viewModeControlHeight`, holding two
 segments of `size.viewModeButtonMinWidth` × `size.viewModeButtonHeight` at
 `size.viewModeLabelFontSize`, letter-spaced, in `color.*.mutedText`. The
 segments sit on a 3 pt bed **inside** the track's own line — the hairline is
@@ -758,8 +764,8 @@ white one on a light map and a raised dark one on a dark map:
 | Shadow | `color.*.chromeShadow`, `size.mapControlShadowBlur` (14) wide and `size.mapControlShadowDrop` (4) down, and the same colour at half its strength 2 wide and 1 down, which draws the plate's edge on a map of its own colour |
 | Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent |
 
-The plate's colours are resolved from the **map chrome's** side rather than the
-picker panel's. The panel's `surface` and `divider` are the colours of a plate
+The plate is the same over the flat map and over the 3D scene, and its colours
+are its own. The panel's `surface` and `divider` are the colours of a plate
 the map is drawn *beside*: a translucent dark surface on a dark map measured
 1.14:1, a dark blob on dark. The glyph names the control and reads at 7:1 or
 better on its plate in both themes. **Where the platform asks for more
