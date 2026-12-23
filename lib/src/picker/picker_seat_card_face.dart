@@ -318,11 +318,24 @@ class PickerPlaceText extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(section, style: style),
-            Text(place, style: style),
+            Text(_unbroken(context, constraints.maxWidth), style: style),
           ],
         );
       },
     );
+  }
+
+  /// [place], which breaks only between two facts where it needs a second
+  /// line: "Seat" at the end of one line and its number on the next read as
+  /// two things.
+  String _unbroken(BuildContext context, double width) {
+    bool fits(String text) =>
+        pickerTextWidth(context, text, style).ceilToDouble() <= width;
+    final facts = place.split(pickerFactSeparator);
+    if (fits(place) || !facts.every(fits)) return place;
+    return facts
+        .map((fact) => fact.replaceAll(' ', '\u00A0'))
+        .join(pickerFactSeparator);
   }
 }
 

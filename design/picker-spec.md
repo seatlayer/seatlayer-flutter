@@ -1498,8 +1498,9 @@ same card over flat glass, which is a correct state, not a degraded one.
 
    **Nothing on it is ever cut.** Where the sentence does not fit, the section
    keeps the first line and wraps as it needs, and "Row D · Seat 6" moves whole
-   to the next one, so the row and the seat are always read together. The price
-   gives up nothing.
+   to the next one, so the row and the seat are always read together. Too long
+   for one line itself, it breaks between two facts and never inside one. The
+   price gives up nothing.
 
    The facts: the section where the seat names one, the row where it has one, the
    place always. Copy: `strings.rowWord`, `strings.seatWord`,

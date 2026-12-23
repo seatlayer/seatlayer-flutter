@@ -82,6 +82,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a place too long for one line breaks between two facts',
+      (tester) async {
+    const place = 'Row Upper AA · Seat 114';
+    const style = TextStyle(fontSize: 16, height: 1);
+    Future<List<TextBox>> seat(double width) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: width,
+              child: const PickerPlaceText(
+                section: 'Balcony',
+                place: place,
+                style: style,
+              ),
+            ),
+          ),
+        ),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text && widget.data!.replaceAll('\u00A0', ' ') == place,
+        ),
+      );
+      final from = place.indexOf('Seat');
+      return text.getBoxesForSelection(
+        TextSelection(baseOffset: from, extentOffset: place.length),
+      );
+    }
+
+    // The test font draws every letter 16 wide: "Row Upper AA · Seat" fits
+    // the first line, and its number alone does not.
+    final boxes = await seat(16 * 20);
+    expect(boxes.map((box) => box.top).toSet(), hasLength(1));
+    expect(boxes.first.top, 16);
+  });
+
   testWidgets('one row: a square to close, the way into 3D, and Add seat',
       (tester) async {
     final map = FakePickerMap();
