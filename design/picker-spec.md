@@ -1302,7 +1302,8 @@ circle.
 A platform that cannot mask a blur with a gradient draws it in rings that do not
 overlap, each stronger than the one inside it. The blur grows and clears on a
 clock of its own, outside the card's fade: inside a fading layer it would find
-nothing behind it.
+nothing behind it. It ends at the map's edge, also where the seat is so near the
+edge that its rings reach past it: the prices beside the map stay sharp.
 
 **Where the platform cannot leave a round hole clear in a blur, the veil stands
 alone** at `opacity.confirmScrimFlat`. That is iOS: the map is a platform view,
@@ -1510,7 +1511,10 @@ same card over flat glass, which is a correct state, not a degraded one.
    view's caption follow this.
 
    **With ticket types on the card the line has no price.** Each type says its
-   own, and the same number twice reads as two prices.
+   own, and the same number twice reads as two prices. The exception is a
+   card short of room, where the types scroll (below): a type out of view says
+   nothing, so the line then has the price of the chosen type, and follows the
+   choice.
 2. **The category**, small under the seat's name: `size.confirmMetaFontSize` w600
    in `color.*.mutedText`, `size.confirmMetaGap` under it and in line with it.
    It is the category's name and nothing else: **no remaining count**. "6,600
@@ -1574,6 +1578,12 @@ same card over flat glass, which is a correct state, not a degraded one.
    under it.
    Copy: `strings.addSeat` for a seat and `strings.select` for a booth, table or
    general-admission unit. **No price on the button** — it is in the line above.
+
+**Short of room**, on both layouts, the notes and the ticket types scroll. The
+first lines, the photograph and the answers stay where they are. For as long as
+more follows, the foot of the list fades into the card's own colour over 18
+points, or 30 per cent of a list shorter than 60: a list cut exactly between two
+rows looks complete.
 
 **The wide layout's card** (`SeatLayerPickerSeatConfirmation`) is the same card,
 up to `size.confirmCardWideMaxWidth` wide, with the notes in their compact form.

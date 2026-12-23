@@ -9,6 +9,7 @@ import 'package:flutter/semantics.dart';
 import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_buyer_asset_loader.dart';
+import 'picker_card_scroll.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
@@ -172,6 +173,12 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   double? _bodyHeight;
   double? _firstNoteRow;
 
+  /// Whether the notes and the ticket types are taller than their room, so
+  /// that a buyer may not see what the chosen type costs.
+  bool _bodyOverflows = false;
+
+  void _rememberOverflow(bool overflows) =>
+      _remember(() => _bodyOverflows = overflows);
   void _rememberCard(double height) => _remember(() => _cardHeight = height);
   void _rememberBody(double height) => _remember(() => _bodyHeight = height);
   void _rememberFirstNoteRow(double height) =>
@@ -453,13 +460,16 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                             children: [
                               // The seat, what it costs and its category.
                               // Where the ticket types carry a price each,
-                              // the first line leaves the price to them.
+                              // the first line leaves the price to them,
+                              // unless some of them are out of view.
                               PickerSeatCardHead(
                                 seat: seat,
                                 suite: suite,
                                 color: categoryColor,
                                 categoryName: bandName,
-                                price: tiers.length > 1 ? null : selectedPrice,
+                                price: tiers.length > 1 && !_bodyOverflows
+                                    ? null
+                                    : selectedPrice,
                                 currency: selectedCurrency,
                                 inCart: removing,
                               ),
@@ -495,7 +505,9 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                 Flexible(
                                   child: SeatLayerHeightReporter(
                                     onHeight: _rememberBody,
-                                    child: SingleChildScrollView(
+                                    child: PickerCardScroll(
+                                      ground: cardStyle.color ?? theme.surface,
+                                      onOverflow: _rememberOverflow,
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
