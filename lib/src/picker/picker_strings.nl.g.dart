@@ -336,7 +336,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'We konden je toegang niet verifiëren',
   accessUnverifiedCopy:
       'Je kunt nog steeds alles boeken dat als beschikbaar wordt getoond. Neem contact op met wie je deze link stuurde voor toegang tot de rest.',
-  generalAdmission: 'Vrije plaatsen',
+  generalAdmission: 'Ongenummerde plaatsen',
   numberOfGuests: 'Aantal gasten',
   chooseGuestsCopy:
       'Kies met hoeveel gasten je samen zit. Deze tafel wordt exclusief voor jullie gereserveerd.',

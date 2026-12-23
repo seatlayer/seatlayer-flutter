@@ -324,7 +324,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Emme voineet vahvistaa käyttöoikeuttasi',
   accessUnverifiedCopy:
       'Voit yhä varata kaiken, mikä näkyy vapaana. Pyydä loput käyttöoikeudet siltä, joka lähetti sinut tänne.',
-  generalAdmission: 'Vapaa sisäänpääsy',
+  generalAdmission: 'Numeroimattomat paikat',
   numberOfGuests: 'Vieraiden määrä',
   chooseGuestsCopy:
       'Valitse, montako vierasta istuu yhdessä. Tämä pöytä varataan yksinomaan seurueellesi.',

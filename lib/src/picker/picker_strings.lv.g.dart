@@ -353,7 +353,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Neizdevās pārbaudīt jūsu piekļuvi',
   accessUnverifiedCopy:
       'Joprojām varat iegādāties visu, kas rādīts kā pieejams. Par piekļuvi pārējam sazinieties ar to, kas jums nosūtīja saiti.',
-  generalAdmission: 'Brīva ieeja',
+  generalAdmission: 'Nenumurētas vietas',
   numberOfGuests: 'Viesu skaits',
   chooseGuestsCopy:
       'Izvēlieties, cik viesu sēdēs kopā. Šis galds tiek rezervēts tikai jūsu kompānijai.',

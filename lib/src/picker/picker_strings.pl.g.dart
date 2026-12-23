@@ -377,7 +377,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nie udało się zweryfikować Twojego dostępu',
   accessUnverifiedCopy:
       'Nadal możesz zarezerwować wszystko, co jest oznaczone jako dostępne. Skontaktuj się z osobą, która przesłała Ci ten link, aby uzyskać dostęp do reszty.',
-  generalAdmission: 'Wstęp wolny',
+  generalAdmission: 'Miejsca nienumerowane',
   numberOfGuests: 'Liczba gości',
   chooseGuestsCopy:
       'Wybierz, ilu gości usiądzie razem. Ten stolik jest zarezerwowany wyłącznie dla Twojej grupy.',

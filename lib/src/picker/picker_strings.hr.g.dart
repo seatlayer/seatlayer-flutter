@@ -352,7 +352,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHr = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nismo mogli potvrditi vaš pristup',
   accessUnverifiedCopy:
       'I dalje možete kupiti sve što je prikazano kao dostupno. Za pristup ostalome obratite se osobi koja vam je poslala poveznicu.',
-  generalAdmission: 'Slobodan ulaz',
+  generalAdmission: 'Nenumerirana mjesta',
   numberOfGuests: 'Broj gostiju',
   chooseGuestsCopy:
       'Odaberite koliko gostiju sjedi zajedno. Ovaj se stol rezervira isključivo za vaše društvo.',

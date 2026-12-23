@@ -375,7 +375,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nepodarilo sa nám overiť váš prístup',
   accessUnverifiedCopy:
       'Stále si môžete kúpiť všetko, čo je zobrazené ako dostupné. O prístup k zvyšku požiadajte toho, kto vám poslal odkaz.',
-  generalAdmission: 'Voľný vstup',
+  generalAdmission: 'Nečíslované miesta',
   numberOfGuests: 'Počet hostí',
   chooseGuestsCopy:
       'Vyberte, koľko hostí bude sedieť spolu. Tento stôl je rezervovaný výhradne pre vašu spoločnosť.',

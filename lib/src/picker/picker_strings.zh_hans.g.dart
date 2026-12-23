@@ -219,7 +219,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       accessRevokedCopy: '请向发送链接给您的人索取新链接，以继续预订这些座位。',
       accessUnverifiedTitle: '无法验证您的访问权限',
       accessUnverifiedCopy: '显示为可售的座位仍可购买。如需访问其余座位，请联系向您发送链接的人。',
-      generalAdmission: '自由入场',
+      generalAdmission: '不对号入座',
       numberOfGuests: '宾客人数',
       chooseGuestsCopy: '请选择同桌的宾客人数。此餐桌将专属保留给您这一行人。',
       fewerGuests: '减少宾客',
