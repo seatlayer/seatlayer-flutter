@@ -32,6 +32,7 @@ import 'seat_layer_picker_theme.dart';
 
 part 'picker_page_reload.dart';
 part 'picker_seat_answers.dart';
+part 'picker_selection_commands.dart';
 part 'picker_standing_places.dart';
 
 /// State and actions for one high-level picker session.
@@ -43,6 +44,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     with
         _PickerSeatAnswers,
         PickerFailureLog,
+        _PickerSelectionCommands,
         _PickerStandingPlaces,
         _PickerPageReload {
   SeatLayerPickerController({SeatLayerController? mapController})
@@ -731,96 +733,6 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
 
   void _clearRefreshFlight(Future<SeatLayerAvailabilityRefresh> future) {
     if (identical(_refreshInFlight, future)) _refreshInFlight = null;
-  }
-
-  Future<void> clearSelection() => _inventoryMutation(
-        'picker.clearSelection',
-        null,
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  Future<void> removeObject(String objectId) {
-    final line = value.cartLines
-        .where(
-          (candidate) =>
-              candidate.objectId == objectId || candidate.label == objectId,
-        )
-        .firstOrNull;
-    return _inventoryMutation(
-        'picker.removeCartLine',
-        <String, Object?>{
-          'label': line?.label ?? objectId,
-        },
-        SeatLayerPickerBusyAction.removingCartLine);
-  }
-
-  Future<void> setSeatTier(String seatId, String? tierId) => _inventoryMutation(
-        'picker.setSeatTier',
-        <String, Object?>{'seatId': seatId, 'tierId': tierId},
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Select objects by their stable labels through the picker-v2 runtime.
-  Future<List<SelectedSeat>> selectObjects(List<String> objects) async {
-    await _inventoryMutation(
-      'picker.selectObjects',
-      <String, Object?>{'objects': List<String>.of(objects)},
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
-    return value.selection;
-  }
-
-  /// Deselect objects by their stable labels.
-  Future<void> deselectObjects(List<String> objects) => _inventoryMutation(
-        'picker.deselectObjects',
-        <String, Object?>{'objects': List<String>.of(objects)},
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Select every eligible object in the supplied categories.
-  Future<List<SelectedSeat>> selectCategories(
-    List<String> categoryKeys,
-  ) async {
-    await _inventoryMutation(
-      'picker.selectCategories',
-      <String, Object?>{
-        'categoryKeys': List<String>.of(categoryKeys),
-      },
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
-    return value.selection;
-  }
-
-  /// Deselect every selected object in the supplied categories.
-  Future<void> deselectCategories(List<String> categoryKeys) =>
-      _inventoryMutation(
-        'picker.deselectCategories',
-        <String, Object?>{
-          'categoryKeys': List<String>.of(categoryKeys),
-        },
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Restrict canvas selection to [objects], or pass `null` to remove it.
-  Future<void> setSelectableObjects(List<String>? objects) =>
-      _inventoryMutation(
-        'picker.setSelectableObjects',
-        <String, Object?>{
-          'objects': objects == null ? null : List<String>.of(objects),
-        },
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Change the maximum number of tickets the buyer may select.
-  Future<void> setMaxSelection(int maximum) {
-    if (maximum < 1) {
-      return Future<void>.error(ArgumentError.value(maximum, 'maximum'));
-    }
-    return _inventoryMutation(
-      'picker.setMaxSelection',
-      <String, Object?>{'maxSelection': maximum},
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
   }
 
   /// Filter the visible categories; an empty set clears the filter.
