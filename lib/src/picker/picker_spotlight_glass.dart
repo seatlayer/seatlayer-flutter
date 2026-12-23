@@ -173,19 +173,23 @@ class _PickerSpotlightBlurState extends State<PickerSpotlightBlur> {
           return PickerSeatPoint(
             at: centre,
             follow: at == null ? null : widget.follow,
-            builder: (at) => Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                for (var ring = 0; ring < _rings; ring++)
-                  ClipPath(
-                    clipper: _Ring(at: at, ring: ring),
-                    child: BackdropFilter(
-                      filter:
-                          _blur(strength * math.pow((ring + 1) / _rings, 2)),
-                      child: const SizedBox.expand(),
+            // The rings around a seat near the map's edge reach past it. What
+            // stands beside the map there, such as the prices, stays sharp.
+            builder: (at) => ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  for (var ring = 0; ring < _rings; ring++)
+                    ClipPath(
+                      clipper: _Ring(at: at, ring: ring),
+                      child: BackdropFilter(
+                        filter:
+                            _blur(strength * math.pow((ring + 1) / _rings, 2)),
+                        child: const SizedBox.expand(),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           );
         },
