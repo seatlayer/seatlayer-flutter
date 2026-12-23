@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../payloads.dart';
 import 'picker_builders.dart';
 import 'picker_models.dart';
 import 'picker_options.dart';
@@ -34,6 +35,13 @@ Color? pickerColor(String? raw) {
   if (parsed == null) return null;
   return Color(value.length == 6 ? 0xFF000000 | parsed : parsed);
 }
+
+/// [seat] as [selection] now has it, or as it is where it has left.
+///
+/// A new ticket type changes the seat's type and its price, and the card still
+/// holds the seat it was opened with.
+SelectedSeat pickerSeatNow(List<SelectedSeat> selection, SelectedSeat seat) =>
+    selection.where((selected) => selected.id == seat.id).firstOrNull ?? seat;
 
 /// Run a controller action for its effect.
 ///

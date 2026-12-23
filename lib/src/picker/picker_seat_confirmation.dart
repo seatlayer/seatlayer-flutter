@@ -394,11 +394,15 @@ class _SeatLayerPickerSeatConfirmationState
     SeatLayerPickerController controller,
     SelectedSeat seat,
   ) async {
+    final callbacks = SeatLayerPickerScope.callbacksOf(context);
     try {
+      var taken = seat;
       if (seat.suite == null && _tierId != null && _tierId != seat.tierId) {
         await controller.setSeatTier(seat.id, _tierId);
+        taken = pickerSeatNow(controller.value.selection, seat);
       }
-      await widget.onConfirm?.call(seat);
+      await widget.onConfirm?.call(taken);
+      callbacks.onSeatSelected?.call(taken);
       if (mounted) setState(() => _dismissedLabel = seat.label);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.

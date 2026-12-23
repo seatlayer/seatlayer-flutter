@@ -849,11 +849,14 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
     final reduced = SeatLayerPickerMotion.reduced(context);
     try {
+      var taken = seat;
       if (seat.suite == null && _tierId != null && _tierId != seat.tierId) {
         await controller.setSeatTier(seat.id, _tierId);
+        // The host hears of the seat with the type just chosen, and its price.
+        taken = pickerSeatNow(controller.value.selection, seat);
       }
-      await widget.onConfirm?.call(seat);
-      callbacks.onSeatSelected?.call(seat);
+      await widget.onConfirm?.call(taken);
+      callbacks.onSeatSelected?.call(taken);
       if (!mounted) return;
       // The facts never wait for the picture: the ticket is in the cart and
       // the peek total has already changed by the time the button admits it.
