@@ -6,9 +6,12 @@ import '../json.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_connection.dart';
+import 'picker_suites.dart';
 import 'picker_waiting_line.dart';
 
 export 'picker_seat_view.dart' show SeatLayerSeatView;
+export 'picker_suites.dart'
+    show SeatLayerPickerSuite, seatLayerWholeSuitesCapability;
 export 'picker_waiting_line.dart'
     show
         SeatLayerWaitingLine,
@@ -414,7 +417,9 @@ class SeatLayerCheckoutLineItem {
     this.sectionLabel,
     this.rowLabel,
     this.seatNumber,
-  });
+    this.suite,
+    String? suiteId,
+  }) : _suiteId = suiteId;
 
   final String lineKey;
   final String label;
@@ -445,6 +450,17 @@ class SeatLayerCheckoutLineItem {
 
   /// The seat's number in its row — `6`.
   final String? seatNumber;
+
+  /// The suite this line is one seat of, or null for a seat sold on its own.
+  ///
+  /// The lines of one suite share [suiteId], in the cart and in the checkout
+  /// handoff, and each has its part of the suite's price. Removing any one of
+  /// them gives back the whole suite.
+  final SeatSuite? suite;
+
+  /// The id of [suite], which names it in [SeatLayerPickerSnapshot.suites].
+  String? get suiteId => _suiteId ?? suite?.id;
+  final String? _suiteId;
 
   /// Whether the runtime named this line's seat on the line itself.
   ///
@@ -482,6 +498,8 @@ class SeatLayerCheckoutLineItem {
       sectionLabel: jStr(jGet(value, 'sectionLabel')),
       rowLabel: jStr(jGet(value, 'rowLabel')),
       seatNumber: jStr(jGet(value, 'seatNumber')),
+      suite: SeatSuite.fromJson(jGet(value, 'suite')),
+      suiteId: jStr(jGet(value, 'suiteId')),
     );
   }
 
@@ -507,6 +525,7 @@ class SeatLayerCheckoutLineItem {
         sectionLabel: seat.sectionLabel,
         rowLabel: seat.rowLabel,
         seatNumber: seat.seatNumber,
+        suite: seat.suite,
       );
 
   HoldLineItem toHoldLineItem() => HoldLineItem(
@@ -956,6 +975,8 @@ class SeatLayerPickerSnapshot {
     required this.capabilities,
     this.accessReason,
     this.line,
+    this.suites = const <SeatLayerPickerSuite>[],
+    this.cartCountText,
   });
 
   final String schema;
@@ -987,6 +1008,16 @@ class SeatLayerPickerSnapshot {
   /// Between snapshots the page reports it on its own, so read
   /// [SeatLayerPickerState.line] for what it says now.
   final SeatLayerWaitingLine? line;
+
+  /// Each whole suite that is chosen or held, on an event that sells them.
+  ///
+  /// For a moment it can lack a suite that a seat of [selection] names; the
+  /// next snapshot has it.
+  final List<SeatLayerPickerSuite> suites;
+
+  /// What the cart holds, in the page's words ("1 suite · 12 guests"), or null
+  /// without a suite. Print it in the place of a ticket count.
+  final String? cartCountText;
 
   List<FloorInfo> get floors => map.floors;
   SeatLayerHoldOwner? get holdOwner => hold.owner;
@@ -1084,8 +1115,17 @@ class SeatLayerPickerSnapshot {
         _enabledCapabilities(jGet(value, 'features')),
       ),
       line: SeatLayerWaitingLine.fromJson(jGet(value, 'line')),
+      suites: List<SeatLayerPickerSuite>.unmodifiable(
+        jListOf(jGet(value, 'suites'), SeatLayerPickerSuite.fromJson),
+      ),
+      cartCountText: completed ? null : _countText(cart),
     );
   }
+}
+
+String? _countText(Object? cart) {
+  final words = jStr(jGet(cart, 'countText'))?.trim() ?? '';
+  return words.isEmpty ? null : words;
 }
 
 Set<String> _enabledCapabilities(Object? value) {
@@ -1170,6 +1210,10 @@ class SeatLayerPickerState {
       snapshot?.selection ?? const <SelectedSeat>[];
   List<SeatLayerCheckoutLineItem> get cartLines =>
       snapshot?.cartLines ?? const <SeatLayerCheckoutLineItem>[];
+
+  /// The whole suites the buyer has chosen or holds.
+  List<SeatLayerPickerSuite> get suites =>
+      snapshot?.suites ?? const <SeatLayerPickerSuite>[];
   SeatLayerPickerHold? get hold =>
       !holdLapsed && snapshot?.hold.active == true ? snapshot!.hold : null;
   SeatLayerHoldOwner? get holdOwner => snapshot?.holdOwner;
