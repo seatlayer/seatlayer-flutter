@@ -12,6 +12,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_cart_sheet.dart';
+import 'package:seatlayer/src/picker/picker_map_controls.dart';
 import 'package:seatlayer/src/picker/picker_status_views.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_theme.dart';
@@ -194,41 +195,100 @@ void main() {
     expect(_sheetGround(tester), SeatLayerDarkTokens.background);
   });
 
-  test('a floating control separates from the map it sits on', () {
-    // The panel's surface is not a ground for chrome that floats on the
-    // venue: a translucent dark surface over a dark map measured 1.14:1 — a
-    // dark blob on dark. The two sides carry the boundary in different
-    // halves, so each is asserted on the half that does the work rather than
-    // on one number that only one theme can meet.
+  test('a floating control is a light plate on light and a raised one on dark',
+      () {
     double contrast(Color a, Color b) {
       final first = a.computeLuminance() + 0.05;
       final second = b.computeLuminance() + 0.05;
       return first > second ? first / second : second / first;
     }
 
-    // Dark: the FILL separates.
-    expect(
-      contrast(SeatLayerDarkTokens.chrome, SeatLayerDarkTokens.mapBackground),
-      greaterThanOrEqualTo(2.5),
-      reason: 'a dark disc must stand off the dark map by its fill',
-    );
+    for (final (ground, line, ink, map) in <(Color, Color, Color, Color)>[
+      (
+        SeatLayerLightTokens.chrome,
+        SeatLayerLightTokens.chromeLine,
+        SeatLayerLightTokens.text,
+        SeatLayerLightTokens.mapBackground,
+      ),
+      (
+        SeatLayerDarkTokens.chrome,
+        SeatLayerDarkTokens.chromeLine,
+        SeatLayerDarkTokens.text,
+        SeatLayerDarkTokens.mapBackground,
+      ),
+    ]) {
+      // The glyph says what the control is, so the glyph has to read.
+      expect(contrast(ink, ground), greaterThanOrEqualTo(7));
+      // Lighter than the map in both themes: it is lifted off it.
+      expect(
+        ground.computeLuminance(),
+        greaterThan(map.computeLuminance()),
+      );
+      // The edge is quiet. The shadow and the glyph do its work.
+      expect(contrast(Color.alphaBlend(line, ground), ground), lessThan(1.6));
+    }
+  });
 
-    // Light: white is already as far from a light map as it can get and is
-    // still only ~1.17:1, so the EDGE carries it — against the disc it sits
-    // on and against the map behind it.
-    final lightEdge = Color.alphaBlend(
-      SeatLayerLightTokens.chromeLine,
-      SeatLayerLightTokens.chrome,
+  testWidgets('more contrast puts the edge of a map button in the ink',
+      (tester) async {
+    for (final strong in <bool>[false, true]) {
+      final map = FakePickerMap();
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          MediaQuery(
+            data: MediaQueryData(highContrast: strong),
+            child: const SeatLayerPickerShowWholeVenueButton(),
+          ),
+          themeMode: SeatLayerThemeMode.light,
+        ),
+      );
+      map.emit(pickerSnapshot());
+      await tester.pumpAndSettle();
+      final plate = tester
+          .widget<AnimatedContainer>(
+            find.descendant(
+              of: find.byType(SeatLayerPickerShowWholeVenueButton),
+              matching: find.byType(AnimatedContainer),
+            ),
+          )
+          .decoration! as ShapeDecoration;
+      expect(
+        (plate.shape as StadiumBorder).side.color,
+        strong ? SeatLayerLightTokens.text : SeatLayerLightTokens.chromeLine,
+      );
+      expect(plate.color, SeatLayerLightTokens.chrome);
+      expect(plate.shadows, isNotEmpty);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('a map button with nothing to do dims and lies flat',
+      (tester) async {
+    final map = FakePickerMap();
+    addTearDown(map.dispose);
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      pickerHarness(map, const SeatLayerPickerZoomInButton()),
     );
+    map.emit(pickerSnapshot(canZoomIn: false));
+    await tester.pumpAndSettle();
+    final button = find.byType(SeatLayerPickerZoomInButton);
     expect(
-      contrast(lightEdge, SeatLayerLightTokens.chrome),
-      greaterThanOrEqualTo(3.0),
-      reason: 'a light disc must be bounded by its edge',
+      tester
+          .widget<AnimatedOpacity>(
+            find.descendant(of: button, matching: find.byType(AnimatedOpacity)),
+          )
+          .opacity,
+      SeatLayerOpacityTokens.mapControlDisabled,
     );
-    expect(
-      contrast(lightEdge, SeatLayerLightTokens.mapBackground),
-      greaterThanOrEqualTo(3.0),
-      reason: "the edge must also read against the map, not only the disc",
-    );
+    final plate = tester
+        .widget<AnimatedContainer>(
+          find.descendant(of: button, matching: find.byType(AnimatedContainer)),
+        )
+        .decoration! as ShapeDecoration;
+    expect(plate.shadows, isEmpty);
   });
 }

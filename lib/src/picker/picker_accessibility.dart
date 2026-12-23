@@ -8,6 +8,7 @@ import 'picker_accessibility_focus.dart';
 import 'picker_accessibility_popover.dart';
 import 'picker_blocked_regions.dart';
 import 'picker_internal.dart';
+import 'picker_map_disc.dart';
 import 'picker_motion.dart';
 import 'picker_pending_seat.dart';
 import 'picker_seat_icons.dart';
@@ -19,7 +20,6 @@ import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'seat_layer_picker_theme.dart';
 import 'picker_a11y.dart';
-import 'picker_tap_area.dart';
 
 /// The filters a buyer with an access need reaches for.
 ///
@@ -59,48 +59,15 @@ class SeatLayerPickerAccessibilityFilters extends StatelessWidget {
     final icon =
         provisions ? Icons.accessible_forward_rounded : Icons.palette_outlined;
     if (compact) {
-      // Floating on the venue, so the MAP's palette and the disc's own ground
-      // — the panel surface vanishes into a dark map at 1.14:1.
-      final theme = seatLayerMapChromeThemeOf(context);
-      final disc = seatLayerMapChromeDisc(theme);
-      final size = theme.layout.accessibilityControlSize;
-      return PickerTapArea(
-        enabled: onPressed != null,
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: Color(0x40000000),
-                blurRadius: 20,
-                spreadRadius: -12,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          child: SizedBox.square(
-            dimension: size,
-            child: IconButton(
-              tooltip: activeCount == 0
-                  ? name
-                  : strings.accessibilityFiltersActive(activeCount),
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: BoxConstraints.tightFor(width: size, height: size),
-              style: IconButton.styleFrom(
-                backgroundColor: disc.ground,
-                foregroundColor: activeCount == 0 ? theme.text : theme.accent,
-                side: BorderSide(color: disc.line),
-              ),
-              onPressed: onPressed,
-              icon: Badge(
-                isLabelVisible: activeCount > 0,
-                label: Text('$activeCount'),
-                child: Icon(icon, size: _controlIconSize),
-              ),
-            ),
-          ),
-        ),
+      return PickerMapDisc(
+        icon: icon,
+        tooltip: activeCount == 0
+            ? name
+            : strings.accessibilityFiltersActive(activeCount),
+        size: seatLayerPickerThemeOf(context).layout.accessibilityControlSize,
+        active: activeCount > 0,
+        badge: activeCount,
+        onPressed: onPressed,
       );
     }
     return OutlinedButton.icon(
@@ -529,9 +496,6 @@ const String _zeroCount = '0';
 /// The runtime's own key for the two provisions the sheet says more about.
 const String _wheelchairNeedKey = 'wheelchair';
 const String _companionNeedKey = 'companion';
-
-/// How large the map control's drawn glyph is.
-const double _controlIconSize = 21;
 
 /// One switchable line: an icon cell, what it is, how many are free, and the
 /// switch that turns it on.
@@ -1053,10 +1017,7 @@ class _StepperPill extends StatelessWidget {
               padding: const EdgeInsets.symmetric(
                 horizontal: SeatLayerSizeTokens.accessStepPaddingX,
               ),
-              decoration: ShapeDecoration(
-                color: theme.surface,
-                shape: StadiumBorder(side: BorderSide(color: theme.divider)),
-              ),
+              decoration: pickerMapPlate(context, theme),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[

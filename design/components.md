@@ -293,7 +293,7 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
   wide composition drew it a second time in its side panel. On the phone it
   heads the column; on wide the Map | 3D control is above it.
 - **Phone column** exactly three, `size.zoomColumnGap` apart, top to bottom:
-  the ♿ control, `+` (`picker.zoomIn`) and a framed dot,
+  the ♿ control, `+` (`picker.zoomIn`) and the corners of a frame,
   `strings.fitWholeVenue`, that shows the whole venue from any depth via
   `picker.overview`. **There is no `−` on the phone**: its only
   rung of its own was among the seats, everywhere else the one step back is the
@@ -307,19 +307,18 @@ substitutes an emoji or a platform icon. An unknown key draws nothing.
   a pinch, which changes no state; dimming the escape hatch on a stale reading
   stranded buyers. At the venue already the press is a harmless no-op.
 - **Disabled** discs **dim in place** rather than appearing and disappearing
-  under the thumb: the glyph steps back to `color.*.mutedText` at 55 per cent,
-  the ring to the chrome hairline at 60 per cent, and the shadow is dropped.
-  The ground never changes and there is **no opacity wash** — one read as a grey
-  blot on the light map and vanished on the dark one.
+  under the thumb: the whole disc is drawn at `opacity.mapControlDisabled` and
+  the shadow is dropped.
 - **While a seat card is up on the phone** the whole column fades to opacity 0
   over `motion.duration.crossfade` and goes inert. It fades rather than
   unmounting, so nothing else on the map moves.
-- **Ground** `color.*.chrome` with a `color.*.chromeLine` hairline, from the
-  **map chrome's** side, never the panel's `surface`/`divider` — those vanish
-  into a dark map at 1.14:1. Light `chrome` is `#d6dce6` with the darker edge;
-  dark `chrome` is `#556278` with the pale one. Dark separates by the fill (2.96:1 against the
-  map), light by the edge (3.72:1 against the disc). Applies to every floating
-  control, the accessibility disc and the Map/3D track included.
+- **Plate** white on a light map and raised dark on a dark one
+  (`color.*.chrome`), an edge that is hardly there (`color.*.chromeLine`) and a
+  soft shadow (`color.*.chromeShadow`, `size.mapControlShadowBlur`,
+  `size.mapControlShadowDrop`), from the **map chrome's** side, never the
+  panel's `surface`/`divider`. Where the platform asks for more contrast the
+  edge is `color.*.text`. Applies to every floating control, the accessibility
+  disc, its stepper and the Map/3D track included.
 - **Wide column**, top to bottom: the way back to the venue
   (`SeatLayerPickerOverviewButton`, only while a section is framed, so it
   joins the top and moves nothing below it), the Map | 3D control, the 3D

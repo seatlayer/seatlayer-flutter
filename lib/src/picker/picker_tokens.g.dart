@@ -68,11 +68,14 @@ abstract final class SeatLayerLightTokens {
   /// `#5B4B8A`
   static const Color mapSelection = Color(0xFF5B4B8A);
 
-  /// `#d6dce6`
-  static const Color chrome = Color(0xFFD6DCE6);
+  /// `#FFFFFF`
+  static const Color chrome = Color(0xFFFFFFFF);
 
-  /// `#8C172033`
-  static const Color chromeLine = Color(0x8C172033);
+  /// `#14172033`
+  static const Color chromeLine = Color(0x14172033);
+
+  /// `#2E172033`
+  static const Color chromeShadow = Color(0x2E172033);
 }
 
 /// The dark palette.
@@ -152,11 +155,14 @@ abstract final class SeatLayerDarkTokens {
   /// `#2EFFFFFF`
   static const Color immersiveModeSelected = Color(0x2EFFFFFF);
 
-  /// `#556278`
-  static const Color chrome = Color(0xFF556278);
+  /// `#2B3550`
+  static const Color chrome = Color(0xFF2B3550);
 
-  /// `#8CE9EEF7`
-  static const Color chromeLine = Color(0x8CE9EEF7);
+  /// `#24EEF1F8`
+  static const Color chromeLine = Color(0x24EEF1F8);
+
+  /// `#8C000000`
+  static const Color chromeShadow = Color(0x8C000000);
 }
 
 /// The measured sizes the phone chrome is built from.
@@ -554,11 +560,20 @@ abstract final class SeatLayerSizeTokens {
   /// `112`
   static const double bestSeatsStepperWidth = 112;
 
-  /// `36`
-  static const double accessibilityControlSize = 36;
+  /// `40`
+  static const double accessibilityControlSize = 40;
 
-  /// `36`
-  static const double mapControlSize = 36;
+  /// `40`
+  static const double mapControlSize = 40;
+
+  /// `20`
+  static const double mapControlIconSize = 20;
+
+  /// `14`
+  static const double mapControlShadowBlur = 14;
+
+  /// `4`
+  static const double mapControlShadowDrop = 4;
 
   /// `18`
   static const double attributionHeight = 18;

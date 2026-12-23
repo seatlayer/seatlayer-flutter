@@ -51,21 +51,26 @@ bool _enabled(WidgetTester tester, Type control) =>
     _disc(tester, control).onPressed != null;
 
 /// How far back a disc is drawn, or null where it is drawn at full strength.
-/// Whether the disc is drawn dimmed: no shadow lifting it off the map.
 ///
-/// A disabled disc keeps its ground in both themes; the glyph and the ring
-/// step back and the shadow goes. Returns null when the disc is lifted.
+/// A dimmed disc also lies flat on the map: no shadow lifts it.
 double? _dim(WidgetTester tester, Type control) {
-  final boxes = tester.widgetList<AnimatedContainer>(
+  final fades = tester.widgetList<AnimatedOpacity>(
     find.descendant(
       of: find.byType(control),
-      matching: find.byType(AnimatedContainer),
+      matching: find.byType(AnimatedOpacity),
     ),
   );
-  if (boxes.isEmpty) return null;
-  final decoration = boxes.first.decoration as BoxDecoration?;
-  final shadows = decoration?.boxShadow ?? const <BoxShadow>[];
-  return shadows.isEmpty ? SeatLayerOpacityTokens.mapControlDisabled : null;
+  if (fades.isEmpty || fades.first.opacity == 1) return null;
+  final plate = tester
+      .widget<AnimatedContainer>(
+        find.descendant(
+          of: find.byType(control),
+          matching: find.byType(AnimatedContainer),
+        ),
+      )
+      .decoration! as ShapeDecoration;
+  expect(plate.shadows, isEmpty);
+  return fades.first.opacity;
 }
 
 /// Mount the phone corner and stand the camera where [snapshot] says.

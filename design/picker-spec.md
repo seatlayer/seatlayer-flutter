@@ -703,7 +703,7 @@ disc above `+`.
 |---|---|---|---|
 | ♿ | `strings.accessibility` / `strings.displayOptions` | opens the accessibility sheet (§4.10) | never |
 | `+` | `strings.zoomIn` | `picker.zoomIn` | `map.rung` is `seats`, or `map.canZoomIn` is false |
-| framed dot | `strings.fitWholeVenue` | `picker.overview` | never — it is always live |
+| the corners of a frame | `strings.fitWholeVenue` | `picker.overview` | never — it is always live |
 
 Every disc is `size.mapControlSize` across, the ♿ disc
 `size.accessibilityControlSize`, and the column's gap is
@@ -742,37 +742,31 @@ the corner and the dimmed `+` keeps its slot. A map shorter than one disc
 (`size.mapControlSize`), as under an open cart sheet on a small phone at a
 large text size, draws no column at all rather than a sliver of one.
 
-**A disabled disc looks disabled, and its ground never changes.**
-These controls dim in place rather than disappearing, which only works as an
-answer if the buyer can see that it is one. The glyph steps back to
-`color.*.mutedText` at 55 per cent, the ring to the chrome hairline at 60 per
-cent, and **the shadow is dropped** — it is no longer lifted off the map,
-because it is no longer a thing to press. The disc keeps its full ground in
-both themes: a wash over the whole disc read as a grey blot on the light map
-and vanished on the dark one. There is no opacity wash on a disabled disc.
+**A disabled disc looks disabled, and keeps its place.** These controls dim in
+place rather than disappearing, which only works as an answer if the buyer can
+see that it is one. The whole disc is drawn at `opacity.mapControlDisabled`
+(0.42), and **the shadow is dropped**: it is no longer lifted off the map,
+because it is no longer a thing to press.
 
-**Ground — a disc's own, never the panel's.** Every floating control takes
-`color.*.chrome` with a `color.*.chromeLine` hairline, resolved from the **map
-chrome's** side rather than the picker panel's, so the controls darken with the
-immersive scene. Light `chrome` is `#d6dce6` carrying the darker edge; dark
-`chrome` is `#556278` carrying the pale one. The panel's `surface`/`divider`
-are the colours of a plate the map is drawn *beside*; over the venue they
-disappear into it, and a translucent dark surface on a dark map measured
-1.14:1 — a dark blob on dark.
+**The plate.** Every control that floats on the map stands on one plate, a
+white one on a light map and a raised dark one on a dark map:
 
-The two sides carry the boundary in different halves, which is why this is two
-tokens rather than a stronger opacity:
+| Part | Value |
+|---|---|
+| Ground | `color.*.chrome`: white on light, `#2B3550` on dark. Lighter than the map in both |
+| Edge | one point of `color.*.chromeLine`: 8 per cent of the ink on light, 14 per cent of a pale ink on dark. It is hardly there |
+| Shadow | `color.*.chromeShadow`, `size.mapControlShadowBlur` (14) wide and `size.mapControlShadowDrop` (4) down, and the same colour at half its strength 2 wide and 1 down, which draws the plate's edge on a map of its own colour |
+| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent |
 
-| Side | What separates | Measured |
-|---|---|---|
-| Dark | the **fill** | 2.96:1 disc against the map |
-| Light | the **edge** | 3.72:1 against the disc, 3.17:1 against the map |
+The plate's colours are resolved from the **map chrome's** side rather than the
+picker panel's. The panel's `surface` and `divider` are the colours of a plate
+the map is drawn *beside*: a translucent dark surface on a dark map measured
+1.14:1, a dark blob on dark. The glyph names the control and reads at 7:1 or
+better on its plate in both themes. **Where the platform asks for more
+contrast**, the edge is drawn in `color.*.text`.
 
-White is already as far from a light map as a colour can get in that direction
-and is still only 1.17:1 from it, so on light the fill can never be the answer.
-
-This covers every floating control on the map, the accessibility control and
-the Map/3D track included — not only the corner discs.
+This covers every floating control on the map, the accessibility control, its
+stepper pill and the Map/3D track included, and not only the corner discs.
 
 **The column steps out of the way of a seat card.** While a card is up on the
 phone the whole control stack fades to opacity 0 over
@@ -808,11 +802,9 @@ rest at `size.mapAnchorInset`.
 
 #### Accessibility control (head of the control column)
 
-A circle of `size.accessibilityControlSize` at `radius.pill`, taking the same
-`color.*.chrome` ground and `color.*.chromeLine` hairline as every other
-floating disc, ink `color.*.text`, glyph drawn at 21, with a soft shadow. With
-filters on, the ink turns to the accent and the disc carries a badge with the
-number of active provisions. Where a host draws the control as a labelled
+A circle of `size.accessibilityControlSize` (40) on the plate of every other
+floating disc (above). With filters on it is drawn as an active disc and
+carries a badge with the number of active provisions. Where a host draws the control as a labelled
 button instead (`compact: false`), the label reads `strings.activeFilters(n)`
 ("1 filter", "2 filters") while any filter is on. The round disc's tooltip
 and accessible name with filters on is
@@ -1057,10 +1049,9 @@ the web has no such sentence, because its popover never leaves the map — as ar
 
 #### Zoom column (bottom-right)
 
-A column of round controls of `size.mapControlSize` at `radius.pill`, gap
-`size.zoomColumnGap`, ground `color.*.chrome` with a `color.*.chromeLine`
-hairline. The glyphs are drawn at 20 — an arm of 11.33 and a stroke of 1.33,
-not 14 across at a stroke of 2.
+A column of round controls of `size.mapControlSize` (40), gap
+`size.zoomColumnGap` (6), on the plate described above. The glyphs are drawn at
+20 — an arm of 11.33 and a stroke of 1.33, not 14 across at a stroke of 2.
 
 The wide composition draws `+` and `−`. The phone draws `+` and the
 whole-venue disc and **no `−`** — see "The phone column is three discs" above.
