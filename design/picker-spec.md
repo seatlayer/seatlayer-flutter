@@ -2094,7 +2094,7 @@ Content-height, growing ticket by ticket, capped at:
 
 Opening reveals the cart itself and adds the closed-sales statement and, on an
 empty cart, the best-seats form. The open cart region is capped at
-`size.cartPeekMaxHeight` (189) — **three whole cards and a sliver of the
+`size.cartPeekMaxHeight` (207) — **three whole cards and a sliver of the
 fourth**: `size.cartTrayPadTop` + three `size.cartCardMinHeight` cards + their
 `size.cartCardGap` gaps + the next card's edge — and scrolls inside its own box.
 Ten tickets used to grow the sheet until it owned the phone. On a short device
@@ -2126,31 +2126,46 @@ chrome and a shadowed foot reads as three blocks stacked in a panel rather than
 as one panel. **The run model, the fold and the `+N more` are gone**; the open
 sheet caps the list and scrolls instead.
 
-Each card is at least `size.cartCardMinHeight` (52) on `color.*.surface`, with
+Each card is at least `size.cartCardMinHeight` (58) on `color.*.surface`, with
 a hairline border, corner `size.cartCardRadius` (12) and padding
-`12 / 4 / 4 / 4` (leading / top / trailing / bottom) — the trailing side is
-tight because the two action boxes carry their own touch floor. Cards are
-separated by `size.cartCardGap` (6). Contents, on one baseline:
+`size.cartCardPadX` (12) by `size.cartCardPadY` (8). Cards are separated by
+`size.cartCardGap` (6). TWO LINES, the same two for a seat, a table, a suite
+and a standing area:
 
-- a 9 pt category dot with a hairline of the ink at 22 per cent, so a pale
-  category on the panel's own surface is still a disc you can find, then a
-  10 pt gap;
-- the **name** at 15 / w700 in `color.*.text` — the section, or the ticket type
-  where the chart has no sections — the only part that ellipsizes;
-- under it the **position line** at 13 / w600 in `color.*.mutedText` with
-  tabular figures: the row, the seat and the ticket type joined by ` · `
-  (`R · 6 · Lower Bowl`), one line, ellipsized. The type joins the line only
-  when it is not already the name of the card;
-- a table booked as one (whole or by guest count) is named once, as the
-  web's cart names it: `Table T2`, and `Guests 4 · Standard` under it, the
-  number being the guests on the line;
-- the amount at 15 / w800 in `color.*.text`, tabular, which never truncates;
-- the **eye**, then the **×**, drawn as 18-point glyphs in `color.*.text`
-  inside TIGHT `size.minimumHitTarget` boxes. Tight, not a minimum: the
-  platform's own icon button pads itself to 48, and four points per card is
-  what puts the fourth card past the open cap. The eye is drawn only where the
-  host allows it, the runtime advertises `seatView`, and the seat carries an
-  authored photograph.
+- **Line 1**: a 9 pt category dot with a hairline of the ink at 22 per cent, so
+  a pale category on the panel's own surface is still a disc you can find,
+  `size.cartCardMarkGap` (8), then the **name** at `type.cartCardName`
+  (15 / w700) in `color.*.text`: the section, or the ticket type where the
+  chart has no sections. The name has the line to itself and wraps; it is never
+  cut. The dot stands on its first line.
+- **Line 2**, `size.cartCardLineGap` (2) under it and in line with the name:
+  the **facts**, then the amount and the actions at the end. A fact is its word
+  at `type.cartCardPosition` (13 / w500) in `color.*.mutedText` and its value at
+  `type.cartCardValue` (13 / w700) in `color.*.text`, and ` · ` stands between
+  two: `Row D · Seat 6`. Tabular figures, `size.cartFactLineHeight` (18). Facts
+  that do not fit wrap between two facts, so a seat's number is never cut, and
+  the amount and the actions stay on the last line.
+
+| The line is | Line 1 | The facts |
+| --- | --- | --- |
+| a seat | its section | `Row D`, `Seat 6` |
+| a table booked as one | `Table T2` | `Guests 4`, the guests on the line |
+| a whole suite (§3.13.17) | its name | `guestsText`, `kindText`, and `placeText` on a line of its own |
+| a standing area | the area's name | the number of tickets |
+
+A ticket type the buyer had a choice of ends the facts (`Row D · Seat 6 ·
+Child`). The category's own name is not drawn: its colour leads the card. It is
+read out before the name, unless it is the name.
+
+- The amount at `type.cartCardAmount` (15 / w800) in `color.*.text`, tabular,
+  which never truncates.
+- The **eye**, then the **×**, drawn as `size.cartActionIconSize` (18) glyphs in
+  `color.*.mutedText` inside TIGHT `size.minimumHitTarget` boxes. The boxes
+  stand over the lines, in the card's bottom corner, with the glyph on the
+  middle of the last line: a touch target is taller than a line, and in the line
+  it would set the card's height. The eye is drawn only where the host allows
+  it, the runtime advertises `seatView`, and the seat carries an authored
+  photograph.
 
 **A press on the card's own face — not on the × and not on the eye — takes the
 buyer to the seat.** It sends `picker.frameSeat { seatId, fraction: 0.5 }`, so
@@ -2926,10 +2941,9 @@ of it carries `suiteId`. The words arrive in the page's language.
     again is asked about again.
   - The chip that flies to the row (§3.8.4) carries `name`.
 - **Cart.** The lines of one `suiteId` are one card, where the first of them
-  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` on a
-  line of its own when there is one, `price`. With that third line the words get
-  4 more above and below, so that the card has the air of its neighbours. It has
-  no eye and no notes. Its × says `removeText` and `name`, and sends one removal
+  stood, in the shape of every cart card (§3.10.2): the category's dot and
+  `name`, then `guestsText · kindText`, with `placeText` on a line of its own
+  when there is one, and `price`. It has no eye and no notes. Its × says `removeText` and `name`, and sends one removal
   for any one of its lines, by the way a single line is removed. A tap on the
   card does what a tap on a seat's does: the map frames the first seat of the
   suite (`picker.frameSeat`, §3.10.2).

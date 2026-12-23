@@ -388,7 +388,7 @@ void main() {
       final (map, _) = await pumpList(tester, _cart(seat: true));
       expect(find.byType(SeatLayerCartCard), findsNWidgets(2));
       expect(find.text('Stalls D'), findsOneWidget);
-      expect(find.text('8 guests · Whole suite'), findsOneWidget);
+      expect(find.text('8 guests\u00a0· Whole suite'), findsOneWidget);
       expect(find.text('Rows D–E, seats 1–4'), findsOneWidget);
       expect(find.text('€600'), findsOneWidget);
       expect(find.text('€75'), findsNothing);

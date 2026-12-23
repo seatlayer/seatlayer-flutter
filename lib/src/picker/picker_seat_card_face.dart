@@ -190,7 +190,7 @@ class PickerSeatCardHead extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            _FirstLine(
+            PickerFirstLine(
               style: name,
               child: PickerCategoryDot(color: color),
             ),
@@ -255,10 +255,14 @@ class PickerSeatCardHead extends StatelessWidget {
 
 /// Centres [child] on the first line of text drawn in [style], at any text
 /// size.
-class _FirstLine extends StatelessWidget {
-  const _FirstLine({required this.style, required this.child});
+class PickerFirstLine extends StatelessWidget {
+  /// Centres [child] on a line of [style].
+  const PickerFirstLine({super.key, required this.style, required this.child});
 
+  /// The text's style. It names a size and a height.
   final TextStyle style;
+
+  /// What stands beside the first line.
   final Widget child;
 
   @override

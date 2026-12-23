@@ -308,14 +308,35 @@ abstract final class SeatLayerSizeTokens {
   /// `16`
   static const double sheetHeadHeight = 16;
 
-  /// `52`
-  static const double cartCardMinHeight = 52;
+  /// `58`
+  static const double cartCardMinHeight = 58;
 
   /// `6`
   static const double cartCardGap = 6;
 
   /// `12`
   static const double cartCardRadius = 12;
+
+  /// `12`
+  static const double cartCardPadX = 12;
+
+  /// `8`
+  static const double cartCardPadY = 8;
+
+  /// `8`
+  static const double cartCardMarkGap = 8;
+
+  /// `2`
+  static const double cartCardLineGap = 2;
+
+  /// `19`
+  static const double cartNameLineHeight = 19;
+
+  /// `18`
+  static const double cartFactLineHeight = 18;
+
+  /// `18`
+  static const double cartActionIconSize = 18;
 
   /// `10`
   static const double cartTrayPadTop = 10;
@@ -326,8 +347,8 @@ abstract final class SeatLayerSizeTokens {
   /// `14`
   static const double cartTrayPadX = 14;
 
-  /// `189`
-  static const double cartPeekMaxHeight = 189;
+  /// `207`
+  static const double cartPeekMaxHeight = 207;
 
   /// `3`
   static const double cartNoteGap = 3;

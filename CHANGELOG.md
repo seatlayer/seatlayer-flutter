@@ -17,6 +17,7 @@
 - **The map behind the seat card is softly blurred on Android,** clear in a circle around the seat, with a lighter veil over it. On iOS, where a round blur over the map is not possible, the veil alone is lighter than before.
 - **The tablet's seat card stands beside its seat** and never covers it. It stood in the middle of the map. The map keeps its colours behind it. It takes `confirmCardStyle`, `primaryButtonStyle` and `secondaryButtonStyle` as the phone's card does.
 - **For your own styles:** the seat card is up to 330 wide (`confirmCardMaxWidth`, was 310) and a ticket type at least 44 tall (`confirmTierHeight`, was 38). `confirmBandHeight` has no effect any more, because the card has no band. `confirmIdentityHeight` is the least height of its first lines.
+- **Cart lines that say the whole place.** The first line is the category's dot and the section's name, which wraps where it is long. Under it stand "Row D · Seat 6", the price and the ×, so the seat number is never cut. The line read "D · 6 · Stalls" and was cut on a narrow phone. A table, a whole suite and a standing area take the same two lines, and a standing area shows its name and how many tickets it holds. A ticket type the buyer chose ends the line. A card is at least 58 tall (`cartCardMinHeight`, was 52).
 
 **Fixed**
 

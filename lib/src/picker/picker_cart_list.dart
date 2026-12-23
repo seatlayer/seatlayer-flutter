@@ -7,17 +7,18 @@
 /// footer reads as three blocks stacked in a panel rather than as one panel —
 /// and it was a second rendering of one cart to keep in step with the first.
 ///
-/// So there is one card now, the same design as desktop: a colour dot, the
-/// name, the position and type in grey
-/// under it, whatever the organizer has said about the seat, the price, and the
-/// two actions. The collapsed sheet caps the list at three of them and scrolls
-/// (see `picker_cart_sheet.dart`), which is the same answer folding gave
-/// without a second design.
+/// So there is one card now, the same design as desktop, in two lines. The
+/// first is a colour dot and the place's whole name. The second is where in it
+/// the ticket is, then the price and the two actions. Whatever the organizer
+/// has said about the seat stands under them. The open sheet caps the list at
+/// three cards and scrolls (see `picker_cart_sheet.dart`), which is the same
+/// answer folding gave without a second design.
 ///
 /// Gone with the fold: the run model, the `+N more` tail and the plate.
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -25,9 +26,11 @@ import 'package:flutter/physics.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_buyer_asset_loader.dart';
+import 'picker_cart_facts.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
+import 'picker_seat_card_face.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
 import 'picker_cart_removal.dart';
@@ -84,8 +87,8 @@ class SeatLayerTicketLine {
   /// Buyer-facing seat name.
   final String seatLabel;
 
-  /// The category's name. Drawn on the grey line only when it is not already
-  /// the name of the card, and always read out.
+  /// The category's name. The card shows the category by its colour and reads
+  /// the name out.
   final String categoryLabel;
 
   /// The category's display colour.
@@ -341,7 +344,10 @@ SeatLayerTicketLine _resolveLine(
     section: table
         ? '${strings.tableWord} '
             '${row ?? _first(item.displayLabel, seat?.displayLabel) ?? item.buyerFacingLabel}'
-        : section ?? category?.label ?? item.buyerFacingLabel,
+        // A standing area is a place of its own, and the line names it.
+        : item.objectType == ObjectType.ga
+            ? item.buyerFacingLabel
+            : section ?? category?.label ?? item.buyerFacingLabel,
     rowLabel: table
         ? '${strings.guestsWord} ${item.quantity}'
         : pickerRowLabel(
@@ -418,11 +424,11 @@ String seatLayerCartSeatsLine(
 
 /// One ticket, as the desktop panel and the phone sheet both draw it.
 ///
-/// A row, not a two-column grid: everything the card needs sits on one
-/// baseline, so its trailing edge lands on the panel's own gutter with every
-/// other card's. The organizer's notes are a footnote UNDER that line — the
-/// card is already a bordered ticket, and a tinted band inside one reads as a
-/// card inside a card.
+/// Two lines. The name has the first to itself, so a long one wraps instead of
+/// being cut. The second starts under the name and ends in the price and the
+/// actions, so the seat's own number is whole too. The organizer's notes are a
+/// footnote UNDER those lines — the card is already a bordered ticket, and a
+/// tinted band inside one reads as a card inside a card.
 class SeatLayerCartCard extends StatelessWidget {
   /// Creates one cart card.
   const SeatLayerCartCard({
@@ -460,18 +466,15 @@ class SeatLayerCartCard extends StatelessWidget {
     final theme = seatLayerPickerThemeOf(context);
     final layout = theme.layout;
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final identity = <String>[
-      line.section,
-      if (line.rowLabel.isNotEmpty) line.rowLabel,
-      if (line.seatLabel.isNotEmpty && line.section.isNotEmpty) line.seatLabel,
-    ];
+    final facts = pickerCartFacts(line, strings);
     // The type is read out only when it is not already the name of the card;
     // on a chart with no sections the two are the same string, and hearing
-    // "Standard, Standard · Row D · 1" is the spoken form of a stutter.
+    // "Standard, Standard · Row D · Seat 1" is the spoken form of a stutter.
     final typeIsName =
         line.categoryLabel.toLowerCase() == line.section.toLowerCase();
     final suite = line.suite;
-    final kind = !typeIsName && line.categoryLabel.isNotEmpty;
+    // A suite says what it is among its facts.
+    final kind = suite == null && !typeIsName && line.categoryLabel.isNotEmpty;
     // What the organizer said about one seat of a suite is not about the suite.
     final notes = suite == null
         ? seatLayerCartNoteLines(line.seat, strings)
@@ -484,7 +487,10 @@ class SeatLayerCartCard extends StatelessWidget {
       container: true,
       label: <String>[
         if (kind) line.categoryLabel,
-        strings.seatIdentity(identity),
+        strings.seatIdentity(<String>[
+          line.section,
+          ...facts.map(pickerCartFactText),
+        ]),
         if (suite?.placeText case final String place) place,
         if (line.amountText.isNotEmpty) line.amountText,
         for (final note in notes) note.spoken,
@@ -529,95 +535,53 @@ class SeatLayerCartCard extends StatelessWidget {
                 borderRadius:
                     BorderRadius.circular(SeatLayerSizeTokens.cartCardRadius),
               ),
-              padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: <Widget>[
-                  ExcludeSemantics(child: _CardMark(line: line)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Padding(
-                      // A third line keeps the air that two lines have.
-                      padding: EdgeInsets.symmetric(
-                        vertical: suite?.placeText == null ? 0 : 4,
-                      ),
-                      child: ExcludeSemantics(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            // The name ellipsizes — a long venue section is the one
-                            // fact here that can be longer than the panel.
-                            Text(
-                              line.section,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              // design/tokens.json › type.cartCardName.
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: 15,
-                                height: 1.25,
-                                fontWeight: seatLayerBoldWeight(
-                                    context, FontWeight.w700),
-                                fontFamily: theme.fontFamily,
-                              ),
-                            ),
-                            _PositionLine(
-                              parts: <String>[
-                                ...identity.skip(1),
-                                if (kind) line.categoryLabel,
-                              ],
-                            ),
-                            if (suite?.placeText case final String place)
-                              _PositionLine(parts: <String>[place]),
-                            if (notes.isNotEmpty) _CardNotes(notes: notes),
-                          ],
+              // At least the minimum, with the lines in the middle of it.
+              child: Align(
+                heightFactor: 1,
+                alignment: AlignmentDirectional.centerStart,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    _CardLines(
+                      line: line,
+                      facts: facts,
+                      actions: <Widget>[
+                        if (onLocate != null)
+                          _CardAction(
+                            icon: Icons.visibility_outlined,
+                            label: strings.viewFromHere,
+                            onPressed: onLocate,
+                          ),
+                        if (removable)
+                          _CardAction(
+                            icon: Icons.close_rounded,
+                            label:
+                                '$removeWords ${line.section} ${line.seatLabel}'
+                                    .trimRight(),
+                            // Inert, not gone: a target that disappears under
+                            // the thumb takes the card's shape with it, and the
+                            // press it was answering has already been accepted.
+                            onPressed: removing ? null : onRemove,
+                          ),
+                      ],
+                    ),
+                    if (notes.isNotEmpty)
+                      ExcludeSemantics(
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            SeatLayerSizeTokens.cartCardPadX +
+                                _CardMark.widthOf(line) +
+                                SeatLayerSizeTokens.cartCardMarkGap,
+                            0,
+                            SeatLayerSizeTokens.cartCardPadX,
+                            SeatLayerSizeTokens.cartCardPadY,
+                          ),
+                          child: _CardNotes(notes: notes),
                         ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ExcludeSemantics(
-                    child: SeatLayerCrossFade(
-                      token: line.amountText,
-                      child: Text(
-                        line.amountText,
-                        softWrap: false,
-                        // design/tokens.json › type.cartCardAmount.
-                        style: TextStyle(
-                          color: theme.text,
-                          fontSize: 15,
-                          fontWeight:
-                              seatLayerBoldWeight(context, FontWeight.w800),
-                          fontFamily: theme.fontFamily,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  // A HORIZONTAL PAIR, NOT A BORDERED COLUMN, and both boxes are
-                  // the full touch floor: they sit two points apart, so growing
-                  // invisible boxes any further would let the ✕ claim part of the
-                  // eye's own ink.
-                  if (onLocate != null)
-                    _CardAction(
-                      icon: Icons.visibility_outlined,
-                      label: strings.viewFromHere,
-                      onPressed: onLocate,
-                    ),
-                  if (removable)
-                    _CardAction(
-                      icon: Icons.close_rounded,
-                      label: '$removeWords ${line.section} ${line.seatLabel}'
-                          .trimRight(),
-                      // Inert, not gone: a target that disappears under the thumb
-                      // takes the card's shape with it, and the press it was
-                      // answering has already been accepted.
-                      onPressed: removing ? null : onRemove,
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -627,28 +591,131 @@ class SeatLayerCartCard extends StatelessWidget {
   }
 }
 
-/// The grey line under the name: where the seat is, and what kind it is.
-class _PositionLine extends StatelessWidget {
-  const _PositionLine({required this.parts});
+/// The two lines of a card: its name, then where in it the ticket is with the
+/// price and the actions at the end.
+///
+/// The actions stand over the lines, not between them: each is a whole touch
+/// target, which is taller than a line, and in the row it would set the row's
+/// height.
+class _CardLines extends StatelessWidget {
+  const _CardLines({
+    required this.line,
+    required this.facts,
+    required this.actions,
+  });
 
-  final List<String> parts;
+  final SeatLayerTicketLine line;
+  final List<PickerCartFact> facts;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
-    if (parts.isEmpty) return const SizedBox.shrink();
+    final theme = seatLayerPickerThemeOf(context);
+    // design/tokens.json › type.cartCardName.
+    final name = TextStyle(
+      color: theme.text,
+      fontSize: 15,
+      height: SeatLayerSizeTokens.cartNameLineHeight / 15,
+      letterSpacing: 0,
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
+      fontFamily: theme.fontFamily,
+    );
+    final place = line.suite?.placeText;
+    return Stack(
+      children: <Widget>[
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              SeatLayerSizeTokens.cartCardPadX,
+              SeatLayerSizeTokens.cartCardPadY,
+              0,
+              SeatLayerSizeTokens.cartCardPadY,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                PickerFirstLine(style: name, child: _CardMark(line: line)),
+                const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          end: SeatLayerSizeTokens.cartCardPadX,
+                        ),
+                        child: Text(line.section, style: name),
+                      ),
+                      const SizedBox(
+                          height: SeatLayerSizeTokens.cartCardLineGap),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: <Widget>[
+                          Expanded(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                PickerCartFactsLine(facts: facts),
+                                if (place != null)
+                                  PickerCartFactsLine(
+                                    facts: <PickerCartFact>[
+                                      (word: place, value: ''),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _CardAmount(text: line.amountText),
+                          SizedBox(
+                            width: actions.isEmpty
+                                ? SeatLayerSizeTokens.cartCardPadX
+                                : actions.length *
+                                    SeatLayerSizeTokens.minimumHitTarget,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (actions.isNotEmpty)
+          PositionedDirectional(
+            end: 0,
+            bottom: 0,
+            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+          ),
+      ],
+    );
+  }
+}
+
+/// The price at the end of the second line. It is never cut.
+class _CardAmount extends StatelessWidget {
+  const _CardAmount({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     return SeatLayerCrossFade(
-      token: parts.join(' · '),
+      token: text,
       child: Text(
-        parts.join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        // design/tokens.json › type.cartCardPosition.
+        text,
+        softWrap: false,
+        // design/tokens.json › type.cartCardAmount.
         style: TextStyle(
-          color: theme.mutedText,
-          fontSize: 13,
-          height: 1.3,
-          fontWeight: seatLayerBoldWeight(context, FontWeight.w600),
+          color: theme.text,
+          fontSize: 15,
+          height: SeatLayerSizeTokens.cartFactLineHeight / 15,
+          letterSpacing: 0,
+          fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
           fontFamily: theme.fontFamily,
           fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
         ),
@@ -667,6 +734,12 @@ class _CardMark extends StatelessWidget {
 
   final SeatLayerTicketLine line;
 
+  static const double _dot = 9;
+  static const double _lock = 17;
+
+  /// How wide the mark of [line] is.
+  static double widthOf(SeatLayerTicketLine line) => line.held ? _lock : _dot;
+
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
@@ -680,7 +753,7 @@ class _CardMark extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: SizedBox.square(
-          dimension: 17,
+          dimension: _lock,
           child: Icon(Icons.lock_rounded, size: 10, color: theme.accent),
         ),
       );
@@ -694,12 +767,15 @@ class _CardMark extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: pickerAlpha(theme.text, .22)),
       ),
-      child: const SizedBox.square(dimension: 9),
+      child: const SizedBox.square(dimension: _dot),
     );
   }
 }
 
 /// One of the card's two actions: the glyph stays small, the target does not.
+///
+/// The target ends at the card's own edge, and the glyph stands in it on the
+/// middle of the card's last line.
 class _CardAction extends StatelessWidget {
   const _CardAction({
     required this.icon,
@@ -714,27 +790,33 @@ class _CardAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
+    const target = SeatLayerSizeTokens.minimumHitTarget;
+    // The middle of the last line, from the bottom of the target.
+    final middle = SeatLayerSizeTokens.cartCardPadY +
+        MediaQuery.textScalerOf(context).scale(13) *
+            SeatLayerSizeTokens.cartFactLineHeight /
+            13 /
+            2;
     // A TIGHT BOX, not a minimum. Material pads an icon button out to its own
-    // 48-point tap target whatever the style asks for, and four points per
-    // card is what puts the fourth card past the collapsed cart's cap: the
-    // box is the touch floor exactly, and the glyph inside it does not move.
+    // 48-point tap target whatever the style asks for, and the two targets
+    // stand side by side: the box is the touch floor exactly.
     return SizedBox.square(
       dimension: SeatLayerSizeTokens.minimumHitTarget,
       child: IconButton(
         tooltip: label,
         onPressed: onPressed,
-        padding: EdgeInsets.zero,
+        padding: EdgeInsets.only(top: math.max(0, target - 2 * middle)),
         constraints: const BoxConstraints.tightFor(
           width: SeatLayerSizeTokens.minimumHitTarget,
           height: SeatLayerSizeTokens.minimumHitTarget,
         ),
-        color: theme.text,
+        color: theme.mutedText,
         style: IconButton.styleFrom(
           minimumSize: const Size.square(SeatLayerSizeTokens.minimumHitTarget),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
-        icon: Icon(icon, size: 18),
+        icon: Icon(icon, size: SeatLayerSizeTokens.cartActionIconSize),
       ),
     );
   }

@@ -579,7 +579,7 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
     clipped to a different height than the content it holds cuts the bottom off
     its own buttons.
   - **Cart region** the CartList in `size.cartTrayPadX` gutters, **height zero
-    while collapsed**; opened, it shows up to `size.cartPeekMaxHeight` (189) —
+    while collapsed**; opened, it shows up to `size.cartPeekMaxHeight` (207) —
     three cards and a sliver of the fourth — scrolling inside its own box, and
     also carries the closed-sales statement and, on an empty cart, the
     best-seats form. The extras stay laid out offstage while shut, so the sheet
@@ -616,18 +616,18 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
 
 - **Inputs** `cart.lines[]` joined to `selection[]`.
 - **Anatomy** one card per ticket — the SAME card on every width — separated by
-  `size.cartCardGap` (6). Each is at least `size.cartCardMinHeight` (52) on
+  `size.cartCardGap` (6). Each is at least `size.cartCardMinHeight` (58) on
   `color.*.surface`, hairline border, `size.cartCardRadius` (12), padded
-  `12 / 4 / 4 / 4` (leading / top / trailing / bottom; the trailing side is
-  tight because the action boxes carry their own touch floor): a category dot
-  (9 pt, with a hairline so a pale category is still findable), a 10 pt gap,
-  the name at 15 / w700 — the only part that ellipsizes — the position line
-  under it at 13 / w600 in `color.*.mutedText` with tabular figures, joining
-  row, seat and ticket type with ` · ` (`R · 6 · Lower Bowl`), then the amount
-  at 15 / w800 in `color.*.text`, then the two actions. Both actions are
-  18-point glyphs in `color.*.text` inside a TIGHT `size.minimumHitTarget`
-  box: Material pads an icon button to 48 of its own accord, and four points
-  per card is what puts the fourth card past the open cap.
+  `size.cartCardPadX` by `size.cartCardPadY`, in two lines. Line 1: a category
+  dot (9 pt, with a hairline so a pale category is still findable) and the
+  place's whole name at 15 / w700, which wraps and is never cut. Line 2 starts
+  under the name: `Row D · Seat 6`, the words at 13 / w500 in
+  `color.*.mutedText` and the values at 13 / w700 in `color.*.text`, then the
+  amount at 15 / w800 and the two actions at the end. A table, a suite and a
+  standing area take the same two lines (§3.10.2). Both actions are
+  `size.cartActionIconSize` glyphs in `color.*.mutedText` inside a TIGHT
+  `size.minimumHitTarget` box that stands in the card's bottom corner, over the
+  lines, so that it does not set the card's height.
 - **Actions** the eye opens the view from that seat — drawn only where the host
   allows it, the runtime advertises `seatView` and the seat carries an authored
   photograph — then the ×. Cards may also be **swiped** toward the leading edge
