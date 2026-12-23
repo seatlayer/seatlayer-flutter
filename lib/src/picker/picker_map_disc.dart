@@ -99,6 +99,8 @@ class PickerMapDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     final enabled = onPressed != null;
+    final plate =
+        pickerMapPlate(context, theme, active: active, lifted: enabled);
     return PickerTapArea(
       enabled: enabled,
       child: AnimatedOpacity(
@@ -111,12 +113,7 @@ class PickerMapDisc extends StatelessWidget {
           curve: SeatLayerPickerMotion.easeEnter,
           width: size,
           height: size,
-          decoration: pickerMapPlate(
-            context,
-            theme,
-            active: active,
-            lifted: enabled,
-          ),
+          decoration: plate,
           child: Material(
             type: MaterialType.transparency,
             shape: const CircleBorder(),
@@ -133,7 +130,16 @@ class PickerMapDisc extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: SeatLayerSizeTokens.mapControlIconSize,
-                  color: active ? theme.accent : theme.text,
+                  // The accent, or the shade of it that can be seen there.
+                  color: active
+                      ? seatLayerAccentTextFor(
+                          theme.accent,
+                          plate.color!,
+                          plate.color!,
+                          theme.text,
+                          floor: 3,
+                        )
+                      : theme.text,
                 ),
               ),
             ),

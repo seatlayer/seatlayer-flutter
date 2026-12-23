@@ -764,7 +764,7 @@ white one on a light map and a raised dark one on a dark map:
 | Ground | `color.*.chrome`: white on light, `#2B3550` on dark. Lighter than the map in both |
 | Edge | one point of `color.*.chromeLine`: 8 per cent of the ink on light, 14 per cent of a pale ink on dark. It is hardly there |
 | Shadow | `color.*.chromeShadow`, `size.mapControlShadowBlur` (14) wide and `size.mapControlShadowDrop` (4) down, and the same colour at half its strength 2 wide and 1 down, which draws the plate's edge on a map of its own colour |
-| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent |
+| Glyph | `size.mapControlIconSize` (20) in `color.*.text`; the accent while what it turns on is on, and then 13 per cent of the accent is laid over the ground and the edge is the accent at 52 per cent. A host's accent that does not reach 3:1 on that ground is blended toward the ink until the glyph does |
 
 The plate is the same over the flat map and over the 3D scene, and its colours
 are its own. The panel's `surface` and `divider` are the colours of a plate
@@ -1215,8 +1215,12 @@ mark in `color.*.mutedText`. While every level is drawn the name is
 **The list** opens over the button, away from the cart: the plate's ground,
 corner `size.levelListRadius` (14), at least `size.levelListMinWidth` wide, one
 row of `size.minimumHitTarget` for each level in the snapshot's own order.
-`strings.allFloors` comes first where the runtime offers it. The active level is
-in the accent with a check. A press on another level sends `picker.setFloor`
+`strings.allFloors` comes first where the runtime offers it. A name too long for
+one line takes another, and its row grows: in the list no name is cut. The active
+level is in the accent with a check; an accent that does not reach 4.5:1 on the
+plate is blended toward the ink until it does. The list has the picker's own
+reading direction and text size, also where the platform draws it over the whole
+app, and opens at once where the buyer asked for less motion. A press on another level sends `picker.setFloor`
 once and closes the list. A press on the active one, or beside the list, closes
 it and sends nothing. While the list is open the whole map is a blocked region
 (§2.4).
@@ -1298,7 +1302,8 @@ circle.
 A platform that cannot mask a blur with a gradient draws it in rings that do not
 overlap, each stronger than the one inside it. The blur grows and clears on a
 clock of its own, outside the card's fade: inside a fading layer it would find
-nothing behind it.
+nothing behind it. It ends at the map's edge, also where the seat is so near the
+edge that its rings reach past it: the prices beside the map stay sharp.
 
 **Where the platform cannot leave a round hole clear in a blur, the veil stands
 alone** at `opacity.confirmScrimFlat`. That is iOS: the map is a platform view,
@@ -1506,7 +1511,10 @@ same card over flat glass, which is a correct state, not a degraded one.
    view's caption follow this.
 
    **With ticket types on the card the line has no price.** Each type says its
-   own, and the same number twice reads as two prices.
+   own, and the same number twice reads as two prices. The exception is a
+   card short of room, where the types scroll (below): a type out of view says
+   nothing, so the line then has the price of the chosen type, and follows the
+   choice.
 2. **The category**, small under the seat's name: `size.confirmMetaFontSize` w600
    in `color.*.mutedText`, `size.confirmMetaGap` under it and in line with it.
    It is the category's name and nothing else: **no remaining count**. "6,600
@@ -1537,7 +1545,8 @@ same card over flat glass, which is a correct state, not a degraded one.
    `strings.ticketType`, is only spoken: rows with a name and a price say what
    they are. Gap `size.confirmTierGap`; rows of `size.confirmTierHeight` at `radius.button`,
    name, note and price; the selected row takes an accent hairline, an accent
-   tint and an accent rail. A single tier renders as a guidance line
+   tint and an accent rail. The hairline and the rail are blended toward the
+   ink where the accent does not reach 3:1 on the tint. A single tier renders as a guidance line
    (`strings.tierCompanionGuidance` and its kin), never as a one-option choice.
    File `lib/src/picker/picker_ticket_tiers.dart`.
 6. **Seat notes** — everything the organizer has marked on this seat, as
@@ -1571,15 +1580,25 @@ same card over flat glass, which is a correct state, not a degraded one.
    Copy: `strings.addSeat` for a seat and `strings.select` for a booth, table or
    general-admission unit. **No price on the button** — it is in the line above.
 
+**Short of room**, on both layouts, the notes and the ticket types scroll. The
+first lines, the photograph and the answers stay where they are. For as long as
+more follows, the foot of the list fades into the card's own colour over 18
+points, or 30 per cent of a list shorter than 60: a list cut exactly between two
+rows looks complete.
+
 **The wide layout's card** (`SeatLayerPickerSeatConfirmation`) is the same card,
 up to `size.confirmCardWideMaxWidth` wide, with the notes in their compact form.
 Where the runtime can show the view from a seat it carries one more square, an
 eye named `strings.viewFromHere`. It stands **beside the seat it asks about**:
 centred over it, `size.confirmCardWideSeatGap` from the seat's centre, under it
 where the map has no room above, and kept `size.confirmCardTopInset` inside the
-map. It follows the seat as the phone's clear hole does. The map takes no wash
-then, because the card never covers its seat, and the control column fades out.
-Without a seat point it stands in the middle of the map over the wash.
+map. A card too tall for both, at a large text size, is as tall as the larger
+room and scrolls its notes and ticket types (*Short of room* above). Where that
+room is under `size.confirmCardWideMinHeight` the card keeps its height and
+stands at the side of the seat with more room, the same gap away. It follows the
+seat as the phone's clear hole does. The map takes no wash then, because the
+card never covers its seat, and the control column fades out. Without a seat
+point it stands in the middle of the map over the wash.
 
 #### 3.8.4 Motion
 
@@ -1666,12 +1685,15 @@ the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — n
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
 same placement, same spotlight glass, same lines, photograph and answer row. Only the primary answer changes.
+On the wide layout it stands beside its seat as the add card does (§3.8.3).
 
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
   `picker.removeSeat`, so both pickers say it the same way in every locale). It
   is painted in `color.*.error` rather than the accent, and it carries a bin
   where the add card draws its tick — a tick is the wrong promise on a remove,
-  and a cross is the button beside it that closes the card.
+  and a cross is the button beside it that closes the card. Its ink is white
+  where white reaches 4.5:1 on that colour, else the darker ink: the dark
+  theme's error colour is a pale red.
   Pressing it takes the seat back out down the **same path the cart's ✕ uses**
   (`picker.removeCartLine`), and the seat is then answered for.
 - **Cancel keeps the seat.** So does the tap outside, the downward drag and the
@@ -2810,6 +2832,8 @@ trap either way. A scrim, then a sheet with rounded top corners on
 `color.*.surface`: an uppercase eyebrow, a large title, a subtitle, a close
 control, then one row per area with a stepper, a total row, an optional hint,
 and a full-width action pair whose bottom padding absorbs the safe inset.
+Where a word of either answer does not fit its half, the two stand one over the
+other, the primary answer first: a word is never broken in the middle.
 Copy `strings.generalAdmission`, `strings.placesAvailable`,
 `strings.addTickets`, `strings.continueWithTotal`, `strings.removeWord`.
 Steppers use `strings.fewerTickets` / `strings.moreTickets`. Springs in on

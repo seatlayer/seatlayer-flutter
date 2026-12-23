@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_beside_seat.dart';
+import 'package:seatlayer/src/picker/picker_spotlight_glass.dart';
 
 import 'fake_webview_platform.dart';
 import 'picker_test_fixture.dart';
@@ -30,7 +31,7 @@ Map<String, Object?> _seat({Offset? at, int revision = 1}) {
   return <String, Object?>{...snapshot, 'selection': selection};
 }
 
-Future<Rect> _open(WidgetTester tester, {Offset? at}) async {
+Future<FakePickerMap> _layout(WidgetTester tester) async {
   final map = FakePickerMap(bundle: nativeChromeBundle());
   addTearDown(map.dispose);
   useFakeWebViewPlatform();
@@ -43,8 +44,18 @@ Future<Rect> _open(WidgetTester tester, {Offset? at}) async {
       SeatLayerPickerAdaptiveLayout(onCheckout: (_) async {}),
     ),
   );
+  return map;
+}
+
+Future<Rect> _open(WidgetTester tester, {Offset? at}) async {
+  final map = await _layout(tester);
   map.emit(_seat(at: at));
   await pumpToRest(tester);
+  return _cardOnMap(tester);
+}
+
+/// The card, in the map's own coordinates.
+Rect _cardOnMap(WidgetTester tester) {
   final origin = tester.getTopLeft(
     find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
   );
@@ -77,6 +88,76 @@ void main() {
       _place(const Offset(400, 120), map: map).center,
       const Offset(410, 120),
     );
+  });
+
+  test('at the side of a seat with no room above or below', () {
+    const map = Size(820, 360);
+    const card = Size(300, 320);
+    Rect place(Offset at) =>
+        pickerBesideSeat(card: card, map: map, at: at) & card;
+    expect(place(const Offset(200, 180)).left, 200 + 56);
+    expect(place(const Offset(600, 180)).right, 600 - 56);
+    // Level with the seat as far as the map lets it.
+    expect(place(const Offset(200, 20)).top, 12);
+    expect(place(const Offset(200, 340)).bottom, map.height - 12);
+  });
+
+  testWidgets('a card too tall for its room scrolls and leaves its seat',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1180, 820);
+    addTearDown(tester.view.reset);
+    const map = Size(760, 700);
+    const at = Offset(380, 340);
+    Future<Rect> place(Size map, Offset at) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox.fromSize(
+              size: map,
+              child: PickerBesideSeat(
+                at: at,
+                child: const SizedBox(
+                    key: ValueKey<int>(1), width: 372, height: 400),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getRect(find.byKey(const ValueKey<int>(1)));
+    }
+
+    final card = await place(map, at);
+    expect(card.contains(at), isFalse);
+    expect(card.top, 340 + 56);
+    expect(card.bottom, map.height - 12);
+    // Under 240 there is too little room to read a card in.
+    expect((await place(const Size(760, 420), const Offset(200, 210))).left,
+        200 + 56);
+  });
+
+  testWidgets('the card that asks to remove a seat leaves it in view too',
+      (tester) async {
+    const at = Offset(400, 420);
+    final map = await _layout(tester);
+    final snapshot = _seat(at: at);
+    map.emit(snapshot);
+    await pumpToRest(tester);
+    await tester.tap(find.text('Add seat'));
+    await pumpToRest(tester);
+    final seats = (snapshot['selection']! as Map<String, Object?>)['seats']!
+        as List<Object?>;
+    map.emitEvent('seat.retap', <String, Object?>{'seat': seats.first});
+    await pumpToRest(tester);
+    expect(find.text('Remove seat'), findsOneWidget);
+    final card = _cardOnMap(tester);
+    expect(card.contains(at), isFalse);
+    expect(card.bottom, closeTo(at.dy - 56, .5));
+    expect(card.center.dx, closeTo(at.dx, .5));
+    // Beside its seat the map keeps its colours: no wash, no blur.
+    expect(find.byType(PickerSpotlightGlass), findsNothing);
   });
 
   testWidgets('the wide card leaves its seat in view', (tester) async {
