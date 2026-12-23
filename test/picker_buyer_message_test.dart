@@ -3,7 +3,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
 import 'package:seatlayer/src/picker/picker_error_words.dart';
-import 'package:seatlayer/src/picker/picker_errors.dart';
 
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
