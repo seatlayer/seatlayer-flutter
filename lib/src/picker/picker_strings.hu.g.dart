@@ -230,7 +230,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   obstructedView: 'Takart kilátás',
   premiumSeat: 'Prémium hely',
   continueWord: 'Tovább',
-  allFloors: 'Minden emelet',
+  allFloors: 'Minden szint',
   previousSection: 'Előző szektor',
   nextSection: 'Következő szektor',
   addSeat: 'Hely hozzáadása',

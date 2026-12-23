@@ -19,6 +19,7 @@
 - **For your own styles:** the seat card is up to 330 wide (`confirmCardMaxWidth`, was 310) and a ticket type at least 44 tall (`confirmTierHeight`, was 38). `confirmBandHeight` has no effect any more, because the card has no band. `confirmIdentityHeight` is the least height of its first lines.
 - **Cart lines that say the whole place.** The first line is the category's dot and the section's name, which wraps where it is long. Under it stand "Row D · Seat 6", the price and the ×, so the seat number is never cut. The line read "D · 6 · Stalls" and was cut on a narrow phone. A table, a whole suite and a standing area take the same two lines, and a standing area shows its name and how many tickets it holds. A ticket type the buyer chose ends the line. A card is at least 58 tall (`cartCardMinHeight`, was 52).
 - **Lighter buttons on the map.** The round buttons and the Map/3D control are white, or raised dark on a dark map, with a soft shadow and no dark outline. They were grey with an outline. The buttons are 40 across (`mapControlSize` and `accessibilityControlSize`, were 36), and a button with nothing to do is faded as a whole. Where the phone asks for more contrast the outline is there, in the text colour. The button for the whole venue shows the corners of a frame.
+- **"All levels"** names the view of all levels at once, in all 43 languages, as on the web. It read "All floors" (`allFloors`).
 
 **Fixed**
 

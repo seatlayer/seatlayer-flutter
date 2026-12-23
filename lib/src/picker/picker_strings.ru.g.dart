@@ -273,7 +273,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   obstructedView: 'Обзор перекрыт',
   premiumSeat: 'Премиальное место',
   continueWord: 'Продолжить',
-  allFloors: 'Все этажи',
+  allFloors: 'Все уровни',
   previousSection: 'Предыдущий сектор',
   nextSection: 'Следующий сектор',
   addSeat: 'Добавить место',

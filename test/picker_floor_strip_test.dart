@@ -3,7 +3,7 @@
 // buyer cannot tell which seats are where. The strip is how they pick a level.
 //
 // Everything here is gated on the runtime's own word. A runtime that reports
-// no floors, or one floor, must produce no chrome at all, and the "All floors"
+// no floors, or one floor, must produce no chrome at all, and the "All levels"
 // chip needs BOTH halves — the `floor-stack-v1` capability and a reported
 // `floorMode`. The SDK never invents a control the runtime cannot honour.
 import 'package:flutter/material.dart';
@@ -93,7 +93,7 @@ void main() {
       (tester) async {
     await _pumpStrip(tester, _venue());
 
-    expect(find.text('All floors'), findsOneWidget);
+    expect(find.text('All levels'), findsOneWidget);
     expect(find.text('Stalls'), findsOneWidget);
     expect(find.text('Dress circle'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
         .toList();
     expect(
       order,
-      <String>['All floors', 'Stalls', 'Dress circle', 'Gallery'],
+      <String>['All levels', 'Stalls', 'Dress circle', 'Gallery'],
     );
   });
 
@@ -133,7 +133,7 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((text) => text.data)
         .toList();
-    expect(order, <String>['All floors', 'Lower', 'Upper']);
+    expect(order, <String>['All levels', 'Lower', 'Upper']);
   });
 
   testWidgets('choosing a floor sends setFloor', (tester) async {
@@ -148,11 +148,11 @@ void main() {
     );
   });
 
-  testWidgets('choosing All floors sends the runtime its own sentinel',
+  testWidgets('choosing All levels sends the runtime its own sentinel',
       (tester) async {
     final map = await _pumpStrip(tester, _venue());
 
-    await tester.tap(find.text('All floors'));
+    await tester.tap(find.text('All levels'));
     await tester.pump();
 
     expect(
@@ -178,7 +178,7 @@ void main() {
       _venue(activeFloorId: 'stalls', floorMode: 'all'),
     );
 
-    await tester.tap(find.text('All floors'));
+    await tester.tap(find.text('All levels'));
     await tester.pump();
     expect(map.callsTo('picker.setFloor'), isEmpty);
 
@@ -192,7 +192,7 @@ void main() {
         (tester) async {
       await _pumpStrip(tester, _venue(floorMode: null));
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
     });
 
@@ -202,7 +202,7 @@ void main() {
       // modes. Both halves, or no chip.
       await _pumpStrip(tester, _venue(), bundle: nativeChromeBundle());
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
       expect(find.text('Gallery'), findsOneWidget);
     });
@@ -218,7 +218,7 @@ void main() {
       map.emit(_venue());
       await tester.pumpAndSettle();
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
     });
 

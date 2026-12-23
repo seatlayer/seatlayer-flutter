@@ -256,7 +256,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   obstructedView: 'Vizibilitate obstrucționată',
   premiumSeat: 'Loc premium',
   continueWord: 'Continuă',
-  allFloors: 'Toate etajele',
+  allFloors: 'Toate nivelurile',
   previousSection: 'Sectorul anterior',
   nextSection: 'Sectorul următor',
   addSeat: 'Adaugă loc',

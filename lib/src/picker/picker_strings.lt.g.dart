@@ -277,7 +277,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   obstructedView: 'Užstotas vaizdas',
   premiumSeat: 'Premium vieta',
   continueWord: 'Tęsti',
-  allFloors: 'Visi aukštai',
+  allFloors: 'Visi lygiai',
   previousSection: 'Ankstesnis sektorius',
   nextSection: 'Kitas sektorius',
   addSeat: 'Pridėti vietą',

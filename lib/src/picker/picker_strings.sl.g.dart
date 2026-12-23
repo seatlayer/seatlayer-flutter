@@ -282,7 +282,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   obstructedView: 'Zakrit pogled',
   premiumSeat: 'Premium sedež',
   continueWord: 'Nadaljuj',
-  allFloors: 'Vsa nadstropja',
+  allFloors: 'Vse ravni',
   previousSection: 'Prejšnji sektor',
   nextSection: 'Naslednji sektor',
   addSeat: 'Dodaj sedež',

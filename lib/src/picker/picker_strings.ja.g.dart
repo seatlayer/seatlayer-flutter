@@ -139,7 +139,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   obstructedView: '視界を遮るものあり',
   premiumSeat: 'プレミアム席',
   continueWord: '次へ',
-  allFloors: 'すべてのフロア',
+  allFloors: 'すべての階層',
   previousSection: '前のブロック',
   nextSection: '次のブロック',
   addSeat: '席を追加',

@@ -279,7 +279,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   obstructedView: 'Zakrytý výhľad',
   premiumSeat: 'Prémiové miesto',
   continueWord: 'Pokračovať',
-  allFloors: 'Všetky poschodia',
+  allFloors: 'Všetky úrovne',
   previousSection: 'Predchádzajúci sektor',
   nextSection: 'Ďalší sektor',
   addSeat: 'Pridať miesto',

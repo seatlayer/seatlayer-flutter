@@ -235,7 +235,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   obstructedView: 'Θέα με εμπόδιο',
   premiumSeat: 'Θέση premium',
   continueWord: 'Συνέχεια',
-  allFloors: 'Όλοι οι όροφοι',
+  allFloors: 'Όλα τα επίπεδα',
   previousSection: 'Προηγούμενο τμήμα',
   nextSection: 'Επόμενο τμήμα',
   addSeat: 'Προσθήκη θέσης',

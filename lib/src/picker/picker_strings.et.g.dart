@@ -231,7 +231,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   obstructedView: 'Varjatud vaade',
   premiumSeat: 'Premium-koht',
   continueWord: 'Jätka',
-  allFloors: 'Kõik korrused',
+  allFloors: 'Kõik tasandid',
   previousSection: 'Eelmine sektor',
   nextSection: 'Järgmine sektor',
   addSeat: 'Lisa koht',

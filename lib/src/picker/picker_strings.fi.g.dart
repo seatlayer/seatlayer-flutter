@@ -229,7 +229,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   obstructedView: 'Estynyt näkyvyys',
   premiumSeat: 'Premium-paikka',
   continueWord: 'Jatka',
-  allFloors: 'Kaikki kerrokset',
+  allFloors: 'Kaikki tasot',
   previousSection: 'Edellinen lohko',
   nextSection: 'Seuraava lohko',
   addSeat: 'Lisää paikka',

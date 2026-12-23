@@ -238,7 +238,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   obstructedView: 'Belemmerd zicht',
   premiumSeat: 'Premium plaats',
   continueWord: 'Doorgaan',
-  allFloors: 'Alle verdiepingen',
+  allFloors: 'Alle niveaus',
   previousSection: 'Vorig vak',
   nextSection: 'Volgend vak',
   addSeat: 'Plaats toevoegen',

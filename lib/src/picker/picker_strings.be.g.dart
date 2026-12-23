@@ -281,7 +281,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   obstructedView: 'Агляд перакрыты',
   premiumSeat: 'Прэміяльнае месца',
   continueWord: 'Працягнуць',
-  allFloors: 'Усе паверхі',
+  allFloors: 'Усе ўзроўні',
   previousSection: 'Папярэдні сектар',
   nextSection: 'Наступны сектар',
   addSeat: 'Дадаць месца',

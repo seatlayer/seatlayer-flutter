@@ -229,7 +229,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   obstructedView: 'دید مسدود',
   premiumSeat: 'صندلی ویژه',
   continueWord: 'ادامه',
-  allFloors: 'همهٔ طبقه‌ها',
+  allFloors: 'همهٔ سطح‌ها',
   previousSection: 'بخش قبلی',
   nextSection: 'بخش بعدی',
   addSeat: 'افزودن صندلی',

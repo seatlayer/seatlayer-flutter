@@ -247,7 +247,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   obstructedView: 'נוף חסום',
   premiumSeat: 'מושב פרימיום',
   continueWord: 'המשך',
-  allFloors: 'כל הקומות',
+  allFloors: 'כל המפלסים',
   previousSection: 'הגוש הקודם',
   nextSection: 'הגוש הבא',
   addSeat: 'הוספת מושב',

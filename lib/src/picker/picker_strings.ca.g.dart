@@ -259,7 +259,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   obstructedView: 'Visibilitat obstruïda',
   premiumSeat: 'Seient prèmium',
   continueWord: 'Continua',
-  allFloors: 'Totes les plantes',
+  allFloors: 'Tots els nivells',
   previousSection: 'Sector anterior',
   nextSection: 'Sector següent',
   addSeat: 'Afegeix seient',

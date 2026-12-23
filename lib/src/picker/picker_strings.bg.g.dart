@@ -232,7 +232,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   obstructedView: 'Закрита видимост',
   premiumSeat: 'Премиум място',
   continueWord: 'Продължи',
-  allFloors: 'Всички етажи',
+  allFloors: 'Всички нива',
   previousSection: 'Предишен сектор',
   nextSection: 'Следващ сектор',
   addSeat: 'Добави място',
