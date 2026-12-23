@@ -14,11 +14,13 @@ import 'package:flutter/material.dart';
 import 'picker_header.dart';
 import 'picker_internal.dart';
 import 'picker_layout.dart';
+import 'picker_line_note.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
 import 'picker_strings.dart';
 import 'picker_toast.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -55,42 +57,17 @@ class SeatLayerPickerSalesClosedStatement extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = SeatLayerPickerScope.stateOf(context);
-    if (state.event?.salesClosed != true) return const SizedBox.shrink();
+    if (!state.saysSalesClosed) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final when = state.event?.venue;
-    return Container(
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(pickerAlpha(theme.text, .05), theme.surface),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: theme.divider),
-      ),
-      padding: const EdgeInsets.all(13),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            strings.salesClosed,
-            style: TextStyle(
-              color: theme.text,
-              fontSize: 13,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-              fontFamily: theme.fontFamily,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            strings.salesClosedCopy,
-            style: TextStyle(
-              color: theme.mutedText,
-              fontSize: 11.5,
-              height: 1.45,
-              fontFamily: theme.fontFamily,
-            ),
-          ),
-          if (when != null && when.isNotEmpty)
-            Padding(
+    return SeatLayerStatementCard(
+      theme: theme,
+      heading: strings.salesClosed,
+      sentence: strings.salesClosedCopy,
+      child: when == null || when.isEmpty
+          ? null
+          : Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 when,
@@ -102,8 +79,6 @@ class SeatLayerPickerSalesClosedStatement extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
     );
   }
 }
@@ -731,7 +706,8 @@ class _SeatLayerPickerBookedOverlayState
     if (!SeatLayerPickerScope.optionsOf(context).showBookedOverlay) {
       return const SizedBox.shrink();
     }
-    final handoff = SeatLayerPickerScope.controllerOf(context).bookedHandoff;
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    final handoff = controller.bookedHandoff;
     if (handoff == null) return const SizedBox.shrink();
     if (_dismissed == handoff.holdId) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
@@ -767,7 +743,7 @@ class _SeatLayerPickerBookedOverlayState
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: Text(
-                    '${strings.ticketCount(tickets)} '
+                    '${controller.handoffCountText ?? strings.ticketCount(tickets)} '
                     '${strings.confirmedAndOnWay}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -831,12 +807,21 @@ class _BookedBadge extends StatelessWidget {
       );
 }
 
-/// What was booked, one pill per line, scrolling past four of them.
+/// What was booked, one pill per line and one per whole suite, scrolling past
+/// four of them.
 class _BookedSeatList extends StatelessWidget {
   const _BookedSeatList({required this.handoff, required this.theme});
 
   final SeatLayerCheckoutHandoff handoff;
   final SeatLayerResolvedPickerTheme theme;
+
+  /// The booked lines, with the first of each suite's standing for them all.
+  Iterable<SeatLayerCheckoutLineItem> get _lines {
+    final suites = <String>{};
+    return handoff.lineItems.where(
+      (line) => line.suite == null || suites.add(line.suite!.id),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -845,7 +830,7 @@ class _BookedSeatList extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              for (final line in handoff.lineItems)
+              for (final line in _lines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: DecoratedBox(
@@ -865,7 +850,9 @@ class _BookedSeatList extends StatelessWidget {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              line.displayLabel ?? line.label,
+                              line.suite?.name ??
+                                  line.displayLabel ??
+                                  line.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

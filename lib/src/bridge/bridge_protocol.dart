@@ -173,6 +173,16 @@ class BridgeErrorPayload {
     return decoded.isEmpty ? null : decoded;
   }
 
+  /// One sentence for the buyer, in the page's language, or `null` when the
+  /// page sent none (`details.buyerMessage`).
+  ///
+  /// Print it as it is, before any words of your own for [code]: the page sends
+  /// it where it knows more than the code tells.
+  String? get buyerMessage {
+    final sentence = jStr(jGet(details, 'buyerMessage'))?.trim() ?? '';
+    return sentence.isEmpty ? null : sentence;
+  }
+
   @override
   String toString() => 'BridgeErrorPayload($code: $message)';
 }

@@ -25,11 +25,16 @@ part of 'picker_confirm_card.dart';
 class _IdentityGrid extends StatelessWidget {
   const _IdentityGrid({
     required this.seat,
+    this.suite,
     this.immersive = false,
     this.inCart = false,
   });
 
   final SelectedSeat seat;
+
+  /// The whole suite [seat] stands for, which the grid then names in two
+  /// cells: its name and its guests.
+  final SeatLayerPickerSuite? suite;
 
   /// Whether the card asks about a line already in the cart (the remove
   /// card), whose party a party table then names.
@@ -45,7 +50,7 @@ class _IdentityGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final section = seat.sectionLabel?.trim() ?? '';
+    final section = suite?.name ?? seat.sectionLabel?.trim() ?? '';
     final row = pickerRowLabel(
       seat.rowLabel,
       seat.sectionLabel,
@@ -61,7 +66,7 @@ class _IdentityGrid extends StatelessWidget {
     final seatWord = _seatWord(seat, strings);
     final layout = theme.layout;
     final hasSection = section.isNotEmpty;
-    final table = pickerTableIdentity(seat, strings, inCart: inCart);
+    final table = pickerWholeIdentity(seat, suite, strings, inCart: inCart);
     final cells = <(String, String)>[
       if (hasSection) (strings.sectionWord, section),
       if (table != null)
@@ -234,14 +239,14 @@ const double _dismissVelocity = 700;
 /// count, where a buyer comparing categories is actually looking.
 class _CategoryBand extends StatelessWidget {
   const _CategoryBand({
-    required this.category,
+    required this.name,
     required this.color,
     required this.price,
     required this.currency,
     this.immersive = false,
   });
 
-  final SeatLayerPickerCategory category;
+  final String name;
   final Color color;
   final double? price;
   final String currency;
@@ -279,7 +284,7 @@ class _CategoryBand extends StatelessWidget {
               // fact the buyer came for and never truncates.
               Expanded(
                 child: Text(
-                  category.label,
+                  name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1157,4 +1162,37 @@ List<(String, String)>? pickerTableIdentity(
     if (guests != null) (strings.guestsWord, guests),
     (strings.tableWord, name),
   ];
+}
+
+/// The cells of something booked as one, after its section: a whole suite's
+/// guests, or a table's own cells. Null for a seat.
+List<(String, String)>? pickerWholeIdentity(
+  SelectedSeat seat,
+  SeatLayerPickerSuite? suite,
+  SeatLayerPickerStrings strings, {
+  bool inCart = false,
+}) =>
+    suite == null
+        ? pickerTableIdentity(seat, strings, inCart: inCart)
+        : <(String, String)>[(strings.guestsWord, '${suite.guests}')];
+
+/// What the band under the identity says: the ticket type, or what a suite is.
+/// A suite the page has not described yet has only its category.
+String? pickerBandName(SeatLayerPickerSuite? suite, String? categoryLabel) =>
+    suite == null || suite.kindText.isEmpty ? categoryLabel : suite.kindText;
+
+/// The seat card's primary answer, in the page's own words for a whole suite.
+/// A booth, a table or a standing area is not a seat, and the button must not
+/// call it one.
+String pickerConfirmLabel(
+  SelectedSeat seat,
+  SeatLayerPickerSuite? suite,
+  SeatLayerPickerStrings strings, {
+  bool removing = false,
+}) {
+  final words = removing ? suite?.removeText : suite?.addText;
+  if (words != null && words.isNotEmpty) return words;
+  if (removing) return strings.removeSeat;
+  final isSeat = seat.objectType == null || seat.objectType == ObjectType.seat;
+  return isSeat && suite == null ? strings.addSeat : strings.select;
 }

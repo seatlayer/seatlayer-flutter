@@ -2,8 +2,19 @@
 
 ## Unreleased
 
+**Added**
+
+- **A waiting line on a big on-sale,** with a page that names `waiting-line-v1`. The checkout button says what the page says, for example "Opens in 12:05" or "320 ahead of you", and fills up as the buyer comes nearer. A box above the cart says when tickets go on sale. In the buyer's turn the clock in the header counts it down, and a message says that the turn has come, with a haptic. A buyer whose turn went by can join again with one press. Buyers choose seats while they wait, and seats already held keep their button and clock. Before the sale opens the picker no longer says that sales are closed. All words come from the page, in its language.
+- **For your own layout with a waiting line:** `SeatLayerPickerState.line` (`SeatLayerWaitingLine` with `button`, `note` and `turn`), `SeatLayerPickerController.waitingLine`, `joinLine()`, `joiningLine` and `supportsWaitingLine`, the widget `SeatLayerPickerLineNote`, and `SeatLayerCheckoutCtaState.line`. During a countdown only `waitingLine` notifies every second.
+- **Whole suites,** with a page that names `whole-suites-v1`. An event can sell a section as one suite, all its seats to one buyer. One tap opens one card for the suite, with its guests, its price, where its seats are and what comes with it. The cart shows it as one line and counts "1 suite · 8 guests". Cancel, Remove and the × give back the whole suite. Before, the picker opened a card for each seat, one after the other, and showed the price of one seat.
+- **For your own layout and checkout with suites:** `SeatLayerPickerState.suites` (`SeatLayerPickerSuite`), `SelectedSeat.suite`, `SeatLayerCheckoutLineItem.suite` and `suiteId`, `SeatLayerPickerSnapshot.cartCountText`, `SeatLayerPickerController.confirmedCountText` and `SeatLayerTicketLine.suite`. The checkout handoff keeps one line per seat, each with its part of the price and its `suite`.
+- **The ticket limit is said on the map.** A tap past the event's limit shows "You can select up to 4 tickets for this order." where nothing happened before.
+- **The page's own sentence for a refusal.** Where the page writes a sentence for the buyer (`details.buyerMessage`), the picker says it as it is, before its own words for the code. For your own error UI it is `SeatLayerError.buyerMessage`; without one it is null and the code decides, as before.
+
 **Fixed**
 
+- **`onSeatSelected` names the ticket type the buyer chose.** After another type was chosen on the seat card it got the seat with its first type and that type's price. A confirm card's `onConfirm` in your own layout gets the same seat.
+- **`onSeatSelected` hears the wide layout too.** On a tablet a seat added from the seat card did not call it.
 - The stated minimums are now Flutter 3.27 and Dart 3.6, the floor `webview_flutter` ^4.13.0 already needed. The README said Flutter 3.19 and Dart 3.4, which `pub get` could never resolve.
 
 ## 0.16.0

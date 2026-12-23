@@ -196,7 +196,7 @@ void main() {
       );
       expect(rows, hasLength(15));
       for (final row in rows) {
-        expect(seatLayerSeatIconPath(row.iconKey), isNotNull,
+        expect(seatLayerSeatIconPath(row.iconKey!), isNotNull,
             reason: row.iconKey);
       }
     });

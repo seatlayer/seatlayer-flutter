@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/picker_seat_confirmation.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 import 'package:seatlayer/src/picker/picker_strings_locales.g.dart';
 
@@ -208,4 +210,59 @@ void main() {
       expect(square.left, greaterThan(cancel.right));
     });
   });
+
+  /// Answers a new ticket type as the page does: with the seat in it.
+  Future<Object?> Function(String, Object?) childTaken() {
+    final adult = tieredSeatSnapshot();
+    final selection = adult['selection']! as Map<String, Object?>;
+    final seat =
+        (selection['seats']! as List<Object?>).single! as Map<String, Object?>;
+    return (command, payload) async => command == 'picker.setSeatTier'
+        ? <String, Object?>{
+            'revision': 99,
+            'snapshot': <String, Object?>{
+              ...adult,
+              'revision': 99,
+              'selection': <String, Object?>{
+                ...selection,
+                'seats': <Object?>[
+                  <String, Object?>{...seat, 'tierId': 'child', 'price': 60.0},
+                ],
+              },
+            },
+          }
+        : null;
+  }
+
+  for (final (layout, card) in <(String, Widget)>[
+    ('phone', const SeatLayerConfirmCard()),
+    ('wide', const SeatLayerPickerSeatConfirmation()),
+  ]) {
+    testWidgets('the $layout card hands over the seat in the chosen type',
+        (tester) async {
+      final map = FakePickerMap(handler: childTaken());
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+      final selected = <SelectedSeat>[];
+
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          card,
+          callbacks: SeatLayerPickerCallbacks(onSeatSelected: selected.add),
+        ),
+      );
+      map.emit(tieredSeatSnapshot());
+      await pumpToRest(tester);
+
+      await tester.tap(find.text('Child'));
+      await tester.pump();
+      await tester.tap(find.text('Add seat'));
+      await pumpToRest(tester);
+
+      expect(selected.single.id, 'seat-a-1');
+      expect(selected.single.tierId, 'child');
+      expect(selected.single.price, 60);
+    });
+  }
 }

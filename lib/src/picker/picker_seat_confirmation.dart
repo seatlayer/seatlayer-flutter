@@ -7,10 +7,12 @@ import 'package:flutter/material.dart';
 
 import '../open_enums.dart';
 import '../payloads.dart';
-import 'picker_confirm_card.dart' show pickerTableIdentity;
+import 'picker_confirm_card.dart'
+    show pickerBandName, pickerConfirmLabel, pickerWholeIdentity;
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_seat_notes.dart';
+import 'picker_suites.dart';
 import 'picker_ticket_tiers.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
@@ -84,19 +86,26 @@ class _SeatLayerPickerSeatConfirmationState
     }
     // No card over a seat the buyer cannot take, whichever runtime reported it.
     if (!controller.mayAskAboutSeat(seat)) return const SizedBox.shrink();
-    _tierId ??= seat.tierId ?? seat.tiers?.firstOrNull?.id;
+    // A seat of a whole suite stands for all of it; see SeatLayerConfirmCard.
+    final suite = controller.state.suiteBehind(seat.suite);
+    final tiers = suite == null
+        ? seat.tiers ?? const <CategoryTier>[]
+        : const <CategoryTier>[];
+    _tierId ??= seat.tierId ?? tiers.firstOrNull?.id;
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final category = controller.state.categories
         .where((item) => item.key == seat.categoryKey)
         .firstOrNull;
     final categoryColor = pickerColor(category?.color) ?? theme.accent;
-    final categoryLabel =
-        category?.label ?? seat.categoryKey ?? strings.ticketWord;
-    final table = pickerTableIdentity(seat, strings);
+    final categoryLabel = pickerBandName(suite, category?.label) ??
+        seat.categoryKey ??
+        strings.ticketWord;
+    final section = suite?.name ?? seat.sectionLabel?.trim();
+    final table = pickerWholeIdentity(seat, suite, strings);
     final identity = <({String key, String value})>[
-      if (seat.sectionLabel?.trim().isNotEmpty == true)
-        (key: strings.sectionWord, value: seat.sectionLabel!.trim()),
+      if (section?.isNotEmpty == true)
+        (key: strings.sectionWord, value: section!),
       if (table != null)
         for (final (word, value) in table) (key: word, value: value)
       else ...[
@@ -122,10 +131,14 @@ class _SeatLayerPickerSeatConfirmationState
     // The same rows the phone's card draws, in the same order — this card used
     // to name a wheelchair provision and ONE limited-view line in which
     // restricted beat obstructed, so a seat marked both said only half of it.
-    final notes = seatLayerSeatNotesFor(seat, strings);
-    final tiers = seat.tiers ?? const <CategoryTier>[];
-    final selectedPrice = seatLayerPickerSelectedPrice(seat, _tierId);
-    final selectedCurrency = seatLayerPickerSelectedCurrency(seat, _tierId);
+    final notes = suite == null
+        ? seatLayerSeatNotesFor(seat, strings)
+        : seatLayerSuiteNotes(suite);
+    final selectedPrice = suite == null
+        ? seatLayerPickerSelectedPrice(seat, _tierId)
+        : suite.price;
+    final selectedCurrency =
+        suite?.currency ?? seatLayerPickerSelectedCurrency(seat, _tierId);
     final maxHeight = MediaQuery.sizeOf(context).height * .72;
     final capabilities =
         controller.state.snapshot?.capabilities ?? const <String>{};
@@ -358,13 +371,8 @@ class _SeatLayerPickerSeatConfirmationState
                                     ? null
                                     : () => _confirm(controller, seat),
                                 icon: const Icon(Icons.check_rounded),
-                                // The phone card's own rule: a booth, a
-                                // table or a standing area is not a seat.
                                 label: Text(
-                                  seat.objectType == null ||
-                                          seat.objectType == ObjectType.seat
-                                      ? strings.addSeat
-                                      : strings.select,
+                                  pickerConfirmLabel(seat, suite, strings),
                                 ),
                               ),
                             ),
@@ -386,11 +394,15 @@ class _SeatLayerPickerSeatConfirmationState
     SeatLayerPickerController controller,
     SelectedSeat seat,
   ) async {
+    final callbacks = SeatLayerPickerScope.callbacksOf(context);
     try {
-      if (_tierId != null && _tierId != seat.tierId) {
+      var taken = seat;
+      if (seat.suite == null && _tierId != null && _tierId != seat.tierId) {
         await controller.setSeatTier(seat.id, _tierId);
+        taken = pickerSeatNow(controller.value.selection, seat);
       }
-      await widget.onConfirm?.call(seat);
+      await widget.onConfirm?.call(taken);
+      callbacks.onSeatSelected?.call(taken);
       if (mounted) setState(() => _dismissedLabel = seat.label);
     } catch (_) {
       // The controller keeps the typed failure in picker state for native UI.

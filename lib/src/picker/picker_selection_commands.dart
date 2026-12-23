@@ -1,0 +1,101 @@
+part of 'seat_layer_picker_controller.dart';
+
+/// The commands that choose seats and give them back.
+///
+/// A mixin for the same reason as [_PickerSeatAnswers]: the controller file is
+/// at its line cap.
+mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
+  SeatLayerPickerController get _controller;
+
+  Future<void> clearSelection() => _controller._inventoryMutation(
+        'picker.clearSelection',
+        null,
+        SeatLayerPickerBusyAction.updatingSelection,
+      );
+
+  Future<void> removeObject(String objectId) {
+    final line = value.cartLines
+        .where(
+          (candidate) =>
+              candidate.objectId == objectId || candidate.label == objectId,
+        )
+        .firstOrNull;
+    return _controller._inventoryMutation(
+        'picker.removeCartLine',
+        <String, Object?>{
+          'label': line?.label ?? objectId,
+        },
+        SeatLayerPickerBusyAction.removingCartLine);
+  }
+
+  Future<void> setSeatTier(String seatId, String? tierId) =>
+      _controller._inventoryMutation(
+        'picker.setSeatTier',
+        <String, Object?>{'seatId': seatId, 'tierId': tierId},
+        SeatLayerPickerBusyAction.updatingSelection,
+      );
+
+  /// Select objects by their stable labels through the picker-v2 runtime.
+  Future<List<SelectedSeat>> selectObjects(List<String> objects) async {
+    await _controller._inventoryMutation(
+      'picker.selectObjects',
+      <String, Object?>{'objects': List<String>.of(objects)},
+      SeatLayerPickerBusyAction.updatingSelection,
+    );
+    return value.selection;
+  }
+
+  /// Deselect objects by their stable labels.
+  Future<void> deselectObjects(List<String> objects) =>
+      _controller._inventoryMutation(
+        'picker.deselectObjects',
+        <String, Object?>{'objects': List<String>.of(objects)},
+        SeatLayerPickerBusyAction.updatingSelection,
+      );
+
+  /// Select every eligible object in the supplied categories.
+  Future<List<SelectedSeat>> selectCategories(
+    List<String> categoryKeys,
+  ) async {
+    await _controller._inventoryMutation(
+      'picker.selectCategories',
+      <String, Object?>{
+        'categoryKeys': List<String>.of(categoryKeys),
+      },
+      SeatLayerPickerBusyAction.updatingSelection,
+    );
+    return value.selection;
+  }
+
+  /// Deselect every selected object in the supplied categories.
+  Future<void> deselectCategories(List<String> categoryKeys) =>
+      _controller._inventoryMutation(
+        'picker.deselectCategories',
+        <String, Object?>{
+          'categoryKeys': List<String>.of(categoryKeys),
+        },
+        SeatLayerPickerBusyAction.updatingSelection,
+      );
+
+  /// Restrict canvas selection to [objects], or pass `null` to remove it.
+  Future<void> setSelectableObjects(List<String>? objects) =>
+      _controller._inventoryMutation(
+        'picker.setSelectableObjects',
+        <String, Object?>{
+          'objects': objects == null ? null : List<String>.of(objects),
+        },
+        SeatLayerPickerBusyAction.updatingSelection,
+      );
+
+  /// Change the maximum number of tickets the buyer may select.
+  Future<void> setMaxSelection(int maximum) {
+    if (maximum < 1) {
+      return Future<void>.error(ArgumentError.value(maximum, 'maximum'));
+    }
+    return _controller._inventoryMutation(
+      'picker.setMaxSelection',
+      <String, Object?>{'maxSelection': maximum},
+      SeatLayerPickerBusyAction.updatingSelection,
+    );
+  }
+}

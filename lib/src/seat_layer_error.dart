@@ -62,6 +62,13 @@ sealed class SeatLayerError implements Exception {
   List<HoldConflict>? get conflicts =>
       this is BridgeFailure ? (this as BridgeFailure).payload.conflicts : null;
 
+  /// The page's own sentence for the buyer, in the page's language, when the
+  /// error carries one; `null` otherwise. Unlike [message] it is meant to be
+  /// shown, and it comes before any words of your own for [code].
+  String? get buyerMessage => this is BridgeFailure
+      ? (this as BridgeFailure).payload.buyerMessage
+      : null;
+
   @override
   String toString() => 'SeatLayerError[$code]: $message';
 }

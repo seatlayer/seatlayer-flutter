@@ -229,18 +229,23 @@ class SeatLayerPickerCheckoutBar extends StatelessWidget {
                     SeatLayerPickerScope.stringsOf(context).continueWord,
                 onPressed: () => checkoutThroughHost(controller, onCheckout),
                 builder: (context, cta, onPressed) => FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.accent,
-                    foregroundColor: theme.onAccent,
-                    // A reason stated on a button that cannot be pressed still has to be
-                    // read, on the dark scene sheet as much as on the light one; Material's
-                    // own disabled greys vanish there.
-                    disabledBackgroundColor: pickerAlpha(theme.text, .08),
-                    disabledForegroundColor: pickerAlpha(theme.text, .55),
-                    minimumSize: const Size(156, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(theme.buttonRadius),
+                  style: seatLayerLineFill(
+                    FilledButton.styleFrom(
+                      backgroundColor: theme.accent,
+                      foregroundColor: theme.onAccent,
+                      // A reason stated on a button that cannot be pressed still has to be
+                      // read, on the dark scene sheet as much as on the light one; Material's
+                      // own disabled greys vanish there.
+                      disabledBackgroundColor: pickerAlpha(theme.text, .08),
+                      disabledForegroundColor: pickerAlpha(theme.text, .55),
+                      minimumSize: const Size(156, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(theme.buttonRadius),
+                      ),
                     ),
+                    cta,
+                    accent: theme.accent,
+                    ink: theme.text,
                   ),
                   onPressed: onPressed,
                   child: SeatLayerCheckoutCtaLabel(
@@ -550,7 +555,8 @@ class SeatLayerPickerErrorView extends StatelessWidget {
     // Never the error's own message: that is a developer's line ("SeatLayer
     // bridge error [code]: …"), in English, and it reaches the app through
     // onError. The buyer reads the host's words, and the default sentence is
-    // the title's, so by default the view says it once.
+    // the title's, so by default the view says it once. A sentence the page
+    // wrote for the buyer is the exception.
     final error = this.error ?? controller?.state.error;
     final kind =
         error == null ? PickerFailureKind.other : pickerFailureKind(error);
@@ -567,7 +573,9 @@ class SeatLayerPickerErrorView extends StatelessWidget {
         onRetry: onRetry ?? () => ignorePickerAction(controller!.retry()),
       );
     }
-    final text = message ?? words.errorMessage;
+    final text = message ??
+        (error is SeatLayerError ? error.buyerMessage : null) ??
+        words.errorMessage;
     final sentence =
         text.trim().isEmpty || text == words.mapDidNotLoad ? null : text;
     // Title, an optional sentence, way out. No icon: a picture of a broken

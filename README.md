@@ -394,6 +394,22 @@ await picker.openSeatView(seat);        // authored 360° or drawn preview
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```
 
+**A big on-sale with a waiting line** needs no code in the drop-in picker: the
+button counts down to the opening, says how many are ahead and joins again after
+a turn went by, and the header counts the buyer's turn. In a layout of your own,
+`picker.waitingLine` is a `ValueListenable` with the page's words (`button`,
+`note`, `turn`), once a second during a countdown, and `picker.joinLine()` joins.
+`state.line` has the same value; a tick of the countdown alone does not notify
+the controller's own listeners.
+
+**A section sold as one whole suite** needs no code either: one card, one cart
+line and one price for all of its seats. In a layout of your own, a seat of
+`state.selection` that has a `suite` stands for the whole of it. `state.suites`
+has the suite's words and its price, the cart lines of one suite share
+`suiteId`, and `state.snapshot?.cartCountText` ("1 suite · 12 guests") takes the
+place of a ticket count. Show the suite's `price`, never the price of one of its
+seats. Removing any one of its lines gives back the whole suite.
+
 Dispose a controller you created, and `await picker.close()` first so a
 picker-owned hold is acknowledged as released.
 
@@ -459,6 +475,10 @@ and a display total. The ordinary picker snapshot deliberately does **not**
 contain the `holdId`: it says only whether a hold is active, when it expires and
 who owns it. The capability crosses into Dart at the handoff and nowhere else.
 
+On an event that sells whole suites, the handoff keeps one line per seat, each
+with its part of the price and the `suite` it belongs to (`id`, `name`,
+`seats`): group the lines by `suiteId` to show the order as the picker does.
+
 - Never ship a SeatLayer secret in the app.
 - Never put buyer tokens or hold ids in logs, analytics or URLs.
 - Send the `holdId` only to your trusted checkout backend.
@@ -519,6 +539,7 @@ scope.
 | `SeatLayerCartList` | The dense ticket list with run folding |
 | `SeatLayerBestSeatsForm` | Two selects, a stepper, one action |
 | `SeatLayerBookButton` | The full-width checkout call to action |
+| `SeatLayerPickerLineNote` | What an event's waiting line says above the cart |
 | `SeatLayerVenue3D` | Caption, seat stepper and exits over the 3D scene |
 | `SeatLayerSeatViewChrome` | Caption strip and badge over the panorama |
 | `SeatLayerPickerAccessibilityFilters` | Access needs, colourblind palette |

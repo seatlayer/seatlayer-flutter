@@ -86,6 +86,7 @@ buyer view (map / venue 3D), 3D target seat and navigation mode
 committed selection, table occupancy and selection validity
 general-admission prompt candidate
 active-hold status, owner and server expiry — never the hold id
+the event's waiting line: button, note and turn, in the page's words
 recoverable error and access state
 checkout handoff state
 ```
@@ -98,7 +99,21 @@ navigation (`focusSection`, `overview`, `setRung`, `setFloor`, `setViewMode`,
 `setBuyerView`, `showSeatIn3D`, `openSeatView`, `set3DNavigationMode`,
 `zoomIn`, `zoomOut`, `zoomToFit`, `setMapInteractionEnabled`) and inventory
 (`resumeHold`, `extendHold`, `checkout`, `rejectCheckoutHandoff`,
-`releasePickerOwnedHold`, `close`, `destroy`, `retry`, `synchronize`).
+`releasePickerOwnedHold`, `close`, `destroy`, `retry`, `synchronize`) and the
+waiting line (`joinLine`).
+
+An event with a waiting line lets buyers hold only in their turn. The page runs
+the line; `state.line` says what it says, from the snapshot and from the bridge
+event `picker.line`, whichever came last. The page sends that event once a
+second during a countdown, so a tick is told to `waitingLine`'s listeners alone;
+the controller's own listeners hear of a part of the line that comes or goes. A
+hold asked for outside the turn fails with `line_waiting`, and the cart stays.
+The page's own messages (`picker.notice`) and a tap past the ticket limit
+(`selection.limit`) are said by `SeatLayerPickerToastLayer`.
+
+A failure can carry a sentence the page wrote for the buyer:
+`SeatLayerError.buyerMessage`. Show it before any words of your own for the
+`code`; `message` is for developers.
 
 Two questions about one seat are reported separately from the snapshot, because
 neither is a change to the selection: `seatAwaitingConfirmation` is a seat the
@@ -117,6 +132,15 @@ snapshot, safe on a read-only picker, sent only to a bundle advertising
 A seat being asked about for removal stays in `confirmedCartLines`,
 `confirmedTicketCount` and `confirmedCartTotal` — it is still in the cart until
 the buyer says otherwise.
+
+A whole suite is one question. The page selects all of its seats at once and
+gives them back at once, each seat names its `suite`, and `state.suites` has the
+suite's words and price. One seat stands for it in both questions above, an
+answer for that seat is the answer for all of them, and `confirmedCartLines`
+leaves out every line of a suite whose card is still open. `confirmedCountText`
+has the page's words for the rest ("1 suite · 12 guests"), or null where the
+number of tickets says it. A suite's price is the page's `price`: the unit
+prices of its lines are parts of it for your checkout, not prices to show.
 
 State arrives as whole replacements, never partial patches: the picker reads
 one snapshot at a time and drops stale ones. Actions that can change inventory
@@ -145,7 +169,8 @@ class SeatLayerCheckoutHandoff {
 
 Each line item carries a stable booking label, an optional buyer-facing label,
 object identity and type, category, selected tier, unit price, currency and
-quantity.
+quantity. A seat sold as part of a whole suite also has `suite` (id, name and
+number of seats) and `suiteId`; there is one line per seat.
 
 The handoff is enough to start your checkout, but it is not payment authority.
 `total` is a display convenience. Your trusted backend inspects the hold and

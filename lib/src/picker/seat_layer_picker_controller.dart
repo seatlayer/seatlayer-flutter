@@ -27,11 +27,15 @@ import 'picker_revision_waiters.dart';
 import 'picker_selection_focus.dart';
 import 'picker_sheet_drag.dart';
 import 'picker_standing_amounts.dart';
+import 'picker_suites.dart';
 import 'picker_viewport_report.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
 
 part 'picker_page_reload.dart';
 part 'picker_seat_answers.dart';
+part 'picker_selection_commands.dart';
+part 'picker_line_answers.dart';
 part 'picker_standing_places.dart';
 
 /// State and actions for one high-level picker session.
@@ -43,7 +47,9 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     with
         _PickerSeatAnswers,
         PickerFailureLog,
+        _PickerSelectionCommands,
         _PickerStandingPlaces,
+        _PickerLineAnswers,
         _PickerPageReload {
   SeatLayerPickerController({SeatLayerController? mapController})
       : mapController = mapController ?? SeatLayerController(),
@@ -348,6 +354,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     if (event.name == seatLayerFocusPointEvent) {
       return _hearFocusPoint(event.payload);
     }
+    if (event.name == 'picker.line') return _hearLine(event.payload);
     if (event.name == 'connection.changed') {
       if (supportsConnectionState) {
         _connection.heard(
@@ -435,10 +442,11 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     }
 
     _pageTookOver(current, snapshot);
+    _rememberAgreedCart();
     final previousSelection = value.selection;
     final previousValidity = current?.selectionValidity;
     final previousHold = value.hold;
-    value = value.applying(snapshot);
+    value = _withLineOf(value.applying(snapshot));
     if (supportsConnectionState) {
       _connection
         ..heard(snapshot.map.connection)
@@ -466,8 +474,9 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       // itself. Adopt them as answered, so the card asks only about what the
       // buyer taps from now on. A card already open keeps its question.
       for (final seat in snapshot.selection) {
-        if (seat.label != _confirmCardSeat?.label) {
+        if (!seatLayerSameTicket(seat, _confirmCardSeat)) {
           _confirmedLabels.add(seat.label);
+          if (seat.suite case final suite?) _answeredSuites.add(suite.id);
         }
       }
     }
@@ -731,96 +740,6 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
 
   void _clearRefreshFlight(Future<SeatLayerAvailabilityRefresh> future) {
     if (identical(_refreshInFlight, future)) _refreshInFlight = null;
-  }
-
-  Future<void> clearSelection() => _inventoryMutation(
-        'picker.clearSelection',
-        null,
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  Future<void> removeObject(String objectId) {
-    final line = value.cartLines
-        .where(
-          (candidate) =>
-              candidate.objectId == objectId || candidate.label == objectId,
-        )
-        .firstOrNull;
-    return _inventoryMutation(
-        'picker.removeCartLine',
-        <String, Object?>{
-          'label': line?.label ?? objectId,
-        },
-        SeatLayerPickerBusyAction.removingCartLine);
-  }
-
-  Future<void> setSeatTier(String seatId, String? tierId) => _inventoryMutation(
-        'picker.setSeatTier',
-        <String, Object?>{'seatId': seatId, 'tierId': tierId},
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Select objects by their stable labels through the picker-v2 runtime.
-  Future<List<SelectedSeat>> selectObjects(List<String> objects) async {
-    await _inventoryMutation(
-      'picker.selectObjects',
-      <String, Object?>{'objects': List<String>.of(objects)},
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
-    return value.selection;
-  }
-
-  /// Deselect objects by their stable labels.
-  Future<void> deselectObjects(List<String> objects) => _inventoryMutation(
-        'picker.deselectObjects',
-        <String, Object?>{'objects': List<String>.of(objects)},
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Select every eligible object in the supplied categories.
-  Future<List<SelectedSeat>> selectCategories(
-    List<String> categoryKeys,
-  ) async {
-    await _inventoryMutation(
-      'picker.selectCategories',
-      <String, Object?>{
-        'categoryKeys': List<String>.of(categoryKeys),
-      },
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
-    return value.selection;
-  }
-
-  /// Deselect every selected object in the supplied categories.
-  Future<void> deselectCategories(List<String> categoryKeys) =>
-      _inventoryMutation(
-        'picker.deselectCategories',
-        <String, Object?>{
-          'categoryKeys': List<String>.of(categoryKeys),
-        },
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Restrict canvas selection to [objects], or pass `null` to remove it.
-  Future<void> setSelectableObjects(List<String>? objects) =>
-      _inventoryMutation(
-        'picker.setSelectableObjects',
-        <String, Object?>{
-          'objects': objects == null ? null : List<String>.of(objects),
-        },
-        SeatLayerPickerBusyAction.updatingSelection,
-      );
-
-  /// Change the maximum number of tickets the buyer may select.
-  Future<void> setMaxSelection(int maximum) {
-    if (maximum < 1) {
-      return Future<void>.error(ArgumentError.value(maximum, 'maximum'));
-    }
-    return _inventoryMutation(
-      'picker.setMaxSelection',
-      <String, Object?>{'maxSelection': maximum},
-      SeatLayerPickerBusyAction.updatingSelection,
-    );
   }
 
   /// Filter the visible categories; an empty set clears the filter.
@@ -1246,6 +1165,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
             'picker.continue returned no checkout handoff',
           );
         }
+        _handoffCountText = value.snapshot?.cartCountText;
         value = value.withHandoff(handoff);
         _callbacks.onHoldChanged?.call(value.hold, handoff);
         return handoff;

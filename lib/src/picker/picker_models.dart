@@ -6,6 +6,19 @@ import '../json.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_connection.dart';
+import 'picker_suites.dart';
+import 'picker_waiting_line.dart';
+
+export 'picker_seat_view.dart' show SeatLayerSeatView;
+export 'picker_suites.dart'
+    show SeatLayerPickerSuite, seatLayerWholeSuitesCapability;
+export 'picker_waiting_line.dart'
+    show
+        SeatLayerWaitingLine,
+        SeatLayerWaitingLineButton,
+        SeatLayerWaitingLineNote,
+        SeatLayerWaitingLineTurn,
+        seatLayerWaitingLineCapability;
 
 /// The floor id that means "every floor at once".
 ///
@@ -404,7 +417,9 @@ class SeatLayerCheckoutLineItem {
     this.sectionLabel,
     this.rowLabel,
     this.seatNumber,
-  });
+    this.suite,
+    String? suiteId,
+  }) : _suiteId = suiteId;
 
   final String lineKey;
   final String label;
@@ -435,6 +450,17 @@ class SeatLayerCheckoutLineItem {
 
   /// The seat's number in its row — `6`.
   final String? seatNumber;
+
+  /// The suite this line is one seat of, or null for a seat sold on its own.
+  ///
+  /// The lines of one suite share [suiteId], in the cart and in the checkout
+  /// handoff, and each has its part of the suite's price. Removing any one of
+  /// them gives back the whole suite.
+  final SeatSuite? suite;
+
+  /// The id of [suite], which names it in [SeatLayerPickerSnapshot.suites].
+  String? get suiteId => _suiteId ?? suite?.id;
+  final String? _suiteId;
 
   /// Whether the runtime named this line's seat on the line itself.
   ///
@@ -472,6 +498,8 @@ class SeatLayerCheckoutLineItem {
       sectionLabel: jStr(jGet(value, 'sectionLabel')),
       rowLabel: jStr(jGet(value, 'rowLabel')),
       seatNumber: jStr(jGet(value, 'seatNumber')),
+      suite: SeatSuite.fromJson(jGet(value, 'suite')),
+      suiteId: jStr(jGet(value, 'suiteId')),
     );
   }
 
@@ -497,6 +525,7 @@ class SeatLayerCheckoutLineItem {
         sectionLabel: seat.sectionLabel,
         rowLabel: seat.rowLabel,
         seatNumber: seat.seatNumber,
+        suite: seat.suite,
       );
 
   HoldLineItem toHoldLineItem() => HoldLineItem(
@@ -945,6 +974,9 @@ class SeatLayerPickerSnapshot {
     required this.accessStatus,
     required this.capabilities,
     this.accessReason,
+    this.line,
+    this.suites = const <SeatLayerPickerSuite>[],
+    this.cartCountText,
   });
 
   final String schema;
@@ -970,6 +1002,22 @@ class SeatLayerPickerSnapshot {
   final String accessStatus;
   final String? accessReason;
   final Set<String> capabilities;
+
+  /// The waiting line as this snapshot reports it.
+  ///
+  /// Between snapshots the page reports it on its own, so read
+  /// [SeatLayerPickerState.line] for what it says now.
+  final SeatLayerWaitingLine? line;
+
+  /// Each whole suite that is chosen or held, on an event that sells them.
+  ///
+  /// For a moment it can lack a suite that a seat of [selection] names; the
+  /// next snapshot has it.
+  final List<SeatLayerPickerSuite> suites;
+
+  /// What the cart holds, in the page's words ("1 suite · 12 guests"), or null
+  /// without a suite. Print it in the place of a ticket count.
+  final String? cartCountText;
 
   List<FloorInfo> get floors => map.floors;
   SeatLayerHoldOwner? get holdOwner => hold.owner;
@@ -1066,8 +1114,18 @@ class SeatLayerPickerSnapshot {
       capabilities: Set<String>.unmodifiable(
         _enabledCapabilities(jGet(value, 'features')),
       ),
+      line: SeatLayerWaitingLine.fromJson(jGet(value, 'line')),
+      suites: List<SeatLayerPickerSuite>.unmodifiable(
+        jListOf(jGet(value, 'suites'), SeatLayerPickerSuite.fromJson),
+      ),
+      cartCountText: completed ? null : _countText(cart),
     );
   }
+}
+
+String? _countText(Object? cart) {
+  final words = jStr(jGet(cart, 'countText'))?.trim() ?? '';
+  return words.isEmpty ? null : words;
 }
 
 Set<String> _enabledCapabilities(Object? value) {
@@ -1094,6 +1152,7 @@ class SeatLayerPickerState {
     this.error,
     this.holdLapsed = false,
     this.mapFramed = false,
+    this.line,
   });
 
   const SeatLayerPickerState.initializing()
@@ -1104,7 +1163,8 @@ class SeatLayerPickerState {
         generalAdmissionCandidate = null,
         error = null,
         holdLapsed = false,
-        mapFramed = false;
+        mapFramed = false,
+        line = null;
 
   final SeatLayerPickerPhase phase;
   final SeatLayerPickerBusyAction busyAction;
@@ -1132,6 +1192,14 @@ class SeatLayerPickerState {
   /// picker is fully ready and callable while it is still false.
   final bool mapFramed;
 
+  /// What the event's waiting line says now; null on an event without one, and
+  /// on a page without `waiting-line-v1`.
+  ///
+  /// During a countdown the page reports it once a second. Such a tick changes
+  /// this value without notifying the controller's own listeners: listen to
+  /// `SeatLayerPickerController.waitingLine` for it.
+  final SeatLayerWaitingLine? line;
+
   int get revision => snapshot?.revision ?? 0;
   String? get sessionId => snapshot?.sessionId;
   SeatLayerPickerEventDetails? get event => snapshot?.event;
@@ -1142,6 +1210,10 @@ class SeatLayerPickerState {
       snapshot?.selection ?? const <SelectedSeat>[];
   List<SeatLayerCheckoutLineItem> get cartLines =>
       snapshot?.cartLines ?? const <SeatLayerCheckoutLineItem>[];
+
+  /// The whole suites the buyer has chosen or holds.
+  List<SeatLayerPickerSuite> get suites =>
+      snapshot?.suites ?? const <SeatLayerPickerSuite>[];
   SeatLayerPickerHold? get hold =>
       !holdLapsed && snapshot?.hold.active == true ? snapshot!.hold : null;
   SeatLayerHoldOwner? get holdOwner => snapshot?.holdOwner;
@@ -1170,6 +1242,7 @@ class SeatLayerPickerState {
   bool get canCheckout =>
       isReady &&
       !blocksCheckout &&
+      lineButton == null &&
       (event?.salesClosed != true || hold != null) &&
       (snapshot?.ticketCount ?? 0) > 0 &&
       (snapshot?.selectionValidity?.isValid ?? true);
@@ -1194,6 +1267,8 @@ class SeatLayerPickerState {
         checkoutHandoff: checkoutHandoff,
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
+        // The line may have moved on since a snapshot that is applied again.
+        line: identical(next, snapshot) ? line : next.line,
       );
 
   SeatLayerPickerState withBusy(SeatLayerPickerBusyAction action) =>
@@ -1205,6 +1280,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withError(Object next) => SeatLayerPickerState(
@@ -1216,6 +1292,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: next,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withActionError(Object next) => SeatLayerPickerState(
@@ -1227,6 +1304,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: next,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withGeneralAdmissionCandidate(GAArea? area) =>
@@ -1239,6 +1317,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withoutError() => SeatLayerPickerState(
@@ -1249,6 +1328,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withHandoff(SeatLayerCheckoutHandoff handoff) =>
@@ -1260,6 +1340,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   /// A page that takes another's place starts over; the hold handed to checkout
@@ -1278,6 +1359,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   /// The same state with the buyer's hold condemned.
@@ -1294,6 +1376,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: true,
+        line: line,
       );
 
   /// The same state, with the map now framed inside the native chrome.
@@ -1309,6 +1392,7 @@ class SeatLayerPickerState {
         error: error,
         holdLapsed: holdLapsed,
         mapFramed: true,
+        line: line,
       );
 
   SeatLayerPickerState closed() => SeatLayerPickerState(
@@ -1319,6 +1403,21 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
+      );
+
+  /// The same state with [next] as what the waiting line says.
+  SeatLayerPickerState withLine(SeatLayerWaitingLine? next) =>
+      SeatLayerPickerState(
+        phase: phase,
+        busyAction: busyAction,
+        snapshot: snapshot,
+        checkoutHandoff: checkoutHandoff,
+        generalAdmissionCandidate: generalAdmissionCandidate,
+        mapFramed: mapFramed,
+        error: error,
+        holdLapsed: holdLapsed,
+        line: next,
       );
 }
 
@@ -1327,94 +1426,6 @@ UnmodifiableListView<SeatLayerCheckoutLineItem> checkoutLinesOf(
   SeatLayerPickerState state,
 ) =>
     UnmodifiableListView(state.cartLines);
-
-/// What the runtime's 2D "View from here" panorama is currently showing.
-///
-/// Arrives as `evt seatView.changed`, and arrives **whether or not the web is
-/// drawing those words**: suppressing the panorama's own header, caption and
-/// badge would otherwise leave a host with a rule to re-derive rather than a
-/// string to print, and the disclosure rules are not something two codebases
-/// should each keep a copy of.
-///
-/// Every string is already in the picker's active language, and arrives again
-/// after a live language switch.
-@immutable
-class SeatLayerSeatView {
-  /// Creates a seat-view description.
-  const SeatLayerSeatView({
-    this.seatId,
-    this.title,
-    this.caption,
-    this.badge,
-    this.real = false,
-    this.generated = false,
-    this.dragHint,
-  });
-
-  /// The renderer's seat id the panorama was opened for.
-  final String? seatId;
-
-  /// The header line — "View from Stalls D · C-6".
-  final String? title;
-
-  /// The disclosure caption — "Illustration · about 18 m from stage".
-  final String? caption;
-
-  /// The already-localized disclosure word — "Real 360°" or "Preview".
-  final String? badge;
-
-  /// Whether this is an AUTHORED capture of the actual seat.
-  ///
-  /// False for a view the engine drew out of the venue's geometry. This is the
-  /// distinction [badge] puts into words; read it rather than matching on the
-  /// word, which is translated.
-  final bool real;
-
-  /// Whether the image was synthesised rather than fetched.
-  final bool generated;
-
-  /// How to move the picture — "Drag to look around · pinch or scroll to zoom".
-  final String? dragHint;
-
-  /// Whether there is anything here worth drawing chrome for.
-  bool get hasContent =>
-      (title?.trim().isNotEmpty ?? false) ||
-      (caption?.trim().isNotEmpty ?? false) ||
-      (badge?.trim().isNotEmpty ?? false);
-
-  /// Decode `p.seatView`; null both for a closed panorama and for a payload
-  /// that is not an object, which are the same thing to a host.
-  static SeatLayerSeatView? fromJson(Object? value) {
-    if (jObj(value) == null) return null;
-    return SeatLayerSeatView(
-      seatId: jStr(jGet(value, 'seatId')),
-      title: jStr(jGet(value, 'title')),
-      caption: jStr(jGet(value, 'caption')),
-      badge: jStr(jGet(value, 'badge')),
-      real: jBool(jGet(value, 'real')) ?? false,
-      generated: jBool(jGet(value, 'generated')) ?? false,
-      dragHint: jStr(jGet(value, 'dragHint')),
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is SeatLayerSeatView &&
-      other.seatId == seatId &&
-      other.title == title &&
-      other.caption == caption &&
-      other.badge == badge &&
-      other.real == real &&
-      other.generated == generated &&
-      other.dragHint == dragHint;
-
-  @override
-  int get hashCode =>
-      Object.hash(seatId, title, caption, badge, real, generated, dragHint);
-
-  @override
-  String toString() => 'SeatLayerSeatView($seatId, $badge)';
-}
 
 /// Whether two selections name the same seats on the same tiers.
 ///

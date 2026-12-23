@@ -1,0 +1,390 @@
+{
+ "before": {
+  "sl": 1,
+  "k": "evt",
+  "n": 13,
+  "t": "picker.line",
+  "p": {
+   "line": {
+    "button": {
+     "words": "Opens in 1:59:55",
+     "fill": null,
+     "joins": false
+    },
+    "note": {
+     "heading": "Tickets go on sale today at 5:15 PM",
+     "sentence": "Keep this page open. It opens by itself."
+    },
+    "turn": null
+   }
+  }
+ },
+ "waiting": {
+  "sl": 1,
+  "k": "evt",
+  "n": 5,
+  "t": "picker.line",
+  "p": {
+   "line": {
+    "button": {
+     "words": "Select seats",
+     "fill": null,
+     "joins": false
+    },
+    "note": null,
+    "turn": null
+   }
+  }
+ },
+ "turn": {
+  "sl": 1,
+  "k": "evt",
+  "n": 21,
+  "t": "picker.line",
+  "p": {
+   "line": {
+    "button": null,
+    "note": null,
+    "turn": {
+     "words": "Your turn",
+     "endsAt": 1798039347811
+    }
+   }
+  }
+ },
+ "notice": {
+  "sl": 1,
+  "k": "evt",
+  "n": 20,
+  "t": "picker.notice",
+  "p": {
+   "message": "It’s your turn",
+   "tone": "success"
+  }
+ },
+ "refusal": {
+  "sl": 1,
+  "k": "err",
+  "id": "rn20",
+  "t": "picker.continue",
+  "p": {
+   "code": "line_waiting",
+   "message": "320 ahead of you",
+   "details": {
+    "buyerMessage": "320 ahead of you"
+   }
+  }
+ },
+ "snapshotBefore": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "7639ce3a-8312-4c62-90df-27b09047a304",
+  "revision": 7,
+  "chrome": {
+   "owner": "native"
+  },
+  "event": {
+   "key": "ev_demo",
+   "name": "Night at the Grand",
+   "venue": "Grand Theatre",
+   "startsAt": 1798816526636,
+   "timezone": "Europe/London",
+   "currency": "EUR",
+   "locale": "en",
+   "posterUrl": null,
+   "mode": "live",
+   "salesClosed": true,
+   "startsAtLabel": "Fri, Jan 1 · 3:15 PM"
+  },
+  "branding": {
+   "background": "#f7f3ed",
+   "attributionRequired": true
+  },
+  "features": {
+   "ga": false,
+   "tiers": false,
+   "floors": false,
+   "zones": true,
+   "sections": true,
+   "bestAvailable": true,
+   "accessibilityFilter": false,
+   "limitedViewFilter": false,
+   "venue3d": true,
+   "seatView": true
+  },
+  "catalog": {
+   "categories": [
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 644,
+     "free": 644,
+     "tiers": []
+    }
+   ],
+   "zones": [],
+   "sections": [
+    {
+     "id": "stalls-3",
+     "label": "Stalls D",
+     "zoneId": "z-stalls"
+    }
+   ],
+   "gaAreas": [],
+   "bestAvailableZones": []
+  },
+  "map": {
+   "floors": [
+    {
+     "id": "floor-0",
+     "name": "Main"
+    }
+   ],
+   "activeFloorId": "floor-0",
+   "floorMode": "single",
+   "floorLabelStyle": "name",
+   "rung": "zones",
+   "canZoomOut": false,
+   "atVenueFit": true,
+   "canZoomIn": true,
+   "focusedSectionId": null,
+   "focusedSection": null,
+   "connection": "polling",
+   "viewMode": "flat",
+   "buyerView": "map",
+   "view3dTargetSeatId": null,
+   "view3dTargetSeat": null,
+   "view3dPreviousSeatId": null,
+   "view3dNextSeatId": null,
+   "view3dFocusedSectionId": null,
+   "view3dNavigationMode": "orbit",
+   "colorblindSafe": false,
+   "viewportInsets": {
+    "top": 56,
+    "right": 0,
+    "bottom": 75,
+    "left": 0
+   },
+   "categoryFilter": null,
+   "accessibilityFilter": null,
+   "hideLimitedView": false,
+   "accessNeeds": []
+  },
+  "selection": {
+   "seats": [],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 0,
+   "total": 0,
+   "items": [],
+   "countText": null
+  },
+  "suites": [],
+  "hold": {
+   "active": false,
+   "expiresAt": null,
+   "ownership": null
+  },
+  "access": {
+   "configured": false,
+   "status": "public"
+  },
+  "line": {
+   "button": {
+    "words": "Opens in 1:59:54",
+    "fill": null,
+    "joins": false
+   },
+   "note": {
+    "heading": "Tickets go on sale today at 5:15 PM",
+    "sentence": "Keep this page open. It opens by itself."
+   },
+   "turn": null
+  }
+ },
+ "snapshotWaiting": {
+  "schema": "seatlayer.picker.snapshot/1",
+  "sessionId": "d6c097e3-57f0-448f-ad2b-34fe68109de0",
+  "revision": 13,
+  "chrome": {
+   "owner": "native"
+  },
+  "event": {
+   "key": "ev_demo",
+   "name": "Night at the Grand",
+   "venue": "Grand Theatre",
+   "startsAt": 1798816335342,
+   "timezone": "Europe/London",
+   "currency": "EUR",
+   "locale": "en",
+   "posterUrl": null,
+   "mode": "live",
+   "salesClosed": false,
+   "startsAtLabel": "Fri, Jan 1 · 3:12 PM"
+  },
+  "branding": {
+   "background": "#f7f3ed",
+   "attributionRequired": true
+  },
+  "features": {
+   "ga": false,
+   "tiers": false,
+   "floors": false,
+   "zones": true,
+   "sections": true,
+   "bestAvailable": true,
+   "accessibilityFilter": false,
+   "limitedViewFilter": false,
+   "venue3d": true,
+   "seatView": true
+  },
+  "catalog": {
+   "categories": [
+    {
+     "key": "stalls",
+     "label": "Stalls",
+     "color": "#2f9d46",
+     "price": 75,
+     "available": 644,
+     "free": 644,
+     "tiers": []
+    }
+   ],
+   "zones": [],
+   "sections": [
+    {
+     "id": "stalls-3",
+     "label": "Stalls D",
+     "zoneId": "z-stalls"
+    }
+   ],
+   "gaAreas": [],
+   "bestAvailableZones": []
+  },
+  "map": {
+   "floors": [
+    {
+     "id": "floor-0",
+     "name": "Main"
+    }
+   ],
+   "activeFloorId": "floor-0",
+   "floorMode": "single",
+   "floorLabelStyle": "name",
+   "rung": "seats",
+   "canZoomOut": true,
+   "atVenueFit": false,
+   "canZoomIn": true,
+   "focusedSectionId": "stalls-3",
+   "focusedSection": {
+    "id": "stalls-3",
+    "dominantCategoryKey": "stalls",
+    "label": "Stalls D",
+    "zoneLabel": "Stalls",
+    "color": "#2f9d46",
+    "seatsLeft": 92,
+    "priceMin": 75,
+    "priceMax": 75,
+    "categories": [
+     {
+      "key": "stalls",
+      "count": 92,
+      "label": "Stalls",
+      "color": "#2f9d46",
+      "price": 75,
+      "priceMin": 75,
+      "priceMax": 75
+     }
+    ]
+   },
+   "connection": "polling",
+   "viewMode": "flat",
+   "buyerView": "map",
+   "view3dTargetSeatId": null,
+   "view3dTargetSeat": null,
+   "view3dPreviousSeatId": null,
+   "view3dNextSeatId": null,
+   "view3dFocusedSectionId": null,
+   "view3dNavigationMode": "orbit",
+   "colorblindSafe": false,
+   "viewportInsets": {
+    "top": 56,
+    "right": 0,
+    "bottom": 143,
+    "left": 0
+   },
+   "categoryFilter": null,
+   "accessibilityFilter": null,
+   "hideLimitedView": false,
+   "accessNeeds": []
+  },
+  "selection": {
+   "seats": [
+    {
+     "id": "stalls-3-r2:5",
+     "label": "Stalls D C-6",
+     "objectId": "stalls-3-r2",
+     "objectType": "seat",
+     "sectionLabel": "Stalls D",
+     "rowLabel": "Stalls D C",
+     "seatNumber": "6",
+     "categoryKey": "stalls",
+     "price": 75,
+     "currency": "EUR",
+     "screenPoint": {
+      "x": 195.00000000000003,
+      "y": 195.4000000000001
+     },
+     "sightlineMetres": 21
+    }
+   ],
+   "validity": null,
+   "maxSelection": 10
+  },
+  "cart": {
+   "currency": "EUR",
+   "quantity": 1,
+   "total": 75,
+   "items": [
+    {
+     "label": "Stalls D C-6",
+     "seatId": "stalls-3-r2:5",
+     "sectionLabel": "Stalls D",
+     "rowLabel": "Stalls D C",
+     "seatNumber": "6",
+     "objectId": "stalls-3-r2",
+     "objectType": "seat",
+     "categoryKey": "stalls",
+     "tierId": null,
+     "unitPrice": 75,
+     "currency": "EUR",
+     "quantity": 1
+    }
+   ],
+   "countText": null
+  },
+  "suites": [],
+  "hold": {
+   "active": false,
+   "expiresAt": null,
+   "ownership": null
+  },
+  "access": {
+   "configured": false,
+   "status": "public"
+  },
+  "line": {
+   "button": {
+    "words": "320 ahead of you",
+    "fill": 0,
+    "joins": false
+   },
+   "note": null,
+   "turn": null
+  }
+ }
+}

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../payloads.dart';
 import 'picker_models.dart';
+import 'picker_suites.dart';
 
 /// The amounts one standing area can be asked for.
 typedef SeatLayerStandingAmounts = ({int minimum, int maximum});
@@ -50,7 +51,7 @@ SeatLayerStandingAmounts? seatLayerStandingAmounts(
   SeatLayerPickerSnapshot? snapshot,
 ) {
   final remaining =
-      (snapshot?.maxSelection ?? 10) - (snapshot?.ticketCount ?? 0);
+      (snapshot?.maxSelection ?? 10) - seatLayerTicketsOfLimit(snapshot);
   final free = seatLayerStandingPlacesFree(area, snapshot);
   final room = free == null ? remaining : math.min(remaining, free);
   final int minimum;

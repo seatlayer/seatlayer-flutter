@@ -11,6 +11,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../bridge/bridge_client.dart';
 import '../payloads.dart';
 import '../seat_layer_error.dart';
 import 'picker_cart_sheet.dart' show checkoutThroughHost;
@@ -18,6 +19,9 @@ import 'picker_error_words.dart';
 import 'picker_models.dart';
 import 'picker_options.dart' show SeatLayerCheckoutCallback;
 import 'picker_availability.dart';
+import 'picker_haptics.dart';
+import 'picker_page_messages.dart';
+import 'picker_waiting_line.dart';
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
 import 'picker_motion.dart';
@@ -339,6 +343,7 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
   SeatLayerPickerToastQueue? _queue;
   StreamSubscription<SelectedObjectUnavailableEvent>? _conflicts;
   StreamSubscription<void>? _expiries;
+  StreamSubscription<EventSignal>? _messages;
   SeatLayerHoldLapse? _toldAboutLapse;
   bool? _wasSalesClosed;
 
@@ -380,6 +385,7 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
         );
       }
     });
+    _messages = controller.mapController.onBridgeEvent.listen(_onBridgeEvent);
     _wasSalesClosed = controller.state.event?.salesClosed;
   }
 
@@ -390,8 +396,10 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
     _queue?.removeListener(_onQueue);
     unawaited(_conflicts?.cancel());
     unawaited(_expiries?.cancel());
+    unawaited(_messages?.cancel());
     _conflicts = null;
     _expiries = null;
+    _messages = null;
   }
 
   @override
@@ -419,7 +427,10 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
     final controller = _controller;
     if (controller == null) return;
     final closed = controller.state.event?.salesClosed;
-    if (closed == true && _wasSalesClosed == false) {
+    // Not while a waiting line speaks: that sale has not opened yet.
+    if (closed == true &&
+        _wasSalesClosed == false &&
+        controller.state.saysSalesClosed) {
       _say(
         SeatLayerPickerToast(
           _strings.salesClosedToast,
@@ -454,6 +465,27 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
         tone: SeatLayerPickerToastTone.error,
       ),
     );
+  }
+
+  /// The page's own message for a moment, and a tap past the order's limit,
+  /// which the page answers with the number alone.
+  void _onBridgeEvent(EventSignal event) {
+    if (!mounted) return;
+    if (event.name == 'picker.notice') {
+      final toast = seatLayerNoticeToast(event.payload);
+      if (toast == null) return;
+      _say(toast);
+      // The buyer's turn has come, and the phone may be lying on a table.
+      if (toast.tone == SeatLayerPickerToastTone.success) {
+        _controller?.emitHaptic(PickerHapticCue.holdCreated);
+      }
+    } else if (event.name == 'selection.limit') {
+      final toast = seatLayerLimitToast(event.payload, _strings);
+      if (toast == null) return;
+      // A second tap is answered for the full time again, in the same toast.
+      _queue?.dismiss();
+      _say(toast);
+    }
   }
 
   void _say(SeatLayerPickerToast toast) => _queue?.show(toast);

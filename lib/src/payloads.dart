@@ -286,6 +286,37 @@ class SeatConfidenceDisclosure {
   }
 }
 
+/// The whole suite a seat belongs to, on an event that sells a section as one.
+class SeatSuite {
+  const SeatSuite({required this.id, required this.name, required this.seats});
+
+  /// The suite's id, the same on each of its seats.
+  final String id;
+
+  /// Its buyer-facing name, "Suite 4".
+  final String name;
+
+  /// How many seats it has.
+  final int seats;
+
+  static SeatSuite? fromJson(Object? v) {
+    final id = jStr(jGet(v, 'id'))?.trim() ?? '';
+    final name = jStr(jGet(v, 'name'))?.trim() ?? '';
+    if (id.isEmpty || name.isEmpty) return null;
+    return SeatSuite(id: id, name: name, seats: jInt(jGet(v, 'seats')) ?? 1);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeatSuite &&
+      other.id == id &&
+      other.name == name &&
+      other.seats == seats;
+
+  @override
+  int get hashCode => Object.hash(id, name, seats);
+}
+
 /// One selected seat.
 class SelectedSeat {
   const SelectedSeat({
@@ -319,6 +350,7 @@ class SelectedSeat {
     this.seatViewConfidence,
     this.floorId,
     this.levelName,
+    this.suite,
     String? seatViewKind,
   }) : _seatViewKind = seatViewKind;
 
@@ -418,6 +450,12 @@ class SelectedSeat {
   /// name. Display only.
   final String? levelName;
 
+  /// The suite this seat is sold with, or null for a seat sold on its own.
+  ///
+  /// The page selects and gives back all the seats of a suite together. Show
+  /// them as one, with the price of the suite rather than this seat's [price].
+  final SeatSuite? suite;
+
   /// What to show the buyer. Booking still uses [label].
   String get buyerFacingLabel => displayLabel ?? label;
 
@@ -460,6 +498,7 @@ class SelectedSeat {
           SeatConfidenceDisclosure.fromJson(jGet(v, 'seatViewConfidence')),
       floorId: jStr(jGet(v, 'floorId')),
       levelName: jStr(jGet(v, 'levelName')),
+      suite: SeatSuite.fromJson(jGet(v, 'suite')),
       seatViewKind: jStr(jGet(v, 'seatViewKind')),
     );
   }

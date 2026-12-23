@@ -10,6 +10,7 @@ import 'picker_styles.dart';
 import 'picker_strings.dart';
 import 'seat_layer_picker_scope.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
 import 'picker_a11y.dart';
 import 'picker_tap_area.dart';
@@ -80,10 +81,12 @@ class SeatLayerPickerHeader extends StatelessWidget {
       // Sales that have ended are a fact about the event, so they are stated
       // beside its name — and never in the accent, which in this header means
       // "your seats".
-      notice: state.event?.salesClosed == true
+      notice: state.saysSalesClosed
           ? SeatLayerPickerSalesClosedPill(compact: compact)
           : null,
-      clock: showHoldPill && state.hold != null
+      // The turn of a waiting line has the hold's own pill, until a hold takes
+      // it: never two clocks.
+      clock: showHoldPill && (state.hold != null || state.lineTurn != null)
           ? SeatLayerPickerHoldCountdown(compact: compact)
           : null,
       onClose: onClose,
@@ -463,7 +466,11 @@ DateTime seatLayerPickerNow() => SeatLayerPickerHoldCountdown.debugClock();
 
 /// How long the buyer's seats stay held, counting down once a second.
 ///
-/// Renders nothing until there is a hold, so it can be placed unconditionally.
+/// On an event with a waiting line it also counts the buyer's turn down, with
+/// the page's words before the clock, until seats are held.
+///
+/// Renders nothing until there is a hold or a turn, so it can be placed
+/// unconditionally.
 class SeatLayerPickerHoldCountdown extends StatelessWidget {
   /// Creates the hold countdown pill.
   const SeatLayerPickerHoldCountdown({super.key, this.compact = false});
@@ -486,11 +493,26 @@ class SeatLayerPickerHoldCountdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = SeatLayerPickerScope.stateOf(context);
-    if (state.hold == null) return const SizedBox.shrink();
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    final state = controller.state;
+    if (state.hold == null) {
+      return ValueListenableBuilder<SeatLayerWaitingLine?>(
+        valueListenable: controller.waitingLine,
+        builder: (context, _, __) {
+          final turn = controller.state.lineTurn;
+          if (turn == null) return const SizedBox.shrink();
+          return SeatLayerHoldClock(
+            expiresAt: turn.endDate,
+            theme: seatLayerMapChromeThemeOf(context),
+            strings: SeatLayerPickerScope.stringsOf(context),
+            compact: compact,
+            words: turn.words,
+          );
+        },
+      );
+    }
     return ValueListenableBuilder<SeatLayerConnectionShown>(
-      valueListenable:
-          SeatLayerPickerScope.controllerOf(context).connectionShown,
+      valueListenable: controller.connectionShown,
       builder: (context, shown, _) => SeatLayerHoldClock(
         expiresAt: state.hold!.expiryDate,
         theme: seatLayerMapChromeThemeOf(context),
@@ -504,6 +526,9 @@ class SeatLayerPickerHoldCountdown extends StatelessWidget {
   }
 }
 
+/// How much of the screen's width the words before the clock may take.
+const double _wordsShare = .4;
+
 /// The hold pill itself, counting [expiresAt] down: the event picker's and
 /// the Season page's.
 @internal
@@ -516,7 +541,12 @@ class SeatLayerHoldClock extends StatefulWidget {
     required this.strings,
     this.compact = false,
     this.awaitingServer = false,
+    this.words,
   });
+
+  /// What stands before the clock when it is not a hold it counts down: the
+  /// page's words for the buyer's turn in a waiting line.
+  final String? words;
 
   /// When the hold runs out; null reads as run out.
   final DateTime? expiresAt;
@@ -584,13 +614,14 @@ class _SeatLayerHoldClockState extends State<SeatLayerHoldClock> {
     // minute mark while there is time, then every second of the last one,
     // where a buyer is owed the count. Unchanged text is not re-announced, so
     // the throttle IS the announcement policy.
-    final spoken = expiring
+    final left = expiring
         ? strings.holdSecondsLeft(remaining.inSeconds)
         : strings.holdMinutesLeft(((remaining.inSeconds + 59) ~/ 60));
+    final words = widget.words;
     return Semantics(
       liveRegion: true,
       container: true,
-      label: spoken,
+      label: words == null ? left : '$words, $left',
       child: ExcludeSemantics(
         child: _pill(theme, ink, expiring, stalled, compact, minutes, seconds),
       ),
@@ -607,6 +638,14 @@ class _SeatLayerHoldClockState extends State<SeatLayerHoldClock> {
     String seconds,
   ) {
     final strings = widget.strings;
+    final words = widget.words;
+    final style = TextStyle(
+      color: ink,
+      fontSize: compact ? 11 : 12,
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
+      fontFamily: theme.fontFamily,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: stalled
@@ -627,18 +666,24 @@ class _SeatLayerHoldClockState extends State<SeatLayerHoldClock> {
           children: [
             _HoldDot(color: ink, pulsing: expiring),
             SizedBox(width: compact ? 5 : 6),
-            Text(
-              strings.heldFor('$minutes:$seconds'),
-              style: TextStyle(
-                color: ink,
-                fontSize: compact ? 11 : 12,
-                fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
-                fontFamily: theme.fontFamily,
-                fontFeatures: const <FontFeature>[
-                  FontFeature.tabularFigures(),
-                ],
+            if (words != null) ...<Widget>[
+              // The page's words can be long in some languages. They give way
+              // before the clock does, and before they push the row apart.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * _wordsShare,
+                ),
+                child: Text(
+                  words,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
               ),
-            ),
+              const SizedBox(width: 4),
+            ],
+            Text(strings.heldFor('$minutes:$seconds'), style: style),
           ],
         ),
       ),
