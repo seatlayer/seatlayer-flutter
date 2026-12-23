@@ -34,6 +34,7 @@ import 'picker_a11y.dart';
 import 'picker_internal.dart';
 import 'picker_seat_icons.dart';
 import 'picker_strings.dart';
+import 'picker_suites.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_theme.dart';
 import '../payloads.dart';
@@ -59,17 +60,18 @@ class SeatLayerSeatNote {
   /// Creates a note row.
   const SeatLayerSeatNote({
     required this.key,
-    required this.iconKey,
     required this.title,
     required this.tone,
+    this.iconKey,
     this.note,
   });
 
   /// Stable identity for the row, for keying and for tests.
   final String key;
 
-  /// Which drawing in [seatLayerSeatGlyphs] this row wears.
-  final String iconKey;
+  /// Which drawing in [seatLayerSeatGlyphs] this row wears; null for a row of
+  /// words alone.
+  final String? iconKey;
 
   /// The row's title, already in the buyer's language.
   final String title;
@@ -198,6 +200,22 @@ List<SeatLayerSeatNote> seatLayerSeatNotesFor(
       wheelchairSpaceType: seat.wheelchairSpaceType,
       commercial: seat.commercial,
     );
+
+/// What stands under a whole suite's band: where its seats are, then what
+/// comes with it. The page's words, without an icon.
+List<SeatLayerSeatNote> seatLayerSuiteNotes(SeatLayerPickerSuite suite) =>
+    <SeatLayerSeatNote>[
+      for (final (key, words) in <(String, String?)>[
+        ('suite:place', suite.placeText),
+        ('suite:included', suite.includedText),
+      ])
+        if (words != null)
+          SeatLayerSeatNote(
+            key: key,
+            title: words,
+            tone: SeatLayerSeatNoteTone.access,
+          ),
+    ];
 
 const String _wheelchairKey = 'wheelchair';
 
@@ -374,17 +392,19 @@ class _NoteBand extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: SeatLayerSeatIcon(
-                iconKey: row.iconKey,
-                color: tone.iconInk,
-                size: compact
-                    ? SeatLayerSizeTokens.noteCompactIconSize
-                    : SeatLayerSizeTokens.noteIconSize,
+            if (row.iconKey case final iconKey?) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 1),
+                child: SeatLayerSeatIcon(
+                  iconKey: iconKey,
+                  color: tone.iconInk,
+                  size: compact
+                      ? SeatLayerSizeTokens.noteCompactIconSize
+                      : SeatLayerSizeTokens.noteIconSize,
+                ),
               ),
-            ),
-            const SizedBox(width: SeatLayerSizeTokens.noteIconGap),
+              const SizedBox(width: SeatLayerSizeTokens.noteIconGap),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

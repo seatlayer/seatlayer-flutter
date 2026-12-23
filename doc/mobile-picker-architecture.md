@@ -133,6 +133,15 @@ A seat being asked about for removal stays in `confirmedCartLines`,
 `confirmedTicketCount` and `confirmedCartTotal` — it is still in the cart until
 the buyer says otherwise.
 
+A whole suite is one question. The page selects all of its seats at once and
+gives them back at once, each seat names its `suite`, and `state.suites` has the
+suite's words and price. One seat stands for it in both questions above, an
+answer for that seat is the answer for all of them, and `confirmedCartLines`
+leaves out every line of a suite whose card is still open. `confirmedCountText`
+has the page's words for the rest ("1 suite · 12 guests"), or null where the
+number of tickets says it. A suite's price is the page's `price`: the unit
+prices of its lines are parts of it for your checkout, not prices to show.
+
 State arrives as whole replacements, never partial patches: the picker reads
 one snapshot at a time and drops stale ones. Actions that can change inventory
 ownership are serialized, so repeated checkout taps cannot create parallel hold
@@ -160,7 +169,8 @@ class SeatLayerCheckoutHandoff {
 
 Each line item carries a stable booking label, an optional buyer-facing label,
 object identity and type, category, selected tier, unit price, currency and
-quantity.
+quantity. A seat sold as part of a whole suite also has `suite` (id, name and
+number of seats) and `suiteId`; there is one line per seat.
 
 The handoff is enough to start your checkout, but it is not payment authority.
 `total` is a display convenience. Your trusted backend inspects the hold and

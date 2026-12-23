@@ -13,10 +13,10 @@ import 'picker_buyer_asset_loader.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
-import 'picker_models.dart';
 import 'picker_seat_notes.dart';
 import 'picker_strings.dart';
 import 'picker_styles.dart';
+import 'picker_suites.dart';
 import 'picker_motion.dart';
 import 'picker_ticket_tiers.dart';
 import 'picker_tokens.g.dart';
@@ -234,9 +234,15 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     if (seat == null || panoramaUp) return const SizedBox.shrink();
     if (!controller.mayAskAboutSeat(seat)) return const SizedBox.shrink();
     final seatKey = '${seat.id}\u0000${seat.label}';
+    // A seat of a whole suite stands for all of it: the card names the suite
+    // and says its price, and has no ticket type to choose.
+    final suite = controller.state.suiteBehind(seat.suite);
+    final tiers = suite == null
+        ? seat.tiers ?? const <CategoryTier>[]
+        : const <CategoryTier>[];
     if (_seatKey != seatKey) {
       _seatKey = seatKey;
-      _tierId = seat.tierId ?? seat.tiers?.firstOrNull?.id;
+      _tierId = seat.tierId ?? tiers.firstOrNull?.id;
       _dismissedLabel = null;
       _touched = false;
       _added = false;
@@ -246,7 +252,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       _announceArrival(controller);
     }
     if (seat.label == _dismissedLabel) return const SizedBox.shrink();
-    _tierId ??= seat.tierId ?? seat.tiers?.firstOrNull?.id;
+    _tierId ??= seat.tierId ?? tiers.firstOrNull?.id;
 
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
@@ -257,9 +263,12 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     final category = controller.state.categories
         .where((item) => item.key == seat.categoryKey)
         .firstOrNull;
-    final tiers = seat.tiers ?? const <CategoryTier>[];
-    final selectedPrice = seatLayerPickerSelectedPrice(seat, _tierId);
-    final selectedCurrency = seatLayerPickerSelectedCurrency(seat, _tierId);
+    final selectedPrice = suite == null
+        ? seatLayerPickerSelectedPrice(seat, _tierId)
+        : suite.price;
+    final selectedCurrency =
+        suite?.currency ?? seatLayerPickerSelectedCurrency(seat, _tierId);
+    final bandName = pickerBandName(suite, category?.label);
 
     final seatView = widget.showSeatView &&
             options.enableSeatView &&
@@ -295,7 +304,9 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     // Everything the organizer has said about this particular seat, in the one
     // order every SeatLayer surface says it: what the seat provides, then what
     // the buyer should know before paying, then the organizer's own sentence.
-    final notes = seatLayerSeatNotesFor(seat, strings);
+    final notes = suite == null
+        ? seatLayerSeatNotesFor(seat, strings)
+        : seatLayerSuiteNotes(suite);
     // A lone tier is guidance, never a fieldset: an exclusive choice between
     // one option is not a choice, and drawing it as one asks for a decision
     // the buyer cannot make.
@@ -307,13 +318,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     // the cart and stays there — counted, priced and part of the total — until
     // the buyer answers, so nothing here takes it out of the reckoning.
     final removing = widget.mode == SeatLayerConfirmCardMode.remove;
-    // A booth, a table or a general-admission area is not a seat, and the
-    // button must not call it one.
-    final primaryLabel = removing
-        ? strings.removeSeat
-        : (seat.objectType == null || seat.objectType == ObjectType.seat
-            ? strings.addSeat
-            : strings.select);
+    final primaryLabel =
+        pickerConfirmLabel(seat, suite, strings, removing: removing);
     // In the scene the venue is already the picture, so a photo strip has
     // nothing left to stand in for: the one place the buyer has not looked
     // from is the seat itself, and that becomes the card's inspection row.
@@ -333,9 +339,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     // numbers, a colour swatch, a word and an amount — in the order they are
     // painted. The card is a dialog, so it is NAMED, and the name is the
     // question it is asking: this seat, this category, this price.
-    final table = pickerTableIdentity(seat, strings, inCart: removing);
+    final table = pickerWholeIdentity(seat, suite, strings, inCart: removing);
     final spokenIdentity = strings.seatIdentity(<String>[
-      if (seat.sectionLabel?.trim().isNotEmpty ?? false)
+      if (suite != null)
+        suite.name
+      else if (seat.sectionLabel?.trim().isNotEmpty ?? false)
         seat.sectionLabel!.trim(),
       if (table != null)
         for (final (word, value) in table) '$word $value'
@@ -346,7 +354,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         '${seatLayerSpokenWord(_IdentityGrid._seatWord(seat, strings))} '
             '${seat.buyerFacingLabel}',
       ],
-      if (category != null) category.label,
+      if (bandName != null) bandName,
       if (selectedPrice != null)
         pickerMoney(context, selectedPrice, selectedCurrency),
     ]);
@@ -432,6 +440,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                             children: [
                               _IdentityGrid(
                                 seat: seat,
+                                suite: suite,
                                 immersive: immersive,
                                 inCart: removing,
                               ),
@@ -440,9 +449,9 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                               // nothing else. Without a category there is
                               // nothing for it to say, and a price with no
                               // name beside it belongs nowhere on this card.
-                              if (category != null)
+                              if (bandName != null)
                                 _CategoryBand(
-                                  category: category,
+                                  name: bandName,
                                   color: categoryColor,
                                   price: selectedPrice,
                                   currency: selectedCurrency,
@@ -840,7 +849,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
     final reduced = SeatLayerPickerMotion.reduced(context);
     try {
-      if (_tierId != null && _tierId != seat.tierId) {
+      if (seat.suite == null && _tierId != null && _tierId != seat.tierId) {
         await controller.setSeatTier(seat.id, _tierId);
       }
       await widget.onConfirm?.call(seat);
@@ -940,7 +949,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         from: from,
         to: to,
         color: pickerColor(category?.color) ?? theme.accent,
-        label: seat.buyerFacingLabel,
+        label: seat.suite?.name ?? seat.buyerFacingLabel,
         fontFamily: theme.fontFamily,
         onDone: () {
           entry.remove();

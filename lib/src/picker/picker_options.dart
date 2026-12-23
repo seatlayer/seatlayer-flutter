@@ -589,10 +589,12 @@ class SeatLayerPickerCallbacks {
   /// The buyer moved the map into a section, by id.
   final ValueChanged<String>? onSectionFocused;
 
-  /// The buyer accepted a seat on the confirm card.
+  /// The buyer accepted a seat on the confirm card. Called once for a whole
+  /// suite, with the seat its card stood on; see [SelectedSeat.suite].
   final ValueChanged<SelectedSeat>? onSeatSelected;
 
-  /// The buyer removed a ticket from the cart, by its inventory label.
+  /// The buyer removed a ticket from the cart, by its inventory label. Called
+  /// once for a whole suite, with the label of one of its seats.
   final ValueChanged<String>? onSeatRemoved;
 
   /// The buyer opened the seat view or the 3D scene for a seat.

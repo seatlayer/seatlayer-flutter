@@ -35,6 +35,15 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// Labels the buyer has decided about, either way.
   final Set<String> _confirmedLabels = <String>{};
 
+  /// Ids of the whole suites the buyer has decided about: one answer for all
+  /// the seats of each.
+  final Set<String> _answeredSuites = <String>{};
+
+  bool _isAnswered(SelectedSeat seat) => switch (seat.suite) {
+        null => _confirmedLabels.contains(seat.label),
+        final suite => _answeredSuites.contains(suite.id),
+      };
+
   /// The seat an open confirm card is asking to ADD.
   SelectedSeat? _confirmCardSeat;
 
@@ -91,6 +100,8 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   ///
   /// Null for a read-only session, for `confirmSelection: false`, once a hold
   /// exists, and when every selected seat has been answered for.
+  ///
+  /// A whole suite is one question: the first of its new seats stands for it.
   @internal
   SelectedSeat? get unansweredSeat {
     if (_options.readOnly || !_options.confirmSelection) return null;
@@ -98,9 +109,14 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     // with were adopted as answered when it appeared (see _applySnapshot), so
     // what is left unanswered here is what the buyer tapped since.
     for (final seat in value.selection.reversed) {
-      if (_confirmedLabels.contains(seat.label)) continue;
+      if (_isAnswered(seat)) continue;
       if (!mayAskAboutSeat(seat)) continue;
-      return seat;
+      return seat.suite == null
+          ? seat
+          : value.selection.firstWhere(
+              (first) =>
+                  seatLayerSameTicket(first, seat) && mayAskAboutSeat(first),
+            );
     }
     return null;
   }
@@ -144,10 +160,16 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// Record that the buyer answered for [label], and take its card down.
   ///
   /// Either question: a seat that has just been added is answered for, and so
-  /// is one that has just been taken back out.
+  /// is one that has just been taken back out. An answer for one seat of a
+  /// suite is the answer for all of them.
   @internal
   void markSeatAnswered(String label) {
-    final answered = _confirmedLabels.add(label);
+    var answered = _confirmedLabels.add(label);
+    for (final seat in value.selection) {
+      final suite = seat.suite;
+      if (suite == null || seat.label != label) continue;
+      answered = _answeredSuites.add(suite.id) || answered;
+    }
     final retapped = _retapSeat?.label == label;
     if (_disposed || !(answered || retapped)) return;
     if (_confirmCardSeat?.label == label) _confirmCardSeat = null;
@@ -160,19 +182,25 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   ///
   /// [SeatLayerPickerState.cartLines] less the seat whose card is still open,
   /// matched on the runtime's own seat id where it gave one and on the
-  /// inventory label otherwise. Use it — and [confirmedTicketCount] and
+  /// inventory label otherwise, or less every seat of the suite it stands for.
+  /// Use it — and [confirmedTicketCount], [confirmedCountText] and
   /// [confirmedCartTotal] — for anything the buyer reads as a commitment.
   List<SeatLayerCheckoutLineItem> get confirmedCartLines {
     final pending = seatAwaitingConfirmation;
     if (pending == null) return value.cartLines;
     return List<SeatLayerCheckoutLineItem>.unmodifiable(
-      value.cartLines.where(
-        (line) => line.seatId == null
-            ? line.label != pending.label
-            : line.seatId != pending.id,
-      ),
+      value.cartLines.where((line) => !_isPending(line, pending)),
     );
   }
+
+  static bool _isPending(
+    SeatLayerCheckoutLineItem line,
+    SelectedSeat pending,
+  ) =>
+      (pending.suite != null && line.suiteId == pending.suite?.id) ||
+      (line.seatId == null
+          ? line.label == pending.label
+          : line.seatId == pending.id);
 
   /// How many tickets the buyer has agreed to.
   int get confirmedTicketCount => seatAwaitingConfirmation == null
@@ -180,10 +208,64 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
       : confirmedCartLines.fold<int>(0, (sum, line) => sum + line.quantity);
 
   /// What the buyer has agreed to, in the cart's currency.
-  double get confirmedCartTotal => seatAwaitingConfirmation == null
-      ? (value.snapshot?.cartTotal ??
-          value.cartLines.fold<double>(0, (sum, line) => sum + line.total))
-      : confirmedCartLines.fold<double>(0, (sum, line) => sum + line.total);
+  ///
+  /// While a card asks about a suite, or about a seat beside one, this is the
+  /// page's own total less what the card asks about: the page alone says what
+  /// a suite costs.
+  double get confirmedCartTotal {
+    final pending = seatAwaitingConfirmation;
+    final total = value.snapshot?.cartTotal;
+    if (pending == null) {
+      return total ??
+          value.cartLines.fold<double>(0, (sum, line) => sum + line.total);
+    }
+    final confirmed = confirmedCartLines;
+    if (total == null ||
+        confirmed.isEmpty ||
+        value.cartLines.every((line) => line.suiteId == null)) {
+      return confirmed.fold<double>(0, (sum, line) => sum + line.total);
+    }
+    final asked = value.suiteOf(pending.suite?.id)?.price ??
+        value.cartLines
+            .where((line) => _isPending(line, pending))
+            .fold<double>(0, (sum, line) => sum + line.total);
+    return total - asked;
+  }
+
+  /// The page's words for what the buyer has agreed to ("1 suite · 12
+  /// guests"), to print in the place of [confirmedTicketCount]; null where the
+  /// picker's own count says it.
+  ///
+  /// The page counts the suite an open card asks about. Until the buyer has
+  /// answered, these are the words from before the card.
+  String? get confirmedCountText {
+    if (seatAwaitingConfirmation == null) return value.snapshot?.cartCountText;
+    final lines = confirmedCartLines;
+    return _agreed.labels.length == lines.length &&
+            lines.every((line) => _agreed.labels.contains(line.label))
+        ? _agreed.words
+        : null;
+  }
+
+  /// The page's words for the cart that was handed to checkout, for the screen
+  /// that says it is booked; null without a suite.
+  @internal
+  String? get handoffCountText => _handoffCountText;
+  String? _handoffCountText;
+
+  /// The cart when the buyer was last asked nothing: the page's words for it,
+  /// and the lines they count.
+  ({String? words, Set<String> labels}) _agreed =
+      (words: null, labels: const <String>{});
+
+  /// Called before a new snapshot takes the place of this one.
+  void _rememberAgreedCart() {
+    if (unansweredSeat != null) return;
+    _agreed = (
+      words: value.snapshot?.cartCountText,
+      labels: <String>{for (final line in value.cartLines) line.label},
+    );
+  }
 
   /// The seat the buyer has tapped a second time, still in their cart.
   ///
@@ -221,7 +303,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   void _applyRetap(Object? payload) {
     if (_disposed || _options.readOnly) return;
     final seat = SelectedSeat.fromJson(jGet(payload, 'seat'));
-    if (seat == null || seat.label == _confirmCardSeat?.label) return;
+    if (seat == null || seatLayerSameTicket(seat, _confirmCardSeat)) return;
     // The same rule the add card follows: no card over a seat nobody can take.
     if (!mayAskAboutSeat(seat)) return;
     if (_retapSeat?.label == seat.label && _retapSeat == seat) return;
@@ -251,6 +333,9 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   void _syncSeatAnswers(Set<String> live) {
     final focused = _confirmCardSeat ?? _retapSeat;
     _confirmedLabels.removeWhere((label) => !live.contains(label));
+    _answeredSuites.removeWhere(
+      (id) => value.selection.every((seat) => seat.suite?.id != id),
+    );
     if (_confirmCardSeat != null && !live.contains(_confirmCardSeat!.label)) {
       _confirmCardSeat = null;
     }

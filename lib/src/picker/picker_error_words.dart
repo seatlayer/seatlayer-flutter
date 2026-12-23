@@ -15,7 +15,12 @@ import 'picker_strings.dart';
 
 /// The action a failure answered, as far as its sentence needs it.
 class PickerActionFailure {
-  const PickerActionFailure(this.command, {this.quantity, this.label});
+  const PickerActionFailure(
+    this.command, {
+    this.quantity,
+    this.label,
+    this.suiteNames = const <String, String>{},
+  });
 
   final String command;
 
@@ -24,6 +29,9 @@ class PickerActionFailure {
 
   /// The cart line a removal named, as the buyer reads it.
   final String? label;
+
+  /// What the buyer knows a seat of a whole suite as, by the seat's label.
+  final Map<String, String> suiteNames;
 }
 
 /// Remembers which action each failure answered: what a refusal says depends
@@ -44,7 +52,11 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
       _failures[error] = PickerActionFailure(
         command,
         quantity: jInt(jGet(payload, 'qty')),
-        label: line?.buyerFacingLabel ?? label,
+        label: line?.suite?.name ?? line?.buyerFacingLabel ?? label,
+        suiteNames: <String, String>{
+          for (final item in value.cartLines)
+            if (item.suite case final suite?) item.label: suite.name,
+        },
       );
     }
     return value.withActionError(error);
@@ -277,6 +289,8 @@ PickerErrorWords pickerErrorWords(
   final named = (error.conflicts ?? const [])
       .map((conflict) => conflict.label ?? '')
       .where((label) => label.isNotEmpty)
+      .map((label) => failure?.suiteNames[label] ?? label)
+      .toSet()
       .take(3)
       .where((label) => !label.startsWith('__sl_ga__'))
       .toList(growable: false);

@@ -631,8 +631,7 @@ class SeatLayerWideTotalLine extends StatelessWidget {
     final strings = SeatLayerPickerScope.stringsOf(context);
     final count = controller.confirmedTicketCount;
     final currency = controller.state.snapshot?.currency ?? 'USD';
-    final summary =
-        count == 0 ? strings.noSeatsSelected : strings.ticketCount(count);
+    final summary = seatLayerCartCountWords(controller, strings);
     final total = count == 0
         ? ''
         : pickerMoney(context, controller.confirmedCartTotal, currency);

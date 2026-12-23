@@ -221,6 +221,7 @@ class PickerCartBarSummary {
     required this.first,
     required this.total,
     required this.second,
+    this.wraps = false,
   });
 
   /// Reads the cart.
@@ -242,13 +243,14 @@ class PickerCartBarSummary {
     return PickerCartBarSummary._(
       closed: false,
       count: count,
-      first: count == 0 ? strings.noSeatsSelected : strings.ticketCount(count),
+      first: seatLayerCartCountWords(controller, strings),
       total: count == 0
           ? ''
           : pickerMoney(context, controller.confirmedCartTotal, currency),
       second: count == 0
           ? ''
           : seatLayerCartSeatsLine(controller.confirmedCartLines, state),
+      wraps: count == 0 || controller.confirmedCountText != null,
     );
   }
 
@@ -258,8 +260,13 @@ class PickerCartBarSummary {
   /// How many tickets.
   final int count;
 
-  /// "2 tickets", "No seats selected" or "Sales are closed".
+  /// "2 tickets", "1 suite · 8 guests", "No seats selected" or "Sales are
+  /// closed".
   final String first;
+
+  /// Whether [first] may take a second line: a phrase, not a number of
+  /// tickets.
+  final bool wraps;
 
   /// The total, or nothing.
   final String total;
@@ -624,7 +631,7 @@ class PickerCartBarWords extends StatelessWidget {
           token: summary.first,
           child: Text(
             summary.first,
-            maxLines: summary.count == 0 && !summary.closed ? 2 : 1,
+            maxLines: summary.wraps ? 2 : 1,
             overflow: TextOverflow.ellipsis,
             style: countStyle.copyWith(color: ink),
           ),

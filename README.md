@@ -402,6 +402,14 @@ a turn went by, and the header counts the buyer's turn. In a layout of your own,
 `state.line` has the same value; a tick of the countdown alone does not notify
 the controller's own listeners.
 
+**A section sold as one whole suite** needs no code either: one card, one cart
+line and one price for all of its seats. In a layout of your own, a seat of
+`state.selection` that has a `suite` stands for the whole of it. `state.suites`
+has the suite's words and its price, the cart lines of one suite share
+`suiteId`, and `state.snapshot?.cartCountText` ("1 suite · 12 guests") takes the
+place of a ticket count. Show the suite's `price`, never the price of one of its
+seats. Removing any one of its lines gives back the whole suite.
+
 Dispose a controller you created, and `await picker.close()` first so a
 picker-owned hold is acknowledged as released.
 
@@ -466,6 +474,10 @@ currency, priced line items with object/category/tier identity and seat address,
 and a display total. The ordinary picker snapshot deliberately does **not**
 contain the `holdId`: it says only whether a hold is active, when it expires and
 who owns it. The capability crosses into Dart at the handoff and nowhere else.
+
+On an event that sells whole suites, the handoff keeps one line per seat, each
+with its part of the price and the `suite` it belongs to (`id`, `name`,
+`seats`): group the lines by `suiteId` to show the order as the picker does.
 
 - Never ship a SeatLayer secret in the app.
 - Never put buyer tokens or hold ids in logs, analytics or URLs.

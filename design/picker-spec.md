@@ -2874,29 +2874,51 @@ of it carries `suiteId`. The words arrive in the page's language.
 
 - **Seat card** (§3.8). One card for the suite, on the first of its new seats.
   - Identity grid: two equal cells, `strings.sectionWord` with `name` and
-    `strings.guestsWord` with `guests`.
+    `strings.guestsWord` with `guests`. A long name wraps to two lines, as a
+    long section does.
   - Band: the category's colour, `kindText` in the place of the ticket type, and
     `price`, the price of the whole suite. No ticket type to choose.
   - Under the band `placeText`, then `includedText`, each on lines of its own in
-    the style of a seat note without an icon, and left out when null.
+    the style of a seat note without an icon, and left out when null. The seat's
+    own notes are left out: they are about one seat.
   - The photograph and the 3D button are those of the seat the card stands on.
   - Primary answer `addText`; on the card that asks to remove, `removeText`.
   - `Cancel` on a new suite and `removeText` on a chosen one send one command for
-    one of its seats (`picker.deselectObjects`): the page gives back the suite.
+    the seat the card stands on, by the way a single seat goes
+    (`picker.removeCartLine`, §3.8.4a): the page gives back the suite.
+  - One answer is the answer for all of its seats. A suite given back and tapped
+    again is asked about again.
+  - The chip that flies to the row (§3.8.4) carries `name`.
 - **Cart.** The lines of one `suiteId` are one card, where the first of them
-  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` when
-  there is one, `price`. Its × names `name`, and sends one removal for any one of
-  its lines, by the way a single line is removed. A tap on the card asks as a tap
-  on a seat's does.
+  stood: the category's dot, `name`, `guestsText · kindText`, `placeText` on a
+  line of its own when there is one, `price`. With that third line the words get
+  4 more above and below, so that the card has the air of its neighbours. It has
+  no eye and no notes. Its × says `removeText` and `name`, and sends one removal
+  for any one of its lines, by the way a single line is removed. A tap on the
+  card does what a tap on a seat's does: the map frames the first seat of the
+  suite (`picker.frameSeat`, §3.10.2).
 - **Count.** `cart.countText` ("1 suite · 12 guests") takes the place of the
-  ticket count wherever the picker prints one. Null: the picker's own words.
+  ticket count wherever the picker prints one: the cart row, the wide panel's
+  total line and the booked screen (§3.13.10), which keeps the words the cart had
+  when it was handed over. Where it does not fit on the row's line it takes two,
+  over the total. Null: the picker's own words.
+- **The names under the count** (§3.9) say a suite's `name` once, and never
+  its rows or seats. The booked screen's list has one pill for it.
+- **The order's limit** counts a suite as one ticket: a standing area offers
+  `maxSelection` less the other tickets and less one for each suite.
+- **A refusal** that names seats (§3.13.14) names a suite once, by `name`.
 - **A suite whose card is still open** is not in the cart yet: hide all of its
-  lines and leave its price out of the total. While a card asks about something
-  new, the cart keeps the `countText` it had before the card opened.
+  lines, and take its `price` off `cart.total`. While a card asks about something
+  new, the cart keeps the `countText` it had before the card opened; if a line
+  goes meanwhile, the picker's own words count what is left.
 - **For a moment `suites` can lack a suite** that a seat names. The card then
-  shows `suite.name` and `suite.seats`, and a band without a price, until the
-  next snapshot.
+  shows `suite.name` and `suite.seats`, and a band with the category's name and
+  no price, until the next snapshot. Its button says `strings.select`, on the
+  remove card `strings.removeSeat`. A cart card has no price either, and says
+  `strings.guestsWord` with the number.
 - **The handoff** keeps one line per seat, each with `suite` (`{ id, name, seats }`).
+
+Dart file: `lib/src/picker/picker_suites.dart`.
 
 ### 3.14 3D chrome
 

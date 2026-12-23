@@ -27,6 +27,7 @@ import 'picker_revision_waiters.dart';
 import 'picker_selection_focus.dart';
 import 'picker_sheet_drag.dart';
 import 'picker_standing_amounts.dart';
+import 'picker_suites.dart';
 import 'picker_viewport_report.dart';
 import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
@@ -441,6 +442,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     }
 
     _pageTookOver(current, snapshot);
+    _rememberAgreedCart();
     final previousSelection = value.selection;
     final previousValidity = current?.selectionValidity;
     final previousHold = value.hold;
@@ -472,8 +474,9 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       // itself. Adopt them as answered, so the card asks only about what the
       // buyer taps from now on. A card already open keeps its question.
       for (final seat in snapshot.selection) {
-        if (seat.label != _confirmCardSeat?.label) {
+        if (!seatLayerSameTicket(seat, _confirmCardSeat)) {
           _confirmedLabels.add(seat.label);
+          if (seat.suite case final suite?) _answeredSuites.add(suite.id);
         }
       }
     }
@@ -1162,6 +1165,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
             'picker.continue returned no checkout handoff',
           );
         }
+        _handoffCountText = value.snapshot?.cartCountText;
         value = value.withHandoff(handoff);
         _callbacks.onHoldChanged?.call(value.hold, handoff);
         return handoff;

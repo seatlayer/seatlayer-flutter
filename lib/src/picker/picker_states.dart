@@ -706,7 +706,8 @@ class _SeatLayerPickerBookedOverlayState
     if (!SeatLayerPickerScope.optionsOf(context).showBookedOverlay) {
       return const SizedBox.shrink();
     }
-    final handoff = SeatLayerPickerScope.controllerOf(context).bookedHandoff;
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    final handoff = controller.bookedHandoff;
     if (handoff == null) return const SizedBox.shrink();
     if (_dismissed == handoff.holdId) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
@@ -742,7 +743,7 @@ class _SeatLayerPickerBookedOverlayState
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 320),
                   child: Text(
-                    '${strings.ticketCount(tickets)} '
+                    '${controller.handoffCountText ?? strings.ticketCount(tickets)} '
                     '${strings.confirmedAndOnWay}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -806,12 +807,21 @@ class _BookedBadge extends StatelessWidget {
       );
 }
 
-/// What was booked, one pill per line, scrolling past four of them.
+/// What was booked, one pill per line and one per whole suite, scrolling past
+/// four of them.
 class _BookedSeatList extends StatelessWidget {
   const _BookedSeatList({required this.handoff, required this.theme});
 
   final SeatLayerCheckoutHandoff handoff;
   final SeatLayerResolvedPickerTheme theme;
+
+  /// The booked lines, with the first of each suite's standing for them all.
+  Iterable<SeatLayerCheckoutLineItem> get _lines {
+    final suites = <String>{};
+    return handoff.lineItems.where(
+      (line) => line.suite == null || suites.add(line.suite!.id),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -820,7 +830,7 @@ class _BookedSeatList extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              for (final line in handoff.lineItems)
+              for (final line in _lines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: DecoratedBox(
@@ -840,7 +850,9 @@ class _BookedSeatList extends StatelessWidget {
                         children: <Widget>[
                           Flexible(
                             child: Text(
-                              line.displayLabel ?? line.label,
+                              line.suite?.name ??
+                                  line.displayLabel ??
+                                  line.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

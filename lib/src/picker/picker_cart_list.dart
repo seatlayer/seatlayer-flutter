@@ -31,6 +31,7 @@ import 'picker_models.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
 import 'picker_cart_removal.dart';
+import 'picker_suites.dart';
 import 'picker_haptics.dart';
 import 'picker_motion.dart';
 
@@ -60,11 +61,16 @@ class SeatLayerTicketLine {
     required this.amount,
     required this.held,
     this.seat,
+    this.suite,
   });
 
   /// The cart line this stands for; [SeatLayerCheckoutLineItem.label] is the
   /// inventory identity used for removal.
   final SeatLayerCheckoutLineItem item;
+
+  /// The whole suite this stands for, or null for a ticket of its own. [item]
+  /// is then the first of the suite's lines: removing it gives back them all.
+  final SeatLayerPickerSuite? suite;
 
   /// The selected seat behind the line, when the runtime reported one.
   final SelectedSeat? seat;
@@ -162,7 +168,9 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
                 removable: removable,
                 removing: removals.isRemoving(lines[index].item.label),
                 onRemove: () => _remove(controller, lines[index]),
-                onLocate: locate == null || lines[index].seat == null
+                onLocate: locate == null ||
+                        lines[index].seat == null ||
+                        lines[index].suite != null
                     ? null
                     : () => locate(lines[index].seat!),
                 onTap: lines[index].seat == null
@@ -267,8 +275,12 @@ List<SeatLayerTicketLine> _resolveLines(
   // yes shows them a ticket they have not taken.
   final confirmed =
       SeatLayerPickerScope.controllerOf(context).confirmedCartLines;
+  // The lines of one suite are one card, where the first of them stood.
+  final suites = <String>{};
   return <SeatLayerTicketLine>[
-    for (final item in confirmed) _resolveLine(context, state, item, theme),
+    for (final item in confirmed)
+      if (item.suiteId == null || suites.add(item.suiteId!))
+        _resolveLine(context, state, item, theme),
   ];
 }
 
@@ -285,6 +297,28 @@ SeatLayerTicketLine _resolveLine(
       category = candidate;
       break;
     }
+  }
+  if (state.suiteOfLine(item) case final suite?) {
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final price = suite.price;
+    return SeatLayerTicketLine(
+      item: item,
+      seat: seat,
+      suite: suite,
+      section: suite.name,
+      // A suite the page has not described yet says its seats as a table
+      // booked as one does.
+      rowLabel: suite.guestsText.isEmpty
+          ? '${strings.guestsWord} ${suite.guests}'
+          : suite.guestsText,
+      seatLabel: '',
+      categoryLabel: suite.kindText,
+      categoryColor: pickerColor(category?.color) ?? theme.accent,
+      amountText:
+          price == null ? '' : pickerMoney(context, price, suite.currency),
+      amount: price ?? 0,
+      held: state.holdOwner == SeatLayerHoldOwner.host,
+    );
   }
   // The line's own address first, the selected seat's second. A line the buyer
   // never tapped — a Best Available result, a resumed hold — is in no renderer
@@ -324,6 +358,17 @@ SeatLayerTicketLine _resolveLine(
   );
 }
 
+/// What the cart holds, in one phrase: the page's own words where it has a
+/// whole suite ("1 suite · 12 guests"), else the number of tickets.
+String seatLayerCartCountWords(
+  SeatLayerPickerController controller,
+  SeatLayerPickerStrings strings,
+) {
+  final count = controller.confirmedTicketCount;
+  if (count == 0) return strings.noSeatsSelected;
+  return controller.confirmedCountText ?? strings.ticketCount(count);
+}
+
 /// The seats under the count, as the hosted map writes them: the section once
 /// when every ticket shares it, then each seat as row-seat ("Dress Circle ·
 /// C-6, C-7"). A table booked as one, a booth or a standing area is its own
@@ -346,11 +391,13 @@ String seatLayerCartSeatsLine(
   return '${one.isEmpty ? '' : '$one · '}${places.join(', ')}';
 }
 
-/// The section a ticket is in, and its place there.
+/// The section a ticket is in, and its place there. A whole suite is its own
+/// name, once for all of its seats.
 (String, String) _placeOf(
   SeatLayerCheckoutLineItem item,
   SeatLayerPickerState state,
 ) {
+  if (state.suiteOfLine(item) case final suite?) return ('', suite.name);
   final seat = _seatBehind(state.selection, item);
   final section = _first(item.sectionLabel, seat?.sectionLabel);
   final row = pickerRowLabel(
@@ -423,14 +470,23 @@ class SeatLayerCartCard extends StatelessWidget {
     // "Standard, Standard · Row D · 1" is the spoken form of a stutter.
     final typeIsName =
         line.categoryLabel.toLowerCase() == line.section.toLowerCase();
-    final notes = seatLayerCartNoteLines(line.seat, strings);
+    final suite = line.suite;
+    final kind = !typeIsName && line.categoryLabel.isNotEmpty;
+    // What the organizer said about one seat of a suite is not about the suite.
+    final notes = suite == null
+        ? seatLayerCartNoteLines(line.seat, strings)
+        : const <SeatLayerCartNoteLine>[];
+    final removeWords = suite == null || suite.removeText.isEmpty
+        ? strings.removeSeat
+        : suite.removeText;
 
     return Semantics(
       container: true,
       label: <String>[
-        if (!typeIsName) line.categoryLabel,
+        if (kind) line.categoryLabel,
         strings.seatIdentity(identity),
-        line.amountText,
+        if (suite?.placeText case final String place) place,
+        if (line.amountText.isNotEmpty) line.amountText,
         for (final note in notes) note.spoken,
       ].join(', '),
       child: _SwipeToRemove(
@@ -480,35 +536,43 @@ class SeatLayerCartCard extends StatelessWidget {
                   ExcludeSemantics(child: _CardMark(line: line)),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: ExcludeSemantics(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          // The name ellipsizes — a long venue section is the one
-                          // fact here that can be longer than the panel.
-                          Text(
-                            line.section,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            // design/tokens.json › type.cartCardName.
-                            style: TextStyle(
-                              color: theme.text,
-                              fontSize: 15,
-                              height: 1.25,
-                              fontWeight:
-                                  seatLayerBoldWeight(context, FontWeight.w700),
-                              fontFamily: theme.fontFamily,
+                    child: Padding(
+                      // A third line keeps the air that two lines have.
+                      padding: EdgeInsets.symmetric(
+                        vertical: suite?.placeText == null ? 0 : 4,
+                      ),
+                      child: ExcludeSemantics(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            // The name ellipsizes — a long venue section is the one
+                            // fact here that can be longer than the panel.
+                            Text(
+                              line.section,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              // design/tokens.json › type.cartCardName.
+                              style: TextStyle(
+                                color: theme.text,
+                                fontSize: 15,
+                                height: 1.25,
+                                fontWeight: seatLayerBoldWeight(
+                                    context, FontWeight.w700),
+                                fontFamily: theme.fontFamily,
+                              ),
                             ),
-                          ),
-                          _PositionLine(
-                            parts: <String>[
-                              ...identity.skip(1),
-                              if (!typeIsName) line.categoryLabel,
-                            ],
-                          ),
-                          if (notes.isNotEmpty) _CardNotes(notes: notes),
-                        ],
+                            _PositionLine(
+                              parts: <String>[
+                                ...identity.skip(1),
+                                if (kind) line.categoryLabel,
+                              ],
+                            ),
+                            if (suite?.placeText case final String place)
+                              _PositionLine(parts: <String>[place]),
+                            if (notes.isNotEmpty) _CardNotes(notes: notes),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -546,8 +610,8 @@ class SeatLayerCartCard extends StatelessWidget {
                   if (removable)
                     _CardAction(
                       icon: Icons.close_rounded,
-                      label: '${strings.removeSeat} ${line.section} '
-                          '${line.seatLabel}',
+                      label: '$removeWords ${line.section} ${line.seatLabel}'
+                          .trimRight(),
                       // Inert, not gone: a target that disappears under the thumb
                       // takes the card's shape with it, and the press it was
                       // answering has already been accepted.

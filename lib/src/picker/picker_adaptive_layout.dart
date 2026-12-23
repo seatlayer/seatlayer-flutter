@@ -488,6 +488,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             const SeatLayerPickerGeneralAdmissionPrompt(),
           );
         } else if (pendingSeat?.objectType == ObjectType.table &&
+            pendingSeat?.suite == null &&
             pendingSeat?.bookingMode == 'variable') {
           buyerPrompt = _part(
             context,

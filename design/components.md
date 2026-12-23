@@ -253,6 +253,8 @@ slots** none — the bands take the surface's own tone tokens · **Spec** §3.8.
   `color.*.warning` at `opacity.noteToneWash` with `color.*.warnText`; premium
   `color.*.premium` with `color.*.premiumText`. Each ink is measured against
   the tinted band, not the surface it is mixed from.
+- **A whole suite** has rows of words alone, without a glyph
+  (`seatLayerSuiteNotes`): where its seats are, then what comes with it. §3.13.17
 - **Callbacks** none. It is a statement, not a control.
 
 ## SeatIcons
@@ -388,6 +390,9 @@ override** `style:`
   primary reads `strings.removeSeat` in `color.*.error` with a cross rather
   than a tick; Cancel, the drag, the tap outside and Back all KEEP the seat;
   and the seat stays counted in the cart the whole time it is asked about.
+- **A whole suite** is one card on the first of its new seats: its name and its
+  guests in the grid, `kindText` and its own price in the band, no tiers, the
+  page's `addText` or `removeText` on the primary. §3.13.17
 - **Commands** `picker.openSeatView`, `picker.showSeatIn3D`,
   `picker.deselect`, `picker.removeCartLine` (the remove answer), and —
   where the bundle advertises it — `picker.setSelectionFocus` with
@@ -633,6 +638,9 @@ map; see `picker-spec.md` §3.13.7, "Divergence from the web picker".
   allows it, the runtime advertises `seatView` and the seat carries an authored
   photograph — then the ×. Cards may also be **swiped** toward the leading edge
   to remove.
+- **A whole suite** is one card for all of its lines: its name,
+  `guestsText · kindText`, then `placeText` on a line of its own, and its price.
+  No eye and no notes; one removal gives back the suite. §3.13.17
 - **Card tap** a press on the card's own face — not the × and not the eye —
   sends `picker.frameSeat { seatId, fraction: 0.5 }`; the sheet **stays where
   the buyer put it**, and the seat lands in the room the open sheet leaves. A
@@ -755,7 +763,7 @@ specification. Names, slots and files:
 | `SeatLayerPickerLineNote` | — | §3.13.15 — the waiting line's box above the cart, on the statement's card; only with the page's `waiting-line-v1` |
 | `SeatLayerPickerSoldOutOverlay` | — | §3.13.5 |
 | `SeatLayerPickerExtendHoldPrompt` | one named `+5 min` step, once per hold, dismissable; **phone: off by default**, host opt-in via `SeatLayerPickerChromeOptions(showExtendHoldPrompt: true)`; wide keeps it | §3.13.8 |
-| `SeatLayerPickerBookedOverlay` | — | §3.13.10 |
+| `SeatLayerPickerBookedOverlay` | — | §3.13.10; a whole suite is one pill, §3.13.17 |
 | `SeatLayerPickerGeneralAdmissionPrompt` / `…TablePrompt` | — | §3.13.11–12 |
 | `SeatLayerPickerAccessibilityFilters` | — | §3.5, §4.10 — in the map's control column, above `+`, on both widths; switches apply on change, no apply step, the sheet stays open; opening it clears a pending seat card; the sheet is bounded to `size.accessSheetMaxHeightFraction` (floor `size.accessSheetMinHeight`) and scrolls inside it. In the wide column the same content opens as a popover beside the control (`picker_accessibility_popover.dart`): `size.accessPopoverWidth` wide, on its start side `size.accessPopoverGap` away, top-aligned with it, no scrim, closed by a tap outside (which never reaches the map), Back or Escape, focus back on the control; announced as a dialog; it closes itself if the window changes size while open. Rows are 50 high and grow only where a name wraps, closed by a hairline of `color.*.divider` at 35 per cent, and read **icon cell (`size.accessRowIconCell`) · `size.accessRowGap` · label (flexible; wraps, never cut) · ⓘ in a 36 column where the row has a note · count in a 68 column · `size.accessRowSwitchGap` · drawn switch**. The whole line toggles. The count is `N free` on a quiet ground of `color.*.text` at 6 per cent, tappable to jump where the runtime supports it; a sold-out provision stays, named and disabled, reading `0`. The two map switches (hide limited view, colourblind-friendly) come first; the provisions follow under a `strings.showSeatsFor` heading, drawn as given (written in capitals, never upper-cased in code); the labelled form (`compact: false`) reads `strings.activeFilters(n)` while filters are on |
 | `SeatLayerPickerAccessibleStepper` | — | §3.4.1 |
