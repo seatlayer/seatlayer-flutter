@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
+import 'picker_cart_list.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_checkout_cta.dart';
 import 'picker_internal.dart';
@@ -236,6 +237,20 @@ class _SeatLayerWidePanelLoadingState extends State<SeatLayerWidePanelLoading>
       ],
     );
   }
+}
+
+/// The buyer's tickets, in line with everything else in the panel.
+class SeatLayerWidePanelTickets extends StatelessWidget {
+  /// Creates the panel's list of tickets.
+  const SeatLayerWidePanelTickets({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: SeatLayerSizeTokens.widePanelPadX,
+        ),
+        child: SeatLayerCartList(compact: false),
+      );
 }
 
 /// The wide panel's cart, scrolling in the room the rest leaves it, with what

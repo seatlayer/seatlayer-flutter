@@ -246,7 +246,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         final chrome = options.chrome;
         final venue3DUp =
             !panoramaUp && (state.snapshot?.map.isVenue3D ?? false);
-        final immersiveUp = panoramaUp || venue3DUp;
         // Whether the scene has finished diving to a seat.
         final targeted = state.snapshot?.map.view3DTargetSeatId != null;
         // NO DOCK ON THE PHONE by default. The bar
@@ -371,7 +370,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         final tray = _part(
           context,
           widget.builders.selectionTray,
-          SeatLayerCartList(compact: !wide),
+          wide ? const SeatLayerWidePanelTickets() : const SeatLayerCartList(),
         );
         final checkout = _part(
           context,
@@ -477,11 +476,17 @@ class _SeatLayerPickerAdaptiveLayoutState
           });
         }
         _followRungToPeek(state);
-        // Whether the prompt below is the phone's seat card, which is the one
-        // prompt that arrives as a moment of its own rather than as a dialog.
+        // Whether the prompt below is the seat card at the foot of the map,
+        // which is the one prompt that arrives as a moment of its own rather
+        // than as a dialog.
         var seatCardUp = false;
         final Widget? buyerPrompt;
-        if (!options.readOnly && state.generalAdmissionCandidate != null) {
+        // The panorama shows one seat's own view: nothing is asked over it, and
+        // it stays the buyer's to turn. The question waits under it.
+        if (panoramaUp) {
+          buyerPrompt = null;
+        } else if (!options.readOnly &&
+            state.generalAdmissionCandidate != null) {
           buyerPrompt = _part(
             context,
             widget.builders.generalAdmissionPrompt,
@@ -494,13 +499,13 @@ class _SeatLayerPickerAdaptiveLayoutState
             context,
             widget.builders.tablePrompt,
             SeatLayerPickerTablePrompt(
-              key: ValueKey<String>(pendingSeat!.label),
+              key: ValueKey<String>(_question(controller, pendingSeat!)),
               table: pendingSeat,
               onConfirm: _confirmSeat,
               onCancel: (seat) => _removeSeat(controller, seat.label),
             ),
           );
-        } else if (!panoramaUp && cardSeat != null && chrome.showConfirmCard) {
+        } else if (cardSeat != null && chrome.showConfirmCard) {
           final capabilities = state.snapshot?.capabilities ?? const <String>{};
           final onViewFromSeat =
               options.enableSeatView && capabilities.contains('seatView')
@@ -511,9 +516,11 @@ class _SeatLayerPickerAdaptiveLayoutState
               ? (SelectedSeat seat) =>
                   _inspectSeat(() => controller.showSeatIn3D(seat))
               : null;
-          // The phone gets the one-line card; the wide layout keeps the
-          // identity grid, which has the room for it.
-          seatCardUp = !wide;
+          // The phone gets the card at the foot of the map; the wide layout
+          // keeps the identity grid, which has the room for it. Over the 3D
+          // scene the wide layout has the phone's card too: a panel in the
+          // middle would stand on the very seat it asks about.
+          seatCardUp = !wide || venue3DUp;
           // The primary answer is whichever answer the card is asking for, and
           // Cancel is always "leave it as it was": for an add that drops the
           // candidate, for a remove that keeps the seat.
@@ -523,15 +530,15 @@ class _SeatLayerPickerAdaptiveLayoutState
           final onSecondary = removing
               ? (SelectedSeat seat) => controller.dismissSeatRemoval()
               : (SelectedSeat seat) => _removeSeat(controller, seat.label);
-          // The identity grid is the wide layout's way of asking, but only the
-          // card carries the second question, so a retap raises the card in
-          // either width.
-          buyerPrompt = wide && !removing
+          // The identity grid is the wide layout's way of asking over the map,
+          // but only the card carries the second question, so a retap raises
+          // the card in either width.
+          buyerPrompt = wide && !removing && !venue3DUp
               ? _part(
                   context,
                   widget.builders.seatConfirmation,
                   SeatLayerPickerSeatConfirmation(
-                    key: ValueKey<String>(cardSeat.label),
+                    key: ValueKey<String>(_question(controller, cardSeat)),
                     seat: cardSeat,
                     onConfirm: onPrimary,
                     onCancel: onSecondary,
@@ -547,7 +554,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                     // An add and a remove about the same seat are two
                     // different questions, so they are two different cards.
                     key: ValueKey<String>(
-                      '${removing ? 'remove' : 'add'}:${cardSeat.label}',
+                      '${removing ? 'remove' : 'add'}:'
+                      '${_question(controller, cardSeat)}',
                     ),
                     seat: cardSeat,
                     mode: removing
@@ -643,6 +651,12 @@ class _SeatLayerPickerAdaptiveLayoutState
           ),
         );
 
+        final dismissSeatCard = seatCardUp && cardSeat != null
+            ? () => ignorePickerAction(
+                  _dismissSeatCard(controller, cardSeat, removing: removing),
+                )
+            : null;
+
         if (wide) {
           // The wide composition puts its chrome beside the map rather than
           // on it, so the runtime frames against the whole surface again.
@@ -687,8 +701,9 @@ class _SeatLayerPickerAdaptiveLayoutState
                             PositionedDirectional(
                                 bottom: _mapInset,
                                 end: _mapInset,
-                                child:
-                                    SeatLayerMapChromeRegion(child: controls)),
+                                child: SeatLayerMapChromeRegion(
+                                    child: PickerControlsWhileAsking(
+                                        asking: seatCardUp, child: controls))),
                             if (floorListUp(chrome, widget.builders, false))
                               const PositionedDirectional(
                                 start: _mapInset,
@@ -698,7 +713,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 ),
                               ),
                             Positioned.fill(child: seatViewChrome),
-                            if (!immersiveUp)
+                            if (!panoramaUp)
                               Positioned.fill(
                                 key: const ValueKey<String>(
                                   'seatlayer-picker-prompt-transition',
@@ -706,10 +721,15 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 child: SeatLayerMapChromeRegion(
                                   enabled: buyerPrompt != null,
                                   child: PickerPromptTransition(
-                                    scrimColor: pickerAlpha(
-                                      resolved.background,
-                                      .64,
-                                    ),
+                                    // The scene keeps its picture: no wash.
+                                    scrimColor: venue3DUp
+                                        ? const Color(0x00000000)
+                                        : pickerAlpha(
+                                            resolved.background,
+                                            .64,
+                                          ),
+                                    seatCard: seatCardUp,
+                                    onDismiss: dismissSeatCard,
                                     child: buyerPrompt,
                                   ),
                                 ),
@@ -1045,20 +1065,9 @@ class _SeatLayerPickerAdaptiveLayoutState
                         Positioned.fill(
                           child: seatLayerReadingOrder(
                             SeatLayerPickerReadingOrder.mapChrome,
-                            // The discs step out of the way of a seat card: a
-                            // column of controls poking out beside the sheet
-                            // asking about a seat read as clutter, and none of
-                            // them may be pressed while it asks.
-                            IgnorePointer(
-                              ignoring: seatCardUp && !wide,
-                              child: AnimatedOpacity(
-                                opacity: seatCardUp && !wide ? 0 : 1,
-                                duration: SeatLayerPickerMotion.of(
-                                  context,
-                                  SeatLayerPickerMotion.crossfade,
-                                ),
-                                child: controls,
-                              ),
+                            PickerControlsWhileAsking(
+                              asking: seatCardUp,
+                              child: controls,
                             ),
                           ),
                         ),
@@ -1087,7 +1096,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                               ),
                             ),
                           ),
-                        if (!immersiveUp || seatCard3D)
+                        if (!panoramaUp)
                           Positioned.fill(
                             key: const ValueKey<String>(
                               'seatlayer-picker-prompt-transition',
@@ -1102,7 +1111,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 // card asks, and the neighbours keep their ink and
                                 // numbers, as on the web. A host that wants a wash
                                 // over the whole map sets the slot.
-                                scrimColor: seatCard3D
+                                // The 3D scene never gets one.
+                                scrimColor: venue3DUp
                                     ? const Color(0x00000000)
                                     : resolved.styles.scrimColor ??
                                         const Color(0x00000000),
@@ -1130,13 +1140,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 // card rests, so the lift is spent here.
                                 bottomInset:
                                     bottomBand - (seatCard3D ? _cardLift3D : 0),
-                                onDismiss: seatCardUp && cardSeat != null
-                                    ? () => _dismissSeatCard(
-                                          controller,
-                                          cardSeat,
-                                          removing: removing,
-                                        )
-                                    : null,
+                                onDismiss: dismissSeatCard,
                                 onSheetBand:
                                     seatCardUp ? _reportSheetBand : null,
                                 child: buyerPrompt,
@@ -1280,6 +1284,11 @@ class _SeatLayerPickerAdaptiveLayoutState
       ignorePickerAction(controller.zoomOut());
     }
   }
+
+  /// What a prompt about [seat] is keyed by: the seat, and which question
+  /// about it this is, so a seat tapped again gets a card of its own.
+  String _question(SeatLayerPickerController controller, SelectedSeat seat) =>
+      '${seat.label}#${controller.seatQuestion(seat.label)}';
 
   bool _dockVisible(SeatLayerPickerState state) =>
       state.snapshot?.map.rung == 'seats' &&
@@ -1477,15 +1486,10 @@ class _SeatLayerPickerAdaptiveLayoutState
     SeatLayerPickerController controller,
     String label,
   ) async {
-    try {
-      await controller.removeObject(label);
-    } finally {
-      if (mounted) {
-        controller.markSeatAnswered(label);
-        // Giving a seat back ends the same dialog accepting one does, so the
-        // buyer is put back in the same place either way.
-        _returnFocusToMap();
-      }
-    }
+    // A removal the page refuses throws, and the card stays to be answered.
+    await controller.removeObject(label);
+    // Giving a seat back ends the same dialog accepting one does, so the
+    // buyer is put back in the same place either way.
+    if (mounted) _returnFocusToMap();
   }
 }

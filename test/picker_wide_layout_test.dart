@@ -6,6 +6,7 @@ import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_best_seats.dart';
 import 'package:seatlayer/src/picker/picker_builders.dart';
+import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_header.dart';
 import 'package:seatlayer/src/picker/picker_price_list.dart';
 import 'package:seatlayer/src/picker/picker_map_controls.dart';
@@ -290,6 +291,17 @@ void main() {
 
       final bar = _rect(tester, find.byType(SeatLayerWideCheckoutFoot));
       expect(bar.bottom, closeTo(_tablet.height - 20, .5));
+    });
+
+    testWidgets('the tickets stand in line with the rest of the panel',
+        (tester) async {
+      await _mount(tester, _layout(), pickerSnapshot());
+      await tester.tap(find.text('Add seat'));
+      await pumpToRest(tester);
+      final panel = tester.getRect(find.byType(SeatLayerWidePanelCart));
+      final card = tester.getRect(find.byType(SeatLayerCartCard));
+      expect(card.left - panel.left, SeatLayerSizeTokens.widePanelPadX);
+      expect(panel.right - card.right, SeatLayerSizeTokens.widePanelPadX);
     });
 
     for (final direction in TextDirection.values) {
