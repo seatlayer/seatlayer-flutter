@@ -13,6 +13,7 @@
 
 **Fixed**
 
+- **The 3D venue asks on a tablet too.** A seat tapped in the 3D venue on the wide layout showed no card, and the scene stopped answering touches. It now gets the seat card at the foot of the scene, for adding and for removing. The questions about a standing area and about a table's guests are asked in 3D as well, on phones and tablets. The scene keeps its colours behind all of them.
 - **A seat that was cancelled asks again.** After Cancel, the next tap on the same seat could put it in the cart without the card. Every new tap on a seat now opens its card, also in a layout of your own with `SeatLayerConfirmCard`.
 - **A Cancel that the page refuses keeps the card open.** The card closed and the seat stayed in the cart.
 - **The tickets in the tablet's side panel** stand in line with the rest of the panel. They touched its edges.

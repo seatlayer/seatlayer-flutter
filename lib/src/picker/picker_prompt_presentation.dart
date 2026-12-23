@@ -301,6 +301,36 @@ class _PromptBackdrop extends StatelessWidget {
   }
 }
 
+/// The map's controls while a seat card asks: gone, and out of reach.
+///
+/// A column of controls poking out beside the sheet that asks about a seat
+/// reads as clutter, and none of them may be pressed while it asks.
+class PickerControlsWhileAsking extends StatelessWidget {
+  const PickerControlsWhileAsking({
+    super.key,
+    required this.asking,
+    required this.child,
+  });
+
+  /// Whether a seat card is up.
+  final bool asking;
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        ignoring: asking,
+        child: AnimatedOpacity(
+          opacity: asking ? 0 : 1,
+          duration: SeatLayerPickerMotion.of(
+            context,
+            SeatLayerPickerMotion.crossfade,
+          ),
+          child: child,
+        ),
+      );
+}
+
 /// The cart sheet while the seat card is up: dimmed, and out of reach.
 ///
 /// A confirm card asks one question, and every other surface on the screen

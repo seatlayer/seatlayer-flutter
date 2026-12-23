@@ -1796,6 +1796,15 @@ Width `size.confirmCardImmersiveMaxWidth`, resting inset
 `size.confirmImmersiveValueFontSize` and a long section at
 `size.confirmImmersiveSectionFontSize`.
 
+**Every question is asked in the scene**, on a phone and on a wide layout: the
+add card, the remove card, the standing-area prompt (§3.13.11) and the table
+prompt (§3.13.12). The scene gets **no wash** behind any of them, whatever `scrimColor`
+says. On the wide layout a seat in the scene gets this card at the foot of the
+map, not the identity grid in the middle of it, which would stand on the seat it
+asks about; a tap beside the card gives the seat back, and the control column
+fades out while the card is up, as on a phone. Only the panorama hides the
+question, because it is the seat's own view; the question waits under it.
+
 **There is no photo strip.** The venue is already the picture, so the one view
 the buyer has not had is the one from the seat, and that — with the passport
 where a host can open it — is the card's **inspection row**: ONE line of
