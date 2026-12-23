@@ -455,19 +455,24 @@ class _BackPill extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => seatLayerImmersiveGlass(
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const StadiumBorder(),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: SeatLayerVenue3D.backPillHeight,
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 9, end: 13),
-                child: _BackPillContents(label: label),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        child: seatLayerImmersiveGlass(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SeatLayerVenue3D.backPillHeight,
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 9, end: 13),
+                  child: _BackPillContents(label: label),
+                ),
               ),
             ),
           ),
@@ -521,40 +526,46 @@ class _ImmersiveAction extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => seatLayerImmersiveGlass(
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const StadiumBorder(),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: SeatLayerSizeTokens.minimumHitTarget,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SeatLayerSizeTokens.immersiveNavChipPaddingX,
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        child: seatLayerImmersiveGlass(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SeatLayerSizeTokens.minimumHitTarget,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      icon,
-                      size: SeatLayerSizeTokens.immersiveBackIconSize,
-                      color: SeatLayerDarkTokens.immersiveGlassInk,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: TextStyle(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SeatLayerSizeTokens.immersiveNavChipPaddingX,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        icon,
+                        size: SeatLayerSizeTokens.immersiveBackIconSize,
                         color: SeatLayerDarkTokens.immersiveGlassInk,
-                        fontSize: SeatLayerSizeTokens.immersiveNavChipFontSize,
-                        fontWeight:
-                            seatLayerBoldWeight(context, FontWeight.w700),
-                        fontFamily: theme.fontFamily,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: SeatLayerDarkTokens.immersiveGlassInk,
+                          fontSize:
+                              SeatLayerSizeTokens.immersiveNavChipFontSize,
+                          fontWeight:
+                              seatLayerBoldWeight(context, FontWeight.w700),
+                          fontFamily: theme.fontFamily,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

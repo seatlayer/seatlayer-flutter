@@ -216,16 +216,21 @@ class PickerSeatCardHead extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         top: SeatLayerSizeTokens.confirmMetaGap,
                       ),
-                      child: Text(
-                        category,
-                        style: TextStyle(
-                          color: theme.mutedText,
-                          fontSize: SeatLayerSizeTokens.confirmMetaFontSize,
-                          height: 1.3,
-                          letterSpacing: 0,
-                          fontWeight:
-                              seatLayerBoldWeight(context, FontWeight.w600),
-                          fontFamily: theme.fontFamily,
+                      // A node of its own, so it is read after the seat and
+                      // its price rather than before them.
+                      child: Semantics(
+                        container: true,
+                        child: Text(
+                          category,
+                          style: TextStyle(
+                            color: theme.mutedText,
+                            fontSize: SeatLayerSizeTokens.confirmMetaFontSize,
+                            height: 1.3,
+                            letterSpacing: 0,
+                            fontWeight:
+                                seatLayerBoldWeight(context, FontWeight.w600),
+                            fontFamily: theme.fontFamily,
+                          ),
                         ),
                       ),
                     ),
@@ -234,15 +239,18 @@ class PickerSeatCardHead extends StatelessWidget {
             ),
             if (price case final amount?) ...[
               const SizedBox(width: 10),
-              Text(
-                pickerMoney(context, amount, currency),
-                softWrap: false,
-                style: name.copyWith(
-                  fontSize: SeatLayerSizeTokens.confirmPriceFontSize,
-                  fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                  fontFeatures: const <FontFeature>[
-                    FontFeature.tabularFigures(),
-                  ],
+              Semantics(
+                container: true,
+                child: Text(
+                  pickerMoney(context, amount, currency),
+                  softWrap: false,
+                  style: name.copyWith(
+                    fontSize: SeatLayerSizeTokens.confirmPriceFontSize,
+                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+                    fontFeatures: const <FontFeature>[
+                      FontFeature.tabularFigures(),
+                    ],
+                  ),
                 ),
               ),
             ],

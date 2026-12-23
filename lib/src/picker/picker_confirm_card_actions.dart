@@ -197,90 +197,96 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
       animation: Listenable.merge(<Listenable>[_invite, _press]),
       builder: (context, _) {
         final breath = _breath;
-        return Transform.scale(
-          scale: 1 + (_inviteSwell * breath),
-          child: CustomPaint(
-            // The halo is drawn outside the button's own box, so it has to
-            // live on a painter above it rather than inside its Material.
-            painter: _InviteHalo(color: theme.accent, breath: breath),
-            child: Material(
-              color: ground,
-              shape: shape,
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  IgnorePointer(
-                    child: CustomPaint(
-                      painter: _AddSeatFinish(
-                        ink: ink,
-                        sweep: _sweep,
-                        press: _press.value,
+        // An ink well alone does not say that it is a button.
+        return Semantics(
+          container: true,
+          button: true,
+          enabled: !disabled,
+          child: Transform.scale(
+            scale: 1 + (_inviteSwell * breath),
+            child: CustomPaint(
+              // The halo is drawn outside the button's own box, so it has to
+              // live on a painter above it rather than inside its Material.
+              painter: _InviteHalo(color: theme.accent, breath: breath),
+              child: Material(
+                color: ground,
+                shape: shape,
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    IgnorePointer(
+                      child: CustomPaint(
+                        painter: _AddSeatFinish(
+                          ink: ink,
+                          sweep: _sweep,
+                          press: _press.value,
+                        ),
                       ),
                     ),
-                  ),
-                  InkWell(
-                    onTap: widget.onPressed,
-                    onFocusChange: (focused) {
-                      if (focused) widget.onInviteEnd?.call();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 9,
-                      ),
-                      child: Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // The check is drawn rather than swapped in: it
-                            // grows out of the press it is answering.
-                            if (widget.destructive)
-                              Icon(
-                                Icons.delete_outline_rounded,
-                                size: 17,
-                                color: ink,
-                              )
-                            else
-                              SizedBox.square(
-                                dimension: 16,
-                                child: CustomPaint(
-                                  painter: _TickPainter(
-                                    color: ink,
-                                    drawn: widget.added ? _press.value : 1,
+                    InkWell(
+                      onTap: widget.onPressed,
+                      onFocusChange: (focused) {
+                        if (focused) widget.onInviteEnd?.call();
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 9,
+                        ),
+                        child: Center(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // The check is drawn rather than swapped in: it
+                              // grows out of the press it is answering.
+                              if (widget.destructive)
+                                Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 17,
+                                  color: ink,
+                                )
+                              else
+                                SizedBox.square(
+                                  dimension: 16,
+                                  child: CustomPaint(
+                                    painter: _TickPainter(
+                                      color: ink,
+                                      drawn: widget.added ? _press.value : 1,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            const SizedBox(width: 7),
-                            // Shrinks only when it must: `Remove seat` beside
-                            // the 3D square and a 34% Cancel does not fit at
-                            // full size on a 390 pt phone, and an answer the
-                            // buyer cannot read ("Remove s…") is worse than
-                            // one a point smaller.
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  widget.label,
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: TextStyle(color: ink).merge(
-                                    pickerCardActionStyle(
-                                      context,
-                                      widget.style,
-                                      fontSize: SeatLayerSizeTokens
-                                          .confirmPrimaryFontSize,
+                              const SizedBox(width: 7),
+                              // Shrinks only when it must: `Remove seat` beside
+                              // the 3D square and a 34% Cancel does not fit at
+                              // full size on a 390 pt phone, and an answer the
+                              // buyer cannot read ("Remove s…") is worse than
+                              // one a point smaller.
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    widget.label,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: TextStyle(color: ink).merge(
+                                      pickerCardActionStyle(
+                                        context,
+                                        widget.style,
+                                        fontSize: SeatLayerSizeTokens
+                                            .confirmPrimaryFontSize,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

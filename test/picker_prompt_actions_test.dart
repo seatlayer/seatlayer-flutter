@@ -7,7 +7,6 @@ import 'package:seatlayer/src/picker/picker_prompts.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 
 import 'fake_webview_platform.dart';
-import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
 
 const SeatLayerPickerStrings _german = SeatLayerPickerStrings(

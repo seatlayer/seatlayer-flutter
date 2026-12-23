@@ -680,7 +680,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                 Expanded(
                   child: Row(
                     children: [
-                      Expanded(
+                      SeatLayerWideMapSide(
                         child: SeatLayerMapChromeStack(
                           latch: _mapChromeLatch,
                           children: [
@@ -771,17 +771,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                           ],
                         ),
                       ),
-                      Container(
-                        width: SeatLayerSizeTokens.widePanelWidth,
-                        decoration: BoxDecoration(
-                          color: resolved.surface,
-                          // The edge that meets the map: the start edge, so
-                          // the hairline follows the panel to the left in a
-                          // right-to-left language.
-                          border: BorderDirectional(
-                            start: BorderSide(color: resolved.divider),
-                          ),
-                        ),
+                      SeatLayerWidePanelSide(
                         // Until the first snapshot the panel holds its shape
                         // in grey bars rather than standing empty.
                         child: state.phase == SeatLayerPickerPhase.initializing

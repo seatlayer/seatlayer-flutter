@@ -3456,6 +3456,11 @@ the toast that answers it. Every surface therefore declares its place:
 | 700 | toasts, hold prompts, buyer-facing state overlays |
 | 800 | cart sheet |
 
+The wide layout has two regions side by side. Each is a group of its own, the
+map with what stands on it first and the panel after it: read line by line
+across both, the seat card is heard between two headings of the panel. Inside a
+group the order is the drawn one, and an open prompt hides the map under it.
+
 Two rules make this work in practice. Sibling surfaces are either **all**
 ordered or none are — a group with some ordered members falls back to geometry
 for the rest, which is how the map came to be read before the prices. And the
@@ -3492,6 +3497,9 @@ mountable on its own, where there is no order to join. Dart file:
   chrome, the dock — is hidden from assistive technology, exactly as a modal
   route hides the page under it. Toasts and the cart stay audible: the toast is
   the answer to the press, and the cart is what the seat is being added to.
+  Inside it the seat is read first, then its price, its category, the notes and
+  the ticket types, then close, 3D and the answer. Each is a node of its own,
+  the answers are announced as buttons, and a ticket type is said once.
 - *Every control is a button* with a name, and a state where it has one:
   pressed, selected, expanded, toggled.
 
