@@ -7,6 +7,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -364,48 +365,78 @@ class _PromptActions extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(10),
     );
+    final label = TextStyle(
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+    );
+    final dismiss = OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: theme.mutedText,
+        side: BorderSide(color: theme.divider),
+        minimumSize: const Size(0, 48),
+        shape: shape,
+      ),
+      onPressed: onDismiss,
+      child: Text(dismissLabel, textAlign: TextAlign.center, style: label),
+    );
+    final confirm = FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: theme.accent,
+        foregroundColor: theme.onAccent,
+        minimumSize: const Size(0, 48),
+        shape: shape,
+      ),
+      onPressed: onConfirm,
+      child: Text(confirmLabel, textAlign: TextAlign.center, style: label),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 17),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: theme.mutedText,
-                side: BorderSide(color: theme.divider),
-                minimumSize: const Size(0, 48),
-                shape: shape,
-              ),
-              onPressed: onDismiss,
-              child: Text(
-                dismissLabel,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800)),
-              ),
-            ),
-          ),
-          const SizedBox(width: 9),
-          Expanded(
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.accent,
-                foregroundColor: theme.onAccent,
-                minimumSize: const Size(0, 48),
-                shape: shape,
-              ),
-              onPressed: onConfirm,
-              child: Text(
-                confirmLabel,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800)),
-              ),
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final half = (box.maxWidth - _gap) / 2 - _buttonPadding;
+          if (_widestWord(context, label) > half) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                confirm,
+                const SizedBox(height: _gap),
+                dismiss,
+              ],
+            );
+          }
+          return Row(
+            children: <Widget>[
+              Expanded(child: dismiss),
+              const SizedBox(width: _gap),
+              Expanded(child: confirm),
+            ],
+          );
+        },
       ),
     );
+  }
+
+  static const double _gap = 9;
+
+  /// What a button keeps clear at its two sides.
+  static const double _buttonPadding = 48;
+
+  /// The widest word of the two labels. Two words may stand on two lines, but
+  /// a word broken in the middle cannot be read.
+  double _widestWord(BuildContext context, TextStyle label) {
+    var widest = 0.0;
+    for (final text in <String>[dismissLabel, confirmLabel]) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: Theme.of(context).textTheme.labelLarge?.merge(label) ?? label,
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      widest = math.max(widest, painter.minIntrinsicWidth);
+      painter.dispose();
+    }
+    return widest;
   }
 }
 

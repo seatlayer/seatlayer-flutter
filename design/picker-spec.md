@@ -2832,6 +2832,8 @@ trap either way. A scrim, then a sheet with rounded top corners on
 `color.*.surface`: an uppercase eyebrow, a large title, a subtitle, a close
 control, then one row per area with a stepper, a total row, an optional hint,
 and a full-width action pair whose bottom padding absorbs the safe inset.
+Where a word of either answer does not fit its half, the two stand one over the
+other, the primary answer first: a word is never broken in the middle.
 Copy `strings.generalAdmission`, `strings.placesAvailable`,
 `strings.addTickets`, `strings.continueWithTotal`, `strings.removeWord`.
 Steppers use `strings.fewerTickets` / `strings.moreTickets`. Springs in on
