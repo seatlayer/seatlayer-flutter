@@ -2,6 +2,7 @@
 library;
 
 import '../json.dart';
+import 'picker_strings.dart';
 import 'picker_toast.dart';
 
 /// The toast for `evt picker.notice { message, tone }`, or null without a
@@ -17,5 +18,21 @@ SeatLayerPickerToast? seatLayerNoticeToast(Object? payload) {
       'warning' => SeatLayerPickerToastTone.warning,
       _ => SeatLayerPickerToastTone.neutral,
     },
+  );
+}
+
+/// The toast for `evt selection.limit { maxSelection }`, or null without a
+/// number to say.
+SeatLayerPickerToast? seatLayerLimitToast(
+  Object? payload,
+  SeatLayerPickerStrings strings,
+) {
+  final limit = jInt(jGet(payload, 'maxSelection'));
+  if (limit == null || limit < 1) return null;
+  return SeatLayerPickerToast(
+    limit == 1
+        ? strings.maxOneTicketForOrder
+        : strings.maxTicketsForOrder(limit),
+    tone: SeatLayerPickerToastTone.warning,
   );
 }

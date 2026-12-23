@@ -108,8 +108,8 @@ event `picker.line`, whichever came last. The page sends that event once a
 second during a countdown, so a tick is told to `waitingLine`'s listeners alone;
 the controller's own listeners hear of a part of the line that comes or goes. A
 hold asked for outside the turn fails with `line_waiting`, and the cart stays.
-The page's own messages (`picker.notice`) are said by
-`SeatLayerPickerToastLayer`.
+The page's own messages (`picker.notice`) and a tap past the ticket limit
+(`selection.limit`) are said by `SeatLayerPickerToastLayer`.
 
 A failure can carry a sentence the page wrote for the buyer:
 `SeatLayerError.buyerMessage`. Show it before any words of your own for the

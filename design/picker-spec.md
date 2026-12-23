@@ -2848,7 +2848,7 @@ the page's language, ready to print: they are not in the string table.
 
 Dart files: `lib/src/picker/picker_waiting_line.dart` (what the page says),
 `lib/src/picker/picker_line_note.dart`, `lib/src/picker/picker_page_messages.dart`
-(the page's message).
+(the page's message and the limit below).
 
 #### 3.13.16 The ticket limit on the map
 
@@ -2856,7 +2856,8 @@ The page answers a tap past the order's limit with `evt selection.limit
 { maxSelection }` and selects nothing. Say it in a warning toast:
 `strings.maxTicketsForOrder` with the number, `strings.maxOneTicketForOrder` for
 one. Without a number say nothing. A second tap replaces the toast, never stacks
-a second. A host that listens to the limit still hears it.
+a second, and starts its time again. A host that listens to the limit still
+hears it.
 
 #### 3.13.17 Whole suites
 

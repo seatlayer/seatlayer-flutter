@@ -467,7 +467,8 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
     );
   }
 
-  /// The page's own message for a moment.
+  /// The page's own message for a moment, and a tap past the order's limit,
+  /// which the page answers with the number alone.
   void _onBridgeEvent(EventSignal event) {
     if (!mounted) return;
     if (event.name == 'picker.notice') {
@@ -478,6 +479,12 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
       if (toast.tone == SeatLayerPickerToastTone.success) {
         _controller?.emitHaptic(PickerHapticCue.holdCreated);
       }
+    } else if (event.name == 'selection.limit') {
+      final toast = seatLayerLimitToast(event.payload, _strings);
+      if (toast == null) return;
+      // A second tap is answered for the full time again, in the same toast.
+      _queue?.dismiss();
+      _say(toast);
     }
   }
 
