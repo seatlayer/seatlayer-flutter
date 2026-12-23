@@ -253,6 +253,7 @@ class SeatLayerWidePanelCart extends StatelessWidget {
     return Expanded(
       child: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (noted)
               const Padding(
@@ -260,10 +261,7 @@ class SeatLayerWidePanelCart extends StatelessWidget {
                   horizontal: SeatLayerSizeTokens.widePanelPadX,
                   vertical: 8,
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: SeatLayerPickerLineNote(),
-                ),
+                child: SeatLayerPickerLineNote(),
               ),
             tray,
           ],
