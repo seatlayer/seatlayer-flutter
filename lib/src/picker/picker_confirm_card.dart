@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 
 import '../payloads.dart';
 import 'picker_a11y.dart';
+import 'picker_beside_seat.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_card_scroll.dart';
 import 'picker_haptics.dart';
@@ -379,6 +380,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       if (selectedPrice != null)
         pickerMoney(context, selectedPrice, selectedCurrency),
     ]);
+    // Beside its seat, on the wide layout, the card takes only its own width.
+    final beside = PickerBesideSeat.of(context);
     // The card sizes itself to its content and to the screen less one gutter
     // on each side; whoever places it decides where on the map it sits.
     return Semantics(
@@ -411,10 +414,12 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
             autofocus: true,
             child: Align(
               alignment: Alignment.center,
+              widthFactor: beside ? 1 : null,
               heightFactor: 1,
               child: Padding(
-                padding:
-                    EdgeInsets.symmetric(horizontal: layout.confirmCardGutter),
+                padding: EdgeInsets.symmetric(
+                  horizontal: beside ? 0 : layout.confirmCardGutter,
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     // The scene gives the card its own width: there is no map legend

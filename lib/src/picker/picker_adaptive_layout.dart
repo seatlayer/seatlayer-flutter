@@ -516,7 +516,7 @@ class _SeatLayerPickerAdaptiveLayoutState
           // beside the seat. Over the 3D scene, which reports no such place,
           // the wide layout has the phone's card too.
           seatCardUp = !wide || venue3DUp;
-          seatCardWide = !seatCardUp && !removing;
+          seatCardWide = !seatCardUp;
           // The primary answer is whichever answer the card is asking for, and
           // Cancel is always "leave it as it was": for an add that drops the
           // candidate, for a remove that keeps the seat.

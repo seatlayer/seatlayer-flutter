@@ -392,6 +392,9 @@ abstract final class SeatLayerSizeTokens {
   /// `56`
   static const double confirmCardWideSeatGap = 56;
 
+  /// `240`
+  static const double confirmCardWideMinHeight = 240;
+
   /// `14`
   static const double confirmCardRestInset = 14;
 

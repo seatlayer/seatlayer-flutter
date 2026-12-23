@@ -1592,9 +1592,13 @@ Where the runtime can show the view from a seat it carries one more square, an
 eye named `strings.viewFromHere`. It stands **beside the seat it asks about**:
 centred over it, `size.confirmCardWideSeatGap` from the seat's centre, under it
 where the map has no room above, and kept `size.confirmCardTopInset` inside the
-map. It follows the seat as the phone's clear hole does. The map takes no wash
-then, because the card never covers its seat, and the control column fades out.
-Without a seat point it stands in the middle of the map over the wash.
+map. A card too tall for both, at a large text size, is as tall as the larger
+room and scrolls its notes and ticket types (*Short of room* above). Where that
+room is under `size.confirmCardWideMinHeight` the card keeps its height and
+stands at the side of the seat with more room, the same gap away. It follows the
+seat as the phone's clear hole does. The map takes no wash then, because the
+card never covers its seat, and the control column fades out. Without a seat
+point it stands in the middle of the map over the wash.
 
 #### 3.8.4 Motion
 
@@ -1681,6 +1685,7 @@ the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — n
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
 same placement, same spotlight glass, same lines, photograph and answer row. Only the primary answer changes.
+On the wide layout it stands beside its seat as the add card does (§3.8.3).
 
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
   `picker.removeSeat`, so both pickers say it the same way in every locale). It

@@ -9,10 +9,12 @@ import 'package:flutter/material.dart';
 import 'picker_tokens.g.dart';
 
 /// Places the wide layout's seat card over the seat at a point of the map,
-/// or under it where the map has no room above.
+/// under it where the map has no room above, and at its side on a map too
+/// short for both. A card a little too tall gets the height there is and
+/// scrolls inside.
 ///
 /// The card never covers the seat it asks about. Without a point, or on a map
-/// with room neither above nor below, it stands in the middle of the map.
+/// with no room for it anywhere, it stands in the middle of the map.
 class PickerBesideSeat extends StatelessWidget {
   /// Places [child] beside the seat at [at].
   const PickerBesideSeat({super.key, required this.at, required this.child});
@@ -58,6 +60,15 @@ Offset pickerBesideSeat({
   if (above >= edge) return Offset(left, above);
   final below = at.dy + gap;
   if (below + card.height <= map.height - edge) return Offset(left, below);
+  // At the side with more room, level with the seat as far as the map lets it.
+  final level = math.max<double>(
+    edge,
+    math.min(at.dy - card.height / 2, map.height - edge - card.height),
+  );
+  final side = at.dx <= map.width / 2 ? at.dx + gap : at.dx - gap - card.width;
+  if (side >= edge && side + card.width <= map.width - edge) {
+    return Offset(side, level);
+  }
   return Offset(
     (map.width - card.width) / 2,
     math.max(0, (map.height - card.height) / 2),
@@ -70,8 +81,17 @@ class _BesideSeatLayout extends SingleChildLayoutDelegate {
   final Offset at;
 
   @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      constraints.loosen();
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
+    // A card taller than the room above and below its seat scrolls inside
+    // rather than cover it, as long as that room is enough to be useful.
+    final room = math.max(at.dy, constraints.maxHeight - at.dy) -
+        SeatLayerSizeTokens.confirmCardWideSeatGap -
+        SeatLayerSizeTokens.confirmCardTopInset;
+    final loose = constraints.loosen();
+    return room < SeatLayerSizeTokens.confirmCardWideMinHeight
+        ? loose
+        : loose.copyWith(maxHeight: math.min(room, loose.maxHeight));
+  }
 
   @override
   Offset getPositionForChild(Size size, Size childSize) =>
