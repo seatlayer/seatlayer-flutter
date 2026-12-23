@@ -207,9 +207,8 @@ void main() {
     map.emit(<String, Object?>{...snapshot, 'selection': selection});
     await pumpToRest(tester);
     expect(_strings('en').placeWord, 'PLACE');
-    // Drawn as the locale writes it...
-    expect(find.text('PLACE'), findsOneWidget);
-    // ...and spoken in normal case.
+    // The word for a heading, but drawn and spoken in a sentence's own case.
+    expect(find.text('Gallery · Row A · Place 1'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\bPlace 1\b')), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('PLACE')), findsNothing);
     semantics.dispose();

@@ -41,8 +41,7 @@ the best-seats selects and stepper.
   list and `Back to map`
 
 **`radius.button`:**  the seat card's `Cancel` and `✓ Add seat`, its
-`See it in 3D` action and its decision-row `3D` square, its 3D inspection
-chips and its tier rows; the sheet's `Hold seats & checkout`; the
+`See it in 3D` action, its 3D inspection chips and its tier rows; the sheet's `Hold seats & checkout`; the
 accessibility sheet's rows; `Try again`; the prompts'
 action pairs.
 
@@ -382,7 +381,7 @@ override** `style:`
   `seatViewThumb`, `sightlineMetres` and `seatViewConfidence`. Plus `mode:`
   (`SeatLayerConfirmCardMode.add` | `.remove`), which chooses the question.
 - **States** with a photo (loading, arrived, never arrived), without one (no
-  strip at all, and the 3D square in the decision row), 3D-only, with a sight
+  strip at all, and the way into 3D in the answer row), 3D-only, with a sight
   line, with tiers, with seat notes; the confidence teaser or its passport chip
   inside 3D; committing; **removing** —
   the same card over a seat already in the cart, raised by a second tap on it
@@ -399,10 +398,12 @@ override** `style:`
   `{ seatId }` on open and `{ seatId: null }` on close, which is what makes the
   runtime ring the seat the card is asking about and pale its neighbours. Paint
   only: no busy state, safe read-only, and never raised as an error.
-- **Backdrop** the map goes behind glass: a black veil at
-  `opacity.confirmScrimFlat`, with no blur, masked clear to
-  `size.confirmScrimClearRadius` around the tapped seat and reaching full
-  strength at `size.confirmScrimFeatherRadius`. A spotlight, not a curtain.
+- **Backdrop** the map goes behind glass: a soft blur at
+  `size.confirmScrimBlur` under a light veil at `opacity.confirmScrim`, both
+  clear to `size.confirmScrimClearRadius` around the tapped seat and reaching
+  full strength at `size.confirmScrimFeatherRadius`. Where the platform cannot
+  blur around a round hole (iOS, over a platform view) the veil stands alone at
+  `opacity.confirmScrimFlat`. A spotlight, not a curtain.
   Only drawn when there is a seat point to centre on, and never takes a
   pointer event. Where the bundle advertises `seat-focus-point-v1`, the hole
   is centred on the newest `picker.focusPoint` for the card's seat (event
@@ -410,21 +411,13 @@ override** `style:`
 - **Anatomy** `size.confirmCardMaxWidth`, capped at the map width less
   `2 × size.confirmCardGutter`, radius `radius.confirmCard`, elevation
   `elevation.confirmCard`.
-  1. Identity grid, `size.confirmIdentityHeight`: section, row and seat as
-     three EQUAL centred cells, hairline-divided, keys at
-     `size.confirmIdentityKeyFontSize` and values at
-     `size.confirmIdentityValueFontSize`. Only a section longer than
-     `size.confirmSectionShortMax` drops to
-     `size.confirmIdentityLongSectionFontSize` and wraps to two lines.
-  2. Category band, `size.confirmBandHeight`: the category colour itself, full
-     bleed, no dot and no rail, with its ink chosen per colour (white where
-     white clears 3:1, otherwise `#0B0F19`). The name at
-     `size.confirmBandNameFontSize` and the price at
-     `size.confirmBandPriceFontSize` — **and no remaining count**; the legend
-     keeps that. Padding `size.confirmBandPadTop` / `…PadTrailing` /
-     `…PadBottom` / `…PadLeading`, which is what keeps the price off the
-     card's edge. In 3D, `size.confirmImmersiveBandPadY` / `…PadX` and
-     `size.confirmImmersiveBandPriceFontSize`.
+  1. One line: the category's dot (`size.confirmDot`), the seat in one sentence
+     at `size.confirmNameFontSize`, the price at `size.confirmPriceFontSize` at
+     the end. A sentence that does not fit moves "Row D · Seat 6" whole to the
+     next line; nothing is cut. No price here where the ticket types each say
+     their own.
+  2. The category's name under it at `size.confirmMetaFontSize` in muted ink —
+     **and no remaining count**; the legend keeps that. No colour band.
   3. Photo strip, `size.confirmPhotoHeight`, only where the seat names an
      authored photograph, carrying the `View from here` and `3D` pills and, in
      its trailing top corner, the sight line (`strings.sightline`,
@@ -436,21 +429,22 @@ override** `style:`
      `size.confidenceTeaser*`, headline over `modeledTarget ?? reality`, with
      `strings.passport` in the readable accent at the trailing edge. Where a
      host can open the passport it is instead a chip on the inspection row.
-  3b. Inspection row, 3D card only: one line of
+  3b. Inspection row, 3D card with a passport to open only: one line of
      `size.confirmInspectChipHeight` chips —
      `strings.passport` (with an accent dot) and `strings.viewFromHere`
      (spoken as `strings.viewFromThisSeat`) — at
      `size.confirmInspectChipFontSize`.
   4. Seat notes, where the seat carries any, as full-bleed bands directly
-     under the category band and ABOVE the tier chooser — see SeatNotes below.
+     under the seat's name and ABOVE the tier chooser — see SeatNotes below.
      Then tiers (`size.confirmTierHeight`). The body owns no padding of its
      own; the tier chooser carries the gutter so the bands can reach both
      edges.
-  5. Actions, `size.confirmActionHeight`: with no photo strip a 44 × 44 ghost
-     square carrying a cube and `strings.venue3D` at
-     `size.confirm3dSquareFontSize` opens the row, then `Cancel` at 34 % of the
-     whole row and `✓ Add seat` at the rest, each in its own box at
-     `radius.button` inside the card's gutter.
+  5. Answers in one row, `size.confirmActionHeight`: a square that closes the card
+     (a cross, spoken as `strings.cancel`), `strings.seeItIn3D` with its words
+     where they fit and as a glyph where not (in the 3D scene
+     `strings.viewFromHere`), and `✓ Add seat` in what is left, each in its own
+     box at `radius.button` inside the card's gutter. Too little room for the
+     primary word at 70 % stacks them.
 - **Placement** one home, and the map moves instead: a fixed bottom sheet
   `size.confirmCardRestInset` above the map's foot, for every seat. Nothing
   about the tap is read. While it is up, the picker reports the sheet's band

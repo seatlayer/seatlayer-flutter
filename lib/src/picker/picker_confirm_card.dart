@@ -6,15 +6,15 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
-import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
+import 'picker_seat_card_face.dart';
+import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
-import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
 import 'picker_motion.dart';
@@ -23,6 +23,14 @@ import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
+
+export 'picker_seat_card_face.dart'
+    show
+        seatLayerAnswerGap,
+        seatLayerAnswerLayout,
+        seatLayerPrimaryChrome,
+        seatLayerPrimaryMinimumScale;
+export 'picker_seat_identity.dart';
 
 part 'picker_confirm_card_parts.dart';
 part 'picker_confirm_card_actions.dart';
@@ -35,11 +43,9 @@ part 'picker_confirm_card_placement.dart';
 /// where the seat is, what it costs, what it looks like from there, and then
 /// the two answers.
 ///
-/// Where it is comes first as a grid rather than a sentence. `Gallery · Row A ·
-/// Seat 1` reads as one long label a buyer has to parse; three labelled cells —
-/// section, row, seat — let the eye land on the number it came for. The
-/// category and the price share the band under it, tinted in the category's own
-/// colour, which is the same colour the seat is painted on the map.
+/// It is one compact card: the first line names the seat after its category's
+/// dot and ends with the price, a small line under it names the category, and
+/// one row holds the ways out, further in, and on.
 ///
 /// The two questions this one card asks.
 ///
@@ -179,8 +185,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   /// one note row where the room is less. Until the card has been laid out
   /// once, 72% of the screen, as before.
   double _maxHeight(BuildContext context, bool bodyContent, bool hasNotes) {
-    final screen = MediaQuery.sizeOf(context).height *
-        seatLayerConfirmCardMaxHeightShare;
+    final screen =
+        MediaQuery.sizeOf(context).height * seatLayerConfirmCardMaxHeightShare;
     final card = _cardHeight;
     final body = _bodyHeight;
     if (!bodyContent || card == null || body == null) return screen;
@@ -326,43 +332,46 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         pickerConfirmLabel(seat, suite, strings, removing: removing);
     // In the scene the venue is already the picture, so a photo strip has
     // nothing left to stand in for: the one place the buyer has not looked
-    // from is the seat itself, and that becomes the card's inspection row.
-    final inspectUp = immersive && seatView != null;
+    // from is the seat itself.
+    final busy = controller.state.isBusy;
     // The passport is a CHIP only where a host can open something; see the
-    // teaser below.
+    // teaser below. With it the view from the seat is the chip beside it.
     final passportUp = immersive && confidence != null && onConfidence != null;
-    final inspectRow = inspectUp || passportUp;
-    // No photograph, no strip — so the 3D action takes its place in the
-    // decision row. Inside the scene it is hidden: the venue is already on
-    // screen and the inspect row carries the view from the seat.
-    final show3dSquare =
-        !immersive && venue3D != null && !(realPhoto && !_photoMissed);
+    // The way to look first, in the answer row: the venue in 3D, or inside
+    // the venue the view from the seat. A photograph carries the 3D action on
+    // itself.
+    final PickerCardLook? look;
+    if (immersive) {
+      look = seatView == null || passportUp
+          ? null
+          : (
+              icon: Icons.visibility_outlined,
+              label: strings.viewFromHere,
+              name: strings.viewFromThisSeat,
+              onPressed: busy ? null : () => _inspect(seat, seatView),
+            );
+    } else {
+      look = venue3D == null || (realPhoto && !_photoMissed)
+          ? null
+          : (
+              icon: Icons.view_in_ar_outlined,
+              label: strings.seeItIn3D,
+              name: strings.seeItIn3D,
+              onPressed: busy ? null : () => _inspect(seat, venue3D),
+            );
+    }
 
     // Everything the card is about, as one sentence. A screen reader that
     // walked the drawn card would hear six unlabelled cells — a name, two
     // numbers, a colour swatch, a word and an amount — in the order they are
     // painted. The card is a dialog, so it is NAMED, and the name is the
     // question it is asking: this seat, this category, this price.
-    final table = pickerWholeIdentity(seat, suite, strings, inCart: removing);
     final spokenIdentity = strings.seatIdentity(<String>[
-      if (suite != null)
-        suite.name
-      else if (seat.sectionLabel?.trim().isNotEmpty ?? false)
-        seat.sectionLabel!.trim(),
-      if (table != null)
-        for (final (word, value) in table) '$word $value'
-      else ...[
-        if (seat.rowLabel?.trim().isNotEmpty ?? false)
-          '${_IdentityGrid._rowWord(seat, strings)} '
-              '${seat.rowLabel!.trim()}',
-        '${seatLayerSpokenWord(_IdentityGrid._seatWord(seat, strings))} '
-            '${seat.buyerFacingLabel}',
-      ],
+      ...pickerSeatPlace(context, seat, suite: suite, inCart: removing).spoken,
       if (bandName != null) bandName,
       if (selectedPrice != null)
         pickerMoney(context, selectedPrice, selectedCurrency),
     ]);
-    final busy = controller.state.isBusy;
     // The card sizes itself to its content and to the screen less one gutter
     // on each side; whoever places it decides where on the map it sits.
     return Semantics(
@@ -435,39 +444,34 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                               ),
                       child: Transform.translate(
                         offset: Offset(0, _rubberBand(_drag)),
-                        child: _CardSurface(
+                        child: PickerSeatCardSurface(
                           style: cardStyle,
                           onHeight: _rememberCard,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              _IdentityGrid(
+                              // The seat, what it costs and its category.
+                              // Where the ticket types carry a price each,
+                              // the first line leaves the price to them.
+                              PickerSeatCardHead(
                                 seat: seat,
                                 suite: suite,
-                                immersive: immersive,
+                                color: categoryColor,
+                                categoryName: bandName,
+                                price: tiers.length > 1 ? null : selectedPrice,
+                                currency: selectedCurrency,
                                 inCart: removing,
                               ),
-                              // The band is the category speaking for itself:
-                              // its colour, its name and what it costs — and
-                              // nothing else. Without a category there is
-                              // nothing for it to say, and a price with no
-                              // name beside it belongs nowhere on this card.
-                              if (bandName != null)
-                                _CategoryBand(
-                                  name: bandName,
-                                  color: categoryColor,
-                                  price: selectedPrice,
-                                  currency: selectedCurrency,
-                                  immersive: immersive,
-                                ),
+                              if (!immersive && realPhoto && !_photoMissed)
+                                const SizedBox(height: _headToPart),
                               // The picture is what `View from here` opens, so
                               // the strip is drawn full-bleed only where that
                               // action AND a real photograph exist; 3D rides
                               // its far corner. With no photograph there is
                               // nothing for a strip to stand in for, so the
                               // card spends no height on one at all and the 3D
-                              // way in moves into the decision row below.
+                              // way in stands in the answer row below.
                               if (!immersive && realPhoto)
                                 _PhotoSlot(
                                   thumb: thumb,
@@ -482,13 +486,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                           ? null
                                           : () => _inspect(seat, venue3D),
                                 ),
-                              // The notes are BANDS, and they sit directly
-                              // under the category band: below the tier
-                              // chooser they read as a footnote to the price
-                              // list rather than as facts about the seat. So
-                              // the body owns no padding of its own — the
-                              // bands reach both edges and the tier chooser
-                              // carries the card's gutter itself.
+                              // The notes are bands of their own tint, right
+                              // under the seat's name: below the ticket types
+                              // they would read as a footnote to the prices.
+                              // They reach both edges, so the body owns no
+                              // padding and the ticket types carry their own.
                               if (bodyContent)
                                 Flexible(
                                   child: SeatLayerHeightReporter(
@@ -498,31 +500,39 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
                                         children: [
-                                          SeatLayerFirstNoteRowListener(
-                                            onHeight: _rememberFirstNoteRow,
-                                            child: SeatLayerSeatNotes(
-                                              rows: notes,
+                                          if (notes.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: _headToPart,
+                                              ),
+                                              child:
+                                                  SeatLayerFirstNoteRowListener(
+                                                onHeight: _rememberFirstNoteRow,
+                                                child: SeatLayerSeatNotes(
+                                                  rows: notes,
+                                                ),
+                                              ),
                                             ),
-                                          ),
                                           if (tierContent)
                                             Padding(
-                                              padding: EdgeInsets.fromLTRB(
+                                              padding:
+                                                  const EdgeInsets.fromLTRB(
                                                 10,
-                                                notes.isEmpty ? 8 : 10,
+                                                _headToPart,
                                                 10,
                                                 0,
                                               ),
                                               child: tiers.length > 1
                                                   ? _TierPicker(
                                                       tiers: tiers,
-                                                      currency:
-                                                          seat.currency ?? 'USD',
+                                                      currency: seat.currency ??
+                                                          'USD',
                                                       selectedId: _tierId,
                                                       enabled: !controller
                                                           .state.isBusy,
                                                       onSelected: (id) =>
-                                                          setState(
-                                                              () => _tierId = id),
+                                                          setState(() =>
+                                                              _tierId = id),
                                                     )
                                                   : _TierNote(
                                                       note: loneTierNote!,
@@ -550,12 +560,9 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                     onOpen: null,
                                   ),
                                 ),
-                              // ONE inspection row. The passport and the view
-                              // from the seat used to be two 44 pt rows above
-                              // the two answers, over the very section the
-                              // buyer had just flown into. They are compact
-                              // chips on one 40 pt line now.
-                              if (inspectRow)
+                              // With a passport to open, the two ways to look
+                              // closer share one line of chips.
+                              if (passportUp)
                                 Padding(
                                   padding: EdgeInsets.fromLTRB(
                                     10,
@@ -570,13 +577,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                     0,
                                   ),
                                   child: _InspectionRow(
-                                    onPassport: passportUp
-                                        ? () => onConfidence(seat, confidence)
-                                        : null,
-                                    onViewFromSeat:
-                                        !inspectUp || controller.state.isBusy
-                                            ? null
-                                            : () => _inspect(seat, seatView),
+                                    onPassport: () =>
+                                        onConfidence(seat, confidence),
+                                    onViewFromSeat: seatView == null || busy
+                                        ? null
+                                        : () => _inspect(seat, seatView),
                                   ),
                                 ),
                               // The two answers are boxes of their own inside the
@@ -587,135 +592,42 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                 padding: EdgeInsets.fromLTRB(
                                   10,
                                   immersive
-                                      ? (bodyContent || inspectUp
+                                      ? (bodyContent || passportUp
                                           ? SeatLayerSizeTokens
                                               .confirmImmersiveActionGap
                                           : SeatLayerSizeTokens
                                               .confirmImmersiveBodyTop)
-                                      : (bodyContent ? 10 : 8),
+                                      : 10,
                                   10,
                                   immersive
                                       ? SeatLayerSizeTokens
                                           .confirmImmersiveBodyBottom
                                       : 10,
                                 ),
-                                child: LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    // Forty-four points of answer at the platform's default,
-                                    // and proportionally more once the buyer has scaled their
-                                    // text up: a fixed box would clip the word the whole card
-                                    // exists to offer. It stays a HEIGHT rather than a minimum
-                                    // because the button paints its arrival sweep in a Stack,
-                                    // which has no intrinsic height.
-                                    final height = seatLayerScaledExtent(
-                                      context,
-                                      layout.confirmActionHeight,
-                                      max: SeatLayerTypeScaleTokens.card,
-                                    );
-                                    // With no photograph to ride, the 3D way in is a square in
-                                    // front of the two answers: still one tap away, and it
-                                    // costs the card no row of its own.
-                                    final square = show3dSquare
-                                        ? FocusTraversalOrder(
-                                            order: const NumericFocusOrder(3),
-                                            child: _See3dSquare(
-                                              onPressed: controller.state.isBusy
-                                                  ? null
-                                                  : () => _inspect(seat, venue3D),
-                                            ),
-                                          )
-                                        : null;
-                                    final cancel = FocusTraversalOrder(
-                                      order: const NumericFocusOrder(2),
-                                      child: _CancelButton(
-                                        label: strings.cancel,
-                                        style: theme.styles.secondaryButtonStyle,
-                                        onPressed: controller.state.isBusy
-                                            ? null
-                                            : () => _cancel(controller, seat),
-                                      ),
-                                    );
-                                    final primary = FocusTraversalOrder(
-                                      order: const NumericFocusOrder(1),
-                                      child: _AddSeatButton(
-                                        label: _added ? strings.added : primaryLabel,
-                                        added: _added,
-                                        destructive: removing,
-                                        invite: invite,
-                                        onInviteEnd: _endInvite,
-                                        style: theme.styles.primaryButtonStyle,
-                                        onPressed: controller.state.isBusy
-                                            ? null
-                                            : () => _answer(controller, seat),
-                                      ),
-                                    );
-                                    final answers = seatLayerAnswerLayout(
-                                      available: constraints.maxWidth,
-                                      reservedFor3d: square == null
-                                          ? 0
-                                          : _see3dSide(context) + seatLayerAnswerGap,
-                                      cancelLabel: _answerLabelWidth(
-                                        context,
-                                        strings.cancel,
-                                        theme.styles.secondaryButtonStyle,
-                                      ),
-                                      // The wider of the question and its receipt, so the
-                                      // row does not change shape under the press.
-                                      primaryLabel: math.max(
-                                        _answerLabelWidth(
-                                          context,
-                                          primaryLabel,
-                                          theme.styles.primaryButtonStyle,
-                                        ),
-                                        _answerLabelWidth(
-                                          context,
-                                          strings.added,
-                                          theme.styles.primaryButtonStyle,
-                                        ),
-                                      ),
-                                    );
-                                    if (answers.stacked) {
-                                      // The primary answer on top at full width, then the way
-                                      // out with the 3D square in front of it.
-                                      return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                                        children: [
-                                          SizedBox(height: height, child: primary),
-                                          const SizedBox(height: seatLayerAnswerGap),
-                                          SizedBox(
-                                            height: height,
-                                            child: Row(
-                                              children: [
-                                                if (square != null) ...[
-                                                  square,
-                                                  const SizedBox(width: seatLayerAnswerGap),
-                                                ],
-                                                Expanded(child: cancel),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                    // Just over a third to leave, the rest to accept: the two
-                                    // answers are not equally likely, and the card should not
-                                    // pretend that they are. Cancel takes more where its own
-                                    // word needs it.
-                                    return SizedBox(
-                                      height: height,
-                                      child: Row(
-                                        children: [
-                                          if (square != null) ...[
-                                            square,
-                                            const SizedBox(width: seatLayerAnswerGap),
-                                          ],
-                                          SizedBox(width: answers.cancelWidth, child: cancel),
-                                          const SizedBox(width: seatLayerAnswerGap),
-                                          Expanded(child: primary),
-                                        ],
-                                      ),
-                                    );
-                                  },
+                                child: PickerCardAnswers(
+                                  closeName: strings.cancel,
+                                  onClose: busy
+                                      ? null
+                                      : () => _cancel(controller, seat),
+                                  closeStyle: theme.styles.secondaryButtonStyle,
+                                  look: look,
+                                  primaryStyle: theme.styles.primaryButtonStyle,
+                                  primaryLabels: <String>[
+                                    primaryLabel,
+                                    strings.added,
+                                  ],
+                                  primary: PickerSeatCardPrimary(
+                                    label:
+                                        _added ? strings.added : primaryLabel,
+                                    added: _added,
+                                    destructive: removing,
+                                    invite: invite,
+                                    onInviteEnd: _endInvite,
+                                    style: theme.styles.primaryButtonStyle,
+                                    onPressed: busy
+                                        ? null
+                                        : () => _answer(controller, seat),
+                                  ),
                                 ),
                               ),
                             ],
@@ -731,35 +643,6 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
         ),
       ),
     );
-  }
-
-  /// The 3D square's side, as `_See3dSquare` draws it.
-  double _see3dSide(BuildContext context) => seatLayerScaledExtent(
-        context,
-        SeatLayerSizeTokens.minimumHitTarget,
-        max: SeatLayerTypeScaleTokens.card,
-      );
-
-  /// How wide an answer's word draws, at the card's text size.
-  double _answerLabelWidth(
-    BuildContext context,
-    String label,
-    ButtonStyle? style,
-  ) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: label,
-        style: DefaultTextStyle.of(context)
-            .style
-            .merge(_answerLabelStyle(context, style)),
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 1,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    return width;
   }
 
   /// Take the card down for the [question] that was answered.
@@ -975,12 +858,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   }
 }
 
-/// How much of the decision row the quiet answer takes.
-///
-/// The web picker's `flex:0 0 34%`. Not a half, because the two answers are
-/// not equally likely; not a third, because `Cancel` still has to read as a
-/// button rather than as a margin.
-const double _cancelShare = .34;
+/// The daylight between the card's first lines and whatever follows them.
+const double _headToPart = SeatLayerSizeTokens.confirmHeadGapBelow;
 
 /// How far above the foot of the screen the flying chip aims.
 ///

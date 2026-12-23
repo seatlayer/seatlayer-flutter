@@ -6,6 +6,7 @@
 // it is tapped — while the native confirm card is still asking whether the
 // buyer wants it. On a real device that read as `1 ticket · €40` on the peek bar
 // under the card, with a live Continue behind the scrim.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -266,15 +267,24 @@ void main() {
 
     expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
     expect(find.byType(PickerSpotlightGlass), findsOneWidget);
-    // The map is darkened, never blurred: a blur over the map cannot keep a
-    // round hole clear on iOS.
+    // The map is blurred in rings around the seat, none of which reaches
+    // into the clear circle.
+    final blur = find.byType(PickerSpotlightBlur);
     expect(
-      find.descendant(
-        of: find.byType(PickerSpotlightGlass),
-        matching: find.byType(BackdropFilter),
-      ),
-      findsNothing,
+      find.descendant(of: blur, matching: find.byType(BackdropFilter)),
+      findsNWidgets(3),
     );
+    for (final ring in tester.widgetList<ClipPath>(
+      find.descendant(of: blur, matching: find.byType(ClipPath)),
+    )) {
+      final area = ring.clipper!.getClip(tester.getSize(blur));
+      expect(area.contains(const Offset(195, 300)), isFalse);
+      expect(
+        area.contains(const Offset(
+            195 + SeatLayerSizeTokens.confirmScrimClearRadius - 1, 300)),
+        isFalse,
+      );
+    }
     // The hole is a mask over the veil, not a second painted circle.
     expect(find.byType(ShaderMask), findsWidgets);
 
@@ -283,6 +293,25 @@ void main() {
     await tester.tapAt(Offset(6, _mapOrigin(tester).dy + 200));
     await pumpToRest(tester);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
+    // With the card gone nothing is left blurred.
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  testWidgets('without a round blur the veil stands alone', (tester) async {
+    // On iOS a blur over the map cannot keep a round hole clear.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final map = FakePickerMap(bundle: nativeChromeBundle());
+    addTearDown(map.dispose);
+    useFakeWebViewPlatform();
+    usePhoneSurface(tester);
+
+    await tester.pumpWidget(pickerHarness(map, _layout()));
+    map.emit(_seatDrawnAt(195, 300));
+    await pumpToRest(tester);
+
+    expect(find.byType(PickerSpotlightGlass), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('the clear hole is as large as the design draws it', (
@@ -316,7 +345,7 @@ void main() {
       return data!;
     });
     int lightAt(int x, int y) => pixels!.getUint8((y * 390 + x) * 4);
-    const full = 1 - SeatLayerOpacityTokens.confirmScrimFlat;
+    const full = 1 - SeatLayerOpacityTokens.confirmScrim;
     const clear = SeatLayerSizeTokens.confirmScrimClearRadius;
     const feather = SeatLayerSizeTokens.confirmScrimFeatherRadius;
     for (final (dx, dy) in const <(int, int)>[(1, 0), (-1, 0), (0, 1), (0, -1)]) {
@@ -399,7 +428,7 @@ void main() {
     );
 
     // And the band is given back the moment the question is answered.
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byTooltip('Cancel'));
     await pumpToRest(tester);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
     expect(_reportedBottomInset(map), lessThan(withCard));
@@ -455,7 +484,7 @@ void main() {
       isTrue,
     );
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byTooltip('Cancel'));
     await pumpToRest(tester);
 
     expect(_pausedSheet(tester).opacity, 1);

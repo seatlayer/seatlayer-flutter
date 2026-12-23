@@ -480,6 +480,11 @@ class _SeatLayerPickerAdaptiveLayoutState
         // which is the one prompt that arrives as a moment of its own rather
         // than as a dialog.
         var seatCardUp = false;
+        // The same for the wide layout's card, which stands beside its seat.
+        var seatCardWide = false;
+        final seatFollow = cardSeat == null
+            ? null
+            : (points: controller.focusPoint, seatId: cardSeat.id);
         final Widget? buyerPrompt;
         // The panorama shows one seat's own view: nothing is asked over it, and
         // it stays the buyer's to turn. The question waits under it.
@@ -516,11 +521,11 @@ class _SeatLayerPickerAdaptiveLayoutState
               ? (SelectedSeat seat) =>
                   _inspectSeat(() => controller.showSeatIn3D(seat))
               : null;
-          // The phone gets the card at the foot of the map; the wide layout
-          // keeps the identity grid, which has the room for it. Over the 3D
-          // scene the wide layout has the phone's card too: a panel in the
-          // middle would stand on the very seat it asks about.
+          // The phone gets the card at the foot of the map, the wide layout
+          // beside the seat. Over the 3D scene, which reports no such place,
+          // the wide layout has the phone's card too.
           seatCardUp = !wide || venue3DUp;
+          seatCardWide = !seatCardUp && !removing;
           // The primary answer is whichever answer the card is asking for, and
           // Cancel is always "leave it as it was": for an add that drops the
           // candidate, for a remove that keeps the seat.
@@ -530,9 +535,8 @@ class _SeatLayerPickerAdaptiveLayoutState
           final onSecondary = removing
               ? (SelectedSeat seat) => controller.dismissSeatRemoval()
               : (SelectedSeat seat) => _removeSeat(controller, seat.label);
-          // The identity grid is the wide layout's way of asking over the map,
-          // but only the card carries the second question, so a retap raises
-          // the card in either width.
+          // Only the phone's card carries the second question, so a retap
+          // raises that card in either width.
           buyerPrompt = wide && !removing && !venue3DUp
               ? _part(
                   context,
@@ -703,7 +707,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 end: _mapInset,
                                 child: SeatLayerMapChromeRegion(
                                     child: PickerControlsWhileAsking(
-                                        asking: seatCardUp, child: controls))),
+                                        asking: seatCardUp || seatCardWide,
+                                        child: controls))),
                             if (floorListUp(chrome, widget.builders, false))
                               const PositionedDirectional(
                                 start: _mapInset,
@@ -729,6 +734,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                                             .64,
                                           ),
                                     seatCard: seatCardUp,
+                                    beside: seatCardWide
+                                        ? controller.screenPointOf(cardSeat!)
+                                        : null,
+                                    follow: seatFollow,
                                     onDismiss: dismissSeatCard,
                                     child: buyerPrompt,
                                   ),
@@ -1129,12 +1138,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                     : _spotlightAnchor(
                                         controller.screenPointOf(cardSeat),
                                       ),
-                                follow: cardSeat == null
-                                    ? null
-                                    : (
-                                        points: controller.focusPoint,
-                                        seatId: cardSeat.id,
-                                      ),
+                                follow: seatFollow,
                                 topInset: topBand,
                                 // With no anchor in 3D this band only sets where the
                                 // card rests, so the lift is spent here.

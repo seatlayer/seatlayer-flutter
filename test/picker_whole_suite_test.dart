@@ -212,14 +212,11 @@ void main() {
       Finder inCard(String words) =>
           find.descendant(of: card, matching: find.text(words));
       expect(card, findsOneWidget);
-      expect(inCard('Stalls D'), findsOneWidget);
-      expect(inCard(_english.guestsWord.toUpperCase()), findsOneWidget);
-      expect(inCard('8'), findsOneWidget);
+      expect(inCard('Stalls D · 8 guests'), findsOneWidget);
       expect(inCard('Whole suite'), findsOneWidget);
       expect(inCard('€600'), findsOneWidget);
       expect(inCard('Rows D–E, seats 1–4'), findsOneWidget);
       expect(inCard('Private bar and parking'), findsOneWidget);
-      expect(inCard(_english.seatWord.toUpperCase()), findsNothing);
       expect(inCard('€75'), findsNothing);
 
       await tester.tap(inCard('Add suite'));
@@ -239,7 +236,7 @@ void main() {
       await _open(tester, map);
       map.emit(_cart(revision: 2));
       await _settle(tester);
-      await tester.tap(find.text(_english.cancel));
+      await tester.tap(find.byTooltip(_english.cancel));
       await _settle(tester);
       expect(
         map.callsTo('picker.removeCartLine').map((call) => call.$2),
@@ -268,7 +265,7 @@ void main() {
       // It is still in the cart while the card asks.
       expect(_bar(tester).first, '1 suite · 8 guests');
 
-      await tester.tap(find.text(_english.cancel));
+      await tester.tap(find.byTooltip(_english.cancel));
       await _settle(tester);
       expect(map.callsTo('picker.removeCartLine'), isEmpty);
       expect(picker.confirmedCartLines, hasLength(8));
@@ -290,10 +287,10 @@ void main() {
       await _settle(tester);
       final card = find.byType(SeatLayerConfirmCard);
       expect(card, findsOneWidget);
-      expect(find.descendant(of: card, matching: find.text('Stalls D')),
-          findsOneWidget);
       expect(
-          find.descendant(of: card, matching: find.text('8')), findsOneWidget);
+        find.descendant(of: card, matching: find.text('Stalls D · Guests 8')),
+        findsOneWidget,
+      );
       expect(find.descendant(of: card, matching: find.textContaining('€')),
           findsNothing);
       map.emit(_cart(revision: 3));
@@ -310,8 +307,7 @@ void main() {
       final card = find.byType(SeatLayerPickerSeatConfirmation);
       expect(card, findsOneWidget);
       for (final words in <String>[
-        'Stalls D',
-        '8',
+        'Stalls D · 8 guests',
         'Whole suite',
         '€600',
         'Rows D–E, seats 1–4',

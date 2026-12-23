@@ -1,6 +1,5 @@
 // A table booked as one names itself on the seat card by its party size and
-// its name, not as a row and a seat that both read the table's name. The
-// card draws its eyebrow words upper-case.
+// its name, not as a row and a seat that both read the table's name.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
@@ -66,11 +65,9 @@ void main() {
       (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole');
-    expect(find.text('GUESTS'), findsOneWidget);
-    expect(find.text('TABLE'), findsOneWidget);
-    expect(find.text('T2'), findsOneWidget);
-    expect(find.text('ROW'), findsNothing);
-    expect(find.text('SEAT'), findsNothing);
+    expect(find.text('Gallery · Guests 4 · Table T2'), findsOneWidget);
+    expect(find.textContaining('Row'), findsNothing);
+    expect(find.textContaining('Seat'), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r'Gallery · Guests 4 · Table T2\b')),
       findsWidgets,
@@ -82,7 +79,7 @@ void main() {
   testWidgets('a party table says how many guests it takes', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'variable');
-    expect(find.text('2–6'), findsOneWidget);
+    expect(find.textContaining('Guests 2–6'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'Guests 2–6 · Table T2\b')),
         findsWidgets);
     semantics.dispose();
@@ -97,8 +94,8 @@ void main() {
       quantity: 3,
       mode: SeatLayerConfirmCardMode.remove,
     );
-    expect(find.text('3'), findsOneWidget);
-    expect(find.text('2–6'), findsNothing);
+    expect(find.textContaining('Guests 3'), findsOneWidget);
+    expect(find.textContaining('2–6'), findsNothing);
     expect(
         find.bySemanticsLabel(RegExp(r'Guests 3 · Table T2\b')), findsWidgets);
     semantics.dispose();
@@ -109,7 +106,7 @@ void main() {
       'runtime sends the least as the count', (tester) async {
     // At the first tap the runtime sends quantity = minOccupancy.
     await _pumpTable(tester, bookingMode: 'variable', quantity: 2);
-    expect(find.text('2–6'), findsOneWidget);
+    expect(find.textContaining('Guests 2–6'), findsOneWidget);
     final strings = SeatLayerPickerStrings.forLocale(const Locale('en'));
     final pending = SelectedSeat.fromJson(<String, Object?>{
       'id': 'c1',
@@ -134,29 +131,25 @@ void main() {
       quantity: 9,
       mode: SeatLayerConfirmCardMode.remove,
     );
-    expect(find.text('2–6'), findsOneWidget);
+    expect(find.textContaining('Guests 2–6'), findsOneWidget);
   });
 
   testWidgets('the table is named without a section too', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole', sectionLabel: null);
-    expect(find.text('GUESTS'), findsOneWidget);
-    expect(find.text('TABLE'), findsOneWidget);
-    expect(find.text('T2'), findsOneWidget);
-    expect(find.text('SECTION'), findsNothing);
+    expect(find.text('Guests 4 · Table T2'), findsOneWidget);
     semantics.dispose();
   });
 
   testWidgets('the words are the buyer\'s language', (tester) async {
     await _pumpTable(tester, bookingMode: 'whole', locale: 'de');
-    expect(find.text('GÄSTE'), findsOneWidget);
-    expect(find.text('TISCH'), findsOneWidget);
+    expect(find.text('Gallery · Gäste 4 · Tisch T2'), findsOneWidget);
   });
 
   testWidgets('a seat at a table booked by the seat keeps row and seat',
       (tester) async {
     await _pumpTable(tester, bookingMode: '');
-    expect(find.text('GUESTS'), findsNothing);
-    expect(find.text('SEAT'), findsOneWidget);
+    expect(find.textContaining('Guests'), findsNothing);
+    expect(find.text('Gallery · Row T2 · Seat T2'), findsOneWidget);
   });
 }

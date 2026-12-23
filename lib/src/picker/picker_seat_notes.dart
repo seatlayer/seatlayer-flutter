@@ -20,11 +20,9 @@
 ///    "Empty wheelchair space" already says everything "wheelchair space"
 ///    would, and more precisely; listing both is one seat explained twice.
 ///
-/// The rows are drawn by [SeatLayerSeatNotes] as full-bleed BANDS. Every popup
-/// the picker raises is a stack of bands — the identity grid, then the category
-/// band in the category's own colour — and these are the next bands in it. They
-/// were rounded plates with their own borders inset inside the card's padding,
-/// which read as four small cards floating inside a card.
+/// The rows are drawn by [SeatLayerSeatNotes] as full-bleed BANDS in the
+/// card, under the line that names the seat. Rounded plates with their own
+/// borders would read as small cards floating inside a card.
 library;
 
 import 'package:flutter/material.dart';
@@ -293,12 +291,11 @@ SeatLayerSeatNoteToneColors seatLayerSeatNoteToneColors(
   );
 }
 
-/// A seat's notes, as full-bleed bands under the category band.
+/// A seat's notes, as full-bleed bands under the line that names the seat.
 ///
 /// No radius, no border and no inset: a band is the card's full width or it is
-/// a plate again. The hairline lives on the JOIN, so the first band sits flush
-/// against the category band above it and the block reads as a continuation of
-/// that band rather than as a new object.
+/// a plate again. The hairline lives on the JOIN between two bands, never above
+/// the first one.
 ///
 /// [compact] is the tap card's form — a narrower popup floating over the map,
 /// so the type comes down a rung and the text inset moves to the tap card's
@@ -344,8 +341,7 @@ class SeatLayerSeatNotes extends StatelessWidget {
             _NoteBand(
               row: rows[index],
               compact: compact,
-              // Only BETWEEN bands: a line above the first one would fight
-              // the category band's own edge.
+              // Only BETWEEN bands: the first one's tint is its own edge.
               hairline: index == 0 ? null : hairline,
             ),
       ],

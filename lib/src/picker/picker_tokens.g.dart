@@ -356,8 +356,14 @@ abstract final class SeatLayerSizeTokens {
   /// `12`
   static const double confirmCardGutter = 12;
 
-  /// `310`
-  static const double confirmCardMaxWidth = 310;
+  /// `330`
+  static const double confirmCardMaxWidth = 330;
+
+  /// `372`
+  static const double confirmCardWideMaxWidth = 372;
+
+  /// `56`
+  static const double confirmCardWideSeatGap = 56;
 
   /// `14`
   static const double confirmCardRestInset = 14;
@@ -374,38 +380,35 @@ abstract final class SeatLayerSizeTokens {
   /// `42`
   static const double confirmIdentityHeight = 42;
 
-  /// `9`
-  static const double confirmIdentityKeyFontSize = 9;
-
-  /// `18`
-  static const double confirmIdentityValueFontSize = 18;
-
-  /// `12.5`
-  static const double confirmIdentityLongSectionFontSize = 12.5;
-
-  /// `6`
-  static const int confirmSectionShortMax = 6;
-
   /// `30`
   static const double confirmBandHeight = 30;
 
+  /// `12`
+  static const double confirmHeadPadX = 12;
+
+  /// `11`
+  static const double confirmHeadPadTop = 11;
+
+  /// `8`
+  static const double confirmHeadGap = 8;
+
+  /// `10`
+  static const double confirmHeadGapBelow = 10;
+
+  /// `10`
+  static const double confirmDot = 10;
+
   /// `15`
-  static const double confirmBandNameFontSize = 15;
+  static const double confirmNameFontSize = 15;
 
-  /// `18`
-  static const double confirmBandPriceFontSize = 18;
+  /// `15`
+  static const double confirmPriceFontSize = 15;
 
-  /// `11`
-  static const double confirmBandPadTop = 11;
+  /// `11.5`
+  static const double confirmMetaFontSize = 11.5;
 
-  /// `11`
-  static const double confirmBandPadBottom = 11;
-
-  /// `14`
-  static const double confirmBandPadLeading = 14;
-
-  /// `16`
-  static const double confirmBandPadTrailing = 16;
+  /// `3`
+  static const double confirmMetaGap = 3;
 
   /// `64`
   static const double confirmPhotoHeight = 64;
@@ -449,14 +452,29 @@ abstract final class SeatLayerSizeTokens {
   /// `15`
   static const double noteCompactIconSize = 15;
 
-  /// `38`
-  static const double confirmTierHeight = 38;
+  /// `44`
+  static const double confirmTierHeight = 44;
+
+  /// `4`
+  static const double confirmTierGap = 4;
 
   /// `44`
   static const double confirmActionHeight = 44;
 
-  /// `9.5`
-  static const double confirm3dSquareFontSize = 9.5;
+  /// `15`
+  static const double confirmActionIconSize = 15;
+
+  /// `13`
+  static const double confirmPrimaryFontSize = 13;
+
+  /// `12`
+  static const double confirm3dFontSize = 12;
+
+  /// `11`
+  static const double confirm3dPadX = 11;
+
+  /// `6`
+  static const double confirm3dGap = 6;
 
   /// `40`
   static const double confirmInspectChipHeight = 40;
@@ -469,30 +487,6 @@ abstract final class SeatLayerSizeTokens {
 
   /// `10`
   static const double confirmCardImmersiveRestInset = 10;
-
-  /// `8`
-  static const double confirmImmersiveCellTop = 8;
-
-  /// `9`
-  static const double confirmImmersiveCellSide = 9;
-
-  /// `7`
-  static const double confirmImmersiveCellBottom = 7;
-
-  /// `17`
-  static const double confirmImmersiveValueFontSize = 17;
-
-  /// `7`
-  static const double confirmImmersiveBandPadY = 7;
-
-  /// `10`
-  static const double confirmImmersiveBandPadX = 10;
-
-  /// `17`
-  static const double confirmImmersiveBandPriceFontSize = 17;
-
-  /// `12`
-  static const double confirmImmersiveSectionFontSize = 12;
 
   /// `8`
   static const double confirmImmersiveBodyTop = 8;
@@ -918,8 +912,8 @@ abstract final class SeatLayerOpacityTokens {
   /// `0.38`
   static const double confirmScrim = 0.38;
 
-  /// `0.5`
-  static const double confirmScrimFlat = 0.5;
+  /// `0.4`
+  static const double confirmScrimFlat = 0.4;
 }
 
 /// Motion durations, in milliseconds.

@@ -413,7 +413,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.text(strings.addSeat), findsOneWidget);
-        expect(find.text(strings.cancel), findsOneWidget);
+        expect(find.byTooltip(strings.cancel), findsOneWidget);
       });
     }
 
@@ -480,7 +480,7 @@ void main() {
       // And the way out is second, where a way out belongs.
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      expect(_focusedText(), strings.cancel);
+      expect(_focusedName(), strings.cancel);
     });
 
     testWidgets('Escape gives the seat back', (tester) async {
@@ -529,6 +529,11 @@ void main() {
 }
 
 /// The words inside whatever currently has focus.
+/// The name of the focused button that draws a glyph and no word.
+String? _focusedName() => FocusManager.instance.primaryFocus?.context
+    ?.findAncestorWidgetOfExactType<Tooltip>()
+    ?.message;
+
 String? _focusedText() {
   final context = FocusManager.instance.primaryFocus?.context;
   if (context == null) return null;

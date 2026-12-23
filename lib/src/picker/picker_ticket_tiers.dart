@@ -104,10 +104,10 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
           child: Stack(
             children: [
               if (selected)
-                Positioned(
+                PositionedDirectional(
                   top: 0,
                   bottom: 0,
-                  left: 0,
+                  start: 0,
                   child: SizedBox(
                     width: 3,
                     child: ColoredBox(color: theme.accent),

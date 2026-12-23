@@ -1,78 +1,11 @@
-// The seat card's two answers, and what happens after one is chosen.
+// The seat card's primary answer, and what happens after it is chosen.
 //
-// Split out of `picker_confirm_card.dart`. `Cancel` and `Add seat` are the
-// card's decision row; the rest of this file is the moment after `Add seat` is
+// Split out of `picker_confirm_card.dart`. `Add seat` ends the card's answer
+// row; the rest of this file is the moment after `Add seat` is
 // pressed — the invite halo that draws the thumb to it, the finish that
 // sweeps across the button, the tick it settles into, and the chip that flies
 // from the card down to the cart.
 part of 'picker_confirm_card.dart';
-
-/// The card's quiet answer: no fill, so it never competes with `Add seat`.
-/// The answers' words: 13 heavy in the picker's font, under the host's own
-/// style. The card measures them with the same style to lay the answers out.
-TextStyle _answerLabelStyle(BuildContext context, ButtonStyle? style) =>
-    TextStyle(
-      fontSize: 13,
-      height: 1.15,
-      fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-      fontFamily: seatLayerPickerThemeOf(context).fontFamily,
-    ).merge(seatLayerStyleRole(style?.textStyle));
-
-class _CancelButton extends StatelessWidget {
-  const _CancelButton({
-    required this.label,
-    required this.onPressed,
-    this.style,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final ButtonStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    final disabled = onPressed == null;
-    final styledGround = seatLayerStyleRole(
-      style?.backgroundColor,
-      disabled: disabled,
-    );
-    final styledInk =
-        seatLayerStyleRole(style?.foregroundColor, disabled: disabled);
-    return Material(
-      color: styledGround ??
-          // The divider's own colour at less than half strength: enough of a
-          // ground to read as a button, never enough to compete for the press.
-          pickerAlpha(theme.divider, theme.divider.a * .44),
-      shape: seatLayerStyleRole(style?.shape) ??
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(SeatLayerRadiusTokens.button),
-            side: BorderSide(color: theme.divider),
-          ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onPressed,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          child: Center(
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: styledInk ??
-                    (disabled
-                        ? pickerAlpha(theme.mutedText, .5)
-                        : theme.mutedText),
-              ).merge(_answerLabelStyle(context, style)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// How far the breath's halo reaches, and how deep its colour goes.
 const double _inviteHalo = 6;
@@ -91,25 +24,27 @@ const double _inviteSwell = .02;
 /// turns to "Added": the ticket is in the cart. Only the last of the three is
 /// about the buyer's own action, and the ticket was counted before the sweep
 /// started — this is a receipt, not a progress bar.
-class _AddSeatButton extends StatefulWidget {
-  const _AddSeatButton({
+class PickerSeatCardPrimary extends StatefulWidget {
+  /// The answer named [label].
+  const PickerSeatCardPrimary({
+    super.key,
     required this.label,
-    required this.added,
-    required this.invite,
     required this.onPressed,
-    required this.onInviteEnd,
+    this.added = false,
+    this.invite = false,
+    this.onInviteEnd,
     this.destructive = false,
     this.style,
   });
 
+  /// What the button says.
   final String label;
 
   /// Whether this press takes a seat back out of the cart.
   ///
   /// The same button, asking the opposite question: it carries the failure
-  /// colour and a cross rather than the accent and a tick. A TICK IS THE
-  /// WRONG PROMISE ON A REMOVE — it reads as "done, added" on the one press
-  /// that empties a line out of the cart.
+  /// colour and a bin rather than the accent and a tick. A tick reads as
+  /// "done, added", and a cross is the button beside it that closes the card.
   final bool destructive;
 
   /// Whether the press has been committed and the button is now a receipt.
@@ -123,16 +58,19 @@ class _AddSeatButton extends StatefulWidget {
   /// Reaching the button by keyboard is the same answer as putting a finger on
   /// the card: the invitation has done its job and must not keep moving under
   /// a focus ring the buyer is already reading.
-  final VoidCallback onInviteEnd;
+  final VoidCallback? onInviteEnd;
 
+  /// Answers the card; null while the picker is busy.
   final VoidCallback? onPressed;
+
+  /// The host's own primary button, laid over the picker's.
   final ButtonStyle? style;
 
   @override
-  State<_AddSeatButton> createState() => _AddSeatButtonState();
+  State<PickerSeatCardPrimary> createState() => _PickerSeatCardPrimaryState();
 }
 
-class _AddSeatButtonState extends State<_AddSeatButton>
+class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
     with TickerProviderStateMixin {
   /// The whole invitation on one clock: the wait, the highlight, the second
   /// wait, and the breaths.
@@ -199,7 +137,7 @@ class _AddSeatButtonState extends State<_AddSeatButton>
   }
 
   @override
-  void didUpdateWidget(covariant _AddSeatButton oldWidget) {
+  void didUpdateWidget(covariant PickerSeatCardPrimary oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!widget.invite && oldWidget.invite) _stopInvite();
     // A card asking about a second seat is a second card: the buyer has not
@@ -289,7 +227,7 @@ class _AddSeatButtonState extends State<_AddSeatButton>
                   InkWell(
                     onTap: widget.onPressed,
                     onFocusChange: (focused) {
-                      if (focused) widget.onInviteEnd();
+                      if (focused) widget.onInviteEnd?.call();
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
@@ -302,16 +240,22 @@ class _AddSeatButtonState extends State<_AddSeatButton>
                           children: [
                             // The check is drawn rather than swapped in: it
                             // grows out of the press it is answering.
-                            SizedBox.square(
-                              dimension: 16,
-                              child: CustomPaint(
-                                painter: _TickPainter(
-                                  color: ink,
-                                  drawn: widget.added ? _press.value : 1,
-                                  cross: widget.destructive,
+                            if (widget.destructive)
+                              Icon(
+                                Icons.delete_outline_rounded,
+                                size: 17,
+                                color: ink,
+                              )
+                            else
+                              SizedBox.square(
+                                dimension: 16,
+                                child: CustomPaint(
+                                  painter: _TickPainter(
+                                    color: ink,
+                                    drawn: widget.added ? _press.value : 1,
+                                  ),
                                 ),
                               ),
-                            ),
                             const SizedBox(width: 7),
                             // Shrinks only when it must: `Remove seat` beside
                             // the 3D square and a 34% Cancel does not fit at
@@ -326,7 +270,12 @@ class _AddSeatButtonState extends State<_AddSeatButton>
                                   maxLines: 1,
                                   softWrap: false,
                                   style: TextStyle(color: ink).merge(
-                                    _answerLabelStyle(context, widget.style),
+                                    pickerCardActionStyle(
+                                      context,
+                                      widget.style,
+                                      fontSize: SeatLayerSizeTokens
+                                          .confirmPrimaryFontSize,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -473,7 +422,6 @@ class _TickPainter extends CustomPainter {
   const _TickPainter({
     required this.color,
     required this.drawn,
-    this.cross = false,
   });
 
   final Color color;
@@ -481,23 +429,14 @@ class _TickPainter extends CustomPainter {
   /// How much of the stroke is on the canvas, 0 to 1.
   final double drawn;
 
-  /// Draw a cross instead: the same glyph slot, the opposite answer.
-  final bool cross;
-
   @override
   void paint(Canvas canvas, Size size) {
     if (drawn <= 0) return;
     final scale = size.width / 24;
-    final path = cross
-        ? (Path()
-          ..moveTo(6 * scale, 6 * scale)
-          ..lineTo(18 * scale, 18 * scale)
-          ..moveTo(18 * scale, 6 * scale)
-          ..lineTo(6 * scale, 18 * scale))
-        : (Path()
-          ..moveTo(20 * scale, 6 * scale)
-          ..lineTo(9 * scale, 17 * scale)
-          ..lineTo(4 * scale, 12 * scale));
+    final path = Path()
+      ..moveTo(20 * scale, 6 * scale)
+      ..lineTo(9 * scale, 17 * scale)
+      ..lineTo(4 * scale, 12 * scale);
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -515,9 +454,7 @@ class _TickPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TickPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.drawn != drawn ||
-      oldDelegate.cross != cross;
+      oldDelegate.color != color || oldDelegate.drawn != drawn;
 }
 
 /// The ticket itself, travelling from the card to the collapsed cart.

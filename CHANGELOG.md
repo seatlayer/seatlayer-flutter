@@ -11,6 +11,13 @@
 - **The ticket limit is said on the map.** A tap past the event's limit shows "You can select up to 4 tickets for this order." where nothing happened before.
 - **The page's own sentence for a refusal.** Where the page writes a sentence for the buyer (`details.buyerMessage`), the picker says it as it is, before its own words for the code. For your own error UI it is `SeatLayerError.buyerMessage`; without one it is null and the code decides, as before.
 
+**Changed**
+
+- **A calmer seat card.** One compact card: "Stalls D · Row D · Seat 6" after the category's dot, the price at the end, the category small under it, and one row with a square to close it, "See it in 3D" and "Add seat". The three labelled cells and the band in the category's colour are gone. The close button shows a cross and is still called Cancel for a screen reader. A long section name wraps and keeps the row and the seat together on a line of their own. Ticket types each say their own price, so the first line leaves it to them. The card that asks to remove a seat shows a bin on its button.
+- **The map behind the seat card is softly blurred on Android,** clear in a circle around the seat, with a lighter veil over it. On iOS, where a round blur over the map is not possible, the veil alone is lighter than before.
+- **The tablet's seat card stands beside its seat** and never covers it. It stood in the middle of the map. The map keeps its colours behind it. It takes `confirmCardStyle`, `primaryButtonStyle` and `secondaryButtonStyle` as the phone's card does.
+- **For your own styles:** the seat card is up to 330 wide (`confirmCardMaxWidth`, was 310) and a ticket type at least 44 tall (`confirmTierHeight`, was 38). `confirmBandHeight` has no effect any more, because the card has no band. `confirmIdentityHeight` is the least height of its first lines.
+
 **Fixed**
 
 - **The 3D venue asks on a tablet too.** A seat tapped in the 3D venue on the wide layout showed no card, and the scene stopped answering touches. It now gets the seat card at the foot of the scene, for adding and for removing. The questions about a standing area and about a table's guests are asked in 3D as well, on phones and tablets. The scene keeps its colours behind all of them.

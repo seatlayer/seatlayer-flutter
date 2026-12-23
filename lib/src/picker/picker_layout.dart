@@ -180,11 +180,12 @@ class SeatLayerPickerLayout {
   /// is framed above it instead — so there is no covered band to size.
   final double confirmCardClearance;
 
-  /// Smallest height of the confirm card's identity grid; it grows with a
-  /// section name that needs its second line.
+  /// Smallest height of the confirm card's first lines, which name the seat;
+  /// they grow with a section name that needs another line.
   final double confirmIdentityHeight;
 
-  /// Smallest height of the confirm card's category band.
+  /// Has no effect: the confirm card names the category in a small line, not
+  /// in a band. Kept so that a layout that sets it still compiles.
   final double confirmBandHeight;
 
   /// Height of the confirm card's seat-view photo strip.
@@ -193,7 +194,7 @@ class SeatLayerPickerLayout {
   /// Height of the strip's stand-in rail when there is no photo to show.
   ///
   /// The phone card no longer draws that rail — with no photograph the strip
-  /// leaves the card and the 3D action moves into the decision row — so this
+  /// leaves the card and the 3D action moves into the answer row — so this
   /// knob is inert on the SDK's own card. It is kept because it is public
   /// API and a host composing its own card may still want the measure.
   final double confirmRailHeight;

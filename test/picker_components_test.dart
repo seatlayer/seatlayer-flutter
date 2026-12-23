@@ -297,64 +297,41 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pump();
 
-    expect(find.text('Section'), findsOneWidget);
-    expect(find.text('Gallery'), findsOneWidget);
-    expect(find.text('Row'), findsOneWidget);
-    expect(find.text('A'), findsOneWidget);
-    expect(find.text('Seat'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
     expect(find.text('Standard'), findsOneWidget);
     expect(find.text('€25'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Add seat'), findsOneWidget);
-    expect(find.text('View from here'), findsOneWidget);
+    // One row: close, the view from the seat, the venue in 3D, the answer.
+    final row = <Finder>[
+      find.byTooltip('Cancel'),
+      find.byTooltip('View from here'),
+      find.byTooltip('See it in 3D'),
+      find.text('Add seat'),
+    ];
+    for (final (index, button) in row.indexed) {
+      expect(button, findsOneWidget);
+      expect(
+        tester.getCenter(button).dy,
+        closeTo(tester.getCenter(row.first).dy, .5),
+      );
+      if (index > 0) {
+        expect(
+          tester.getRect(button).left,
+          greaterThan(tester.getRect(row[index - 1]).right),
+        );
+      }
+    }
     expect(find.text('See it in 3D'), findsOneWidget);
-
-    final seatViewButton = tester.widget<OutlinedButton>(
-      find.descendant(
-        of: find.byType(SeatLayerPickerSeatViewButton),
-        matching: find.byType(OutlinedButton),
-      ),
-    );
-    final seat3DButton = tester.widget<OutlinedButton>(
-      find.descendant(
-        of: find.byType(SeatLayerPickerSeat3DButton),
-        matching: find.byType(OutlinedButton),
-      ),
-    );
+    // Only the answer is filled with the accent.
     expect(
-      find.descendant(
-        of: find.byType(SeatLayerPickerSeat3DButton),
-        matching: find.byType(FilledButton),
-      ),
-      findsNothing,
-    );
-    expect(
-      seat3DButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-      seatViewButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-    );
-    expect(
-      seat3DButton.style?.foregroundColor?.resolve(<WidgetState>{}),
-      const Color(0xFF172033),
-    );
-    expect(
-      tester.getCenter(find.text('View from here')).dy,
-      tester.getCenter(find.text('See it in 3D')).dy,
-    );
-
-    final cancelButton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Cancel'),
-    );
-    final selectButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Add seat'),
-    );
-    expect(
-      cancelButton.style?.foregroundColor?.resolve(<WidgetState>{}),
-      const Color(0xFF172033),
-    );
-    expect(
-      selectButton.style?.backgroundColor?.resolve(<WidgetState>{}),
-      const Color(0xFFE54558),
+      tester
+          .widgetList<Material>(
+            find.descendant(
+              of: find.byType(SeatLayerPickerSeatConfirmation),
+              matching: find.byType(Material),
+            ),
+          )
+          .where((material) => material.color == const Color(0xFFE54558)),
+      hasLength(1),
     );
 
     await tester.tap(find.text('Add seat'));
@@ -362,7 +339,7 @@ void main() {
     expect(confirmed, isTrue);
   });
 
-  testWidgets('wide confirmation price follows the pending ticket tier',
+  testWidgets('the ticket types of the wide card each say their own price',
       (tester) async {
     final map = _FakeMapController();
     addTearDown(map.dispose);
@@ -372,14 +349,11 @@ void main() {
     map.emit(tieredSeatSnapshot());
     await tester.pump();
 
-    expect(find.text('€100'), findsNWidgets(2));
+    expect(find.text('€100'), findsOneWidget);
     expect(find.text('€60'), findsOneWidget);
 
     await tester.tap(find.text('Child'));
     await tester.pump();
-
-    expect(find.text('€100'), findsOneWidget);
-    expect(find.text('€60'), findsNWidgets(2));
 
     await tester.tap(find.text('Add seat'));
     await tester.pump();
@@ -389,7 +363,7 @@ void main() {
     );
   });
 
-  testWidgets('seat inspection actions stack on a narrow confirmation card',
+  testWidgets('a narrow wide card draws the ways to look as glyphs',
       (tester) async {
     final map = _FakeMapController();
     addTearDown(map.dispose);
@@ -404,10 +378,9 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pump();
 
-    expect(
-      tester.getCenter(find.text('View from here')).dy,
-      isNot(tester.getCenter(find.text('See it in 3D')).dy),
-    );
+    expect(find.text('See it in 3D'), findsNothing);
+    expect(find.byTooltip('See it in 3D'), findsOneWidget);
+    expect(find.byTooltip('View from here'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -450,7 +423,7 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pump();
 
-    await tester.tap(find.text('View from here'));
+    await tester.tap(find.byTooltip('View from here'));
     await tester.pump();
 
     // The card continues to absorb the originating iOS gesture while the

@@ -1222,7 +1222,8 @@ the level is named, `levelName` (runtime 1.0.0+).
 `confirmCardStyle`, `primaryButtonStyle`, `secondaryButtonStyle`, `pillStyle`,
 `scrimColor` · **files** `lib/src/picker/picker_confirm_card.dart`,
 `picker_confirm_card_parts.dart`, `picker_confirm_card_actions.dart`,
-`picker_confirm_card_placement.dart`
+`picker_confirm_card_placement.dart`, and for what the phone's and the wide
+layout's card share `picker_seat_card_face.dart`
 
 The card is the picker's one native *moment*: the map dims behind it, it springs
 in from the seat's side, and it asks one question.
@@ -1231,8 +1232,9 @@ in from the seat's side, and it asks one question.
 
 Width `size.confirmCardMaxWidth`, capped at the map width less
 `2 × size.confirmCardGutter`. Corner `radius.confirmCard`, elevation
-`elevation.confirmCard`, ground `color.*.surface`, hairline a mix of the divider
-toward the text so the card has an edge on both themes.
+`elevation.confirmCard`, ground `color.*.surface`, a hairline of
+`color.*.divider`, never a darker outline, over one soft deep shadow and one
+faint near one.
 
 Behind it, the map goes **behind glass with a hole in it**. The card rests over
 a map that is otherwise fully legible, so the moment of decision competed with
@@ -1241,17 +1243,24 @@ candidate's neighbours (opacity .16 outside the focused section, a six-seat-pitc
 disc on a section-less chart, neighbours keeping full ink and numbers), but
 nothing quieted the MAP.
 
-So while a seat card is up the map takes a black veil at
-`opacity.confirmScrimFlat`, with no blur, masked by a
-radial gradient that is fully clear to `size.confirmScrimClearRadius` around
-the tapped seat and reaches full strength at
-`size.confirmScrimFeatherRadius`. The hole is what makes this a spotlight
-rather than a curtain — the buyer is being asked about one seat and can still
-see it. The feather is what stops the hole reading as a drawn circle.
+So while a seat card is up the map is **softly blurred** at
+`size.confirmScrimBlur` under a light black veil at `opacity.confirmScrim`. Both
+are fully clear to `size.confirmScrimClearRadius` around the tapped seat and
+reach full strength at `size.confirmScrimFeatherRadius`. The hole is what makes
+this a spotlight rather than a curtain — the buyer is being asked about one seat
+and can still see it. The feather is what stops the hole reading as a drawn
+circle.
 
-There is no blur under the veil. The map is a platform view, and on iOS a
-backdrop blur over it is clipped to rectangles only, so a blur could not leave
-the round hole clear without straight edges through the seats around it.
+A platform that cannot mask a blur with a gradient draws it in rings that do not
+overlap, each stronger than the one inside it. The blur grows and clears on a
+clock of its own, outside the card's fade: inside a fading layer it would find
+nothing behind it.
+
+**Where the platform cannot leave a round hole clear in a blur, the veil stands
+alone** at `opacity.confirmScrimFlat`. That is iOS: the map is a platform view,
+and a backdrop blur over one is clipped to rectangles there, so it would cut
+straight edges through the seats around the hole. A buyer who asked for more
+contrast gets the veil alone as well.
 
 Two rules bind it:
 
@@ -1425,65 +1434,44 @@ same card over flat glass, which is a correct state, not a degraded one.
 
 #### 3.8.3 Anatomy, 2D
 
-1. **Identity grid**, minimum height `size.confirmIdentityHeight`. Three
-   labelled cells — section, row, seat — of **equal width**, all centred,
-   divided by hairlines, with a hairline under the grid. Eyebrows are
-   `size.confirmIdentityKeyFontSize` at w800, letter-spaced a tenth of their
-   own size, uppercase, in `color.*.mutedText`; values are
-   `size.confirmIdentityValueFontSize` at w800 (the web's 850, rounded to the
-   nearest weight a platform can name) in `color.*.text`, one line, ellipsized.
-   **Only a section longer than `size.confirmSectionShortMax` characters**
-   drops to `size.confirmIdentityLongSectionFontSize` and may wrap to two
-   lines: a numbered section such as `209` reads as one line of equals with the
-   row and the seat, while a venue phrase such as `Upper Grand Circle` needs
-   the room. Where there is no section the grid becomes two equal centred
-   cells. The cell set is chosen first — section only where the seat names one,
-   row only where it has one, the place always — and a cell that is present but
-   empty prints an em dash. Copy: `strings.sectionWord`,
-   `strings.rowWord`, `strings.seatWord`, `strings.placeWord` — the row eyebrow
-   follows the object's own word (Row, Table, Booth). **Print the row with its
-   section prefix stripped**, or the card reads `Stalls D · Row Stalls D C`.
+1. **The seat, on one line.** The category's colour as a dot of
+   `size.confirmDot` with a thin ring, the seat in one sentence at
+   `size.confirmNameFontSize` w700 ("Stalls D · Row D · Seat 6"), and the price at
+   the trailing edge at `size.confirmPriceFontSize` w800 in tabular figures.
+   Padding `size.confirmHeadPadTop` × `size.confirmHeadPadX`, gap
+   `size.confirmHeadGap`, minimum height `size.confirmIdentityHeight`. No
+   labelled cells and no colour band.
+
+   **Nothing on it is ever cut.** Where the sentence does not fit, the section
+   keeps the first line and wraps as it needs, and "Row D · Seat 6" moves whole
+   to the next one, so the row and the seat are always read together. The price
+   gives up nothing.
+
+   The facts: the section where the seat names one, the row where it has one, the
+   place always. Copy: `strings.rowWord`, `strings.seatWord`,
+   `strings.placeWord` — the row's word follows the object's own (Row, Table,
+   Booth). A word the locale writes in capitals for a heading, such as "PLACE",
+   is drawn and spoken in its normal case. **Print the row with its section
+   prefix stripped**, or the card reads `Stalls D · Row Stalls D C`.
    **A table booked as one** (`objectType` table with a `bookingMode`) has no
-   row or seat: its cells after the section are `strings.guestsWord` with its
+   row or seat: its facts after the section are `strings.guestsWord` with its
    party size (`capacity` for a whole table, `minOccupancy`–`maxOccupancy`
    for a party table, "2–6") and `strings.tableWord` with its name (the row
    label, else the display label). The name is drawn with or without a
-   section; the spoken lines say the same cells. Both cards and the 3D
+   section; the spoken line says the same facts. Both cards and the 3D
    view's caption follow this.
-   The eyebrows are drawn upper-cased, but the card's spoken lines say the
-   English place word as "Place", not the locale's capitals "PLACE", which a
-   screen reader may spell out. **The wide layout's tap card**
-   (`SeatLayerPickerSeatConfirmation`) draws its eyebrows **as given** — "Section",
-   "Row", "Seat" — and never upper-cases them in code.
-2. **Category band**, minimum height `size.confirmBandHeight`. Ground is the
-   **category colour itself, full bleed** — no dot, no tint, no leading rail:
-   a nine-point disc beside an eleven-per-cent wash said the colour twice and
-   loudly enough neither time, and this is the colour the legend and the map
-   already speak. Because the ground is authored, the ink is **chosen per
-   colour**: white wherever white clears a 3:1 contrast ratio against the
-   category colour, and `#0B0F19` otherwise, so a pale yellow or a light grey
-   category keeps its name. Those two candidates are fixed; the band never
-   manufactures a colour of its own.
 
-   It prints **two things and nothing else**, both in that ink: the category
-   name at `size.confirmBandNameFontSize` w800, which takes the room and is
-   the one that ellipsises; and the price at the trailing edge at
-   `size.confirmBandPriceFontSize` w800 in tabular figures, which never
-   truncates. Padding is `size.confirmBandPadTop` /
-   `…PadTrailing` / `…PadBottom` / `…PadLeading` (12 / 16 / 12 / 14 on a wide
-   card, 11 / 16 / 11 / 14 on a phone), so **the price keeps at least
-   `size.confirmBandPadTrailing` from the card's own trailing edge** — it was
-   sitting on it. Inside the 3D scene the band gives a few points back
-   (`size.confirmImmersiveBandPadY` × `…PadX`) and the price steps down to
-   `size.confirmImmersiveBandPriceFontSize`.
-
-   **There is no remaining count on the band.** "6,600 left" beside the name
-   said nothing a buyer choosing one seat could act on, and it pushed the
-   price into the card's edge. The **legend** carries the count, where a buyer
-   comparing categories is actually looking, and the dock carries the focused
-   section's. `strings.seatsLeft` therefore has no confirm-card caller;
-   `strings.onlyLeft` ("8 seats left") remains available to a host that
-   wants a scarcity telling of its own somewhere else.
+   **With ticket types on the card the line has no price.** Each type says its
+   own, and the same number twice reads as two prices.
+2. **The category**, small under the seat's name: `size.confirmMetaFontSize` w600
+   in `color.*.mutedText`, `size.confirmMetaGap` under it and in line with it.
+   It is the category's name and nothing else: **no remaining count**. "6,600
+   left" said nothing a buyer choosing one seat could act on. The **legend**
+   carries the count, where a buyer comparing categories is actually looking,
+   and the dock carries the focused section's. `strings.seatsLeft` therefore
+   has no confirm-card caller; `strings.onlyLeft` ("8 seats left") remains
+   available to a host that wants a scarcity telling of its own somewhere else.
+   Whatever follows these lines stands `size.confirmHeadGapBelow` under them.
 3. **Photo strip**, height `size.confirmPhotoHeight`, full-bleed inside the
    card's corner, drawn **only where the seat names an authored photograph**
    (`selection[].seatViewThumb`, capability `seat-view-thumbnail-v1`); a
@@ -1498,43 +1486,56 @@ same card over flat glass, which is a correct state, not a degraded one.
 4. **No photo, no strip.** Where the seat names no authored photograph the
    phone card draws **nothing** in this slot — no rail, no frame, no caption.
    A 44 pt bar holding one control was dead height on a card that already
-   covers a third of the phone, and the 3D way in moves into the decision row
+   covers a third of the phone, and the 3D way in stands in the answer row
    instead (item 7). The sight line rides the photograph or is not printed:
    off a photograph there is no plate for it to survive on.
-5. **Tier picker**, only where the seat has more than one tier. Legend
-   `strings.ticketType`; rows of `size.confirmTierHeight` at `radius.button`,
+5. **Tier picker**, only where the seat has more than one tier. Its legend,
+   `strings.ticketType`, is only spoken: rows with a name and a price say what
+   they are. Gap `size.confirmTierGap`; rows of `size.confirmTierHeight` at `radius.button`,
    name, note and price; the selected row takes an accent hairline, an accent
    tint and an accent rail. A single tier renders as a guidance line
    (`strings.tierCompanionGuidance` and its kin), never as a one-option choice.
    File `lib/src/picker/picker_ticket_tiers.dart`.
 6. **Seat notes** — everything the organizer has marked on this seat, as
-   full-bleed BANDS directly under the category band and above the tier
+   full-bleed BANDS directly under the seat's name and above the tier
    chooser. One row per attribute, in one fixed order, each with the shared
    drawing for that attribute. The whole of it is §3.8.9; two things belong
    here. They are bands, not plates: no radius, no border, no inset, a hairline
-   on each join, so the popup stays the stack of bands it already is rather
-   than growing four small cards inside itself. And they sit **above** the tier
+   on each join, so the card does not grow four small cards inside itself. And they sit **above** the tier
    chooser — below it they read as a footnote to the price list instead of as
    facts about the seat. Consequently the card's body owns no padding of its
    own; the tier chooser carries the gutter itself.
-7. **Actions**, height `size.confirmActionHeight`, each in its own rounded box
-   at `radius.button` inside the card's gutter — not a bar fused to the card's
-   bottom edge, which read as the frame rather than as things to press. Where
-   there is **no photograph and 3D is on offer**, the row opens with a 44 × 44
-   square before Cancel: a ghost button on the accent at 12 % over the surface
-   with a divider hairline, a cube glyph over `strings.venue3D` at
-   `size.confirm3dSquareFontSize` w800, accessible name `strings.seeItIn3D`.
-   It is absent with a photograph (the strip's pill wins) and inside the 3D
-   scene. Cancel then takes **34 % of the whole row** — the square and its gap
-   come out of what Add seat had — and carries a hairline and muted ink; Add
-   seat takes the rest, filled with the accent. Nothing in the row may wrap.
-   Copy: `strings.cancel`; `strings.addSeat` for a seat and `strings.select` for
-   a booth, table or general-admission unit. **No price on the button** — the
-   price is already in the band above.
+7. **Answers**, ONE row, height `size.confirmActionHeight`, each in its own box
+   at `radius.button`, `10` from the card's edges and `8` apart:
+   - **Close**, a square of `size.minimumHitTarget`: a cross at
+     `size.confirmActionIconSize` in muted ink on the divider at 44 %, with a
+     hairline. Its spoken name, and what a long press shows, stays
+     `strings.cancel`.
+   - **See it in 3D** (`strings.seeItIn3D`), where 3D is on offer and there is
+     **no photograph** (the strip's pill wins): a hairline box with a cube and its
+     words at `size.confirm3dFontSize` w700, padded `size.confirm3dPadX`, gap
+     `size.confirm3dGap`. Inside the 3D scene its place is taken by the view from
+     the seat (§3.8.8).
+   - **Add seat**, the accent, filling what the others leave: a tick and its word
+     at `size.confirmPrimaryFontSize` w700.
 
-`See it in 3D` as a **full-width action** at `radius.button` is the wide
-composition's form; the phone uses the strip pill, or the decision-row square
-where there is no strip.
+   No word in the row is cut. The middle button keeps its words while Add seat
+   still draws at full size beside them; then it is the glyph alone, with its
+   words as its spoken name, and Add seat's word may shrink to 70 %. Where even
+   that does not fit, the answers stack: Add seat on top at full width, the others
+   under it.
+   Copy: `strings.addSeat` for a seat and `strings.select` for a booth, table or
+   general-admission unit. **No price on the button** — it is in the line above.
+
+**The wide layout's card** (`SeatLayerPickerSeatConfirmation`) is the same card,
+up to `size.confirmCardWideMaxWidth` wide, with the notes in their compact form.
+Where the runtime can show the view from a seat it carries one more square, an
+eye named `strings.viewFromHere`. It stands **beside the seat it asks about**:
+centred over it, `size.confirmCardWideSeatGap` from the seat's centre, under it
+where the map has no room above, and kept `size.confirmCardTopInset` inside the
+map. It follows the seat as the phone's clear hole does. The map takes no wash
+then, because the card never covers its seat, and the control column fades out.
+Without a seat point it stands in the middle of the map over the wash.
 
 #### 3.8.4 Motion
 
@@ -1620,13 +1621,13 @@ A runtime that speaks it now **keeps the seat selected** and reports the tap as
 the bridge event `seat.retap`, payload `{ seat: <one selection[] entry> }` — no
 `selection.changed` comes with it, and it is not coalesced. The chrome raises
 the SAME card over the seat in `SeatLayerConfirmCardMode.remove`: same box,
-same placement, same spotlight glass, same identity grid, band, photograph and
-inspection row. Only the primary answer changes.
+same placement, same spotlight glass, same lines, photograph and answer row. Only the primary answer changes.
 
 - **Primary** reads `strings.removeSeat` ("Remove seat", the runtime's own
   `picker.removeSeat`, so both pickers say it the same way in every locale). It
-  is painted in `color.*.error` rather than the accent, and it carries a cross
-  where the add card draws its tick — a tick is the wrong promise on a remove.
+  is painted in `color.*.error` rather than the accent, and it carries a bin
+  where the add card draws its tick — a tick is the wrong promise on a remove,
+  and a cross is the button beside it that closes the card.
   Pressing it takes the seat back out down the **same path the cart's ✕ uses**
   (`picker.removeCartLine`), and the seat is then answered for.
 - **Cancel keeps the seat.** So does the tap outside, the downward drag and the
@@ -1742,7 +1743,7 @@ nothing about the bearer is ever logged.
 **Drawing it.** While the bytes are in flight the strip is the neutral gradient.
 On arrival the image fills it (cover) over `motion.duration.crossfade`. On a
 miss the strip collapses away entirely over `motion.duration.thumbOut`
-(160 ms, height and opacity) and the 3D square appears in the decision row, so
+(160 ms, height and opacity) and the way into 3D appears in the answer row, so
 the way into the scene is still one tap away and the card is a row shorter. The
 reference is evicted so reopening the seat tries again. Under reduced motion
 both transitions are instant.
@@ -1791,23 +1792,24 @@ semantics and no focus stop.
 
 Inside the venue scene the card asks the same question, in its own dimensions.
 Width `size.confirmCardImmersiveMaxWidth`, resting inset
-`size.confirmCardImmersiveRestInset`, cells padded
-`size.confirmImmersiveCellTop` / `…CellSide` / `…CellBottom`, values at
-`size.confirmImmersiveValueFontSize` and a long section at
-`size.confirmImmersiveSectionFontSize`.
+`size.confirmCardImmersiveRestInset`; its lines are those of the 2D card.
 
 **Every question is asked in the scene**, on a phone and on a wide layout: the
 add card, the remove card, the standing-area prompt (§3.13.11) and the table
 prompt (§3.13.12). The scene gets **no wash** behind any of them, whatever `scrimColor`
 says. On the wide layout a seat in the scene gets this card at the foot of the
-map, not the identity grid in the middle of it, which would stand on the seat it
-asks about; a tap beside the card gives the seat back, and the control column
+map: the scene does not say where a seat is drawn, so a card in the middle could
+stand on the seat it asks about; a tap beside the card gives the seat back, and the control column
 fades out while the card is up, as on a phone. Only the panorama hides the
 question, because it is the seat's own view; the question waits under it.
 
 **There is no photo strip.** The venue is already the picture, so the one view
-the buyer has not had is the one from the seat, and that — with the passport
-where a host can open it — is the card's **inspection row**: ONE line of
+the buyer has not had is the one from the seat. It takes the middle of the answer
+row, where the 2D card has `See it in 3D`: an eye and `strings.viewFromHere`,
+spoken as `strings.viewFromThisSeat`.
+
+Where a host can open the **passport** the two stand together instead, as the
+card's **inspection row** over the answers: ONE line of
 compact chips of `size.confirmInspectChipHeight`, gap 6, at `radius.button`,
 ground the accent at 12 % over the surface with a divider hairline, labels at
 `size.confirmInspectChipFontSize` w800 in `color.*.text`, each chip sharing the
@@ -1818,11 +1820,8 @@ row's width equally.
 | passport | `strings.passport` | `strings.passport` | a 7 pt accent dot before the word |
 | view from the seat | `strings.viewFromHere` | `strings.viewFromThisSeat` | none — the seat is named twice directly above it |
 
-The row is followed by the same Cancel / Add seat row as the 2D card, and the
-3D square (§3.8.3 item 7) is **never** drawn here. This is what makes the
-scene's card roughly a hundred points shorter than the stack of full-width
-44 pt bars it replaced, which used to cover the section the buyer had just
-flown into.
+`See it in 3D` (§3.8.3 item 7) is **never** drawn here. One or two short rows
+keep the card off the section the buyer has just flown into.
 
 **The web's `Save to compare` chip has no port.** Nothing in
 `seatlayer.picker.snapshot/1` carries a compare set, and a control that cannot
@@ -1885,7 +1884,7 @@ ink on a toned one.
 `size.noteIconSize` with `size.noteIconGap` beside it, title `type.noteTitle`,
 organizer line `type.noteBody`. The join between two rows is a hairline of
 `color.*.divider` at `opacity.noteHairline`; there is none above the first row,
-which sits flush against the category band. The **compact** form is the wide
+which stands under the seat's name. The **compact** form is the wide
 layout's tap card, which is narrower and floats over the map: leading inset
 `size.noteCompactPadLeading`, trailing `size.noteCompactPadX`, vertical
 `size.noteCompactPadY`, glyph `size.noteCompactIconSize`, and the type comes
@@ -1950,9 +1949,9 @@ without a hovering pointer is therefore not missing a feature; the seat card
 - **Two modes, one reused card.** The switch is the renderer's own
   `seatsPickable()` — the same test that decides whether a click picks a seat
   or zooms — so the card can never describe a seat the buyer cannot hit.
-- **The head is the seat card's head:** the labelled SECTION / ROW / SEAT cells
-  of §3.8.3, hairline-divided, so a hover reads as the first frame of the card
-  a click opens rather than a differently shaped restatement of it. A section
+- **The head is the seat card's head** (§3.8.3), so a hover reads as the first
+  frame of the card a click opens rather than a differently shaped restatement
+  of it. A section
   card's head is just the section name. Rows are category name and price only.
 - **A full-bleed category band**, edge to edge like a legend chip, its ink from
   `categoryBandInk()` — chosen by the FILL, not by strongest contrast. Under
@@ -2911,12 +2910,11 @@ carries `suite { id, name, seats }`, also in `evt seat.retap`, and each cart lin
 of it carries `suiteId`. The words arrive in the page's language.
 
 - **Seat card** (§3.8). One card for the suite, on the first of its new seats.
-  - Identity grid: two equal cells, `strings.sectionWord` with `name` and
-    `strings.guestsWord` with `guests`. A long name wraps to two lines, as a
-    long section does.
-  - Band: the category's colour, `kindText` in the place of the ticket type, and
-    `price`, the price of the whole suite. No ticket type to choose.
-  - Under the band `placeText`, then `includedText`, each on lines of its own in
+  - First line: `name`, then `guestsText` ("Suite 4 · 8 guests"; without the page's
+    words `strings.guestsWord` with `guests`), and `price`, the price of the whole
+    suite. Under it `kindText` in the place of the category. No ticket type to
+    choose.
+  - Under those lines `placeText`, then `includedText`, each on lines of its own in
     the style of a seat note without an icon, and left out when null. The seat's
     own notes are left out: they are about one seat.
   - The photograph and the 3D button are those of the seat the card stands on.
