@@ -371,7 +371,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         final tray = _part(
           context,
           widget.builders.selectionTray,
-          SeatLayerCartList(compact: !wide),
+          wide ? const SeatLayerWidePanelTickets() : const SeatLayerCartList(),
         );
         final checkout = _part(
           context,

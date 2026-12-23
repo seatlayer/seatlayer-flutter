@@ -13,6 +13,7 @@
 
 **Fixed**
 
+- **The tickets in the tablet's side panel** stand in line with the rest of the panel. They touched its edges.
 - **`onSeatSelected` names the ticket type the buyer chose.** After another type was chosen on the seat card it got the seat with its first type and that type's price. A confirm card's `onConfirm` in your own layout gets the same seat.
 - **`onSeatSelected` hears the wide layout too.** On a tablet a seat added from the seat card did not call it.
 - The stated minimums are now Flutter 3.27 and Dart 3.6, the floor `webview_flutter` ^4.13.0 already needed. The README said Flutter 3.19 and Dart 3.4, which `pub get` could never resolve.

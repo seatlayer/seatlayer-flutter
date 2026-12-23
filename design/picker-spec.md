@@ -151,6 +151,9 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   `size.widePanelHeadingPadBottom` below, start-aligned. **Drawn as given**: no
   port upper-cases them in code, which breaks Turkish. Each is exposed to
   assistive technology as a heading.
+- **The tickets keep the panel's padding**: the cart's cards stand
+  `size.widePanelPadX` from both edges, in line with the headings, the
+  best-seats card and the checkout button.
 - **The control column stands at the map's bottom end**, `size.mapAnchorInset`
   from both edges, and grows upward: the way back joins its top, so nothing
   below it moves.
