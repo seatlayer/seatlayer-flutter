@@ -302,6 +302,7 @@ void main() {
       final card = tester.getRect(find.byType(SeatLayerCartCard));
       expect(card.left - panel.left, SeatLayerSizeTokens.widePanelPadX);
       expect(panel.right - card.right, SeatLayerSizeTokens.widePanelPadX);
+      expect(card.top - panel.top, SeatLayerSizeTokens.cartCardGap);
     });
 
     for (final direction in TextDirection.values) {

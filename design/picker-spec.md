@@ -160,7 +160,9 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   assistive technology as a heading.
 - **The tickets keep the panel's padding**: the cart's cards stand
   `size.widePanelPadX` from both edges, in line with the headings, the
-  best-seats card and the checkout button.
+  best-seats card and the checkout button, and the first one stands
+  `size.cartCardGap` under the best-seats card, as the cards do among
+  themselves.
 - **The control column stands at the map's bottom end**, `size.mapAnchorInset`
   from both edges, and grows upward: the way back joins its top, so nothing
   below it moves.

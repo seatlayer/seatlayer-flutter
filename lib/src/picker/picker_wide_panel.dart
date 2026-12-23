@@ -245,11 +245,17 @@ class SeatLayerWidePanelTickets extends StatelessWidget {
   const SeatLayerWidePanelTickets({super.key});
 
   @override
-  Widget build(BuildContext context) => const Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: SeatLayerSizeTokens.widePanelPadX,
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.fromLTRB(
+          SeatLayerSizeTokens.widePanelPadX,
+          // As far from the best-seats card as the lines are from each other.
+          SeatLayerPickerScope.stateOf(context).cartLines.isEmpty
+              ? 0
+              : seatLayerPickerThemeOf(context).layout.cartCardGap,
+          SeatLayerSizeTokens.widePanelPadX,
+          0,
         ),
-        child: SeatLayerCartList(compact: false),
+        child: const SeatLayerCartList(compact: false),
       );
 }
 
