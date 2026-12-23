@@ -1215,8 +1215,12 @@ mark in `color.*.mutedText`. While every level is drawn the name is
 **The list** opens over the button, away from the cart: the plate's ground,
 corner `size.levelListRadius` (14), at least `size.levelListMinWidth` wide, one
 row of `size.minimumHitTarget` for each level in the snapshot's own order.
-`strings.allFloors` comes first where the runtime offers it. The active level is
-in the accent with a check. A press on another level sends `picker.setFloor`
+`strings.allFloors` comes first where the runtime offers it. A name too long for
+one line takes another, and its row grows: in the list no name is cut. The active
+level is in the accent with a check; an accent that does not reach 4.5:1 on the
+plate is blended toward the ink until it does. The list has the picker's own
+reading direction and text size, also where the platform draws it over the whole
+app, and opens at once where the buyer asked for less motion. A press on another level sends `picker.setFloor`
 once and closes the list. A press on the active one, or beside the list, closes
 it and sends nothing. While the list is open the whole map is a blocked region
 (§2.4).

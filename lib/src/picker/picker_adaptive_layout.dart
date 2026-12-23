@@ -715,11 +715,14 @@ class _SeatLayerPickerAdaptiveLayoutState
                                         child: controls))),
                             if (floorListUp(chrome, widget.builders,
                                 phone: false))
-                              const PositionedDirectional(
+                              PositionedDirectional(
                                 start: _mapInset,
                                 bottom: _mapInset,
                                 child: SeatLayerMapChromeRegion(
-                                  child: SeatLayerPickerFloorSelector(),
+                                  child: PickerControlsWhileAsking(
+                                    asking: seatCardUp || seatCardWide,
+                                    child: const SeatLayerPickerFloorSelector(),
+                                  ),
                                 ),
                               ),
                             Positioned.fill(child: seatViewChrome),

@@ -12,6 +12,7 @@ import 'picker_blocked_regions.dart';
 import 'picker_internal.dart';
 import 'picker_map_disc.dart';
 import 'picker_models.dart';
+import 'picker_motion.dart';
 import 'picker_prompt_presentation.dart';
 import 'picker_styles.dart';
 import 'picker_tap_area.dart';
@@ -140,7 +141,35 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
     final plate = pickerMapPlate(context, theme);
     const row = SeatLayerSizeTokens.minimumHitTarget;
     const inset = SeatLayerSizeTokens.mapAnchorInset;
-    final height = levels.length * row + 16;
+    final widest = math.max<double>(0, overlay.size.width - 2 * inset);
+    final style = _label(context, theme).copyWith(fontSize: 14);
+    // A long name takes a second line, and its row grows with it.
+    final height = levels.fold<double>(
+      16,
+      (total, level) =>
+          total +
+          math.max(
+            row,
+            2 * _rowPadY +
+                _nameHeight(
+                  context,
+                  level.$2,
+                  style,
+                  widest - 2 * _rowPadX - _markGap - _mark,
+                ),
+          ),
+    );
+    // The accent, or the shade of it that can be read on the list's ground.
+    final accent = seatLayerAccentTextFor(
+      theme.accent,
+      plate.color!,
+      plate.color!,
+      theme.text,
+    );
+    // The list is drawn over the whole app, whose reading direction and text
+    // size can differ from the picker's.
+    final media = MediaQuery.of(context);
+    final direction = Directionality.of(context);
     // The whole map is covered while the list is open: a press on a level, or
     // beside the list to close it, is not a press on a seat under it.
     final picked = await SeatLayerBlockedRegionScope.coverWhile(
@@ -149,6 +178,9 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
         context: context,
         color: plate.color,
         surfaceTintColor: const Color(0x00000000),
+        popUpAnimationStyle: SeatLayerPickerMotion.reduced(context)
+            ? AnimationStyle.noAnimation
+            : null,
         elevation: 8,
         shadowColor: const Color(0x66000000),
         shape: RoundedRectangleBorder(
@@ -158,7 +190,7 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
         ),
         constraints: BoxConstraints(
           minWidth: math.max(box.width, SeatLayerSizeTokens.levelListMinWidth),
-          maxWidth: math.max(0, overlay.size.width - 2 * inset),
+          maxWidth: widest,
         ),
         position: RelativeRect.fromLTRB(
           box.left,
@@ -171,30 +203,36 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
             PopupMenuItem<String>(
               value: id,
               height: row,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Semantics(
-                selected: id == chosen,
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: _label(context, theme).copyWith(
-                          fontSize: 14,
-                          color: id == chosen ? theme.accent : theme.text,
-                        ),
+              padding: const EdgeInsets.symmetric(horizontal: _rowPadX),
+              child: MediaQuery(
+                data: media,
+                child: Directionality(
+                  textDirection: direction,
+                  child: Semantics(
+                    selected: id == chosen,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: _rowPadY),
+                      child: Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: style.copyWith(
+                                color: id == chosen ? accent : theme.text,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: _markGap),
+                          Icon(
+                            Icons.check_rounded,
+                            size: _mark,
+                            color:
+                                id == chosen ? accent : const Color(0x00000000),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Icon(
-                      Icons.check_rounded,
-                      size: 18,
-                      color:
-                          id == chosen ? theme.accent : const Color(0x00000000),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -203,6 +241,26 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
     );
     if (picked == null || picked == chosen) return;
     await controller.setFloor(picked);
+  }
+
+  /// How tall [name] is in the list, on as many lines as [width] gives it.
+  static double _nameHeight(
+    BuildContext context,
+    String name,
+    TextStyle style,
+    double width,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: name,
+        style: DefaultTextStyle.of(context).style.merge(style),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: math.max(0, width));
+    final height = painter.height;
+    painter.dispose();
+    return height;
   }
 
   TextStyle _label(BuildContext context, SeatLayerResolvedPickerTheme theme) =>
@@ -215,6 +273,13 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
         fontFamily: theme.fontFamily,
       );
 }
+
+/// A row of the list: its padding, and the check at its end with the gap
+/// before it.
+const double _rowPadX = 14;
+const double _rowPadY = 6;
+const double _mark = 18;
+const double _markGap = 12;
 
 /// The level button where the phone layout puts it: the map's bottom start
 /// corner, on the middle of the button opposite.

@@ -1,7 +1,10 @@
 // On a phone the levels of a building are one small button in the map's lower
 // corner. It names the level the map shows and opens the list of them; the wide
 // strip across the map's top is there where the app asks for it.
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_level_button.dart';
@@ -30,6 +33,7 @@ Future<FakePickerMap> _pump(
   TextDirection direction = TextDirection.ltr,
   SeatLayerPickerChromeOptions chrome = const SeatLayerPickerChromeOptions(),
   SeatLayerPickerThemeData? theme,
+  Brightness brightness = Brightness.light,
   String circle = 'Dress circle',
 }) async {
   tester.view
@@ -62,6 +66,7 @@ Future<FakePickerMap> _pump(
       ),
       options: SeatLayerPickerOptions(chrome: chrome),
       theme: theme,
+      platformBrightness: brightness,
     ),
   );
   final snapshot = pickerSnapshot(withSelection: withSelection);
@@ -203,6 +208,133 @@ void main() {
     await tester.tap(_press);
     await pumpToRest(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the list writes a long name whole, over the button',
+      (tester) async {
+    const long = 'Upper dress circle with the balcony boxes and the lounge';
+    for (final text in <double>[1, 2]) {
+      await _pump(
+        tester,
+        size: const Size(320, 568),
+        text: text,
+        circle: long,
+      );
+      final button = tester.getRect(_press);
+      await tester.tap(_press);
+      await pumpToRest(tester);
+      final rows = find.byType(PopupMenuItem<String>);
+      final name = find.descendant(of: rows, matching: find.text(long));
+      final words = tester.renderObject<RenderParagraph>(
+        find.descendant(of: name, matching: find.byType(RichText)),
+      );
+      expect(words.didExceedMaxLines, isFalse);
+      expect(words.size.height, greaterThan(20 * text));
+      expect(tester.getRect(rows.last).bottom, lessThanOrEqualTo(button.top));
+      await tester.tapAt(const Offset(2, 2));
+      await pumpToRest(tester);
+    }
+  });
+
+  testWidgets('the list reads in the picker\'s own direction and text size',
+      (tester) async {
+    // The app is left to right; only the picker is not.
+    await _pump(tester, direction: TextDirection.rtl);
+    await tester.tap(_press);
+    await pumpToRest(tester);
+    final row = find.byType(PopupMenuItem<String>).last;
+    final name = tester.getRect(
+      find.descendant(of: row, matching: find.text('Dress circle')),
+    );
+    final mark = tester.getRect(
+      find.descendant(of: row, matching: find.byIcon(Icons.check_rounded)),
+    );
+    expect(mark.right, lessThan(name.right));
+    expect(
+      Directionality.of(
+        tester.element(
+            find.descendant(of: row, matching: find.text('Dress circle'))),
+      ),
+      TextDirection.rtl,
+    );
+  });
+
+  testWidgets('the level that is on can be read in any brand colour',
+      (tester) async {
+    for (final accent in const <Color>[Color(0xFFFFD400), Color(0xFF14213D)]) {
+      for (final brightness in Brightness.values) {
+        await _pump(
+          tester,
+          theme: SeatLayerPickerThemeData(accent: accent),
+          brightness: brightness,
+        );
+        await tester.tap(_press);
+        await pumpToRest(tester);
+        final rows = find.byType(PopupMenuItem<String>);
+        final ink = tester
+            .widget<Text>(
+              find.descendant(of: rows, matching: find.text('Stalls')),
+            )
+            .style!
+            .color!;
+        final ground = tester
+            .widget<Material>(
+              find.ancestor(of: rows, matching: find.byType(Material)).first,
+            )
+            .color!;
+        final light = math.max(
+          ink.computeLuminance(),
+          ground.computeLuminance(),
+        );
+        final dark = math.min(
+          ink.computeLuminance(),
+          ground.computeLuminance(),
+        );
+        expect(
+          (light + .05) / (dark + .05),
+          greaterThanOrEqualTo(4.5),
+          reason: '$accent on a $brightness list',
+        );
+        await tester.tapAt(const Offset(2, 2));
+        await pumpToRest(tester);
+      }
+    }
+  });
+
+  testWidgets('the list opens at once where the buyer asked for less motion',
+      (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(
+      tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+    await _pump(tester);
+    await tester.tap(_press);
+    await tester.pump();
+    await tester.pump();
+    final opening = tester.getRect(find.byType(PopupMenuItem<String>).last);
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      tester.getRect(find.byType(PopupMenuItem<String>).last),
+      opening,
+    );
+  });
+
+  testWidgets('on a wide layout too it goes while a seat card asks',
+      (tester) async {
+    for (final asking in <bool>[false, true]) {
+      await _pump(
+        tester,
+        size: const Size(1180, 820),
+        chrome: const SeatLayerPickerChromeOptions(showFloorStrip: false),
+        withSelection: asking,
+      );
+      expect(_button, findsOneWidget);
+      expect(
+        _press.hitTestable(),
+        asking ? findsNothing : findsOneWidget,
+      );
+    }
   });
 
   testWidgets('takes the strip\'s style from the app', (tester) async {
