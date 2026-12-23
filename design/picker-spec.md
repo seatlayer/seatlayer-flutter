@@ -1844,7 +1844,9 @@ prompt (§3.13.12). The scene gets **no wash** behind any of them, whatever `scr
 says. On the wide layout a seat in the scene gets this card at the foot of the
 map: the scene does not say where a seat is drawn, so a card in the middle could
 stand on the seat it asks about; a tap beside the card gives the seat back, and the control column
-fades out while the card is up, as on a phone. Only the panorama hides the
+fades out while the card is up, as on a phone. So does the seat deck at the foot
+of the scene, on both: the card rests in its place, and names the seat itself.
+The band reported to the page stays the deck's, so the scene doesn't move. Only the panorama hides the
 question, because it is the seat's own view; the question waits under it.
 
 **There is no photo strip.** The venue is already the picture, so the one view

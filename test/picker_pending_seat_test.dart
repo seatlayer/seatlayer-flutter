@@ -30,7 +30,8 @@ Widget _layout() => SeatLayerPickerAdaptiveLayout(onCheckout: (_) async {});
 /// `screenPoint` arrives with `seat-screen-point-v1`; every runtime before it
 /// omits the field, which is what [pickerSnapshot] itself still models.
 Map<String, Object?> _seatDrawnAt(double x, double y, {int revision = 1}) {
-  final snapshot = pickerSnapshot(sections: pickerSections(), revision: revision);
+  final snapshot =
+      pickerSnapshot(sections: pickerSections(), revision: revision);
   final selection = Map<String, Object?>.from(
     snapshot['selection']! as Map<String, Object?>,
   );
@@ -47,10 +48,12 @@ Map<String, Object?> _seatDrawnAt(double x, double y, {int revision = 1}) {
 /// [targeted] is what the runtime reports once the camera has arrived at the
 /// tapped seat; before that the scene is still diving towards it.
 Map<String, Object?> _inVenue3D({bool targeted = true, int revision = 1}) {
-  final snapshot = pickerSnapshot(sections: pickerSections(), revision: revision);
-  final map = Map<String, Object?>.from(snapshot['map']! as Map<String, Object?>)
-    ..['buyerView'] = 'venue3d'
-    ..['view3dTargetSeatId'] = targeted ? 'seat-a-1' : null;
+  final snapshot =
+      pickerSnapshot(sections: pickerSections(), revision: revision);
+  final map =
+      Map<String, Object?>.from(snapshot['map']! as Map<String, Object?>)
+        ..['buyerView'] = 'venue3d'
+        ..['view3dTargetSeatId'] = targeted ? 'seat-a-1' : null;
   return <String, Object?>{...snapshot, 'map': map};
 }
 
@@ -98,8 +101,11 @@ Offset? _spotlight(WidgetTester tester) => tester
 final Finder _sheetPause =
     find.byKey(const ValueKey<String>('seatlayer-picker-sheet-pause'));
 
-AnimatedOpacity _pausedSheet(WidgetTester tester) => tester.widget<AnimatedOpacity>(
-      find.descendant(of: _sheetPause, matching: find.byType(AnimatedOpacity)).first,
+AnimatedOpacity _pausedSheet(WidgetTester tester) =>
+    tester.widget<AnimatedOpacity>(
+      find
+          .descendant(of: _sheetPause, matching: find.byType(AnimatedOpacity))
+          .first,
     );
 
 /// The sheet's one call to action, or null when it is not drawn at all.
@@ -336,8 +342,8 @@ void main() {
         ),
       ),
     );
-    final boundary = root.currentContext!.findRenderObject()!
-        as RenderRepaintBoundary;
+    final boundary =
+        root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final pixels = await tester.runAsync(() async {
       final image = await boundary.toImage();
       final data = await image.toByteData();
@@ -348,7 +354,12 @@ void main() {
     const full = 1 - SeatLayerOpacityTokens.confirmScrim;
     const clear = SeatLayerSizeTokens.confirmScrimClearRadius;
     const feather = SeatLayerSizeTokens.confirmScrimFeatherRadius;
-    for (final (dx, dy) in const <(int, int)>[(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+    for (final (dx, dy) in const <(int, int)>[
+      (1, 0),
+      (-1, 0),
+      (0, 1),
+      (0, -1)
+    ]) {
       int at(double r) =>
           lightAt(195 + (dx * r).round(), 300 + (dy * r).round());
       expect(at(0), 255);
@@ -420,9 +431,7 @@ void main() {
     expect(
       withCard,
       closeTo(
-        area.bottom -
-            _cardTop(tester) +
-            SeatLayerSizeTokens.confirmCardSeatGap,
+        area.bottom - _cardTop(tester) + SeatLayerSizeTokens.confirmCardSeatGap,
         .01,
       ),
     );
@@ -477,7 +486,8 @@ void main() {
       tester
           .widget<IgnorePointer>(
             find
-                .descendant(of: _sheetPause, matching: find.byType(IgnorePointer))
+                .descendant(
+                    of: _sheetPause, matching: find.byType(IgnorePointer))
                 .first,
           )
           .ignoring,
@@ -538,32 +548,44 @@ void main() {
     );
     expect(_spotlight(tester), isNull);
 
-    // The way between seats stays clear of the card.
-    final deck = tester.getRect(
-      find.descendant(
-        of: find.byType(SeatLayerVenue3D),
-        matching: find.byIcon(Icons.filter_center_focus_rounded),
-      ),
+    // The controls at the foot leave while the card asks, and it takes their
+    // place: they lay right under it and named the same seat a second time.
+    final deck = find.descendant(
+      of: find.byType(SeatLayerVenue3D),
+      matching: find.byIcon(Icons.filter_center_focus_rounded),
     );
+    double deckOpacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: deck,
+            matching: find.descendant(
+              of: find.byType(PickerControlsWhileAsking),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          ),
+        )
+        .opacity;
+    expect(deckOpacity(), 0);
+    expect(deck.hitTestable(), findsNothing);
     final card = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
     );
-    expect(card.bottom, lessThanOrEqualTo(deck.top));
-    // Ten points above the deck band exactly: the band is the map's own inset
-    // plus the deck, which is taller once the buyer is sitting somewhere.
     final area = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
     );
     expect(
       card.bottom,
       closeTo(
-        area.bottom -
-            SeatLayerSizeTokens.mapAnchorInset -
-            SeatLayerVenue3D.seatDeckHeight(seated: true) -
-            SeatLayerSizeTokens.confirmCardImmersiveRestInset,
+        area.bottom - SeatLayerSizeTokens.confirmCardImmersiveRestInset,
         .01,
       ),
     );
+
+    // Answered, the way between seats is back.
+    await tester.tap(find.text('Add seat'));
+    await pumpToRest(tester);
+    expect(deckOpacity(), 1);
+    expect(deck.hitTestable(), findsOneWidget);
   });
 
   testWidgets('the card never moves the band the runtime frames against',

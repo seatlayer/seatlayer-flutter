@@ -11,6 +11,7 @@ import 'picker_confirm_card.dart';
 import 'picker_strings.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
+import 'picker_prompt_presentation.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'picker_tokens.g.dart';
@@ -45,6 +46,7 @@ class SeatLayerVenue3D extends StatelessWidget {
     this.onBackToVenue,
     this.topInset = 10,
     this.bottomInset = 10,
+    this.cardAsking = false,
   });
 
   /// Replaces the built-in return from a seat target to the 3D venue.
@@ -55,6 +57,10 @@ class SeatLayerVenue3D extends StatelessWidget {
 
   /// Space to leave at the bottom, clear of the cart sheet.
   final double bottomInset;
+
+  /// Whether a seat card is up. The controls at the foot of the scene leave
+  /// for as long as it asks: the card stands there, and names the seat itself.
+  final bool cardAsking;
 
   /// How tall `‹ Back to venue` is.
   ///
@@ -141,7 +147,10 @@ class SeatLayerVenue3D extends StatelessWidget {
                     left: 0,
                     right: 0,
                     bottom: bottomInset,
-                    child: _SeatDeck(theme: theme),
+                    child: PickerControlsWhileAsking(
+                      asking: cardAsking,
+                      child: _SeatDeck(theme: theme),
+                    ),
                   ),
                 ],
               ),

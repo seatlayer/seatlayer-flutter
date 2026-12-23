@@ -394,18 +394,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         // What chrome standing on the map's bottom edge has to clear.
         final mapChromeBottom =
             _mapInset + (dockUp ? SeatLayerDockBar.heightFor(context) : 0.0);
-        final venue3D = panoramaUp
-            ? const SizedBox.shrink()
-            : _part(
-                context,
-                widget.builders.venue3D,
-                SeatLayerVenue3D(
-                  // The scene's chrome starts at the map's edge: the prices
-                  // are a row above the map, not a band on it.
-                  topInset: immersiveTopInset,
-                  bottomInset: mapChromeBottom,
-                ),
-              );
         // The panorama is full-screen web content inside the map surface, so
         // its words are drawn over the same box the picture fills.
         final seatViewChrome = _part(
@@ -579,6 +567,19 @@ class _SeatLayerPickerAdaptiveLayoutState
         }
         // The same card over the scene, in its own dimensions.
         final seatCard3D = seatCardUp && venue3DUp;
+        final venue3D = panoramaUp
+            ? const SizedBox.shrink()
+            : _part(
+                context,
+                widget.builders.venue3D,
+                SeatLayerVenue3D(
+                  // The scene's chrome starts at the map's edge: the prices
+                  // are a row above the map, not a band on it.
+                  topInset: immersiveTopInset,
+                  bottomInset: mapChromeBottom,
+                  cardAsking: seatCardUp,
+                ),
+              );
         // An immersive inspection takes the card off the picture, not the
         // question: its seat stays out of the totals until it is answered.
         controller.setConfirmCardSeat(
@@ -712,7 +713,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                     child: PickerControlsWhileAsking(
                                         asking: seatCardUp || seatCardWide,
                                         child: controls))),
-                            if (floorListUp(chrome, widget.builders, phone: false))
+                            if (floorListUp(chrome, widget.builders,
+                                phone: false))
                               const PositionedDirectional(
                                 start: _mapInset,
                                 bottom: _mapInset,
@@ -876,6 +878,9 @@ class _SeatLayerPickerAdaptiveLayoutState
           dockLift: dockLift,
           venue3D: venue3DUp,
         );
+        // Where the seat card and the message over it rest. In the scene the
+        // seat deck has left, so the card takes its place.
+        final cardFoot = seatCard3D ? dockLift - _cardLift3D : bottomBand;
         // The seat card is a fixed sheet, and the MAP is what moves out from
         // under it. The runtime frames every fit and every focus glide inside
         // the insets the host reports, so the sheet's own band is reported
@@ -1135,9 +1140,9 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 follow: seatFollow,
                                 topInset: topBand,
                                 // With no anchor in 3D this band only sets where the
-                                // card rests, so the lift is spent here.
-                                bottomInset:
-                                    bottomBand - (seatCard3D ? _cardLift3D : 0),
+                                // card rests: at the foot of the scene, whose own
+                                // controls have left.
+                                bottomInset: cardFoot,
                                 onDismiss: dismissSeatCard,
                                 onSheetBand:
                                     seatCardUp ? _reportSheetBand : null,
@@ -1154,7 +1159,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                             SeatLayerPickerReadingOrder.notice,
                             SeatLayerTypeScale.state(
                               child: SeatLayerPickerToastLayer(
-                                bottomInset: bottomBand,
+                                bottomInset: cardFoot,
                                 lifted: seatCardUp,
                                 onCheckout: _checkoutAndAnnounce,
                               ),
