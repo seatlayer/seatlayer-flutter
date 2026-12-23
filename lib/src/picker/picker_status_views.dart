@@ -134,48 +134,6 @@ class _TestModeDot extends StatelessWidget {
 Color seatLayerWarningText(SeatLayerResolvedPickerTheme theme) =>
     seatLayerWarnPillInk(theme.warning, theme.text, theme.surface);
 
-class SeatLayerPickerFloorSelector extends StatelessWidget {
-  const SeatLayerPickerFloorSelector({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = SeatLayerPickerScope.controllerOf(context);
-    final state = controller.state;
-    final floors = state.snapshot?.floors ?? const [];
-    if (floors.length < 2) return const SizedBox.shrink();
-    final theme = seatLayerPickerThemeOf(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: pickerAlpha(theme.surface, .94),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.divider),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: state.snapshot?.map.floorId,
-            hint: Text(SeatLayerPickerScope.stringsOf(context).floorWord),
-            items: floors
-                .map(
-                  (floor) => DropdownMenuItem<String>(
-                    value: floor.id,
-                    child: Text(floor.name),
-                  ),
-                )
-                .toList(),
-            onChanged: (floorId) {
-              if (floorId != null) {
-                ignorePickerAction(controller.setFloor(floorId));
-              }
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// The dense ticket list, under its dev.4 name.
 @Deprecated('Renamed to SeatLayerCartList; the alias goes away at 0.4.')
 class SeatLayerPickerCheckoutBar extends StatelessWidget {

@@ -103,7 +103,7 @@ Header                                     size.headerHeight
 PriceLegend band                           size.topRailHeight
 ┌ map surface (WebView) ──────────────────────────────────┐
 │  TestModeBadge (top-left)   ViewModeControl (top-right) │
-│  FloorStrip (left rail)                                 │
+│  level button (bottom-start) · FloorStrip: opt-in only  │
 │  corner controls: accessibility ◦ zoom column           │
 │  toast (bottom centre) · extend prompt: opt-in only     │
 │  ConfirmCard / Venue3D chrome / status overlay          │
@@ -746,7 +746,8 @@ specification. Names, slots and files:
 
 | Component | Slot | Spec |
 | --- | --- | --- |
-| `SeatLayerFloorStrip` | `floorStripStyle` | §3.7 |
+| `SeatLayerPickerFloorSelector` | `floorStripStyle` | §3.7.1 |
+| `SeatLayerFloorStrip` | `floorStripStyle` | §3.7.2 |
 | `SeatLayerBestSeatsForm` | — | §3.11 — lives ONLY in the open sheet (the empty cart's way in is the footer's own full-width `strings.findBestSeatsCta`). A one-line `✦ strings.findSeatsTogether` title, truncating rather than wrapping, with an **ⓘ immediately after the title** that toggles a one-line `strings.closestGroupChosenInstantly` under it (animated size, muted 12 pt, named `strings.aboutBestSeats`). **No premium chip** — the snapshot carries no chart-level premium fact; see §4.9 |
 | `SeatLayerPickerConnectionStatus` | — | §3.4.2 — `You’re offline`, `Updating…`, `Back online` on the map's top line after the test chip; only with the page's `connection-state-v1`; takes no touches |
 | `SeatLayerPickerToast` / `…ToastQueue` / `…ToastLayer` | — | §3.12; the page's message §3.13.15, the ticket limit §3.13.16 |

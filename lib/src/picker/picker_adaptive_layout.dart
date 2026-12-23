@@ -9,6 +9,7 @@ import '../open_enums.dart';
 import '../payloads.dart';
 import '../seat_layer_map_chrome.dart';
 import 'picker_internal.dart';
+import 'picker_level_button.dart';
 import 'picker_tap_area.dart';
 import 'picker_builders.dart';
 import 'picker_cart_list.dart';
@@ -301,6 +302,8 @@ class _SeatLayerPickerAdaptiveLayoutState
           widget.builders.sectionNavigator,
           const SeatLayerPickerSectionNavigator(),
         );
+        final stripWanted =
+            floorStripWanted(chrome, widget.builders, phone: !wide);
         final stripRoom = SeatLayerFloorStripTouch.above(
             compact: !wide, enabled: widget.builders.floorStrip == null);
         final floorStrip = panoramaUp
@@ -320,7 +323,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                 child: _part(
                   context,
                   widget.builders.floorStrip,
-                  chrome.showFloorStrip
+                  stripWanted
                       ? SeatLayerFloorStripTouch(
                           compact: !wide, enabled: stripRoom > 0)
                       : const SizedBox.shrink(),
@@ -328,7 +331,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         // Nothing is drawn on a venue with one floor, so nothing is reserved
         // either: the band is reported only when the strip is really there.
         final floorStripUp = !panoramaUp &&
-            chrome.showFloorStrip &&
+            stripWanted &&
             (state.snapshot?.map.floors.length ?? 0) > 1;
         final floorStripHeight = SeatLayerFloorStrip.heightFor(compact: !wide);
         // Held sideways the map is short, and the levels stand on its top
@@ -709,7 +712,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                     child: PickerControlsWhileAsking(
                                         asking: seatCardUp || seatCardWide,
                                         child: controls))),
-                            if (floorListUp(chrome, widget.builders, false))
+                            if (floorListUp(chrome, widget.builders, phone: false))
                               const PositionedDirectional(
                                 start: _mapInset,
                                 bottom: _mapInset,
@@ -1057,18 +1060,14 @@ class _SeatLayerPickerAdaptiveLayoutState
                               ),
                             ),
                           ),
-                        if (floorListUp(chrome, widget.builders, venue3DUp))
-                          PositionedDirectional(
-                            start: _mapInset,
-                            // The map's own bottom-left edge again: the ♿ disc
-                            // that used to stand above it moved into the map's
-                            // control column on the other side.
-                            bottom: dockLift + _mapInset,
+                        if (!panoramaUp &&
+                            floorListUp(chrome, widget.builders,
+                                phone: true, venue3D: venue3DUp))
+                          Positioned.fill(
                             child: seatLayerReadingOrder(
                               SeatLayerPickerReadingOrder.mapChrome,
-                              const SeatLayerMapChromeRegion(
-                                child: SeatLayerPickerFloorSelector(),
-                              ),
+                              PickerPhoneLevels(
+                                  lift: dockLift, asking: seatCardUp),
                             ),
                           ),
                         Positioned.fill(

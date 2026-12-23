@@ -203,7 +203,7 @@ More: [open a Season or a run](https://docs.seatlayer.io/buyer-sdk/flutter/#open
 ## Works as a native picker
 
 **In the event picker, every piece of chrome is a Flutter widget.** The header,
-price rail, floor strip, seat confirm card, cart sheet, checkout button and the captions over the 3D scene and the seat-view
+price rail, level button, seat confirm card, cart sheet, checkout button and the captions over the 3D scene and the seat-view
 panorama are all Dart: drawn in your palette, laid out by Flutter, replaceable
 one at a time. The seat map itself (seats, labels, sections, the 3D scene and
 the view from a seat) is the SeatLayer map from the web, shown inside your app.
@@ -270,12 +270,12 @@ override:
 
 ```dart
 // before: the default phone metrics and English defaults.
-// after: a shorter cart sheet, no floor strip, French wording.
+// after: a shorter cart sheet, floor chips over a phone's map, French wording.
 theme: const SeatLayerPickerThemeData.light(
   layout: SeatLayerPickerLayout(sheetMaxHeightFraction: .5),
 ),
 options: SeatLayerPickerOptions(
-  chrome: const SeatLayerPickerChromeOptions(showFloorStrip: false),
+  chrome: const SeatLayerPickerChromeOptions(showFloorStrip: true),
   strings: SeatLayerPickerStrings(holdAndCheckout: 'Réserver et payer'),
 ),
 ```
@@ -531,6 +531,7 @@ scope.
 | `SeatLayerChart` | The map itself (alias of `SeatLayerPickerMap`) |
 | `SeatLayerPickerHeader` | Event identity, hold pill, dismiss |
 | `SeatLayerPriceLegend` | Price chips that filter the map |
+| `SeatLayerPickerFloorSelector` | The level button and its list on a multi-floor venue |
 | `SeatLayerFloorStrip` | Floor chips on a multi-floor venue |
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
 | `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D in the corners |

@@ -7,20 +7,33 @@ import 'picker_builders.dart';
 import 'picker_models.dart';
 import 'picker_options.dart';
 
-/// Whether the ready-made layout draws the floor selector: only where the floor
+/// Whether the ready-made layout draws the floor strip, on a venue that has
+/// floors to choose from. A host's own strip is drawn on every width.
+bool floorStripWanted(
+  SeatLayerPickerChromeOptions chrome,
+  SeatLayerPickerBuilders builders, {
+  required bool phone,
+}) =>
+    chrome.floorStripFor(phone: phone) ||
+    (chrome.showFloorStrip && builders.floorStrip != null);
+
+/// Whether the ready-made layout draws the level button: only where the floor
 /// strip's own chips are not, so a venue has one level selector.
 ///
-/// A host's own strip may be anything, so the list stays beside it. [venue3D]
-/// is the phone's 3D scene, where the strip stands back.
+/// A host's own strip may be anything, so the button stays beside it.
+/// [venue3D] is the phone's 3D scene, which has the scene's own controls in
+/// the button's corner.
 bool floorListUp(
   SeatLayerPickerChromeOptions chrome,
-  SeatLayerPickerBuilders builders,
-  bool venue3D,
-) =>
-    chrome.showFloorSelector &&
-    (!chrome.showFloorStrip ||
-        builders.floorStrip != null ||
-        (venue3D && !chrome.showVenue3DChrome));
+  SeatLayerPickerBuilders builders, {
+  required bool phone,
+  bool venue3D = false,
+}) {
+  if (!chrome.showFloorSelector) return false;
+  if (!chrome.showFloorStrip || builders.floorStrip != null) return true;
+  if (venue3D) return !chrome.showVenue3DChrome;
+  return !chrome.floorStripFor(phone: phone);
+}
 
 /// [color] at [opacity], without the deprecated `withOpacity`.
 Color pickerAlpha(Color color, double opacity) =>

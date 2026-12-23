@@ -185,8 +185,8 @@ Price rail band                            size.topRailHeight          (row)
 ┌ map surface (runtime web view) ─────────────────────────────────────────┐
 │  top-left anchor    test chip · 3D back pill                            │
 │  top-right anchor   Map | 3D control                                    │
-│  left-rail anchor   floor rail                                          │
-│  bottom-left        (empty on a phone by default)                       │
+│  left-rail anchor   floor rail (host opt-in)                            │
+│  bottom-left        level button (multi-floor)                          │
 │  bottom-right       ♿ control, then the zoom discs                      │
 │  bottom-centre      toast · hold-extend prompt                          │
 │  seat card / prompts / status overlays                                  │
@@ -1164,14 +1164,66 @@ Prefer `dominantCategoryKey` over a copied colour when painting the dot: the key
 survives a colourblind-safe palette and a category recolour.
 **Commands** `picker.focusSection { id }`, `picker.overview`.
 
-### 3.7 Floor rail
+### 3.7 Level button and floor rail
+
+A venue with two or more floors has **one level selector**:
+
+| | Phone | Wide |
+| --- | --- | --- |
+| By default | the level button | the floor rail, in the side panel |
+| `showFloorStrip: true` | the floor rail, on the map | the floor rail, in the side panel |
+| `showFloorStrip: false` | the level button | the level button, on the map |
+| `showFloorSelector: false` | the floor rail, unless it is off as well | the floor rail, unless it is off as well |
+
+A host's own `builders.floorStrip` is drawn on every width, with the level
+button beside it. Neither is drawn in the immersive scene, whose own controls
+own the corner; with `showVenue3DChrome` off the level button stands there.
+A host that wants both places `SeatLayerPickerFloorSelector` itself.
+
+#### 3.7.1 Level button
+
+**Name** `SeatLayerPickerFloorSelector` · **slot** `floorStripStyle` ·
+**file** `lib/src/picker/picker_level_button.dart`
+
+One small button that says which level the map shows, and opens the list. The
+rail across the top of a phone's map took the line the venue needs, for a choice
+most buyers make once.
+
+**Place.** The map's bottom **start** corner, `size.mapAnchorInset` from its
+edges and on the middle of the disc at the foot of the control column opposite.
+It never reaches that column: a name too long for the room between ends in an
+ellipsis. It rides above a dock, and above the colour-blind toggle where a host
+puts that in the same corner. While a seat card is up it fades and is made inert
+with the other controls.
+
+**Anatomy.** The plate of every control that floats on the map (§3.4), a pill
+`size.levelButtonHeight` (36) tall that takes a tap over
+`size.minimumHitTarget`: a glyph of stacked layers at
+`size.levelButtonIconSize`, the name of the active level at
+`size.levelButtonFontSize` (13 / w600) in `color.*.text`, and a small up-and-down
+mark in `color.*.mutedText`. While every level is drawn the name is
+`strings.allFloors` ("All levels").
+
+**The list** opens over the button, away from the cart: the plate's ground,
+corner `size.levelListRadius` (14), at least `size.levelListMinWidth` wide, one
+row of `size.minimumHitTarget` for each level in the snapshot's own order.
+`strings.allFloors` comes first where the runtime offers it. The active level is
+in the accent with a check. A press on another level sends `picker.setFloor`
+once and closes the list. A press on the active one, or beside the list, closes
+it and sends nothing. While the list is open the whole map is a blocked region
+(§2.4).
+
+**Accessibility.** A button named `strings.floorWord` and the active level; each
+row says whether it is selected.
+
+#### 3.7.2 Floor rail
 
 **Name** `SeatLayerFloorStrip` · **slot** `floorStripStyle` · **file**
 `lib/src/picker/picker_floor_strip.dart`
 
-Drawn only on a multi-floor venue, and never in the immersive scene. It flows in
-the **left-rail** region, starting at the map's own top edge and stepping below
-the Map/3D control where that is drawn.
+Drawn only on a multi-floor venue, and never in the immersive scene. On a phone,
+where a host asks for it, it flows in the **left-rail** region, starting at the
+map's own top edge and stepping below the Map/3D control where that is drawn.
 
 **Anatomy.** A track at `radius.pill` on the surface at high opacity over a
 blur, hairline `color.*.divider`, padding `size.floorRailPadding`, gap
@@ -1185,13 +1237,6 @@ control that opens nothing is not drawn.
 
 `strings.allFloors` is the first chip where the runtime offers an all-floors
 view.
-
-**One level selector.** The floor selector (`SeatLayerPickerFloorSelector`, the
-list at the map's bottom start corner) is not drawn beside the rail's chips. It
-stands in where `showFloorStrip` is off, beside a host's own
-`builders.floorStrip`, and in the immersive scene where `showVenue3DChrome` is
-off. `showFloorSelector: false` never draws it. A host that wants both places
-`SeatLayerPickerFloorSelector` itself.
 
 **Touch area.** In the ready-made layout a chip takes a tap over
 `size.minimumHitTarget` of height: the room above and below the track (in the

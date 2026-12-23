@@ -668,6 +668,21 @@ abstract final class SeatLayerSizeTokens {
   /// `26`
   static const double floorInfoSize = 26;
 
+  /// `36`
+  static const double levelButtonHeight = 36;
+
+  /// `16`
+  static const double levelButtonIconSize = 16;
+
+  /// `13`
+  static const double levelButtonFontSize = 13;
+
+  /// `168`
+  static const double levelListMinWidth = 168;
+
+  /// `14`
+  static const double levelListRadius = 14;
+
   /// `10`
   static const double dockDotSize = 10;
 

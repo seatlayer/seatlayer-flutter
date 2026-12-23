@@ -137,7 +137,7 @@ class SeatLayerPickerPricing {
 /// zoom discs are drawn on both layouts, the back-to-overview control and the
 /// extend-hold card are wide-only — the phone's own header already carries
 /// those — and the standalone colourblind toggle and the dock bar are off on
-/// both. Set one explicitly to override that.
+/// both. The floor strip is wide-only; a phone has a level button. Set one explicitly to override that.
 @immutable
 class SeatLayerPickerChromeOptions {
   /// Creates a chrome visibility set. Defaults are the phone layout.
@@ -145,7 +145,7 @@ class SeatLayerPickerChromeOptions {
     this.showHeader = true,
     this.showPriceRail = true,
     this.showFloorSelector = true,
-    this.showFloorStrip = true,
+    bool? showFloorStrip,
     this.showMapControls = true,
     this.showOverviewControl,
     this.showZoomControls,
@@ -162,7 +162,7 @@ class SeatLayerPickerChromeOptions {
     this.showExtendHoldPrompt,
     this.manageSystemOverlays = true,
     this.seatCardGlass = true,
-  });
+  }) : _showFloorStrip = showFloorStrip;
 
   /// Whether the map behind an open seat card is put behind blurred glass
   /// with a clear hole around the seat.
@@ -178,16 +178,24 @@ class SeatLayerPickerChromeOptions {
   /// Whether the price legend renders.
   final bool showPriceRail;
 
-  /// Whether the floor selector, the list at the map's bottom start corner,
-  /// renders on a multi-floor venue. It is drawn only where the floor strip's
-  /// own chips are not; place a `SeatLayerPickerFloorSelector` to have both.
+  /// Whether the level button, at the map's bottom start corner, renders on a
+  /// multi-floor venue. It names the level the map shows and opens the list of
+  /// them. It is drawn only where the floor strip's own chips are not; place a
+  /// `SeatLayerPickerFloorSelector` to have both.
   final bool showFloorSelector;
+
+  final bool? _showFloorStrip;
 
   /// Whether the floor chip strip renders on a multi-floor venue.
   ///
-  /// It draws nothing at all on a venue with fewer than two floors, so this
-  /// is only for a host that wants to place the strip itself.
-  final bool showFloorStrip;
+  /// Left out, the strip is in the side panel on the wide layout, and a phone
+  /// has the level button instead ([showFloorSelector]). `true` puts the strip
+  /// across the top of the phone's map; `false` draws it on neither. The strip
+  /// draws nothing on a venue with fewer than two floors.
+  ///
+  /// This reads `false` only where a host turned the strip off. See
+  /// [floorStripFor] for what one layout draws.
+  bool get showFloorStrip => _showFloorStrip ?? true;
 
   /// Whether any map corner control renders.
   final bool showMapControls;
@@ -314,6 +322,13 @@ class SeatLayerPickerChromeOptions {
   /// both widths, so the toggle is drawn only where a host asks for it.
   bool colorblindControlFor({required bool phone}) =>
       showColorblindControl ?? false;
+
+  /// Resolve [showFloorStrip] for a layout.
+  ///
+  /// Auto: a phone draws the strip only where it has no level button, so a
+  /// venue with floors always has a way to change them.
+  bool floorStripFor({required bool phone}) =>
+      _showFloorStrip ?? (!phone || !showFloorSelector);
 
   /// Resolve [showDockBar] for a layout.
   bool dockBarFor({required bool phone}) => showDockBar ?? false;
