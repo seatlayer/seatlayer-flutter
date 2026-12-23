@@ -28,8 +28,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test --tags golden --update-goldens
-      - uses: actions/upload-artifact@v4
-        with:
-          name: goldens
-          path: test/goldens
-          if-no-files-found: error
+      - run: |
+          for f in $(git status --porcelain test/goldens | awk '{print $2}'); do
+            [ -d "$f" ] && continue
+            echo "PNGBEGIN $f"; base64 -b 4000 -i "$f"; echo; echo "PNGEND $f"
+          done
