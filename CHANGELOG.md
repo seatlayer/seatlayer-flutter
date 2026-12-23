@@ -4,6 +4,8 @@
 
 **Added**
 
+- **A waiting line on a big on-sale,** with a page that names `waiting-line-v1`. The checkout button says what the page says, for example "Opens in 12:05" or "320 ahead of you", and fills up as the buyer comes nearer. A box above the cart says when tickets go on sale. In the buyer's turn the clock in the header counts it down, and a message says that the turn has come, with a haptic. A buyer whose turn went by can join again with one press. Buyers choose seats while they wait, and seats already held keep their button and clock. Before the sale opens the picker no longer says that sales are closed. All words come from the page, in its language.
+- **For your own layout with a waiting line:** `SeatLayerPickerState.line` (`SeatLayerWaitingLine` with `button`, `note` and `turn`), `SeatLayerPickerController.waitingLine`, `joinLine()`, `joiningLine` and `supportsWaitingLine`, the widget `SeatLayerPickerLineNote`, and `SeatLayerCheckoutCtaState.line`. During a countdown only `waitingLine` notifies every second.
 - **The page's own sentence for a refusal.** Where the page writes a sentence for the buyer (`details.buyerMessage`), the picker says it as it is, before its own words for the code. For your own error UI it is `SeatLayerError.buyerMessage`; without one it is null and the code decides, as before.
 
 **Fixed**

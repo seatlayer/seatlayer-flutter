@@ -748,10 +748,11 @@ specification. Names, slots and files:
 | `SeatLayerFloorStrip` | `floorStripStyle` | §3.7 |
 | `SeatLayerBestSeatsForm` | — | §3.11 — lives ONLY in the open sheet (the empty cart's way in is the footer's own full-width `strings.findBestSeatsCta`). A one-line `✦ strings.findSeatsTogether` title, truncating rather than wrapping, with an **ⓘ immediately after the title** that toggles a one-line `strings.closestGroupChosenInstantly` under it (animated size, muted 12 pt, named `strings.aboutBestSeats`). **No premium chip** — the snapshot carries no chart-level premium fact; see §4.9 |
 | `SeatLayerPickerConnectionStatus` | — | §3.4.2 — `You’re offline`, `Updating…`, `Back online` on the map's top line after the test chip; only with the page's `connection-state-v1`; takes no touches |
-| `SeatLayerPickerToast` / `…ToastQueue` / `…ToastLayer` | — | §3.12 |
+| `SeatLayerPickerToast` / `…ToastQueue` / `…ToastLayer` | — | §3.12; the page's message §3.13.15 |
 | `SeatLayerPickerLoadingView` / `…ErrorView` / `…EmptyView` | — | §3.13.1–2 |
 | `SeatLayerPickerAccessPanel` | — | §3.13.3 |
-| `SeatLayerPickerSalesClosedStatement` / `…SalesClosedPill` | — | §3.13.4 |
+| `SeatLayerPickerSalesClosedStatement` / `…SalesClosedPill` | — | §3.13.4; neither while a waiting line speaks (§3.13.15) |
+| `SeatLayerPickerLineNote` | — | §3.13.15 — the waiting line's box above the cart, on the statement's card; only with the page's `waiting-line-v1` |
 | `SeatLayerPickerSoldOutOverlay` | — | §3.13.5 |
 | `SeatLayerPickerExtendHoldPrompt` | one named `+5 min` step, once per hold, dismissable; **phone: off by default**, host opt-in via `SeatLayerPickerChromeOptions(showExtendHoldPrompt: true)`; wide keeps it | §3.13.8 |
 | `SeatLayerPickerBookedOverlay` | — | §3.13.10 |
@@ -760,5 +761,5 @@ specification. Names, slots and files:
 | `SeatLayerPickerAccessibleStepper` | — | §3.4.1 |
 | `SeatLayerSeatViewChrome` | `seatViewChromeStyle` | §3.15 |
 | `SeatLayerPickerAttribution` | — | §3.10.3 — deprecated, draws nothing |
-| `SeatLayerCheckoutCta` (the one label resolver) | — | §3.9, §3.10.3 |
+| `SeatLayerCheckoutCta` (the one label resolver) | — | §3.9, §3.10.3; a waiting line's words, fill and join press: §3.13.15 |
 | `SeatLayerTypeScale` / `seatLayerReadingOrder` / `seatLayerBoldWeight` | — | §4.10 |

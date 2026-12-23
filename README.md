@@ -394,6 +394,14 @@ await picker.openSeatView(seat);        // authored 360° or drawn preview
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```
 
+**A big on-sale with a waiting line** needs no code in the drop-in picker: the
+button counts down to the opening, says how many are ahead and joins again after
+a turn went by, and the header counts the buyer's turn. In a layout of your own,
+`picker.waitingLine` is a `ValueListenable` with the page's words (`button`,
+`note`, `turn`), once a second during a countdown, and `picker.joinLine()` joins.
+`state.line` has the same value; a tick of the countdown alone does not notify
+the controller's own listeners.
+
 Dispose a controller you created, and `await picker.close()` first so a
 picker-owned hold is acknowledged as released.
 
@@ -519,6 +527,7 @@ scope.
 | `SeatLayerCartList` | The dense ticket list with run folding |
 | `SeatLayerBestSeatsForm` | Two selects, a stepper, one action |
 | `SeatLayerBookButton` | The full-width checkout call to action |
+| `SeatLayerPickerLineNote` | What an event's waiting line says above the cart |
 | `SeatLayerVenue3D` | Caption, seat stepper and exits over the 3D scene |
 | `SeatLayerSeatViewChrome` | Caption strip and badge over the panorama |
 | `SeatLayerPickerAccessibilityFilters` | Access needs, colourblind palette |

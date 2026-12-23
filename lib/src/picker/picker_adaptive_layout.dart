@@ -776,9 +776,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                         const EdgeInsets.fromLTRB(16, 8, 16, 0),
                                     child: best,
                                   ),
-                                  Expanded(
-                                      child:
-                                          SingleChildScrollView(child: tray)),
+                                  SeatLayerWidePanelCart(tray: tray),
                                   actionError,
                                   SeatLayerWidePanelFoot(checkout: checkout),
                                 ],

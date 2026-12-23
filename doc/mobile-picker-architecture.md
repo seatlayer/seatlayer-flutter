@@ -86,6 +86,7 @@ buyer view (map / venue 3D), 3D target seat and navigation mode
 committed selection, table occupancy and selection validity
 general-admission prompt candidate
 active-hold status, owner and server expiry — never the hold id
+the event's waiting line: button, note and turn, in the page's words
 recoverable error and access state
 checkout handoff state
 ```
@@ -98,7 +99,21 @@ navigation (`focusSection`, `overview`, `setRung`, `setFloor`, `setViewMode`,
 `setBuyerView`, `showSeatIn3D`, `openSeatView`, `set3DNavigationMode`,
 `zoomIn`, `zoomOut`, `zoomToFit`, `setMapInteractionEnabled`) and inventory
 (`resumeHold`, `extendHold`, `checkout`, `rejectCheckoutHandoff`,
-`releasePickerOwnedHold`, `close`, `destroy`, `retry`, `synchronize`).
+`releasePickerOwnedHold`, `close`, `destroy`, `retry`, `synchronize`) and the
+waiting line (`joinLine`).
+
+An event with a waiting line lets buyers hold only in their turn. The page runs
+the line; `state.line` says what it says, from the snapshot and from the bridge
+event `picker.line`, whichever came last. The page sends that event once a
+second during a countdown, so a tick is told to `waitingLine`'s listeners alone;
+the controller's own listeners hear of a part of the line that comes or goes. A
+hold asked for outside the turn fails with `line_waiting`, and the cart stays.
+The page's own messages (`picker.notice`) are said by
+`SeatLayerPickerToastLayer`.
+
+A failure can carry a sentence the page wrote for the buyer:
+`SeatLayerError.buyerMessage`. Show it before any words of your own for the
+`code`; `message` is for developers.
 
 Two questions about one seat are reported separately from the snapshot, because
 neither is a change to the selection: `seatAwaitingConfirmation` is a seat the

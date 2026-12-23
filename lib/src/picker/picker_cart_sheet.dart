@@ -13,6 +13,7 @@ import 'picker_checkout_cta.dart';
 import 'picker_header.dart';
 import 'picker_hold_lapse.dart';
 import 'picker_internal.dart';
+import 'picker_line_note.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
@@ -22,6 +23,7 @@ import 'picker_sheet_drag.dart';
 import 'picker_states.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'picker_errors.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
@@ -288,7 +290,7 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
     // A seat card is asking: nothing in the row can be pressed until it is
     // answered.
     final asking = controller.seatAwaitingConfirmation != null;
-    final salesClosed = controller.state.event?.salesClosed == true;
+    final salesClosed = controller.state.saysSalesClosed;
     _closeOnNewSeat(controller);
 
     // Two ceilings, both a fraction of the screen capped at a fixed height: a
@@ -431,6 +433,11 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
                                   const SeatLayerHoldEndingCue(),
                                   widget.actionError ??
                                       const SeatLayerPickerActionError(),
+                                  // Last, next to the row it is about; what is
+                                  // last scrolls where the room runs out.
+                                  if (controller.state.line?.note != null)
+                                    const SeatLayerPickerLineNote(
+                                        capsMap: true),
                                 ],
                                 button: widget.checkoutBar ??
                                     SeatLayerBookButton(
@@ -751,23 +758,29 @@ class SeatLayerBookButton extends StatelessWidget {
           : FilledButton(
               // The shape merges LAST so `primaryButtonStyle` — or this instance's
               // own `style:` — can still reshape the button.
-              style: FilledButton.styleFrom(
-                backgroundColor: theme.accent,
-                foregroundColor: theme.onAccent,
-                // A reason stated on a button that cannot be pressed still has to be
-                // read, on the dark scene sheet as much as on the light one;
-                // Material's own disabled greys vanish there.
-                disabledBackgroundColor: pickerAlpha(theme.text, .08),
-                disabledForegroundColor: pickerAlpha(theme.text, .55),
-                minimumSize: Size.fromHeight(theme.layout.checkoutButtonHeight),
-                textStyle: TextStyle(
-                  fontSize: 14,
-                  fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                  fontFamily: theme.fontFamily,
-                ),
-              )
-                  .merge(style ?? theme.styles.resolvedContinueButtonStyle)
-                  .merge(seatLayerButtonShape(theme.buttonRadius)),
+              style: seatLayerLineFill(
+                FilledButton.styleFrom(
+                  backgroundColor: theme.accent,
+                  foregroundColor: theme.onAccent,
+                  // A reason stated on a button that cannot be pressed still has to be
+                  // read, on the dark scene sheet as much as on the light one;
+                  // Material's own disabled greys vanish there.
+                  disabledBackgroundColor: pickerAlpha(theme.text, .08),
+                  disabledForegroundColor: pickerAlpha(theme.text, .55),
+                  minimumSize:
+                      Size.fromHeight(theme.layout.checkoutButtonHeight),
+                  textStyle: TextStyle(
+                    fontSize: 14,
+                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+                    fontFamily: theme.fontFamily,
+                  ),
+                )
+                    .merge(style ?? theme.styles.resolvedContinueButtonStyle)
+                    .merge(seatLayerButtonShape(theme.buttonRadius)),
+                cta,
+                accent: theme.accent,
+                ink: theme.text,
+              ),
               onPressed: cta.findsBestSeats ? onFindBestSeats : onPressed,
               child: SeatLayerCheckoutCtaLabel(cta: cta, color: theme.onAccent),
             ),

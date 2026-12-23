@@ -16,11 +16,14 @@
 /// running inside the host.
 library;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/material.dart';
 
 import 'picker_internal.dart';
 import 'picker_models.dart';
 import 'picker_strings.dart';
+import 'picker_waiting_line.dart';
+import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 
 /// One resolved reading of the checkout call to action.
@@ -34,6 +37,7 @@ class SeatLayerCheckoutCtaState {
     required this.statesReason,
     this.findsBestSeats = false,
     this.busyInWords = false,
+    this.line,
   });
 
   /// The words on the button.
@@ -75,6 +79,13 @@ class SeatLayerCheckoutCtaState {
   /// draw the state the same way. Defaults to false, so a busy reading a host
   /// builds itself keeps its spinner.
   final bool busyInWords;
+
+  /// The waiting line's button, when it is the line that speaks here.
+  ///
+  /// [label] is then its words, which change every second in a countdown and
+  /// may need two lines. [SeatLayerWaitingLineButton.fill] is painted on the
+  /// button's own ground, and a press of an enabled one joins the line.
+  final SeatLayerWaitingLineButton? line;
 }
 
 /// Resolve the checkout call to action for [state].
@@ -87,9 +98,11 @@ class SeatLayerCheckoutCtaState {
 /// holding at least one ticket. [seatCardOpen] is whether a seat's confirm
 /// card is still unanswered, and [handoffInFlight] whether the host's own
 /// checkout callback is still running; both are passed in rather than read
-/// here so this function stays pure and testable on its own.
+/// here so this function stays pure and testable on its own. [joiningLine] is
+/// whether a press that joins the waiting line still waits for its answer.
 ///
-/// The order is the web picker's, and it matters: sales closing outranks an
+/// The order is the web picker's, and it matters: a waiting line outranks
+/// everything until seats are held, sales closing outranks an
 /// open prompt, an open prompt outranks the hold that a press behind it would
 /// create, and a selection the event's rules reject is only worth mentioning
 /// once nothing is in flight.
@@ -100,6 +113,7 @@ SeatLayerCheckoutCtaState seatLayerCheckoutCtaState({
   required bool canCheckout,
   required bool seatCardOpen,
   bool handoffInFlight = false,
+  bool joiningLine = false,
   int? ticketCount,
   int pendingCount = 0,
   bool canOfferFind = false,
@@ -115,9 +129,22 @@ SeatLayerCheckoutCtaState seatLayerCheckoutCtaState({
         statesReason: true,
       );
 
+  // 0. An event with a waiting line lets a buyer hold only in their turn, and
+  //    the line says how far off it is. Seats already held keep the button.
+  final line = state.lineButton;
+  if (line != null) {
+    return SeatLayerCheckoutCtaState(
+      label: line.words,
+      enabled: line.joins && !joiningLine && !seatCardOpen,
+      busy: false,
+      statesReason: !line.joins,
+      line: line,
+    );
+  }
+
   // 1. Nothing else is worth saying about an event that has stopped selling,
   //    but seats already held can still be paid for.
-  if (state.event?.salesClosed == true && !holdActive) {
+  if (state.saysSalesClosed && !holdActive) {
     return reason(strings.salesClosedCta);
   }
 
@@ -299,6 +326,14 @@ class _SeatLayerCheckoutCtaState extends State<SeatLayerCheckoutCta> {
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
+    // A countdown moves once a second, and only what prints it is drawn again.
+    return ValueListenableBuilder<SeatLayerWaitingLine?>(
+      valueListenable: controller.waitingLine,
+      builder: (context, _, __) => _button(context, controller),
+    );
+  }
+
+  Widget _button(BuildContext context, SeatLayerPickerController controller) {
     final cta = seatLayerCheckoutCtaState(
       state: controller.state,
       strings: SeatLayerPickerScope.stringsOf(context),
@@ -306,11 +341,15 @@ class _SeatLayerCheckoutCtaState extends State<SeatLayerCheckoutCta> {
       canCheckout: controller.canCheckout,
       seatCardOpen: controller.seatAwaitingConfirmation != null,
       handoffInFlight: _handingOff,
+      joiningLine: controller.joiningLine,
       ticketCount: widget.ticketCount,
       pendingCount: widget.pendingCount,
       canOfferFind: widget.canOfferFind,
     );
-    return widget.builder(context, cta, cta.enabled ? _press : null);
+    final press = cta.line == null
+        ? _press
+        : () => ignorePickerAction(controller.joinLine());
+    return widget.builder(context, cta, cta.enabled ? press : null);
   }
 
   void _press() {
@@ -358,6 +397,15 @@ class SeatLayerCheckoutCtaLabel extends StatelessWidget {
     // an unbounded width, where a flexible child cannot be measured at all.
     // A one-line label ellipsizes wherever it IS bounded and sizes to its
     // words wherever it is not, which is what each of the three wants.
+    if (cta.line != null) {
+      // The line's words are the only thing that says why the button waits:
+      // they wrap, and are never cut.
+      return Text(
+        cta.label,
+        textAlign: TextAlign.center,
+        style: seatLayerLineDigits,
+      );
+    }
     final text = Text(
       cta.label,
       maxLines: 1,
@@ -385,4 +433,94 @@ class SeatLayerCheckoutCtaLabel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Digits of one width, so a countdown does not shift the words beside it.
+@internal
+const TextStyle seatLayerLineDigits = TextStyle(
+  fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+);
+
+/// How strong the accent of [seatLayerLineFill] is.
+const double _fillOpacity = .3;
+
+/// [style] with how far the buyer has come in the line painted on the button's
+/// ground: [SeatLayerWaitingLineButton.fill] per cent of its width, from the
+/// reading start, under the words and inside the button's corner.
+///
+/// The words over it take [ink]: a disabled button's muted ink falls under 3:1
+/// on the painted part.
+///
+/// [style] itself where the line has no measure to paint, and on a button that
+/// can be pressed: that one is the primary button.
+@internal
+ButtonStyle seatLayerLineFill(
+  ButtonStyle style,
+  SeatLayerCheckoutCtaState cta, {
+  required Color accent,
+  required Color ink,
+}) {
+  final fill = cta.line?.fill;
+  if (fill == null || cta.enabled) return style;
+  final app = style.backgroundBuilder;
+  return style.copyWith(
+    foregroundColor: WidgetStatePropertyAll<Color>(ink),
+    backgroundBuilder: (context, states, child) {
+      final painted = CustomPaint(
+        painter: _LineFillPainter(
+          share: fill / 100,
+          color: pickerAlpha(accent, _fillOpacity),
+          direction: Directionality.of(context),
+          shape: style.shape?.resolve(states),
+        ),
+        child: child,
+      );
+      return app == null ? painted : app(context, states, painted);
+    },
+  );
+}
+
+class _LineFillPainter extends CustomPainter {
+  const _LineFillPainter({
+    required this.share,
+    required this.color,
+    required this.direction,
+    required this.shape,
+  });
+
+  final double share;
+  final Color color;
+  final TextDirection direction;
+
+  /// The button's own shape: a Material button does not clip what is painted
+  /// on its ground.
+  final OutlinedBorder? shape;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final width = size.width * share;
+    if (width <= 0) return;
+    final shape = this.shape;
+    if (shape != null) {
+      canvas.clipPath(
+        shape.getOuterPath(Offset.zero & size, textDirection: direction),
+      );
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(
+        direction == TextDirection.rtl ? size.width - width : 0,
+        0,
+        width,
+        size.height,
+      ),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LineFillPainter old) =>
+      old.share != share ||
+      old.color != color ||
+      old.direction != direction ||
+      old.shape != shape;
 }

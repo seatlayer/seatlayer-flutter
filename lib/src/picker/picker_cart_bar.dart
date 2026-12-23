@@ -15,6 +15,7 @@ import 'picker_money.dart';
 import 'picker_motion.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 
@@ -152,8 +153,11 @@ class PickerCartBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = seatLayerMapChromeThemeOf(context);
     final resolved = pickerCartBarButtonStyle(context, style);
-    final base = _buttonText(resolved, enabled: onPressed != null);
+    final waits = cta.line != null;
+    final text = _buttonText(resolved, enabled: onPressed != null);
+    final base = waits ? text.merge(seatLayerLineDigits) : text;
     final size = base.fontSize ?? PickerCartBarSize.buttonFont;
     TextStyle at(double letters) => base.copyWith(
           fontSize: size * letters / PickerCartBarSize.buttonFont,
@@ -176,18 +180,25 @@ class PickerCartBarButton extends StatelessWidget {
     return SizedBox(
       width: plan.buttonWidth,
       child: FilledButton(
-        style: resolved,
+        style: seatLayerLineFill(
+          resolved,
+          cta,
+          accent: theme.accent,
+          ink: theme.text,
+        ),
         onPressed: onPressed,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: plan.textWidth),
           child: Text(
             cta.label,
             textAlign: TextAlign.center,
-            style: plan.letters == 0
+            style: plan.letters == 0 && !waits
                 ? null
                 : TextStyle(
                     fontSize:
                         at(PickerCartBarSize.letters[plan.letters]).fontSize,
+                    fontFeatures:
+                        waits ? seatLayerLineDigits.fontFeatures : null,
                   ),
           ),
         ),
@@ -217,7 +228,7 @@ class PickerCartBarSummary {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final state = controller.state;
-    if (state.event?.salesClosed == true && state.hold == null) {
+    if (state.saysSalesClosed && state.hold == null) {
       return PickerCartBarSummary._(
         closed: true,
         count: 0,

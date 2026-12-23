@@ -229,18 +229,23 @@ class SeatLayerPickerCheckoutBar extends StatelessWidget {
                     SeatLayerPickerScope.stringsOf(context).continueWord,
                 onPressed: () => checkoutThroughHost(controller, onCheckout),
                 builder: (context, cta, onPressed) => FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.accent,
-                    foregroundColor: theme.onAccent,
-                    // A reason stated on a button that cannot be pressed still has to be
-                    // read, on the dark scene sheet as much as on the light one; Material's
-                    // own disabled greys vanish there.
-                    disabledBackgroundColor: pickerAlpha(theme.text, .08),
-                    disabledForegroundColor: pickerAlpha(theme.text, .55),
-                    minimumSize: const Size(156, 48),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(theme.buttonRadius),
+                  style: seatLayerLineFill(
+                    FilledButton.styleFrom(
+                      backgroundColor: theme.accent,
+                      foregroundColor: theme.onAccent,
+                      // A reason stated on a button that cannot be pressed still has to be
+                      // read, on the dark scene sheet as much as on the light one; Material's
+                      // own disabled greys vanish there.
+                      disabledBackgroundColor: pickerAlpha(theme.text, .08),
+                      disabledForegroundColor: pickerAlpha(theme.text, .55),
+                      minimumSize: const Size(156, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(theme.buttonRadius),
+                      ),
                     ),
+                    cta,
+                    accent: theme.accent,
+                    ink: theme.text,
                   ),
                   onPressed: onPressed,
                   child: SeatLayerCheckoutCtaLabel(

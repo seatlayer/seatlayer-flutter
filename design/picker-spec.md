@@ -2536,7 +2536,9 @@ Said in five places, each a different job:
   neutral text-tinted ground with `strings.salesClosed`,
   `strings.salesClosedCopy`, and the event's own date line
 
-Neutral throughout, never the accent.
+Neutral throughout, never the accent. None of the five is said while a waiting
+line (§3.13.15) has a button or a note: that sale has not opened yet, or runs by
+turns.
 
 #### 3.13.5 Sold out
 
@@ -2801,9 +2803,11 @@ An event with a waiting line lets buyers hold only in their turn (capability
 `snapshot.line` is null on every other event. On one with a line it is
 `{ button, note, turn }`, each of them nullable, and `evt picker.line { line }`
 carries the same object whenever it changes, once a second during a countdown,
-with no snapshot. The last of the two received is the truth. A change redraws
-only the three things below, never the whole picker. All words arrive in the
-page's language, ready to print: they are not in the string table.
+with no snapshot. The last of the two received is the truth. New words, a new
+fill or a new second redraw only the button, the note and the turn below, never
+the whole picker. Only a part that comes or goes redraws the rest, once: the
+sales-closed words, the cart row and the header stand on it. All words arrive in
+the page's language, ready to print: they are not in the string table.
 
 - **Button** (`line.button { words, fill, joins }`). The checkout button says
   `words`, in the collapsed bar, in the open sheet and in the wide panel, with an
@@ -2811,16 +2815,21 @@ page's language, ready to print: they are not in the string table.
   button, and a press sends `picker.joinLine`, once, disabled until the answer.
   `fill` (0 to 100, or null) is painted on the disabled button's own ground, from
   the reading start: the accent at 30 per cent opacity over `fill` per cent of
-  the width, under the words, inside the button's corner. Long words take two
-  lines and are never cut.
+  the width, under the words, inside the button's corner. Over a fill the words
+  are `color.*.text`: the disabled button's own ink measures under 3:1 there.
+  Digits are of one width, so a countdown moves nothing beside it. Long words
+  take two lines and are never cut. An open seat card holds a button that joins,
+  as it holds every other.
 - **Note** (`line.note { heading, sentence }`). The card of
   `SeatLayerPickerSalesClosedStatement` (§3.13.4) with these two texts, in its
-  place. In the wide panel it stands above the cart. On a phone it stands above
-  the cart row, in both states of the sheet.
+  place. In the wide panel it stands above the cart, under the best-seats form.
+  On a phone it stands directly above the cart row, in both states of the sheet,
+  and scrolls only where the screen has no room for it (§3.13.14).
 - **Turn** (`line.turn { words, endsAt }`). The header's hold pill (§3.13.6) with
   `words` before the clock, counting to `endsAt` (milliseconds, this device's
-  clock), with the same last minute. It stops at 0:00 until the page says what
-  follows. A hold's own clock takes the pill: never two.
+  clock), with the same last minute. The words take at most 40 per cent of the
+  screen's width; the clock is never cut. It stops at 0:00 until the page says
+  what follows. A hold's own clock takes the pill: never two.
 - **Message** (`evt picker.notice { message, tone }`). One toast (§3.12) in the
   tone given: `neutral`, `success` or `warning`. `success` also plays
   `haptics.holdCreated`: it says that the buyer's turn has come, and the phone may
@@ -2836,6 +2845,10 @@ page's language, ready to print: they are not in the string table.
 - **Accessibility.** The button's words are its name and no live region: they
   change every second. The note is announced once, when it appears. The turn's
   pill reads its words and the time left, as the hold's does.
+
+Dart files: `lib/src/picker/picker_waiting_line.dart` (what the page says),
+`lib/src/picker/picker_line_note.dart`, `lib/src/picker/picker_page_messages.dart`
+(the page's message).
 
 #### 3.13.16 The ticket limit on the map
 

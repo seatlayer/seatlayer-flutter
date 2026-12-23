@@ -6,8 +6,16 @@ import '../json.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_connection.dart';
+import 'picker_waiting_line.dart';
 
 export 'picker_seat_view.dart' show SeatLayerSeatView;
+export 'picker_waiting_line.dart'
+    show
+        SeatLayerWaitingLine,
+        SeatLayerWaitingLineButton,
+        SeatLayerWaitingLineNote,
+        SeatLayerWaitingLineTurn,
+        seatLayerWaitingLineCapability;
 
 /// The floor id that means "every floor at once".
 ///
@@ -947,6 +955,7 @@ class SeatLayerPickerSnapshot {
     required this.accessStatus,
     required this.capabilities,
     this.accessReason,
+    this.line,
   });
 
   final String schema;
@@ -972,6 +981,12 @@ class SeatLayerPickerSnapshot {
   final String accessStatus;
   final String? accessReason;
   final Set<String> capabilities;
+
+  /// The waiting line as this snapshot reports it.
+  ///
+  /// Between snapshots the page reports it on its own, so read
+  /// [SeatLayerPickerState.line] for what it says now.
+  final SeatLayerWaitingLine? line;
 
   List<FloorInfo> get floors => map.floors;
   SeatLayerHoldOwner? get holdOwner => hold.owner;
@@ -1068,6 +1083,7 @@ class SeatLayerPickerSnapshot {
       capabilities: Set<String>.unmodifiable(
         _enabledCapabilities(jGet(value, 'features')),
       ),
+      line: SeatLayerWaitingLine.fromJson(jGet(value, 'line')),
     );
   }
 }
@@ -1096,6 +1112,7 @@ class SeatLayerPickerState {
     this.error,
     this.holdLapsed = false,
     this.mapFramed = false,
+    this.line,
   });
 
   const SeatLayerPickerState.initializing()
@@ -1106,7 +1123,8 @@ class SeatLayerPickerState {
         generalAdmissionCandidate = null,
         error = null,
         holdLapsed = false,
-        mapFramed = false;
+        mapFramed = false,
+        line = null;
 
   final SeatLayerPickerPhase phase;
   final SeatLayerPickerBusyAction busyAction;
@@ -1133,6 +1151,14 @@ class SeatLayerPickerState {
   /// screen loading twice. Presentation only: nothing waits on this, and the
   /// picker is fully ready and callable while it is still false.
   final bool mapFramed;
+
+  /// What the event's waiting line says now; null on an event without one, and
+  /// on a page without `waiting-line-v1`.
+  ///
+  /// During a countdown the page reports it once a second. Such a tick changes
+  /// this value without notifying the controller's own listeners: listen to
+  /// `SeatLayerPickerController.waitingLine` for it.
+  final SeatLayerWaitingLine? line;
 
   int get revision => snapshot?.revision ?? 0;
   String? get sessionId => snapshot?.sessionId;
@@ -1172,6 +1198,7 @@ class SeatLayerPickerState {
   bool get canCheckout =>
       isReady &&
       !blocksCheckout &&
+      lineButton == null &&
       (event?.salesClosed != true || hold != null) &&
       (snapshot?.ticketCount ?? 0) > 0 &&
       (snapshot?.selectionValidity?.isValid ?? true);
@@ -1196,6 +1223,8 @@ class SeatLayerPickerState {
         checkoutHandoff: checkoutHandoff,
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
+        // The line may have moved on since a snapshot that is applied again.
+        line: identical(next, snapshot) ? line : next.line,
       );
 
   SeatLayerPickerState withBusy(SeatLayerPickerBusyAction action) =>
@@ -1207,6 +1236,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withError(Object next) => SeatLayerPickerState(
@@ -1218,6 +1248,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: next,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withActionError(Object next) => SeatLayerPickerState(
@@ -1229,6 +1260,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: next,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withGeneralAdmissionCandidate(GAArea? area) =>
@@ -1241,6 +1273,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withoutError() => SeatLayerPickerState(
@@ -1251,6 +1284,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   SeatLayerPickerState withHandoff(SeatLayerCheckoutHandoff handoff) =>
@@ -1262,6 +1296,7 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   /// A page that takes another's place starts over; the hold handed to checkout
@@ -1280,6 +1315,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: holdLapsed,
+        line: line,
       );
 
   /// The same state with the buyer's hold condemned.
@@ -1296,6 +1332,7 @@ class SeatLayerPickerState {
         mapFramed: mapFramed,
         error: error,
         holdLapsed: true,
+        line: line,
       );
 
   /// The same state, with the map now framed inside the native chrome.
@@ -1311,6 +1348,7 @@ class SeatLayerPickerState {
         error: error,
         holdLapsed: holdLapsed,
         mapFramed: true,
+        line: line,
       );
 
   SeatLayerPickerState closed() => SeatLayerPickerState(
@@ -1321,6 +1359,21 @@ class SeatLayerPickerState {
         generalAdmissionCandidate: generalAdmissionCandidate,
         mapFramed: mapFramed,
         holdLapsed: holdLapsed,
+        line: line,
+      );
+
+  /// The same state with [next] as what the waiting line says.
+  SeatLayerPickerState withLine(SeatLayerWaitingLine? next) =>
+      SeatLayerPickerState(
+        phase: phase,
+        busyAction: busyAction,
+        snapshot: snapshot,
+        checkoutHandoff: checkoutHandoff,
+        generalAdmissionCandidate: generalAdmissionCandidate,
+        mapFramed: mapFramed,
+        error: error,
+        holdLapsed: holdLapsed,
+        line: next,
       );
 }
 

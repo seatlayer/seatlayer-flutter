@@ -12,6 +12,7 @@ import 'picker_a11y.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_checkout_cta.dart';
 import 'picker_internal.dart';
+import 'picker_line_note.dart';
 import 'picker_motion.dart';
 import 'picker_options.dart';
 import 'picker_styles.dart';
@@ -237,6 +238,41 @@ class _SeatLayerWidePanelLoadingState extends State<SeatLayerWidePanelLoading>
   }
 }
 
+/// The wide panel's cart, scrolling in the room the rest leaves it, with what
+/// the event's waiting line has to say above it.
+class SeatLayerWidePanelCart extends StatelessWidget {
+  /// Creates the panel's cart around [tray].
+  const SeatLayerWidePanelCart({super.key, required this.tray});
+
+  /// The cart itself.
+  final Widget tray;
+
+  @override
+  Widget build(BuildContext context) {
+    final noted = SeatLayerPickerScope.stateOf(context).line?.note != null;
+    return Expanded(
+      child: SingleChildScrollView(
+        child: Column(
+          children: <Widget>[
+            if (noted)
+              const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: SeatLayerSizeTokens.widePanelPadX,
+                  vertical: 8,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: SeatLayerPickerLineNote(),
+                ),
+              ),
+            tray,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The wide panel's checkout: the summary line over one full-width button.
 ///
 /// The phone sheet's foot, standing in the panel: "No seats selected", or the
@@ -286,22 +322,27 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
                 onPressed: () => checkoutThroughHost(controller, onCheckout),
                 builder: (context, cta, onPressed) {
                   return FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: theme.accent,
-                      foregroundColor: theme.onAccent,
-                      disabledBackgroundColor: pickerAlpha(theme.text, .08),
-                      disabledForegroundColor: pickerAlpha(theme.text, .55),
-                      minimumSize:
-                          Size.fromHeight(theme.layout.checkoutButtonHeight),
-                      textStyle: TextStyle(
-                        fontSize: 14,
-                        fontWeight:
-                            seatLayerBoldWeight(context, FontWeight.w800),
-                        fontFamily: theme.fontFamily,
-                      ),
-                    )
-                        .merge(theme.styles.resolvedContinueButtonStyle)
-                        .merge(seatLayerButtonShape(theme.buttonRadius)),
+                    style: seatLayerLineFill(
+                      FilledButton.styleFrom(
+                        backgroundColor: theme.accent,
+                        foregroundColor: theme.onAccent,
+                        disabledBackgroundColor: pickerAlpha(theme.text, .08),
+                        disabledForegroundColor: pickerAlpha(theme.text, .55),
+                        minimumSize:
+                            Size.fromHeight(theme.layout.checkoutButtonHeight),
+                        textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight:
+                              seatLayerBoldWeight(context, FontWeight.w800),
+                          fontFamily: theme.fontFamily,
+                        ),
+                      )
+                          .merge(theme.styles.resolvedContinueButtonStyle)
+                          .merge(seatLayerButtonShape(theme.buttonRadius)),
+                      cta,
+                      accent: theme.accent,
+                      ink: theme.text,
+                    ),
                     // Offered by the ladder, drawn off: the card above is the
                     // live way to seats.
                     onPressed: cta.findsBestSeats ? null : onPressed,

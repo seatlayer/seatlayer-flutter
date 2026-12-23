@@ -28,11 +28,13 @@ import 'picker_selection_focus.dart';
 import 'picker_sheet_drag.dart';
 import 'picker_standing_amounts.dart';
 import 'picker_viewport_report.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
 
 part 'picker_page_reload.dart';
 part 'picker_seat_answers.dart';
 part 'picker_selection_commands.dart';
+part 'picker_line_answers.dart';
 part 'picker_standing_places.dart';
 
 /// State and actions for one high-level picker session.
@@ -46,6 +48,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         PickerFailureLog,
         _PickerSelectionCommands,
         _PickerStandingPlaces,
+        _PickerLineAnswers,
         _PickerPageReload {
   SeatLayerPickerController({SeatLayerController? mapController})
       : mapController = mapController ?? SeatLayerController(),
@@ -350,6 +353,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     if (event.name == seatLayerFocusPointEvent) {
       return _hearFocusPoint(event.payload);
     }
+    if (event.name == 'picker.line') return _hearLine(event.payload);
     if (event.name == 'connection.changed') {
       if (supportsConnectionState) {
         _connection.heard(
@@ -440,7 +444,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     final previousSelection = value.selection;
     final previousValidity = current?.selectionValidity;
     final previousHold = value.hold;
-    value = value.applying(snapshot);
+    value = _withLineOf(value.applying(snapshot));
     if (supportsConnectionState) {
       _connection
         ..heard(snapshot.map.connection)
