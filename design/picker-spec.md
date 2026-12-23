@@ -180,6 +180,11 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   (`enableBestAvailable` and not `readOnly`); otherwise it reads
   `strings.selectSeats`, off. The state comes from the ladder's own
   find-best-seats flag, never from comparing label text.
+- **Large text keeps the tickets in reach.** The tickets scroll in the height the
+  prices and the best-seats card leave them. Above a text size of 1.3 those
+  parts can take all of it, so there the prices, the card and the tickets scroll
+  as one list over the foot. The foot's button takes a second line where its
+  words need one: they are never cut.
 - **The credit closes the panel**, under the checkout button, end-aligned. The
   bottom safe inset is taken once, under the credit, not between the button and
   the credit.
@@ -1493,8 +1498,9 @@ same card over flat glass, which is a correct state, not a degraded one.
 
    **Nothing on it is ever cut.** Where the sentence does not fit, the section
    keeps the first line and wraps as it needs, and "Row D · Seat 6" moves whole
-   to the next one, so the row and the seat are always read together. The price
-   gives up nothing.
+   to the next one, so the row and the seat are always read together. Too long
+   for one line itself, it breaks between two facts and never inside one. The
+   price gives up nothing.
 
    The facts: the section where the seat names one, the row where it has one, the
    place always. Copy: `strings.rowWord`, `strings.seatWord`,
@@ -2411,7 +2417,8 @@ between two filled 34 pt keys at a 7 pt corner, their glyphs 14 at w800. Copy
 `strings.fewerTickets`, `strings.moreTickets`.
 
 **Action** — height `size.minimumHitTarget`, corner `radius.control`, accent
-ground, `type.bestSeatsGo`, with a leading `✦` flourish at 13. Copy
+ground, `type.bestSeatsGo`, with a leading `✦` flourish at 13. Large text takes
+a second line and the button grows with it: its words are never cut. Copy
 `strings.findBestSeatsOne` / `strings.findBestSeatsOther`; busy is
 `strings.findingBestSeats` with a spinner, keeping the accent at slight
 transparency rather than going grey. Disabled uses the same designed disabled
@@ -3069,10 +3076,13 @@ actually drawn.
 and `size.immersiveNavChipFontSize` labels, at `radius.pill`; the close control
 is `size.immersiveNavCloseSize`. Every one keeps a `size.minimumHitTarget`
 reach. Copy `strings.previousSeat`, `strings.nextSeat`, `strings.recentre`.
-The stepper is disabled in venue mode.
+The stepper is disabled in venue mode. The chip with a word shrinks its word a
+little where the row is wider than the screen, before the row scrolls.
 
 **Caption** — `size.immersiveCaptionFontSize` on the caption glass at
-`radius.chip`, naming the seat.
+`radius.chip`, naming the seat and `strings.viewFromYourSeat`. Short of room it
+leaves those last words out, and then takes a second line: the section, the row
+and the seat are never cut. A screen reader always hears the whole sentence.
 
 **Nav mode** — `SeatLayerPicker3DNavigationModeButton`: a **labelled pair** on
 the glass, top-end of the scene, on the phone and on wide — `strings.orbitMode`
@@ -3456,6 +3466,11 @@ the toast that answers it. Every surface therefore declares its place:
 | 700 | toasts, hold prompts, buyer-facing state overlays |
 | 800 | cart sheet |
 
+The wide layout has two regions side by side. Each is a group of its own, the
+map with what stands on it first and the panel after it: read line by line
+across both, the seat card is heard between two headings of the panel. Inside a
+group the order is the drawn one, and an open prompt hides the map under it.
+
 Two rules make this work in practice. Sibling surfaces are either **all**
 ordered or none are — a group with some ordered members falls back to geometry
 for the rest, which is how the map came to be read before the prices. And the
@@ -3492,6 +3507,9 @@ mountable on its own, where there is no order to join. Dart file:
   chrome, the dock — is hidden from assistive technology, exactly as a modal
   route hides the page under it. Toasts and the cart stay audible: the toast is
   the answer to the press, and the cart is what the seat is being added to.
+  Inside it the seat is read first, then its price, its category, the notes and
+  the ticket types, then close, 3D and the answer. Each is a node of its own,
+  the answers are announced as buttons, and a ticket type is said once.
 - *Every control is a button* with a name, and a state where it has one:
   pressed, selected, expanded, toggled.
 
@@ -3522,8 +3540,9 @@ sheet exists for — off the top of the web's popover entirely. The full anatomy
 is in §3.5.
 
 **Dynamic type.** Every string scales with the platform's text-size setting, to
-a ceiling per surface (`type.scaleClamp` — rail, dock, peek and card at 1.3;
-sheet rows and buyer-facing states at 1.6). A clamp is a statement about a
+a ceiling per surface (`type.scaleClamp` — rail, dock, peek and card at 1.3, the
+way back and the deck of the 3D scene as the rail; sheet rows and buyer-facing
+states at 1.6). A clamp is a statement about a
 layout, not a preference: past it the surface clips, and a buyer who cannot read
 a clipped price is worse off than one reading a slightly smaller one. Prompts
 and dialogs have no clamp: they own the screen and they scroll.

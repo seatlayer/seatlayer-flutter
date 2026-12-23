@@ -133,56 +133,59 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
                   padding: compact
                       ? const EdgeInsets.fromLTRB(9, 7, 9, 7)
                       : const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tier.name,
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: 12.5,
-                                fontWeight: seatLayerBoldWeight(
-                                    context, FontWeight.w800),
-                                fontFamily: theme.fontFamily,
-                              ),
-                            ),
-                            if (guidance != null)
+                  // The label above says these words already.
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                guidance,
+                                tier.name,
                                 style: TextStyle(
-                                  // The note is the reason the row exists once
-                                  // it is chosen, so it takes the full ink.
-                                  color:
-                                      selected ? theme.text : theme.mutedText,
-                                  fontSize: 10.5,
-                                  height: 1.3,
+                                  color: theme.text,
+                                  fontSize: 12.5,
+                                  fontWeight: seatLayerBoldWeight(
+                                      context, FontWeight.w800),
                                   fontFamily: theme.fontFamily,
                                 ),
                               ),
-                          ],
+                              if (guidance != null)
+                                Text(
+                                  guidance,
+                                  style: TextStyle(
+                                    // The note is the reason the row exists once
+                                    // it is chosen, so it takes the full ink.
+                                    color:
+                                        selected ? theme.text : theme.mutedText,
+                                    fontSize: 10.5,
+                                    height: 1.3,
+                                    fontFamily: theme.fontFamily,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 9),
-                      Text(
-                        price,
-                        softWrap: false,
-                        style: TextStyle(
-                          color: theme.text,
-                          fontSize: 13,
-                          fontWeight:
-                              seatLayerBoldWeight(context, FontWeight.w800),
-                          fontFamily: theme.fontFamily,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
+                        const SizedBox(width: 9),
+                        Text(
+                          price,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: theme.text,
+                            fontSize: 13,
+                            fontWeight:
+                                seatLayerBoldWeight(context, FontWeight.w800),
+                            fontFamily: theme.fontFamily,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
