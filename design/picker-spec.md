@@ -3069,10 +3069,13 @@ actually drawn.
 and `size.immersiveNavChipFontSize` labels, at `radius.pill`; the close control
 is `size.immersiveNavCloseSize`. Every one keeps a `size.minimumHitTarget`
 reach. Copy `strings.previousSeat`, `strings.nextSeat`, `strings.recentre`.
-The stepper is disabled in venue mode.
+The stepper is disabled in venue mode. The chip with a word shrinks its word a
+little where the row is wider than the screen, before the row scrolls.
 
 **Caption** — `size.immersiveCaptionFontSize` on the caption glass at
-`radius.chip`, naming the seat.
+`radius.chip`, naming the seat and `strings.viewFromYourSeat`. Short of room it
+leaves those last words out, and then takes a second line: the section, the row
+and the seat are never cut. A screen reader always hears the whole sentence.
 
 **Nav mode** — `SeatLayerPicker3DNavigationModeButton`: a **labelled pair** on
 the glass, top-end of the scene, on the phone and on wide — `strings.orbitMode`
@@ -3530,8 +3533,9 @@ sheet exists for — off the top of the web's popover entirely. The full anatomy
 is in §3.5.
 
 **Dynamic type.** Every string scales with the platform's text-size setting, to
-a ceiling per surface (`type.scaleClamp` — rail, dock, peek and card at 1.3;
-sheet rows and buyer-facing states at 1.6). A clamp is a statement about a
+a ceiling per surface (`type.scaleClamp` — rail, dock, peek and card at 1.3, the
+way back and the deck of the 3D scene as the rail; sheet rows and buyer-facing
+states at 1.6). A clamp is a statement about a
 layout, not a preference: past it the surface clips, and a buyer who cannot read
 a clipped price is worse off than one reading a slightly smaller one. Prompts
 and dialogs have no clamp: they own the screen and they scroll.

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/open_enums.dart';
 import 'package:seatlayer/src/payloads.dart';
@@ -110,6 +111,44 @@ void main() {
     expect(find.text('Rotate venue'), findsNothing);
     expect(find.text('Move venue'), findsNothing);
   });
+
+  testWidgets('a narrow phone keeps the seat in the caption whole',
+      (tester) async {
+    final map = FakePickerMap(bundle: _venueBundle());
+    addTearDown(map.dispose);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.pumpWidget(pickerHarness(map, const SeatLayerVenue3D()));
+    map.emit(_seated());
+    await tester.pumpAndSettle();
+
+    // The words after the seat go first; a screen reader still has them.
+    final caption = find.text('Gallery · Row A · Seat 2');
+    expect(caption, findsOneWidget);
+    expect(
+      tester.renderObject<RenderParagraph>(caption).didExceedMaxLines,
+      isFalse,
+    );
+    expect(tester.getRect(caption).left, greaterThanOrEqualTo(10));
+    expect(tester.getRect(caption).right, lessThanOrEqualTo(310));
+    expect(
+      find.bySemanticsLabel('Gallery · Row A · Seat 2 · view from your seat'),
+      findsOneWidget,
+    );
+    // The scene's chrome grows as far as the map's other rows do, so the
+    // whole deck stays on the screen.
+    final recentre = tester.getRect(
+      find.ancestor(
+        of: find.byIcon(Icons.filter_center_focus_rounded),
+        matching: find.byType(IconButton),
+      ),
+    );
+    expect(recentre.right, lessThanOrEqualTo(320));
+  }, semanticsEnabled: true);
 
   testWidgets('the older gestures bring the rotate and move pair back',
       (tester) async {
@@ -565,8 +604,7 @@ void main() {
     expect(find.byType(SeatLayerPickerViewModeControl), findsOneWidget);
   });
 
-  testWidgets('the legend over the scene keeps its own look',
-      (tester) async {
+  testWidgets('the legend over the scene keeps its own look', (tester) async {
     final map = FakePickerMap(bundle: _venueBundle());
     addTearDown(map.dispose);
     usePhoneSurface(tester);
