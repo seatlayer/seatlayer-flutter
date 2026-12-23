@@ -780,31 +780,35 @@ class _SeatLayerPickerAdaptiveLayoutState
                               )
                             : Column(
                                 children: [
-                                  if (pricesUp)
-                                    SeatLayerWidePanelHeading(
-                                        strings.ticketPrices),
-                                  prices,
-                                  // Beside the map rather than on it, so the wide
-                                  // layout reports no band for it.
-                                  if (floorStripUp)
-                                    Padding(
-                                      padding:
-                                          EdgeInsets.only(top: 8 - stripRoom),
-                                      child: floorStrip,
-                                    ),
-                                  sections,
-                                  SeatLayerWidePanelHeading.seats(
-                                      strings.yourSeats),
-                                  // The filter control used to be repeated here,
-                                  // under the best-seats card, while a second copy
-                                  // stood in the map's bottom-left corner. One
-                                  // control, in the map's column.
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                                    child: best,
+                                  SeatLayerWidePanelBody(
+                                    tray: tray,
+                                    above: <Widget>[
+                                      if (pricesUp)
+                                        SeatLayerWidePanelHeading(
+                                            strings.ticketPrices),
+                                      prices,
+                                      // Beside the map rather than on it, so the wide
+                                      // layout reports no band for it.
+                                      if (floorStripUp)
+                                        Padding(
+                                          padding: EdgeInsets.only(
+                                              top: 8 - stripRoom),
+                                          child: floorStrip,
+                                        ),
+                                      sections,
+                                      SeatLayerWidePanelHeading.seats(
+                                          strings.yourSeats),
+                                      // The filter control used to be repeated here,
+                                      // under the best-seats card, while a second copy
+                                      // stood in the map's bottom-left corner. One
+                                      // control, in the map's column.
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                            16, 8, 16, 0),
+                                        child: best,
+                                      ),
+                                    ],
                                   ),
-                                  SeatLayerWidePanelCart(tray: tray),
                                   actionError,
                                   SeatLayerWidePanelFoot(checkout: checkout),
                                 ],

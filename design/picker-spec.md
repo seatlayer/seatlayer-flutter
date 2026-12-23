@@ -180,6 +180,11 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   (`enableBestAvailable` and not `readOnly`); otherwise it reads
   `strings.selectSeats`, off. The state comes from the ladder's own
   find-best-seats flag, never from comparing label text.
+- **Large text keeps the tickets in reach.** The tickets scroll in the height the
+  prices and the best-seats card leave them. Above a text size of 1.3 those
+  parts can take all of it, so there the prices, the card and the tickets scroll
+  as one list over the foot. The foot's button takes a second line where its
+  words need one: they are never cut.
 - **The credit closes the panel**, under the checkout button, end-aligned. The
   bottom safe inset is taken once, under the credit, not between the button and
   the credit.
@@ -2411,7 +2416,8 @@ between two filled 34 pt keys at a 7 pt corner, their glyphs 14 at w800. Copy
 `strings.fewerTickets`, `strings.moreTickets`.
 
 **Action** — height `size.minimumHitTarget`, corner `radius.control`, accent
-ground, `type.bestSeatsGo`, with a leading `✦` flourish at 13. Copy
+ground, `type.bestSeatsGo`, with a leading `✦` flourish at 13. Large text takes
+a second line and the button grows with it: its words are never cut. Copy
 `strings.findBestSeatsOne` / `strings.findBestSeatsOther`; busy is
 `strings.findingBestSeats` with a spinner, keeping the accent at slight
 transparency rather than going grey. Disabled uses the same designed disabled

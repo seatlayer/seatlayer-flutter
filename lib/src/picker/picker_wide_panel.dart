@@ -312,31 +312,72 @@ class SeatLayerWidePanelTickets extends StatelessWidget {
 /// the event's waiting line has to say above it.
 class SeatLayerWidePanelCart extends StatelessWidget {
   /// Creates the panel's cart around [tray].
-  const SeatLayerWidePanelCart({super.key, required this.tray});
+  const SeatLayerWidePanelCart({
+    super.key,
+    required this.tray,
+    this.scrolls = true,
+  });
+
+  /// The cart itself.
+  final Widget tray;
+
+  /// Whether the cart scrolls on its own in the height it is left. It does not
+  /// where the panel scrolls it with the parts above it.
+  final bool scrolls;
+
+  @override
+  Widget build(BuildContext context) {
+    final noted = SeatLayerPickerScope.stateOf(context).line?.note != null;
+    final cart = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (noted)
+          const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: SeatLayerSizeTokens.widePanelPadX,
+              vertical: 8,
+            ),
+            child: SeatLayerPickerLineNote(),
+          ),
+        tray,
+      ],
+    );
+    if (!scrolls) return cart;
+    return Expanded(child: SingleChildScrollView(child: cart));
+  }
+}
+
+/// The panel over its foot: the prices, the best-seats card and the tickets.
+///
+/// The tickets scroll in the height the parts above them leave. Above a text
+/// size of 1.3 those parts can take all of it, and a ticket that cannot be
+/// seen cannot be given back, so there everything scrolls as one list.
+class SeatLayerWidePanelBody extends StatelessWidget {
+  /// Stacks [above] over the cart around [tray].
+  const SeatLayerWidePanelBody({
+    super.key,
+    required this.above,
+    required this.tray,
+  });
+
+  /// What stands over the tickets, top to bottom.
+  final List<Widget> above;
 
   /// The cart itself.
   final Widget tray;
 
   @override
   Widget build(BuildContext context) {
-    final noted = SeatLayerPickerScope.stateOf(context).line?.note != null;
+    final large = seatLayerTypeScaleOf(context, max: double.infinity) >
+        SeatLayerTypeScaleTokens.rail;
+    final parts = Column(
+      children: <Widget>[
+        ...above,
+        SeatLayerWidePanelCart(tray: tray, scrolls: !large),
+      ],
+    );
     return Expanded(
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (noted)
-              const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: SeatLayerSizeTokens.widePanelPadX,
-                  vertical: 8,
-                ),
-                child: SeatLayerPickerLineNote(),
-              ),
-            tray,
-          ],
-        ),
-      ),
+      child: large ? SingleChildScrollView(child: parts) : parts,
     );
   }
 }
@@ -414,10 +455,14 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
                     // Offered by the ladder, drawn off: the card above is the
                     // live way to seats.
                     onPressed: cta.findsBestSeats ? null : onPressed,
-                    child: SeatLayerCheckoutCtaLabel(
-                      cta: cta,
-                      color: theme.onAccent,
-                    ),
+                    // The panel has the height for a second line, so the words
+                    // of the one button that takes the seats are never cut.
+                    child: cta.busy || cta.line != null
+                        ? SeatLayerCheckoutCtaLabel(
+                            cta: cta,
+                            color: theme.onAccent,
+                          )
+                        : Text(cta.label, textAlign: TextAlign.center),
                   );
                 },
               ),

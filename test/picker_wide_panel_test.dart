@@ -2,10 +2,12 @@
 // the map's bottom end, the prices as a named list, and the panel's foot as a
 // summary line over one full-width button.
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_builders.dart';
+import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_map_controls.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_price_list.dart';
@@ -123,6 +125,56 @@ Future<FakePickerMap> _mount(
 Rect _rect(WidgetTester tester, Finder finder) => tester.getRect(finder.first);
 
 void main() {
+  testWidgets('large text takes a second line on the panel\'s two buttons',
+      (tester) async {
+    final strings = SeatLayerPickerStrings.forLocale(const Locale('de'));
+    final map = FakePickerMap(bundle: _bundle());
+    addTearDown(map.dispose);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = _tablet;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(
+      pickerHarness(
+        map,
+        _layout(),
+        options: SeatLayerPickerOptions(strings: strings),
+      ),
+    );
+    map.emit(pickerSnapshot());
+    await pumpToRest(tester);
+    await tester.tap(find.text(strings.addSeat));
+    await pumpToRest(tester);
+    for (final words in <String>[
+      strings.holdAndCheckout,
+      strings.findBestSeats(2),
+    ]) {
+      final text = find.text(words);
+      expect(text, findsOneWidget, reason: words);
+      final lines = tester.renderObject<RenderParagraph>(text);
+      expect(lines.didExceedMaxLines, isFalse, reason: words);
+      expect(lines.size.width, lessThanOrEqualTo(_inner), reason: words);
+      final button = find.ancestor(
+        of: text,
+        matching: find.byType(FilledButton),
+      );
+      expect(
+        tester.getRect(button).contains(tester.getRect(text).topLeft) &&
+            tester.getRect(button).bottom >= tester.getRect(text).bottom,
+        isTrue,
+        reason: words,
+      );
+    }
+    // The ticket is a scroll away: the prices and the card scroll with it.
+    final ticket = find.byType(SeatLayerCartCard);
+    await tester.ensureVisible(ticket);
+    await pumpToRest(tester);
+    final foot = tester.getRect(find.byType(SeatLayerWideCheckoutFoot));
+    expect(tester.getRect(ticket).bottom, lessThanOrEqualTo(foot.top + .5));
+    expect(tester.takeException(), isNull);
+  });
+
   group('the control column', () {
     for (final direction in TextDirection.values) {
       final rtl = direction == TextDirection.rtl;

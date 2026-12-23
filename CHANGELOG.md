@@ -33,6 +33,7 @@
 - **`onSeatSelected` hears the wide layout too.** On a tablet a seat added from the seat card did not call it.
 - **Screen readers read the seat card in order:** the seat, its price and its category, then the ticket types and the answers. "Add seat", "Remove seat" and the buttons in the 3D venue are announced as buttons, and a ticket type is said once. On a tablet the card was read between two parts of the side panel.
 - **The 3D venue on a narrow phone** always shows the whole seat, for example "Golden Circle · Row B · Seat 4", and keeps all its buttons on the screen at a large text size. The seat was cut and the last button was pushed off the edge.
+- **Large text in the tablet's side panel.** The checkout button and the best-seats button show all their words on two lines. They were cut. Above a text size of 1.3 the prices, the best-seats card and the tickets scroll together, because the tickets had no room left.
 - **The buttons under the question for a table's guests or a standing area** stand one over the other at a large text size, where a long word broke in the middle.
 - The stated minimums are now Flutter 3.27 and Dart 3.6, the floor `webview_flutter` ^4.13.0 already needed. The README said Flutter 3.19 and Dart 3.4, which `pub get` could never resolve.
 
