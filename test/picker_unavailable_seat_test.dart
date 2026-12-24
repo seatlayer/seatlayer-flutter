@@ -104,6 +104,6 @@ void main() {
     await pumpToRest(tester);
 
     expect(find.byType(SeatLayerPickerSeatConfirmation), findsOneWidget);
-    expect(find.text('Cancel'), findsNothing);
+    expect(find.byTooltip('Cancel'), findsNothing);
   });
 }

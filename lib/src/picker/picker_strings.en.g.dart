@@ -229,7 +229,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   obstructedView: 'Obstructed view',
   premiumSeat: 'Premium seat',
   continueWord: 'Continue',
-  allFloors: 'All floors',
+  allFloors: 'All levels',
   previousSection: 'Previous section',
   nextSection: 'Next section',
   addSeat: 'Add seat',

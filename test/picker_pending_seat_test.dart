@@ -6,6 +6,7 @@
 // it is tapped — while the native confirm card is still asking whether the
 // buyer wants it. On a real device that read as `1 ticket · €40` on the peek bar
 // under the card, with a live Continue behind the scrim.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +30,8 @@ Widget _layout() => SeatLayerPickerAdaptiveLayout(onCheckout: (_) async {});
 /// `screenPoint` arrives with `seat-screen-point-v1`; every runtime before it
 /// omits the field, which is what [pickerSnapshot] itself still models.
 Map<String, Object?> _seatDrawnAt(double x, double y, {int revision = 1}) {
-  final snapshot = pickerSnapshot(sections: pickerSections(), revision: revision);
+  final snapshot =
+      pickerSnapshot(sections: pickerSections(), revision: revision);
   final selection = Map<String, Object?>.from(
     snapshot['selection']! as Map<String, Object?>,
   );
@@ -46,10 +48,12 @@ Map<String, Object?> _seatDrawnAt(double x, double y, {int revision = 1}) {
 /// [targeted] is what the runtime reports once the camera has arrived at the
 /// tapped seat; before that the scene is still diving towards it.
 Map<String, Object?> _inVenue3D({bool targeted = true, int revision = 1}) {
-  final snapshot = pickerSnapshot(sections: pickerSections(), revision: revision);
-  final map = Map<String, Object?>.from(snapshot['map']! as Map<String, Object?>)
-    ..['buyerView'] = 'venue3d'
-    ..['view3dTargetSeatId'] = targeted ? 'seat-a-1' : null;
+  final snapshot =
+      pickerSnapshot(sections: pickerSections(), revision: revision);
+  final map =
+      Map<String, Object?>.from(snapshot['map']! as Map<String, Object?>)
+        ..['buyerView'] = 'venue3d'
+        ..['view3dTargetSeatId'] = targeted ? 'seat-a-1' : null;
   return <String, Object?>{...snapshot, 'map': map};
 }
 
@@ -97,8 +101,11 @@ Offset? _spotlight(WidgetTester tester) => tester
 final Finder _sheetPause =
     find.byKey(const ValueKey<String>('seatlayer-picker-sheet-pause'));
 
-AnimatedOpacity _pausedSheet(WidgetTester tester) => tester.widget<AnimatedOpacity>(
-      find.descendant(of: _sheetPause, matching: find.byType(AnimatedOpacity)).first,
+AnimatedOpacity _pausedSheet(WidgetTester tester) =>
+    tester.widget<AnimatedOpacity>(
+      find
+          .descendant(of: _sheetPause, matching: find.byType(AnimatedOpacity))
+          .first,
     );
 
 /// The sheet's one call to action, or null when it is not drawn at all.
@@ -266,15 +273,24 @@ void main() {
 
     expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
     expect(find.byType(PickerSpotlightGlass), findsOneWidget);
-    // The map is darkened, never blurred: a blur over the map cannot keep a
-    // round hole clear on iOS.
+    // The map is blurred in rings around the seat, none of which reaches
+    // into the clear circle.
+    final blur = find.byType(PickerSpotlightBlur);
     expect(
-      find.descendant(
-        of: find.byType(PickerSpotlightGlass),
-        matching: find.byType(BackdropFilter),
-      ),
-      findsNothing,
+      find.descendant(of: blur, matching: find.byType(BackdropFilter)),
+      findsNWidgets(3),
     );
+    for (final ring in tester.widgetList<ClipPath>(
+      find.descendant(of: blur, matching: find.byType(ClipPath)),
+    )) {
+      final area = ring.clipper!.getClip(tester.getSize(blur));
+      expect(area.contains(const Offset(195, 300)), isFalse);
+      expect(
+        area.contains(const Offset(
+            195 + SeatLayerSizeTokens.confirmScrimClearRadius - 1, 300)),
+        isFalse,
+      );
+    }
     // The hole is a mask over the veil, not a second painted circle.
     expect(find.byType(ShaderMask), findsWidgets);
 
@@ -283,6 +299,25 @@ void main() {
     await tester.tapAt(Offset(6, _mapOrigin(tester).dy + 200));
     await pumpToRest(tester);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
+    // With the card gone nothing is left blurred.
+    expect(find.byType(BackdropFilter), findsNothing);
+  });
+
+  testWidgets('without a round blur the veil stands alone', (tester) async {
+    // On iOS a blur over the map cannot keep a round hole clear.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final map = FakePickerMap(bundle: nativeChromeBundle());
+    addTearDown(map.dispose);
+    useFakeWebViewPlatform();
+    usePhoneSurface(tester);
+
+    await tester.pumpWidget(pickerHarness(map, _layout()));
+    map.emit(_seatDrawnAt(195, 300));
+    await pumpToRest(tester);
+
+    expect(find.byType(PickerSpotlightGlass), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('the clear hole is as large as the design draws it', (
@@ -307,8 +342,8 @@ void main() {
         ),
       ),
     );
-    final boundary = root.currentContext!.findRenderObject()!
-        as RenderRepaintBoundary;
+    final boundary =
+        root.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final pixels = await tester.runAsync(() async {
       final image = await boundary.toImage();
       final data = await image.toByteData();
@@ -316,10 +351,15 @@ void main() {
       return data!;
     });
     int lightAt(int x, int y) => pixels!.getUint8((y * 390 + x) * 4);
-    const full = 1 - SeatLayerOpacityTokens.confirmScrimFlat;
+    const full = 1 - SeatLayerOpacityTokens.confirmScrim;
     const clear = SeatLayerSizeTokens.confirmScrimClearRadius;
     const feather = SeatLayerSizeTokens.confirmScrimFeatherRadius;
-    for (final (dx, dy) in const <(int, int)>[(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+    for (final (dx, dy) in const <(int, int)>[
+      (1, 0),
+      (-1, 0),
+      (0, 1),
+      (0, -1)
+    ]) {
       int at(double r) =>
           lightAt(195 + (dx * r).round(), 300 + (dy * r).round());
       expect(at(0), 255);
@@ -391,15 +431,13 @@ void main() {
     expect(
       withCard,
       closeTo(
-        area.bottom -
-            _cardTop(tester) +
-            SeatLayerSizeTokens.confirmCardSeatGap,
+        area.bottom - _cardTop(tester) + SeatLayerSizeTokens.confirmCardSeatGap,
         .01,
       ),
     );
 
     // And the band is given back the moment the question is answered.
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byTooltip('Cancel'));
     await pumpToRest(tester);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
     expect(_reportedBottomInset(map), lessThan(withCard));
@@ -448,14 +486,15 @@ void main() {
       tester
           .widget<IgnorePointer>(
             find
-                .descendant(of: _sheetPause, matching: find.byType(IgnorePointer))
+                .descendant(
+                    of: _sheetPause, matching: find.byType(IgnorePointer))
                 .first,
           )
           .ignoring,
       isTrue,
     );
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(find.byTooltip('Cancel'));
     await pumpToRest(tester);
 
     expect(_pausedSheet(tester).opacity, 1);
@@ -509,32 +548,44 @@ void main() {
     );
     expect(_spotlight(tester), isNull);
 
-    // The way between seats stays clear of the card.
-    final deck = tester.getRect(
-      find.descendant(
-        of: find.byType(SeatLayerVenue3D),
-        matching: find.byIcon(Icons.filter_center_focus_rounded),
-      ),
+    // The controls at the foot leave while the card asks, and it takes their
+    // place: they lay right under it and named the same seat a second time.
+    final deck = find.descendant(
+      of: find.byType(SeatLayerVenue3D),
+      matching: find.byIcon(Icons.filter_center_focus_rounded),
     );
+    double deckOpacity() => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: deck,
+            matching: find.descendant(
+              of: find.byType(PickerControlsWhileAsking),
+              matching: find.byType(AnimatedOpacity),
+            ),
+          ),
+        )
+        .opacity;
+    expect(deckOpacity(), 0);
+    expect(deck.hitTestable(), findsNothing);
     final card = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
     );
-    expect(card.bottom, lessThanOrEqualTo(deck.top));
-    // Ten points above the deck band exactly: the band is the map's own inset
-    // plus the deck, which is taller once the buyer is sitting somewhere.
     final area = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
     );
     expect(
       card.bottom,
       closeTo(
-        area.bottom -
-            SeatLayerSizeTokens.mapAnchorInset -
-            SeatLayerVenue3D.seatDeckHeight(seated: true) -
-            SeatLayerSizeTokens.confirmCardImmersiveRestInset,
+        area.bottom - SeatLayerSizeTokens.confirmCardImmersiveRestInset,
         .01,
       ),
     );
+
+    // Answered, the way between seats is back.
+    await tester.tap(find.text('Add seat'));
+    await pumpToRest(tester);
+    expect(deckOpacity(), 1);
+    expect(deck.hitTestable(), findsOneWidget);
   });
 
   testWidgets('the card never moves the band the runtime frames against',

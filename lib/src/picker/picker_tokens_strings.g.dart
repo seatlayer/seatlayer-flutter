@@ -18,8 +18,8 @@ abstract final class SeatLayerStringTokens {
   /// Venue
   static const String overview = 'Venue';
 
-  /// All floors
-  static const String allFloors = 'All floors';
+  /// All levels
+  static const String allFloors = 'All levels';
 
   /// Previous section
   static const String previousSection = 'Previous section';

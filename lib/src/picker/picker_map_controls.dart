@@ -8,6 +8,7 @@ import 'picker_internal.dart';
 import 'picker_motion.dart';
 import 'picker_accessibility.dart';
 import 'picker_blocked_regions.dart';
+import 'picker_map_disc.dart';
 import 'picker_accessibility_popover.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
@@ -72,8 +73,8 @@ Widget seatLayerImmersiveGlass({
 /// left to press.
 ///
 /// Three discs, each saying a different thing: `+` steps in, `−` walks one
-/// rung back out (out of the section, then out to the venue), and the framed
-/// dot puts the whole venue on screen from any depth. They dim in place rather
+/// rung back out (out of the section, then out to the venue), and the
+/// frame puts the whole venue on screen from any depth. They dim in place rather
 /// than coming and going under the buyer's thumb, and the two back-out discs
 /// dim from ONE reading — the runtime's own fit pose — so they can never
 /// disagree about whether there is a venue left to go back to.
@@ -429,7 +430,7 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
     if (state.snapshot?.capabilities.contains('venue3d') != true) {
       return const SizedBox.shrink();
     }
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final is3D = state.snapshot?.map.isVenue3D ?? false;
     // A track with the two halves inside it: the pill the buyer is in is
@@ -442,21 +443,9 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
       // measured height, the way a border-box is on the web, so the pair
       // stands exactly as tall as the layout reserves for it.
       child: Container(
-        decoration: BoxDecoration(
-          // The track floats on the venue like the corner discs, so it takes
-          // the same ground rather than the panel's.
-          color: seatLayerMapChromeDisc(theme).ground,
-          borderRadius: BorderRadius.circular(SeatLayerRadiusTokens.pill),
-          border: Border.all(color: seatLayerMapChromeDisc(theme).line),
-          boxShadow: <BoxShadow>[
-            BoxShadow(
-              color: pickerAlpha(const Color(0xFF000000), .65),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-              spreadRadius: -16,
-            ),
-          ],
-        ),
+        // The track floats on the venue like the round buttons, so it stands on
+        // their plate rather than on the panel's.
+        decoration: pickerMapPlate(context, theme),
         padding: const EdgeInsets.all(3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -504,7 +493,7 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     return PickerTapArea(
       enabled: onPressed != null,
       child: Semantics(
@@ -645,10 +634,10 @@ class SeatLayerPickerShowWholeVenueButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
     return _ControlButton(
-      // A frame with a dot at its centre: the venue, and where the camera
-      // lands on it. Drawn, not lettered — the disc carries its name for a
-      // screen reader and its tooltip for a pointer.
-      icon: Icons.center_focus_strong_rounded,
+      // The corners of a frame: the venue, whole. Drawn, not lettered: the
+      // disc carries its name for a screen reader and its tooltip for a
+      // pointer.
+      icon: Icons.crop_free_rounded,
       tooltip: SeatLayerPickerScope.stringsOf(context).fitWholeVenue,
       // ALWAYS live. The camera facts in the snapshot are only as fresh as the
       // last state change, and a pinch changes no state: dimming this disc on
@@ -672,7 +661,7 @@ class SeatLayerPickerZoomToFitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _ControlButton(
-        icon: Icons.center_focus_strong_rounded,
+        icon: Icons.crop_free_rounded,
         tooltip: SeatLayerPickerScope.stringsOf(context).fitVenue,
         onPressed: SeatLayerPickerScope.controllerOf(context).zoomToFit,
       );
@@ -916,6 +905,7 @@ class SeatLayerPickerColorblindButton extends StatelessWidget {
   }
 }
 
+/// One of the map's buttons, at the size the layout gives them.
 class _ControlButton extends StatelessWidget {
   const _ControlButton({
     required this.icon,
@@ -930,81 +920,12 @@ class _ControlButton extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) {
-    // The MAP's palette, not the panel's. These discs float on the venue, so
-    // they darken with the immersive scene like the rest of the map chrome.
-    final theme = seatLayerMapChromeThemeOf(context);
-    final size = theme.layout.mapControlSize;
-    // A ground of the disc's own, because the panel surface is not one. On
-    // dark, a translucent panel surface over the venue measured 1.14:1 against
-    // the map — a dark blob on dark. The two sides need different halves of
-    // the fix, which is why this is two tokens and not a stronger opacity:
-    // dark separates by the FILL (2.96:1), light by the EDGE (3.72:1 against
-    // the disc, 3.17:1 against the map), since white is already as far from a
-    // light map as a colour can get and still only 1.17:1 from it.
-    final disc = seatLayerMapChromeDisc(theme);
-    final chrome = disc.ground;
-    final chromeLine = disc.line;
-    // A DISABLED DISC HAS TO LOOK DISABLED. These controls dim in place rather
-    // than disappearing, which only works as an answer — "you are already
-    // looking at everything" — if the buyer can see that it is one. The whole
-    // disc goes back, ink, ground and hairline together, and drops its shadow:
-    // it is no longer lifted off the map, because it is no longer a thing to
-    // press.
-    final disabled = onPressed == null;
-    final control = AnimatedContainer(
-      duration: SeatLayerPickerMotion.of(context, SeatLayerPickerMotion.pop),
-      curve: SeatLayerPickerMotion.easeEnter,
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: active
-            ? Color.alphaBlend(pickerAlpha(theme.accent, .13), chrome)
-            : chrome,
-        border: Border.all(
-          color: active
-              ? pickerAlpha(theme.accent, .52)
-              : disabled
-                  ? pickerAlpha(chromeLine, .6)
-                  : chromeLine,
-        ),
-        boxShadow: disabled
-            ? const <BoxShadow>[]
-            : const <BoxShadow>[
-                BoxShadow(
-                  color: Color(0x26000000),
-                  blurRadius: 8,
-                  offset: Offset(0, 3),
-                ),
-              ],
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: IconButton(
-          tooltip: tooltip,
-          visualDensity: VisualDensity.compact,
-          constraints: BoxConstraints.tightFor(width: size, height: size),
-          padding: EdgeInsets.zero,
-          onPressed:
-              onPressed == null ? null : () => ignorePickerAction(onPressed!()),
-          icon: Icon(
-            icon,
-            size: 20,
-            color: active
-                ? theme.accent
-                : disabled
-                    ? pickerAlpha(theme.mutedText, .55)
-                    : theme.text,
-          ),
-        ),
-      ),
-    );
-    // The disc keeps its ground in both themes; only the glyph and the ring
-    // step back, and the shadow goes. A wash over the whole disc read as a
-    // grey blot on the light map and vanished on the dark one.
-    return PickerTapArea(enabled: !disabled, child: control);
-  }
+  Widget build(BuildContext context) => PickerMapDisc(
+        icon: icon,
+        tooltip: tooltip,
+        size: seatLayerPickerThemeOf(context).layout.mapControlSize,
+        active: active,
+        onPressed:
+            onPressed == null ? null : () => ignorePickerAction(onPressed!()),
+      );
 }

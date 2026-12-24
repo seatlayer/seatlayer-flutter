@@ -149,7 +149,7 @@ void main() {
     expect(badge.top - _mapRect(tester).top, closeTo(8, .5));
   });
 
-  testWidgets('the immersive scene has no price rail', (tester) async {
+  testWidgets('the price rail stays over the 3D scene, in its own look', (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -164,9 +164,14 @@ void main() {
     map.emit(snapshot);
     await pumpToRest(tester);
 
-    // A price is a fact about a seat; in the scene the buyer is choosing where
-    // to stand. The band would also cost the venue forty-four points of sky.
-    expect(find.byType(SeatLayerPriceLegend), findsNothing);
+    final rail = find.byType(SeatLayerPriceLegend);
+    expect(rail, findsOneWidget);
+    expect(tester.getRect(rail).bottom,
+        lessThanOrEqualTo(_mapRect(tester).top + .5));
+    final band = tester.widget<Material>(
+      find.ancestor(of: rail, matching: find.byType(Material)).first,
+    );
+    expect(band.color, SeatLayerLightTokens.surface);
   });
 
   testWidgets('a legend that runs off the rail fades rather than cuts',

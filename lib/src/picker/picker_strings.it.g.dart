@@ -257,7 +257,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   obstructedView: 'Visuale ostruita',
   premiumSeat: 'Posto premium',
   continueWord: 'Continua',
-  allFloors: 'Tutti i piani',
+  allFloors: 'Tutti i livelli',
   previousSection: 'Settore precedente',
   nextSection: 'Settore successivo',
   addSeat: 'Aggiungi posto',
@@ -356,7 +356,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Non siamo riusciti a verificare il tuo accesso',
   accessUnverifiedCopy:
       'Puoi comunque prenotare tutto ciò che risulta disponibile. Contatta chi ti ha mandato qui per accedere al resto.',
-  generalAdmission: 'Ingresso libero',
+  generalAdmission: 'Posti non numerati',
   numberOfGuests: 'Numero di ospiti',
   chooseGuestsCopy:
       'Scegli quanti ospiti siederanno insieme. Questo tavolo è riservato in esclusiva al tuo gruppo.',

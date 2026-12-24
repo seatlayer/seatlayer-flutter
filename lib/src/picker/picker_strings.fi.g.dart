@@ -229,7 +229,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   obstructedView: 'Estynyt näkyvyys',
   premiumSeat: 'Premium-paikka',
   continueWord: 'Jatka',
-  allFloors: 'Kaikki kerrokset',
+  allFloors: 'Kaikki tasot',
   previousSection: 'Edellinen lohko',
   nextSection: 'Seuraava lohko',
   addSeat: 'Lisää paikka',
@@ -324,7 +324,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Emme voineet vahvistaa käyttöoikeuttasi',
   accessUnverifiedCopy:
       'Voit yhä varata kaiken, mikä näkyy vapaana. Pyydä loput käyttöoikeudet siltä, joka lähetti sinut tänne.',
-  generalAdmission: 'Vapaa sisäänpääsy',
+  generalAdmission: 'Numeroimattomat paikat',
   numberOfGuests: 'Vieraiden määrä',
   chooseGuestsCopy:
       'Valitse, montako vierasta istuu yhdessä. Tämä pöytä varataan yksinomaan seurueellesi.',

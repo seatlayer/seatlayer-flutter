@@ -27,34 +27,34 @@ String _seatJustTakenByAnotherHu(String label) =>
     'A(z) $label helyet az imént elvitte egy másik vásárló.';
 
 String _labelNoLongerAvailableHu(String label) =>
-    '$label már nem elérhető. Válassz másik helyet.';
+    '$label már nem elérhető. Válasszon másik helyet.';
 
 String _labelsNoLongerAvailableHu(String labels) =>
-    '$labels már nem elérhetők. Válassz másik csoportot.';
+    '$labels már nem elérhetők. Válasszon másik csoportot.';
 
 String _couldNotFindSeatsTogetherHu(int count) =>
-    'Nem találtunk $count egymás melletti helyet. Próbálj kevesebb helyet vagy másik jegytípust.';
+    'Nem találtunk $count egymás melletti helyet. Próbáljon kevesebb helyet vagy másik jegytípust.';
 
 String _maxTicketsForOrderHu(int count) =>
-    'Ehhez a rendeléshez legfeljebb $count jegyet választhatsz.';
+    'Ehhez a rendeléshez legfeljebb $count jegyet választhat.';
 
 String _couldNotRemoveLabelHu(String label) =>
-    'Nem sikerült eltávolítani: $label. A foglalásod változatlan.';
+    'Nem sikerült eltávolítani: $label. A foglalása változatlan.';
 
 String _peekSecuredHu(int count, String total) =>
-    '✓ $count rögzítve · $total. Még nem terhelünk meg';
+    '✓ $count rögzítve · $total. Még semmit sem terhelünk';
 
 String _venueMapHu(String venue) => '$venue ülésterve';
 
 String _accessibleStepHu(int index, int total) => '$index / $total';
 
 String _chooseMinMaxGuestsHu(int min, int max) =>
-    'Válassz $min és $max közötti vendégszámot.';
+    'Válasszon $min és $max közötti vendégszámot.';
 
-String _chooseMoreHu(int count) => 'Válassz még $count darabot';
+String _chooseMoreHu(int count) => 'Válasszon még $count darabot';
 
 String _seatsHeldForNeedMoreTimeHu(String time) =>
-    'A helyeidet még $time ideig fenntartjuk. Több idő kell?';
+    'A helyeit még $time ideig fenntartjuk. Több idő kell?';
 
 String _accessNeedWithCountHu(String need, int count) => '$need · $count';
 
@@ -193,10 +193,10 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   removeSeat: 'Hely eltávolítása',
   viewFromHere: 'Kilátás innen',
   openVenue360: 'Helyszín megnyitása 360°-ban',
-  recentre: 'Középre a színpadra',
+  recentre: 'Színpad középre',
   viewFromYourSeat: 'kilátás az Ön helyéről',
   emptyTrayHint:
-      'Koppints egy helyre az üléstervben, vagy bízd ránk a legjobb szabad helyek kiválasztását.',
+      'Koppintson egy helyre az üléstervben, vagy bízza ránk a legjobb szabad helyek kiválasztását.',
   anyTicketType: 'Bármelyik jegytípus',
   anyVenueZone: 'Bármelyik zóna',
   bestSeats: 'Legjobb helyek',
@@ -230,7 +230,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   obstructedView: 'Takart kilátás',
   premiumSeat: 'Prémium hely',
   continueWord: 'Tovább',
-  allFloors: 'Minden emelet',
+  allFloors: 'Minden szint',
   previousSection: 'Előző szektor',
   nextSection: 'Következő szektor',
   addSeat: 'Hely hozzáadása',
@@ -242,7 +242,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   viewFromThisSeat: 'Kilátás erről a helyről',
   allPrices: 'Minden ár',
   ticketPrices: 'Jegyárak',
-  yourSeats: 'A helyeid',
+  yourSeats: 'A helyei',
   ticketType: 'Jegytípus',
   tierCompanionGuidance: 'A szomszédos kerekesszékes helyet igényli',
   findingBestSeats: 'A legjobb helyeket keressük…',
@@ -252,11 +252,11 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   continueToCheckout: 'Tovább a fizetéshez',
   secureMore: 'Több rögzítése',
   selectSeats: 'Helyek kiválasztása',
-  pickYourSeats: 'Válaszd ki a helyeidet',
+  pickYourSeats: 'Helyválasztás',
   salesClosedPill: 'Az értékesítés lezárult',
   salesClosedCta: 'Az értékesítés lezárult',
-  confirmOrCancelSeat: 'Erősítsd meg vagy vond vissza ezt a helyet',
-  securingSeats: 'Helyeid rögzítése…',
+  confirmOrCancelSeat: 'Erősítse meg vagy vonja vissza ezt a helyet',
+  securingSeats: 'Helyei rögzítése…',
   openingCheckout: 'Biztonságos fizetés megnyitása…',
   testModeExplained:
       'Az itteni foglalások nem valósak, és nem terhelünk meg semmilyen kártyát',
@@ -277,28 +277,28 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   soldOutEyebrow: 'Ez az esemény',
   soldOutTitle: 'Elfogyott',
   soldOutCopy: 'Jelenleg nincs szabad számozott hely erre az eseményre.',
-  holdExpired: 'A foglalásod lejárt. A helyek felszabadultak. Válassz újra.',
+  holdExpired: 'A foglalása lejárt. A helyek felszabadultak. Válasszon újra.',
   addingEllipsis: 'Hozzáadás…',
-  moreTimeAdded: 'Több időt adtunk. A helyeid továbbra is le vannak foglalva.',
+  moreTimeAdded: 'Több időt adtunk. A helyei továbbra is le vannak foglalva.',
   couldNotAddMoreTime:
-      'Nem sikerült több időt adni. Kérjük, most menj a fizetéshez.',
-  seatsJustTaken: 'Egy vagy több helyet az imént elvittek. Válassz újra.',
-  ticketTypeSoldOut: 'Ez a jegytípus elfogyott. Próbálj másik jegytípust.',
+      'Nem sikerült több időt adni. Kérjük, most menjen a fizetéshez.',
+  seatsJustTaken: 'Egy vagy több helyet az imént elvittek. Válasszon újra.',
+  ticketTypeSoldOut: 'Ez a jegytípus elfogyott. Próbáljon másik jegytípust.',
   seatsNoLongerAvailableTryAnother:
-      'Azok a helyek már nem elérhetők. Próbálj más darabszámot vagy jegytípust.',
+      'Azok a helyek már nem elérhetők. Próbáljon más darabszámot vagy jegytípust.',
   companionPairRequired:
-      'Minden kísérőjegyhez válaszd ki a szomszédos kerekesszékes helyet.',
+      'Minden kísérőjegyhez válassza ki a szomszédos kerekesszékes helyet.',
   ticketOptionNotApplicable:
       'Ez a jegytípus nem érhető el a kiválasztott helyre.',
   maintenancePausedShortly:
       'A foglalás karbantartás miatt néhány percig szünetel. Próbálja újra hamarosan.',
   guestsOnly: 'Ez az esemény meghívott vendégeknek szól.',
   guestChoiceClosed: 'A helyválasztás most nincs nyitva.',
-  maxOneTicketForOrder: 'Ehhez a rendeléshez legfeljebb 1 jegyet választhatsz.',
+  maxOneTicketForOrder: 'Ehhez a rendeléshez legfeljebb 1 jegyet választhat.',
   tooManyAttempts:
       'Túl sok próbálkozás történt. Várjon egy kicsit, majd próbálja újra.',
   seatHeldForRenewal:
-      'Az egyik hely egy szezonbérletesnek van fenntartva, aki még megújíthatja a bérletét. Válassz másik helyet.',
+      'Az egyik hely egy szezonbérletesnek van fenntartva, aki még megújíthatja a bérletét. Válasszon másik helyet.',
   seatUnavailable: 'Ez a hely nem elérhető.',
   eventUnavailable: 'Jegyet most nem lehet itt foglalni.',
   savedSeatsNotRestored:
@@ -307,28 +307,28 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   confirmedAndOnWay: 'megerősítve. A visszaigazolás úton van.',
   backToMap: 'Vissza az üléstervhez',
   mapDidNotLoad: 'Az ülésterv nem töltődött be',
-  checkConnection: 'Ellenőrizd a kapcsolatot, és próbáld újra.',
-  offline: 'Offline vagy',
+  checkConnection: 'Ellenőrizze a kapcsolatot, és próbálja újra.',
+  offline: 'Jelenleg offline',
   backOnline: 'Újra online',
-  stillHeld: 'A helyeid továbbra is le vannak foglalva.',
+  stillHeld: 'A helyei továbbra is le vannak foglalva.',
   updating: 'Frissítés…',
-  takingLonger: 'Ez a szokásosnál tovább tart. Kérjük, várj…',
+  takingLonger: 'Ez a szokásosnál tovább tart. Kérjük, várjon…',
   loadingTakingLonger:
-      'Az ülésterv betöltése a vártnál tovább tart. Kérjük, várj…',
+      'Az ülésterv betöltése a vártnál tovább tart. Kérjük, várjon…',
   couldNotReachCheckout: 'Nem sikerült elérni a pénztárat.',
   accessPausedTitle: 'Ezek a helyek épp zárolva vannak',
   accessPausedCopy:
-      'A szervező szüneteltette ezt a kiválasztást. Próbáld újra néhány perc múlva.',
+      'A szervező szüneteltette ezt a kiválasztást. Próbálja újra néhány perc múlva.',
   accessRevokedTitle: 'Ez a hozzáférési link már nem aktív',
   accessRevokedCopy:
-      'Kérj új linket attól, aki ide küldött, hogy tovább foglalhasd ezeket a helyeket.',
-  accessUnverifiedTitle: 'Nem tudtuk ellenőrizni a hozzáférésedet',
+      'Kérjen új linket attól, aki ide küldte, hogy tovább foglalhassa ezeket a helyeket.',
+  accessUnverifiedTitle: 'Nem tudtuk ellenőrizni a hozzáférését',
   accessUnverifiedCopy:
-      'Továbbra is megvásárolhatsz mindent, ami szabadként látszik. A többihez való hozzáférésért fordulj ahhoz, aki ide küldött.',
+      'Továbbra is megvásárolhat mindent, ami szabadként látszik. A többihez való hozzáférésért forduljon ahhoz, aki ide küldte.',
   generalAdmission: 'Szabad beülés',
   numberOfGuests: 'Vendégek száma',
   chooseGuestsCopy:
-      'Válaszd ki, hány vendég ül együtt. Ezt az asztalt kizárólag a te társaságodnak tartjuk fenn.',
+      'Válassza ki, hány vendég ül együtt. Ezt az asztalt kizárólag az Ön társaságának tartjuk fenn.',
   fewerGuests: 'Kevesebb vendég',
   moreGuests: 'Több vendég',
   selectTable: 'Asztal kiválasztása',
@@ -338,8 +338,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   totalWord: 'Összesen',
   adjustSelection: 'Helykiválasztás módosítása',
   backToSeatMap: 'Vissza az üléstervhez',
-  chooseSeats: 'Válaszd ki a helyeidet',
-  chooseTickets: 'Válassz jegyeket',
+  chooseSeats: 'Válassza ki a helyeit',
+  chooseTickets: 'Válasszon jegyeket',
   placeWord: 'HELY',
   guestsWord: 'Vendégek',
   tableWord: 'Asztal',
@@ -361,17 +361,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   moreTickets: 'Több jegy',
   addTickets: 'Jegyek hozzáadása',
   noSelectableSeats: 'Jelenleg nincs választható szabad hely.',
-  confirmYourTickets: 'Erősítsd meg a jegyeidet',
+  confirmYourTickets: 'Erősítse meg a jegyeit',
   seatsSecuredOpeningCheckout: 'Helyek rögzítve. Fizetés megnyitása…',
-  holdInCheckoutTitle: 'A helyeid már a fizetésnél vannak',
+  holdInCheckoutTitle: 'A helyei már a fizetésnél vannak',
   holdInCheckoutBody:
-      'Fejezd be a fizetést, hogy megtartsd őket. Ha más helyeket választanál, előbb szabadítsd fel ezeket — visszakerülnek az eladásba.',
+      'Fejezze be a fizetést, hogy megtartsa őket. Ha más helyeket választana, előbb szabadítsa fel ezeket — visszakerülnek az eladásba.',
   releaseAndChangeSeats: 'Felszabadítás és helycsere',
-  holdAlreadyHeldTitle: 'A helyeid már le vannak foglalva',
-  holdAlreadyHeldBody: 'Lépj tovább a fizetéshez, hogy megtartsd őket.',
-  accessExpiredTitle: 'A helyválasztási munkameneted lejárt',
+  holdAlreadyHeldTitle: 'A helyei már le vannak foglalva',
+  holdAlreadyHeldBody: 'Lépjen tovább a fizetéshez, hogy megtartsa őket.',
+  accessExpiredTitle: 'A helyválasztási munkamenete lejárt',
   accessExpiredCopy:
-      'A folytatáshoz töltsd be újra az üléstervet. A kosaradban lévő helyek az időzítő lejártáig lefoglalva maradnak.',
+      'A folytatáshoz töltse be újra az üléstervet. A kosarában lévő helyek az időzítő lejártáig lefoglalva maradnak.',
   dismissError: 'Hiba bezárása',
   testModeLong: 'Tesztüzemmód · nem foglal semmit',
   seatRemoved: 'Jegy eltávolítva',

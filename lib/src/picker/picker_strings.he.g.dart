@@ -247,7 +247,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   obstructedView: 'נוף חסום',
   premiumSeat: 'מושב פרימיום',
   continueWord: 'המשך',
-  allFloors: 'כל הקומות',
+  allFloors: 'כל המפלסים',
   previousSection: 'הגוש הקודם',
   nextSection: 'הגוש הבא',
   addSeat: 'הוספת מושב',
@@ -335,7 +335,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'לא הצלחנו לאמת את הגישה שלכם',
   accessUnverifiedCopy:
       'עדיין אפשר להזמין כל מה שמופיע כזמין. לגישה ליתר, פנו למי ששלח אתכם לכאן.',
-  generalAdmission: 'כניסה חופשית',
+  generalAdmission: 'מקומות לא מסומנים',
   numberOfGuests: 'מספר האורחים',
   chooseGuestsCopy:
       'בחרו כמה אורחים יישבו יחד. השולחן הזה נשמר בלעדית לחבורה שלכם.',

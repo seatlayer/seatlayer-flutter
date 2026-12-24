@@ -211,6 +211,6 @@ void main() {
 }
 
 Future<void> _cancel(WidgetTester tester) async {
-  await tester.tap(find.text('Cancel'));
+  await tester.tap(find.byTooltip('Cancel'));
   await pumpToRest(tester);
 }

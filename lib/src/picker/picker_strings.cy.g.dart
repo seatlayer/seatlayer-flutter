@@ -326,7 +326,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   obstructedView: 'Golygfa wedi\'i rhwystro',
   premiumSeat: 'Sedd premiwm',
   continueWord: 'Parhau',
-  allFloors: 'Pob llawr',
+  allFloors: 'Pob lefel',
   previousSection: 'Adran flaenorol',
   nextSection: 'Adran nesaf',
   addSeat: 'Ychwanegu sedd',

@@ -214,7 +214,12 @@ class _SeatLayerBestSeatsFormState extends State<SeatLayerBestSeatsForm> {
                     disabledBackgroundColor: theme.surface,
                     disabledForegroundColor: theme.mutedText,
                     minimumSize: Size(0, theme.layout.selectorHeight),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    // Large text takes a second line rather than lose the
+                    // words that say what the press does.
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(
                         SeatLayerRadiusTokens.control,
@@ -256,8 +261,6 @@ class _SeatLayerBestSeatsFormState extends State<SeatLayerBestSeatsForm> {
                           _submitting
                               ? strings.findingBestSeats
                               : strings.findBestSeats(quantity),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

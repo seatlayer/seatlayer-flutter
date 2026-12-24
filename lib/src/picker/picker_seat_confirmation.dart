@@ -5,15 +5,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../open_enums.dart';
 import '../payloads.dart';
-import 'picker_confirm_card.dart'
-    show pickerBandName, pickerConfirmLabel, pickerWholeIdentity;
+import 'picker_beside_seat.dart';
+import 'picker_card_scroll.dart';
+import 'picker_confirm_card.dart' show PickerSeatCardPrimary;
 import 'picker_internal.dart';
-import 'picker_money.dart';
+import 'picker_seat_card_face.dart';
+import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
+import 'picker_styles.dart';
 import 'picker_suites.dart';
 import 'picker_ticket_tiers.dart';
+import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -62,6 +65,9 @@ class _SeatLayerPickerSeatConfirmationState
     extends State<SeatLayerPickerSeatConfirmation> {
   String? _tierId;
 
+  /// Whether the notes and the ticket types are taller than their room.
+  bool _bodyOverflows = false;
+
   /// The seat, and which question about it, that was answered here.
   (String, int)? _answered;
 
@@ -103,36 +109,7 @@ class _SeatLayerPickerSeatConfirmationState
     final categoryLabel = pickerBandName(suite, category?.label) ??
         seat.categoryKey ??
         strings.ticketWord;
-    final section = suite?.name ?? seat.sectionLabel?.trim();
-    final table = pickerWholeIdentity(seat, suite, strings);
-    final identity = <({String key, String value})>[
-      if (section?.isNotEmpty == true)
-        (key: strings.sectionWord, value: section!),
-      if (table != null)
-        for (final (word, value) in table) (key: word, value: value)
-      else ...[
-        if (seat.rowLabel?.trim().isNotEmpty == true)
-          (
-            key: seat.displayType?.trim().isNotEmpty == true
-                ? seat.displayType!.trim()
-                : seat.rowType?.trim().isNotEmpty == true
-                    ? seat.rowType!.trim()
-                    : strings.rowWord,
-            value: seat.rowLabel!.trim(),
-          ),
-        (
-          key: seat.objectType == ObjectType.booth
-              ? strings.placeWord
-              : strings.seatWord,
-          value: seat.seatNumber?.trim().isNotEmpty == true
-              ? seat.seatNumber!.trim()
-              : seat.buyerFacingLabel,
-        ),
-      ],
-    ];
-    // The same rows the phone's card draws, in the same order — this card used
-    // to name a wheelchair provision and ONE limited-view line in which
-    // restricted beat obstructed, so a seat marked both said only half of it.
+    // The same rows the phone's card draws, in the same order.
     final notes = suite == null
         ? seatLayerSeatNotesFor(seat, strings)
         : seatLayerSuiteNotes(suite);
@@ -152,235 +129,151 @@ class _SeatLayerPickerSeatConfirmationState
         ? widget.onShow3D ??
             (capabilities.contains('venue3d') ? controller.showSeatIn3D : null)
         : null;
-    final inspectionActions = <Widget>[
-      if (viewFromSeat != null)
-        SeatLayerPickerSeatViewButton(
-          seat: seat,
-          onPressed: (candidate) => _inspect(candidate, viewFromSeat),
-        ),
-      if (show3D != null)
-        SeatLayerPickerSeat3DButton(
-          seat: seat,
-          onPressed: (candidate) => _inspect(candidate, show3D),
-        ),
-    ];
+    final busy = controller.state.isBusy;
+    final hasTiers =
+        tiers.length > 1 || tiers.firstOrNull?.buyerMessage != null;
+    PickerCardLook look(
+      IconData icon,
+      String label,
+      FutureOr<void> Function(SelectedSeat seat) action,
+    ) =>
+        (
+          icon: icon,
+          label: label,
+          name: label,
+          onPressed: busy ? null : () => _inspect(seat, action),
+        );
+    final view = viewFromSeat == null
+        ? null
+        : look(Icons.visibility_outlined, strings.viewFromHere, viewFromSeat);
+    final venue = show3D == null
+        ? null
+        : look(Icons.view_in_ar_outlined, strings.seeItIn3D, show3D);
 
+    final shrink = PickerBesideSeat.of(context) ? 1.0 : null;
     return Align(
       alignment: Alignment.center,
+      widthFactor: shrink,
+      heightFactor: shrink,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(shrink == null ? 12 : 0),
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: 430, maxHeight: maxHeight),
-          child: Material(
-            color: theme.surface,
-            elevation: 18,
-            shadowColor: pickerAlpha(Colors.black, .26),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(theme.radius + 6),
-              side: BorderSide(color: pickerAlpha(theme.divider, .9)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: SingleChildScrollView(
+          constraints: BoxConstraints(
+            maxWidth: SeatLayerSizeTokens.confirmCardWideMaxWidth,
+            maxHeight: maxHeight,
+          ),
+          child: SeatLayerTypeScale.card(
+            child: PickerSeatCardSurface(
+              style: theme.styles.confirmCardStyle ??
+                  const SeatLayerSurfaceStyle(),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var index = 0;
-                            index < identity.length;
-                            index++) ...[
-                          Expanded(
-                            flex: index == 0 && identity.length == 3 ? 5 : 4,
-                            child: _SeatIdentityField(
-                              label: identity[index].key,
-                              value: identity[index].value,
-                            ),
-                          ),
-                          if (index != identity.length - 1)
-                            VerticalDivider(
-                              width: 1,
-                              thickness: 1,
-                              color: theme.divider,
-                            ),
-                        ],
-                      ],
-                    ),
+                  PickerSeatCardHead(
+                    seat: seat,
+                    suite: suite,
+                    color: categoryColor,
+                    categoryName: categoryLabel,
+                    price: tiers.length > 1 && !_bodyOverflows
+                        ? null
+                        : selectedPrice,
+                    currency: selectedCurrency,
                   ),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Color.alphaBlend(
-                        pickerAlpha(categoryColor, .10),
-                        theme.surface,
-                      ),
-                      border: Border.symmetric(
-                        horizontal: BorderSide(
-                          color: pickerAlpha(categoryColor, .16),
-                        ),
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 13,
-                      ),
-                      child: Row(
-                        children: [
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: categoryColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: pickerAlpha(theme.text, .28),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const SizedBox.square(dimension: 14),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              categoryLabel,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: 16,
-                                fontWeight: seatLayerBoldWeight(
-                                    context, FontWeight.w800),
-                              ),
-                            ),
-                          ),
-                          if (selectedPrice != null)
-                            Text(
-                              pickerMoney(
-                                context,
-                                selectedPrice,
-                                selectedCurrency,
-                              ),
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: 19,
-                                fontWeight: seatLayerBoldWeight(
-                                    context, FontWeight.w900),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SeatLayerSeatNotes(rows: notes, compact: true),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (tiers.length > 1) ...[
-                          Text(
-                            strings.ticketType,
-                            style: TextStyle(
-                              color: theme.mutedText,
-                              fontSize: 12,
-                              fontWeight:
-                                  seatLayerBoldWeight(context, FontWeight.w800),
-                            ),
-                          ),
-                          const SizedBox(height: 7),
-                          for (final tier in tiers)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 7),
-                              child: SeatLayerPickerSeatTierChoice(
-                                tier: tier,
-                                currency: seat.currency ?? 'USD',
-                                selected: _tierId == tier.id,
-                                enabled: !controller.state.isBusy,
-                                onTap: () => setState(() => _tierId = tier.id),
-                              ),
-                            ),
-                        ] else if (tiers.firstOrNull?.buyerMessage != null) ...[
-                          Text(
-                            tiers.first.buyerMessage!,
-                            style: TextStyle(color: theme.mutedText),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
-                        if (inspectionActions.isNotEmpty) ...[
-                          _SeatInspectionActions(children: inspectionActions),
-                          const SizedBox(height: 14),
-                        ],
-                        Row(
+                  if (notes.isNotEmpty || hasTiers)
+                    Flexible(
+                      child: PickerCardScroll(
+                        ground: theme.styles.confirmCardStyle?.color ??
+                            theme.surface,
+                        onOverflow: (overflows) =>
+                            setState(() => _bodyOverflows = overflows),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(52),
-                                  foregroundColor: theme.text,
-                                  disabledForegroundColor:
-                                      pickerAlpha(theme.mutedText, .5),
-                                  backgroundColor: Color.alphaBlend(
-                                    pickerAlpha(theme.text, .035),
-                                    theme.surface,
-                                  ),
-                                  overlayColor: pickerAlpha(theme.text, .055),
-                                  side: BorderSide(color: theme.divider),
-                                  textStyle: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: seatLayerBoldWeight(
-                                        context, FontWeight.w800),
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      theme.buttonRadius,
-                                    ),
-                                  ),
-                                ),
-                                onPressed: controller.state.isBusy
-                                    ? null
-                                    : () => _cancel(controller, seat),
-                                child: Text(strings.cancel),
+                            if (notes.isNotEmpty) ...[
+                              const SizedBox(
+                                height: SeatLayerSizeTokens.confirmHeadGapBelow,
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(52),
-                                  backgroundColor: theme.accent,
-                                  foregroundColor: theme.onAccent,
-                                  disabledBackgroundColor: Color.alphaBlend(
-                                    pickerAlpha(theme.mutedText, .16),
-                                    theme.surface,
-                                  ),
-                                  disabledForegroundColor:
-                                      pickerAlpha(theme.mutedText, .58),
-                                  elevation: 0,
-                                  overlayColor:
-                                      pickerAlpha(theme.onAccent, .12),
-                                  textStyle: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: seatLayerBoldWeight(
-                                        context, FontWeight.w800),
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      theme.buttonRadius,
-                                    ),
-                                  ),
+                              SeatLayerSeatNotes(rows: notes, compact: true),
+                            ],
+                            if (hasTiers)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  10,
+                                  SeatLayerSizeTokens.confirmHeadGapBelow,
+                                  10,
+                                  0,
                                 ),
-                                onPressed: controller.state.isBusy
-                                    ? null
-                                    : () => _confirm(controller, seat),
-                                icon: const Icon(Icons.check_rounded),
-                                label: Text(
-                                  pickerConfirmLabel(seat, suite, strings),
-                                ),
+                                child: tiers.length > 1
+                                    ? Semantics(
+                                        container: true,
+                                        explicitChildNodes: true,
+                                        label: strings.ticketType,
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            for (final (index, tier)
+                                                in tiers.indexed)
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: index == 0
+                                                      ? 0
+                                                      : SeatLayerSizeTokens
+                                                          .confirmTierGap,
+                                                ),
+                                                child:
+                                                    SeatLayerPickerSeatTierChoice(
+                                                  tier: tier,
+                                                  currency:
+                                                      seat.currency ?? 'USD',
+                                                  selected: _tierId == tier.id,
+                                                  enabled: !busy,
+                                                  onTap: () => setState(
+                                                    () => _tierId = tier.id,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      )
+                                    : Text(
+                                        tiers.first.buyerMessage!,
+                                        style: TextStyle(
+                                          color: theme.mutedText,
+                                          fontSize: 11,
+                                          height: 1.4,
+                                          fontFamily: theme.fontFamily,
+                                        ),
+                                      ),
                               ),
-                            ),
                           ],
                         ),
-                      ],
+                      ),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: FocusTraversalGroup(
+                      policy: OrderedTraversalPolicy(),
+                      child: PickerCardAnswers(
+                        closeName: strings.cancel,
+                        onClose: busy ? null : () => _cancel(controller, seat),
+                        closeStyle: theme.styles.secondaryButtonStyle,
+                        // The venue in 3D has its words; the view from the
+                        // seat is the square beside it where both exist.
+                        look: venue ?? view,
+                        extra: venue == null ? null : view,
+                        primaryStyle: theme.styles.primaryButtonStyle,
+                        primaryLabels: <String>[
+                          pickerConfirmLabel(seat, suite, strings),
+                        ],
+                        primary: PickerSeatCardPrimary(
+                          label: pickerConfirmLabel(seat, suite, strings),
+                          style: theme.styles.primaryButtonStyle,
+                          onPressed:
+                              busy ? null : () => _confirm(controller, seat),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -440,38 +333,6 @@ class _SeatLayerPickerSeatConfirmationState
       // custom action can render its own failure while this card stays put.
     }
   }
-}
-
-class _SeatInspectionActions extends StatelessWidget {
-  const _SeatInspectionActions({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          if (children.length == 1) return children.single;
-          if (constraints.maxWidth < 330) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var index = 0; index < children.length; index++) ...[
-                  children[index],
-                  if (index != children.length - 1) const SizedBox(height: 8),
-                ],
-              ],
-            );
-          }
-          return Row(
-            children: [
-              for (var index = 0; index < children.length; index++) ...[
-                Expanded(child: children[index]),
-                if (index != children.length - 1) const SizedBox(width: 10),
-              ],
-            ],
-          );
-        },
-      );
 }
 
 /// A reusable view-from-seat action.
@@ -572,52 +433,6 @@ ButtonStyle _seatInspectionButtonStyle(
         borderRadius: BorderRadius.circular(theme.buttonRadius),
       ),
     );
-
-class _SeatIdentityField extends StatelessWidget {
-  const _SeatIdentityField({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 13),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            // Drawn as given. Upper-casing in code is not a language's own
-            // capitals: Turkish `i` becomes `I` rather than `İ`.
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: theme.mutedText,
-              fontSize: 10,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w900),
-              letterSpacing: 1.2,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            value,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: theme.text,
-              fontSize: 17,
-              height: 1.05,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w900),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 extension<T> on List<T> {
   T? get firstOrNull => isEmpty ? null : first;

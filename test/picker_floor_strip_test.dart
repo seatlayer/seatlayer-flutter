@@ -3,7 +3,7 @@
 // buyer cannot tell which seats are where. The strip is how they pick a level.
 //
 // Everything here is gated on the runtime's own word. A runtime that reports
-// no floors, or one floor, must produce no chrome at all, and the "All floors"
+// no floors, or one floor, must produce no chrome at all, and the "All levels"
 // chip needs BOTH halves — the `floor-stack-v1` capability and a reported
 // `floorMode`. The SDK never invents a control the runtime cannot honour.
 import 'package:flutter/material.dart';
@@ -14,6 +14,7 @@ import 'package:seatlayer/src/picker/picker_builders.dart';
 import 'package:seatlayer/src/picker/picker_floor_strip.dart';
 import 'package:seatlayer/src/picker/picker_models.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/picker_level_button.dart';
 import 'package:seatlayer/src/picker/picker_map_controls.dart';
 import 'package:seatlayer/src/picker/picker_status_views.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
@@ -93,7 +94,7 @@ void main() {
       (tester) async {
     await _pumpStrip(tester, _venue());
 
-    expect(find.text('All floors'), findsOneWidget);
+    expect(find.text('All levels'), findsOneWidget);
     expect(find.text('Stalls'), findsOneWidget);
     expect(find.text('Dress circle'), findsOneWidget);
     expect(find.text('Gallery'), findsOneWidget);
@@ -112,7 +113,7 @@ void main() {
         .toList();
     expect(
       order,
-      <String>['All floors', 'Stalls', 'Dress circle', 'Gallery'],
+      <String>['All levels', 'Stalls', 'Dress circle', 'Gallery'],
     );
   });
 
@@ -133,7 +134,7 @@ void main() {
         .widgetList<Text>(find.byType(Text))
         .map((text) => text.data)
         .toList();
-    expect(order, <String>['All floors', 'Lower', 'Upper']);
+    expect(order, <String>['All levels', 'Lower', 'Upper']);
   });
 
   testWidgets('choosing a floor sends setFloor', (tester) async {
@@ -148,11 +149,11 @@ void main() {
     );
   });
 
-  testWidgets('choosing All floors sends the runtime its own sentinel',
+  testWidgets('choosing All levels sends the runtime its own sentinel',
       (tester) async {
     final map = await _pumpStrip(tester, _venue());
 
-    await tester.tap(find.text('All floors'));
+    await tester.tap(find.text('All levels'));
     await tester.pump();
 
     expect(
@@ -178,7 +179,7 @@ void main() {
       _venue(activeFloorId: 'stalls', floorMode: 'all'),
     );
 
-    await tester.tap(find.text('All floors'));
+    await tester.tap(find.text('All levels'));
     await tester.pump();
     expect(map.callsTo('picker.setFloor'), isEmpty);
 
@@ -192,7 +193,7 @@ void main() {
         (tester) async {
       await _pumpStrip(tester, _venue(floorMode: null));
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
     });
 
@@ -202,7 +203,7 @@ void main() {
       // modes. Both halves, or no chip.
       await _pumpStrip(tester, _venue(), bundle: nativeChromeBundle());
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
       expect(find.text('Gallery'), findsOneWidget);
     });
@@ -218,7 +219,7 @@ void main() {
       map.emit(_venue());
       await tester.pumpAndSettle();
 
-      expect(find.text('All floors'), findsNothing);
+      expect(find.text('All levels'), findsNothing);
       expect(find.text('Stalls'), findsOneWidget);
     });
 
@@ -267,9 +268,24 @@ void main() {
       ('phone', Size(393, 852)),
       ('wide', Size(1024, 768)),
     ]) {
-      testWidgets('$name: the strip is the only level selector',
-          (tester) async {
+      final phone = name == 'phone';
+      const chips = SeatLayerPickerChromeOptions(showFloorStrip: true);
+
+      testWidgets('$name: one level selector by default', (tester) async {
         await _pumpPicker(tester, size, const SeatLayerPickerChromeOptions());
+        expect(
+          find.byType(SeatLayerFloorStrip),
+          phone ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.byType(SeatLayerPickerFloorSelector),
+          phone ? findsOneWidget : findsNothing,
+        );
+      });
+
+      testWidgets('$name: a strip asked for is the only level selector',
+          (tester) async {
+        await _pumpPicker(tester, size, chips);
         expect(find.byType(SeatLayerFloorStrip), findsOneWidget);
         expect(find.byType(SeatLayerPickerFloorSelector), findsNothing);
         // One selector, one name per level.
@@ -281,7 +297,10 @@ void main() {
         await _pumpPicker(
           tester,
           size,
-          const SeatLayerPickerChromeOptions(showFloorSelector: true),
+          const SeatLayerPickerChromeOptions(
+            showFloorSelector: true,
+            showFloorStrip: true,
+          ),
         );
         expect(find.byType(SeatLayerFloorStrip), findsOneWidget);
         expect(find.byType(SeatLayerPickerFloorSelector), findsNothing);
@@ -296,6 +315,17 @@ void main() {
           floorStrip: (context, part) => const SizedBox.shrink(),
         );
         expect(_levelList.hitTestable(), findsOneWidget);
+      });
+
+      testWidgets('$name: without the button the strip is there by itself',
+          (tester) async {
+        await _pumpPicker(
+          tester,
+          size,
+          const SeatLayerPickerChromeOptions(showFloorSelector: false),
+        );
+        expect(find.byType(SeatLayerFloorStrip), findsOneWidget);
+        expect(find.byType(SeatLayerPickerFloorSelector), findsNothing);
       });
 
       testWidgets('$name: showFloorSelector false never draws the list',
@@ -341,7 +371,7 @@ void main() {
           final map = await _pumpPicker(
             tester,
             size,
-            const SeatLayerPickerChromeOptions(),
+            const SeatLayerPickerChromeOptions(showFloorStrip: true),
           );
           expect(up + down, greaterThanOrEqualTo(43));
           final chip = find.text('Dress circle');
@@ -360,7 +390,7 @@ void main() {
           await _pumpPicker(
             tester,
             size,
-            const SeatLayerPickerChromeOptions(),
+            const SeatLayerPickerChromeOptions(showFloorStrip: true),
             // A host's strip gets no room, so this is where the chip was.
             floorStrip: own ? (context, part) => part.defaultChild : null,
           );
@@ -379,7 +409,7 @@ void main() {
       final map = await _pumpPicker(
         tester,
         const Size(320, 568),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
       );
       final strip = tester.state<ScrollableState>(
         find.descendant(
@@ -449,7 +479,7 @@ void main() {
       await _pumpPicker(
         tester,
         const Size(320, 568),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
         floors: many,
       );
       expect(
@@ -469,7 +499,7 @@ void main() {
       final map = await _pumpPicker(
         tester,
         const Size(320, 568),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
         floors: many,
         activeFloorId: 'gallery',
       );
@@ -500,7 +530,7 @@ void main() {
       await _pumpPicker(
         tester,
         const Size(844, 390),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
       );
       expect(pill(tester).center.dy, closeTo(control(tester).center.dy, 1));
       expect(badge(tester).top, closeTo(control(tester).top, 1));
@@ -515,7 +545,7 @@ void main() {
       await _pumpPicker(
         tester,
         const Size(667, 375),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
         floors: many,
       );
       expect(pill(tester).top, greaterThan(control(tester).bottom));
@@ -526,7 +556,7 @@ void main() {
       await _pumpPicker(
         tester,
         const Size(393, 852),
-        const SeatLayerPickerChromeOptions(),
+        const SeatLayerPickerChromeOptions(showFloorStrip: true),
       );
       expect(pill(tester).top, greaterThan(control(tester).bottom));
     });
@@ -535,7 +565,7 @@ void main() {
 
 final Finder _levelList = find.descendant(
   of: find.byType(SeatLayerPickerFloorSelector),
-  matching: find.byType(DropdownButton<String>),
+  matching: find.byType(InkWell),
 );
 
 Future<FakePickerMap> _pumpPicker(

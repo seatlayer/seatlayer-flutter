@@ -302,6 +302,7 @@ void main() {
       final card = tester.getRect(find.byType(SeatLayerCartCard));
       expect(card.left - panel.left, SeatLayerSizeTokens.widePanelPadX);
       expect(panel.right - card.right, SeatLayerSizeTokens.widePanelPadX);
+      expect(card.top - panel.top, SeatLayerSizeTokens.cartCardGap);
     });
 
     for (final direction in TextDirection.values) {
@@ -441,19 +442,6 @@ void main() {
   });
 
   group('the wide seat card', () {
-    testWidgets('draws its labels as the strings give them', (tester) async {
-      await _mount(
-        tester,
-        const SeatLayerPickerSeatConfirmation(),
-        pickerSnapshot(),
-      );
-
-      expect(find.text('Section'), findsOneWidget);
-      expect(find.text('Row'), findsOneWidget);
-      expect(find.text('Seat'), findsOneWidget);
-      expect(find.text('SECTION'), findsNothing);
-    });
-
     testWidgets('names a table booked as one by its guests and its name',
         (tester) async {
       final snapshot = pickerSnapshot();
@@ -480,13 +468,9 @@ void main() {
         <String, Object?>{...snapshot, 'selection': selection},
       );
 
-      expect(find.text('Section'), findsOneWidget);
-      expect(find.text('Guests'), findsOneWidget);
-      expect(find.text('2–6'), findsOneWidget);
-      expect(find.text('Table'), findsOneWidget);
-      expect(find.text('T2'), findsOneWidget);
-      expect(find.text('Row'), findsNothing);
-      expect(find.text('Seat'), findsNothing);
+      expect(find.text('Gallery · Guests 2–6 · Table T2'), findsOneWidget);
+      expect(find.textContaining('Row'), findsNothing);
+      expect(find.textContaining('Seat '), findsNothing);
     });
 
     testWidgets('and never upper-cases a language in code', (tester) async {
@@ -498,12 +482,13 @@ void main() {
         options: SeatLayerPickerOptions(strings: turkish),
       );
 
-      // The row's label is the seat's own word, from the chart; section and
-      // seat are the translator's, letter for letter. Dart's toUpperCase
-      // would turn `i` into `I` where Turkish writes `İ`.
-      expect(find.text(turkish.sectionWord), findsOneWidget);
-      expect(find.text(turkish.seatWord), findsOneWidget);
-      expect(find.text(turkish.sectionWord.toUpperCase()), findsNothing);
+      // The row's word is the seat's own, from the chart; the seat's is the
+      // translator's, letter for letter. Dart's toUpperCase would turn `i`
+      // into `I` where Turkish writes `İ`.
+      expect(
+        find.text('Gallery · Row A · ${turkish.seatWord} 1'),
+        findsOneWidget,
+      );
     });
   });
 }

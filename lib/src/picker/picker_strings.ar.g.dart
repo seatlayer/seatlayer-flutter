@@ -316,7 +316,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   obstructedView: 'رؤية محجوبة',
   premiumSeat: 'مقعد مميز',
   continueWord: 'متابعة',
-  allFloors: 'جميع الطوابق',
+  allFloors: 'جميع المستويات',
   previousSection: 'القطاع السابق',
   nextSection: 'القطاع التالي',
   addSeat: 'إضافة مقعد',

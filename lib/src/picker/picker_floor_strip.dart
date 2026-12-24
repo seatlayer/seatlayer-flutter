@@ -23,7 +23,7 @@ import 'picker_a11y.dart';
 ///
 /// **It renders nothing unless there is a choice to make**: no floors, one
 /// floor, or a runtime that does not report floors at all, and the strip is an
-/// empty box. The "All floors" chip needs BOTH halves of the runtime's word —
+/// empty box. The "All levels" chip needs BOTH halves of the runtime's word —
 /// the `floor-stack-v1` capability, which says the runtime has modes, and a
 /// reported `floorMode`, which says which one it is in. A chip drawn on one
 /// half alone would send `'all'` to a runtime with no such floor.

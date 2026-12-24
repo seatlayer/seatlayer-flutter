@@ -282,7 +282,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   obstructedView: 'Zakrit pogled',
   premiumSeat: 'Premium sedež',
   continueWord: 'Nadaljuj',
-  allFloors: 'Vsa nadstropja',
+  allFloors: 'Vse ravni',
   previousSection: 'Prejšnji sektor',
   nextSection: 'Naslednji sektor',
   addSeat: 'Dodaj sedež',
@@ -377,7 +377,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Vašega dostopa nismo mogli preveriti',
   accessUnverifiedCopy:
       'Še vedno lahko kupite vse, kar je prikazano kot prosto. Za dostop do ostalega se obrnite na tistega, ki vam je poslal povezavo.',
-  generalAdmission: 'Prost vstop',
+  generalAdmission: 'Neoštevilčena mesta',
   numberOfGuests: 'Število gostov',
   chooseGuestsCopy:
       'Izberite, koliko gostov bo sedelo skupaj. Ta miza je rezervirana izključno za vašo družbo.',

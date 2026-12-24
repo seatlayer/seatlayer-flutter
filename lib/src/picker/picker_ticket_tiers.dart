@@ -31,7 +31,8 @@ String seatLayerPickerSelectedCurrency(SelectedSeat seat, String? tierId) =>
 ///
 /// The selected row is marked three ways at once — an accent border, an accent
 /// wash, and a rail on its leading edge — because on a phone the difference
-/// between two rows a few points apart has to survive a glance.
+/// between two rows a few points apart has to survive a glance. An accent too
+/// close to the card's colour marks the row in its readable shade.
 class SeatLayerPickerSeatTierChoice extends StatelessWidget {
   /// Creates one ticket-type row.
   const SeatLayerPickerSeatTierChoice({
@@ -76,6 +77,15 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
       tier.currency ?? currency,
     );
     final radius = BorderRadius.circular(SeatLayerRadiusTokens.button);
+    final chosen =
+        Color.alphaBlend(pickerAlpha(theme.accent, .13), theme.surface);
+    final mark = seatLayerAccentTextFor(
+      theme.accent,
+      chosen,
+      chosen,
+      theme.text,
+      floor: 3,
+    );
     return Semantics(
       label: <String>[
         tier.name,
@@ -87,7 +97,7 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: selected
-            ? Color.alphaBlend(pickerAlpha(theme.accent, .13), theme.surface)
+            ? chosen
             // A shade off the surface, so the rows read as choices sitting on
             // the card rather than as lines ruled across it.
             : Color.alphaBlend(
@@ -96,7 +106,7 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
               ),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: selected ? theme.accent : theme.divider),
+          side: BorderSide(color: selected ? mark : theme.divider),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -104,13 +114,13 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
           child: Stack(
             children: [
               if (selected)
-                Positioned(
+                PositionedDirectional(
                   top: 0,
                   bottom: 0,
-                  left: 0,
+                  start: 0,
                   child: SizedBox(
                     width: 3,
-                    child: ColoredBox(color: theme.accent),
+                    child: ColoredBox(color: mark),
                   ),
                 ),
               ConstrainedBox(
@@ -123,56 +133,59 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
                   padding: compact
                       ? const EdgeInsets.fromLTRB(9, 7, 9, 7)
                       : const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              tier.name,
-                              style: TextStyle(
-                                color: theme.text,
-                                fontSize: 12.5,
-                                fontWeight: seatLayerBoldWeight(
-                                    context, FontWeight.w800),
-                                fontFamily: theme.fontFamily,
-                              ),
-                            ),
-                            if (guidance != null)
+                  // The label above says these words already.
+                  child: ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                guidance,
+                                tier.name,
                                 style: TextStyle(
-                                  // The note is the reason the row exists once
-                                  // it is chosen, so it takes the full ink.
-                                  color:
-                                      selected ? theme.text : theme.mutedText,
-                                  fontSize: 10.5,
-                                  height: 1.3,
+                                  color: theme.text,
+                                  fontSize: 12.5,
+                                  fontWeight: seatLayerBoldWeight(
+                                      context, FontWeight.w800),
                                   fontFamily: theme.fontFamily,
                                 ),
                               ),
-                          ],
+                              if (guidance != null)
+                                Text(
+                                  guidance,
+                                  style: TextStyle(
+                                    // The note is the reason the row exists once
+                                    // it is chosen, so it takes the full ink.
+                                    color:
+                                        selected ? theme.text : theme.mutedText,
+                                    fontSize: 10.5,
+                                    height: 1.3,
+                                    fontFamily: theme.fontFamily,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 9),
-                      Text(
-                        price,
-                        softWrap: false,
-                        style: TextStyle(
-                          color: theme.text,
-                          fontSize: 13,
-                          fontWeight:
-                              seatLayerBoldWeight(context, FontWeight.w800),
-                          fontFamily: theme.fontFamily,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
+                        const SizedBox(width: 9),
+                        Text(
+                          price,
+                          softWrap: false,
+                          style: TextStyle(
+                            color: theme.text,
+                            fontSize: 13,
+                            fontWeight:
+                                seatLayerBoldWeight(context, FontWeight.w800),
+                            fontFamily: theme.fontFamily,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

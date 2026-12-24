@@ -85,7 +85,7 @@ class PickerCartBarRow extends InheritedWidget {
 
 /// The checkout button's style in the row, under whatever the app sets.
 ButtonStyle pickerCartBarButtonStyle(BuildContext context, ButtonStyle? app) {
-  final theme = seatLayerMapChromeThemeOf(context);
+  final theme = seatLayerPickerThemeOf(context);
   final own = theme.buttonRadius == SeatLayerRadiusTokens.button;
   return FilledButton.styleFrom(
     backgroundColor: theme.accent,
@@ -153,7 +153,7 @@ class PickerCartBarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final resolved = pickerCartBarButtonStyle(context, style);
     final waits = cta.line != null;
     final text = _buttonText(resolved, enabled: onPressed != null);
@@ -495,7 +495,7 @@ class PickerCartBarDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     const side = PickerCartBarSize.minHeight;
     if (hidden) return const SizedBox.square(dimension: side);
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     return Semantics(
       container: true,
@@ -584,7 +584,7 @@ class PickerCartBarWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final base = DefaultTextStyle.of(context).style;
     TextStyle words(double size, FontWeight weight, Color color) => base.merge(
           TextStyle(
@@ -769,7 +769,7 @@ class _PickerCartSwellState extends State<PickerCartSwell>
         if (mounted) _bump.forward(from: 0);
       });
     }
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     return AnimatedBuilder(
       animation: _bump,
       builder: (context, _) {

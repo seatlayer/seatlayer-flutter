@@ -12,10 +12,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
 import 'picker_a11y.dart';
+import 'picker_beside_seat.dart';
 import 'picker_confirm_card.dart';
 import 'picker_motion.dart';
 import 'picker_selection_focus.dart';
-import 'picker_tokens.g.dart';
+import 'picker_spotlight_glass.dart';
+
+export 'picker_spotlight_glass.dart';
 
 /// The loading/failure overlay, fading out rather than popping.
 ///
@@ -51,6 +54,7 @@ class PickerPromptTransition extends StatelessWidget {
     required this.child,
     this.seatCard = false,
     this.anchor,
+    this.beside,
     this.follow,
     this.topInset = 0,
     this.bottomInset = 0,
@@ -76,6 +80,11 @@ class PickerPromptTransition extends StatelessWidget {
   /// the glass behind the card cuts its hole around, so the seat under
   /// discussion stays visible while the map around it recedes.
   final Offset? anchor;
+
+  /// The seat a wide layout's card asks about, for a card that is not the
+  /// phone's: it stands beside this point, and the map keeps its picture,
+  /// because the card then never covers the seat.
+  final Offset? beside;
 
   /// Where the runtime reports the card's seat, every camera frame.
   ///
@@ -125,7 +134,7 @@ class PickerPromptTransition extends StatelessWidget {
         child: _escapable(
           IgnorePointer(
             ignoring: prompt == null,
-            child: AnimatedSwitcher(
+            child: _overBlur(AnimatedSwitcher(
               duration: SeatLayerPickerMotion.of(
                 context,
                 seatCard
@@ -192,7 +201,8 @@ class PickerPromptTransition extends StatelessWidget {
                         prompt.runtimeType,
                         prompt.key ?? prompt.runtimeType,
                       )),
-                      scrimColor: scrimColor,
+                      scrimColor:
+                          beside == null ? scrimColor : const Color(0x00000000),
                       // Glass only for a seat card with a seat to spotlight.
                       // A prompt about no one seat has nothing to cut a hole
                       // around, and in the immersive scene the seat IS the
@@ -210,14 +220,36 @@ class PickerPromptTransition extends StatelessWidget {
                               onSheetBand: onSheetBand,
                               child: prompt,
                             )
-                          : Center(child: prompt),
+                          : beside == null
+                              ? Center(child: prompt)
+                              : PickerSeatPoint(
+                                  at: beside!,
+                                  follow: follow,
+                                  builder: (at) =>
+                                      PickerBesideSeat(at: at, child: prompt),
+                                ),
                     ),
-            ),
+            )),
           ),
         ),
       ),
     );
   }
+
+  /// [prompt] over the blurred map.
+  ///
+  /// The blur stands outside the prompt's own fade: inside a fading layer it
+  /// would find nothing behind it to blur.
+  Widget _overBlur(Widget prompt) => Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          PickerSpotlightBlur(
+            at: child != null && seatCard ? anchor : null,
+            follow: follow,
+          ),
+          prompt,
+        ],
+      );
 
   /// [child] at this composition's place in the picker's reading order.
   Widget _ordered(Widget child) {
@@ -571,82 +603,4 @@ class _SeatCardLayout extends SingleChildLayoutDelegate {
   bool shouldRelayout(_SeatCardLayout oldDelegate) =>
       oldDelegate.topInset != topInset ||
       oldDelegate.bottomInset != bottomInset;
-}
-
-/// The map put behind glass while a seat card asks about one seat.
-///
-/// The phone card rests over a map that is otherwise fully legible, so the
-/// moment of decision competed with several thousand other seats. Per-seat
-/// dimming already recedes the candidate's neighbours; nothing quieted the
-/// MAP. A dark fill does, and a hole cut around the tapped seat is what makes
-/// it a spotlight rather than a curtain.
-///
-/// There is no blur under the fill. The map is a platform view, and on iOS a
-/// backdrop blur over it is clipped to rectangles only, so a blur could not
-/// leave the round hole clear without straight edges through the seats
-/// around it.
-///
-/// Never takes a pointer event of its own — the press has to reach the
-/// dismissing detector underneath, exactly as a press on bare map does.
-class PickerSpotlightGlass extends StatelessWidget {
-  /// Creates the glass.
-  const PickerSpotlightGlass({super.key, required this.at, this.follow});
-
-  /// The centre of the clear hole, until [follow] has a point for its seat.
-  final Offset at;
-
-  /// The runtime's own reports of where the seat is, every camera frame.
-  ///
-  /// The page moves the map on its own — a re-frame after a resize or new
-  /// insets, a glide still under way — and publishes no snapshot for it, so
-  /// [at] can only be where the seat was. A reported point is where it is.
-  final PickerSpotlightFollow? follow;
-
-  @override
-  Widget build(BuildContext context) {
-    final follow = this.follow;
-    if (follow == null) return PickerSpotlightHole(at: at);
-    return ListenableBuilder(
-      listenable: follow.points,
-      builder: (context, _) =>
-          PickerSpotlightHole(at: follow.points.of(follow.seatId) ?? at),
-    );
-  }
-}
-
-/// The glass itself: the veil, clear around [at].
-class PickerSpotlightHole extends StatelessWidget {
-  /// Creates the veil with its hole at [at].
-  const PickerSpotlightHole({super.key, required this.at});
-
-  /// The centre of the clear hole.
-  final Offset at;
-
-  @override
-  Widget build(BuildContext context) {
-    // The feather runs from the clear radius out to the full-strength one, so
-    // the hole has no hard edge to read as a drawn circle.
-    final Widget glass = ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (bounds) => RadialGradient(
-        center: Alignment(
-          (at.dx / bounds.width) * 2 - 1,
-          (at.dy / bounds.height) * 2 - 1,
-        ),
-        // A part of the box's WHOLE shorter side.
-        radius: SeatLayerSizeTokens.confirmScrimFeatherRadius /
-            bounds.shortestSide,
-        colors: const <Color>[Color(0x00000000), Color(0xFF000000)],
-        stops: const <double>[
-          SeatLayerSizeTokens.confirmScrimClearRadius /
-              SeatLayerSizeTokens.confirmScrimFeatherRadius,
-          1,
-        ],
-      ).createShader(bounds),
-      child: const ColoredBox(
-        color: Color.fromRGBO(0, 0, 0, SeatLayerOpacityTokens.confirmScrimFlat),
-      ),
-    );
-    return IgnorePointer(child: glass);
-  }
 }

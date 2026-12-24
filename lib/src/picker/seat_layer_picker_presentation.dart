@@ -156,9 +156,8 @@ class _SeatLayerPickerPageState extends State<SeatLayerPickerPage> {
           brightness:
               resolveSeatLayerThemeBrightness(context, widget.themeMode),
         );
-        final venue3D = state.snapshot?.map.isVenue3D ?? false;
         return SeatLayerSurfaceFrame(
-          theme: venue3D ? resolved.immersive : resolved,
+          theme: resolved,
           canPop: _allowPop,
           onBack: () => unawaited(
             _requestClose(SeatLayerPickerCloseReason.systemBack),

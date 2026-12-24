@@ -155,7 +155,6 @@ String _render(Map<String, Object?> tokens) {
     const Set<String> counts = <String>{
       'denseVisibleLines',
       'denseCollapseFrom',
-      'confirmSectionShortMax',
     };
     final isCount = counts.contains(key);
     buffer.writeln('  /// `$value`');

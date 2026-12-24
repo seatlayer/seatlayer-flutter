@@ -91,9 +91,9 @@ class SeatLayerPickerLineNote extends StatefulWidget {
   /// Creates the note.
   const SeatLayerPickerLineNote({super.key, this.capsMap = false});
 
-  /// Whether it stands on chrome that turns dark with the 3D scene, as the
-  /// phone's cart row does, rather than on a panel of its own.
+  /// Has no effect: the note has the picker's own look wherever it stands.
   final bool capsMap;
+
 
   @override
   State<SeatLayerPickerLineNote> createState() =>
@@ -150,9 +150,7 @@ class _SeatLayerPickerLineNoteState extends State<SeatLayerPickerLineNote> {
       child: Semantics(
         container: true,
         child: SeatLayerStatementCard(
-          theme: widget.capsMap
-              ? seatLayerMapChromeThemeOf(context)
-              : seatLayerPickerThemeOf(context),
+          theme: seatLayerPickerThemeOf(context),
           heading: note.heading,
           sentence: note.sentence,
         ),

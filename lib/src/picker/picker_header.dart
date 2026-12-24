@@ -71,8 +71,7 @@ class SeatLayerPickerHeader extends StatelessWidget {
         if (part != null && part.trim().isNotEmpty) part.trim(),
     ];
     return SeatLayerHeaderBar(
-      // The header caps the immersive scene, so it takes its palette too.
-      theme: seatLayerMapChromeThemeOf(context),
+      theme: seatLayerPickerThemeOf(context),
       strings: strings,
       logoUrl: state.branding?.logoUrl,
       markName: state.branding?.brandName ?? event?.name,
@@ -503,7 +502,7 @@ class SeatLayerPickerHoldCountdown extends StatelessWidget {
           if (turn == null) return const SizedBox.shrink();
           return SeatLayerHoldClock(
             expiresAt: turn.endDate,
-            theme: seatLayerMapChromeThemeOf(context),
+            theme: seatLayerPickerThemeOf(context),
             strings: SeatLayerPickerScope.stringsOf(context),
             compact: compact,
             words: turn.words,
@@ -515,7 +514,7 @@ class SeatLayerPickerHoldCountdown extends StatelessWidget {
       valueListenable: controller.connectionShown,
       builder: (context, shown, _) => SeatLayerHoldClock(
         expiresAt: state.hold!.expiryDate,
-        theme: seatLayerMapChromeThemeOf(context),
+        theme: seatLayerPickerThemeOf(context),
         strings: SeatLayerPickerScope.stringsOf(context),
         compact: compact,
         // Until the line is back, a clock at 0:00 is not an answer.
@@ -797,7 +796,7 @@ class SeatLayerPickerSalesClosedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     return DecoratedBox(
       decoration: BoxDecoration(

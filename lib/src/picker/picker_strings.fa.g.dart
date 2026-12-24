@@ -229,7 +229,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   obstructedView: 'دید مسدود',
   premiumSeat: 'صندلی ویژه',
   continueWord: 'ادامه',
-  allFloors: 'همهٔ طبقه‌ها',
+  allFloors: 'همهٔ سطح‌ها',
   previousSection: 'بخش قبلی',
   nextSection: 'بخش بعدی',
   addSeat: 'افزودن صندلی',
@@ -323,7 +323,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'نتوانستیم دسترسی شما را تأیید کنیم',
   accessUnverifiedCopy:
       'همچنان می‌توانید هر چیزی را که «موجود» نشان داده می‌شود رزرو کنید. برای دسترسی به بقیه با فرستندهٔ پیوند تماس بگیرید.',
-  generalAdmission: 'ورود آزاد',
+  generalAdmission: 'بدون شماره صندلی',
   numberOfGuests: 'تعداد مهمانان',
   chooseGuestsCopy:
       'انتخاب کنید چند مهمان کنار هم می‌نشینند. این میز فقط برای گروه شما نگه داشته می‌شود.',

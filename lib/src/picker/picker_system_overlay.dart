@@ -47,13 +47,10 @@ SystemUiOverlayStyle seatLayerPickerOverlayStyle(
 
 /// The style for a picker whose scene may be up, read from the scope.
 ///
-/// While the immersive 3D scene is drawn the whole surface is the dark venue,
-/// whatever side the picker resolved to, so the bars follow the scene and not
-/// the theme mode. [seatLayerMapChromeThemeOf] is the same palette the map's
-/// own chrome uses, so the clock, the price rail and `‹ Back to venue` all
-/// change together.
+/// The bars stand over the header and under the cart, which keep the picker's
+/// own look while the map shows the 3D scene, so the bars keep it too.
 SystemUiOverlayStyle seatLayerPickerOverlayStyleOf(BuildContext context) =>
-    seatLayerPickerOverlayStyle(seatLayerMapChromeThemeOf(context));
+    seatLayerPickerOverlayStyle(seatLayerPickerThemeOf(context));
 
 /// Hands the system bars to the picker's resolved palette while it is mounted.
 ///

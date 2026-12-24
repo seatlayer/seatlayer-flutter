@@ -233,7 +233,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   obstructedView: 'Dîmena girtî',
   premiumSeat: 'Cihê premium',
   continueWord: 'Berdewam bike',
-  allFloors: 'Hemû qat',
+  allFloors: 'Hemû ast',
   previousSection: 'Beşa berê',
   nextSection: 'Beşa din',
   addSeat: 'Cih zêde bike',

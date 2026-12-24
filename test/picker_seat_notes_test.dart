@@ -235,7 +235,7 @@ void main() {
   });
 
   group('the bands on the seat card', () {
-    testWidgets('draw one band per attribute, under the category band',
+    testWidgets('draw one band per attribute, under the seat\'s name',
         (tester) async {
       final map = FakePickerMap();
       addTearDown(map.dispose);
@@ -259,7 +259,7 @@ void main() {
       expect(find.text('Premium seat'), findsOneWidget);
       expect(find.text('Handrail at the aisle end'), findsOneWidget);
 
-      // Under the category band, and above everything the card asks for.
+      // Under the seat's name and its category, and above everything the card asks for.
       final category = tester.getRect(find.text('Standard'));
       final first = tester.getRect(find.text('Companion'));
       final action = tester.getRect(find.text('Add seat'));

@@ -99,7 +99,7 @@ void main() {
 
     map.emitEvent('seat.retap', _retapPayload());
     await pumpToRest(tester);
-    await tester.tap(find.text(_strings.cancel));
+    await tester.tap(find.byTooltip(_strings.cancel));
     await pumpToRest(tester);
 
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
@@ -160,7 +160,7 @@ void main() {
 
     map.emitEvent('seat.retap', _retapPayload());
     await pumpToRest(tester);
-    await tester.tap(find.text(_strings.cancel));
+    await tester.tap(find.byTooltip(_strings.cancel));
     await pumpToRest(tester);
 
     map.emitEvent('seat.retap', _retapPayload());

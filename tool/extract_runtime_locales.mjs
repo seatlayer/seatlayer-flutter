@@ -128,7 +128,7 @@ const KEYS = {
   // ("Drag to rotate the venue"), its translations are still of the same
   // sentence. Where it differs in meaning, nothing is taken, and the English
   // default stays.
-  allFloors: 'picker.allFloors',
+  allFloors: 'picker.allLevels',
   previousSection: 'picker.previousSection',
   nextSection: 'picker.nextSection',
   addSeat: 'picker.addSeat',

@@ -275,10 +275,9 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
-    // The sheet caps the same surface the header and the legend do, so it
-    // takes the same palette: white chrome docked under a dark venue scene
-    // reads as a mistake, and the three were disagreeing in 3D.
-    final theme = seatLayerMapChromeThemeOf(context);
+    // The header, the prices and the sheet are the picker's own surfaces
+    // around the map. They keep its look while the map shows the 3D scene.
+    final theme = seatLayerPickerThemeOf(context);
     final layout = theme.layout;
     // The phone's own strip is the room under the row. A phone without one
     // keeps the row's.
@@ -436,8 +435,7 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
                                   // Last, next to the row it is about; what is
                                   // last scrolls where the room runs out.
                                   if (controller.state.line?.note != null)
-                                    const SeatLayerPickerLineNote(
-                                        capsMap: true),
+                                    const SeatLayerPickerLineNote(),
                                 ],
                                 button: widget.checkoutBar ??
                                     SeatLayerBookButton(
@@ -627,7 +625,7 @@ class SeatLayerWideTotalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final count = controller.confirmedTicketCount;
     final currency = controller.state.snapshot?.currency ?? 'USD';
@@ -730,7 +728,7 @@ class SeatLayerBookButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final options = SeatLayerPickerScope.optionsOf(context);
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     // The same gate the tray's own card is under: a door into an empty room is
     // worse than none.
     final canOfferFind = onFindBestSeats != null &&
@@ -762,7 +760,7 @@ class SeatLayerBookButton extends StatelessWidget {
                   backgroundColor: theme.accent,
                   foregroundColor: theme.onAccent,
                   // A reason stated on a button that cannot be pressed still has to be
-                  // read, on the dark scene sheet as much as on the light one;
+                  // read, on a dark sheet as much as on the light one;
                   // Material's own disabled greys vanish there.
                   disabledBackgroundColor: pickerAlpha(theme.text, .08),
                   disabledForegroundColor: pickerAlpha(theme.text, .55),

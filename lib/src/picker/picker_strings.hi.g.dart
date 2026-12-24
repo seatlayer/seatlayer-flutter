@@ -227,7 +227,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   obstructedView: 'रुकावट वाला व्यू',
   premiumSeat: 'प्रीमियम सीट',
   continueWord: 'आगे बढ़ें',
-  allFloors: 'सभी फ़्लोर',
+  allFloors: 'सभी लेवल',
   previousSection: 'पिछला सेक्शन',
   nextSection: 'अगला सेक्शन',
   addSeat: 'सीट जोड़ें',

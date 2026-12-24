@@ -11,6 +11,8 @@ import 'picker_confirm_card.dart';
 import 'picker_strings.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
+import 'picker_prompt_presentation.dart';
+import 'picker_seat_card_face.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'picker_tokens.g.dart';
@@ -22,6 +24,10 @@ const double _anchorInset = SeatLayerSizeTokens.mapAnchorInset;
 
 /// The gap between two chips on the seat deck.
 const double _chipGap = 6;
+
+/// The least width of the deck's chip with a word. Under it the word would be
+/// too small to read, and the deck scrolls instead.
+const double _actionFloor = 112;
 
 /// `.03em` of tracking, expressed in points against each size that carries it.
 const double _backTracking = SeatLayerSizeTokens.immersiveBackFontSize * 0.03;
@@ -45,6 +51,7 @@ class SeatLayerVenue3D extends StatelessWidget {
     this.onBackToVenue,
     this.topInset = 10,
     this.bottomInset = 10,
+    this.cardAsking = false,
   });
 
   /// Replaces the built-in return from a seat target to the 3D venue.
@@ -55,6 +62,10 @@ class SeatLayerVenue3D extends StatelessWidget {
 
   /// Space to leave at the bottom, clear of the cart sheet.
   final double bottomInset;
+
+  /// Whether a seat card is up. The controls at the foot of the scene leave
+  /// for as long as it asks: the card stands there, and names the seat itself.
+  final bool cardAsking;
 
   /// How tall `‹ Back to venue` is.
   ///
@@ -117,17 +128,19 @@ class SeatLayerVenue3D extends StatelessWidget {
                         if (targeted)
                           LayoutId(
                             id: _SceneTopSlot.back,
-                            child: _BackPill(
-                              label: strings.backToVenue,
-                              onPressed: state.isBusy
-                                  ? null
-                                  : onBackToVenue ??
-                                      () => ignorePickerAction(
-                                            controller.setBuyerView(
-                                              SeatLayerBuyerView.venue3D,
-                                              resetView: true,
+                            child: SeatLayerTypeScale.rail(
+                              child: _BackPill(
+                                label: strings.backToVenue,
+                                onPressed: state.isBusy
+                                    ? null
+                                    : onBackToVenue ??
+                                        () => ignorePickerAction(
+                                              controller.setBuyerView(
+                                                SeatLayerBuyerView.venue3D,
+                                                resetView: true,
+                                              ),
                                             ),
-                                          ),
+                              ),
                             ),
                           ),
                         LayoutId(
@@ -141,7 +154,11 @@ class SeatLayerVenue3D extends StatelessWidget {
                     left: 0,
                     right: 0,
                     bottom: bottomInset,
-                    child: _SeatDeck(theme: theme),
+                    child: PickerControlsWhileAsking(
+                      asking: cardAsking,
+                      child: SeatLayerTypeScale.rail(
+                          child: _SeatDeck(theme: theme)),
+                    ),
                   ),
                 ],
               ),
@@ -315,27 +332,43 @@ class _SeatDeck extends StatelessWidget {
     final row = SizedBox(
       height: SeatLayerSizeTokens.minimumHitTarget,
       child: LayoutBuilder(
-        builder: (context, constraints) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: _anchorInset),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: math.max(0, constraints.maxWidth - _anchorInset * 2),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                for (var index = 0;
-                    index < controls.length;
-                    index++) ...<Widget>[
-                  if (index > 0) const SizedBox(width: _chipGap),
-                  controls[index],
+        builder: (context, constraints) {
+          // What the round chips leave the one with a word, which shrinks a
+          // little before anything is pushed off the edge.
+          final room = constraints.maxWidth -
+              2 * _anchorInset -
+              (controls.length - 1) *
+                  (SeatLayerSizeTokens.minimumHitTarget + _chipGap);
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: _anchorInset),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: math.max(0, constraints.maxWidth - _anchorInset * 2),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  for (var index = 0;
+                      index < controls.length;
+                      index++) ...<Widget>[
+                    if (index > 0) const SizedBox(width: _chipGap),
+                    if (controls[index] is _ImmersiveAction)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(_actionFloor, room),
+                        ),
+                        child: controls[index],
+                      )
+                    else
+                      controls[index],
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     if (!targeted) return row;
@@ -409,26 +442,45 @@ class _SeatCaption extends StatelessWidget {
     final target =
         map.view3DTargetSeat ?? (index >= 0 ? state.selection[index] : null);
     if (target == null) return const SizedBox.shrink();
-    return Center(
-      child: seatLayerImmersiveGlass(
-        blur: SeatLayerSizeTokens.immersiveCaptionBlur,
-        fill: SeatLayerDarkTokens.immersiveCaption,
-        border: SeatLayerDarkTokens.immersiveCaptionBorder,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            strings.seatIdentity(<String>[
-              ..._SeatDeck.identityParts(state, target, strings),
-              strings.viewFromYourSeat,
-            ]),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: SeatLayerDarkTokens.immersiveCaptionInk,
-              fontSize: SeatLayerSizeTokens.immersiveCaptionFontSize,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-              letterSpacing: _captionTracking,
-              fontFamily: theme.fontFamily,
+    final identity = _SeatDeck.identityParts(state, target, strings);
+    final sentence =
+        strings.seatIdentity(<String>[...identity, strings.viewFromYourSeat]);
+    final style = TextStyle(
+      color: SeatLayerDarkTokens.immersiveCaptionInk,
+      fontSize: SeatLayerSizeTokens.immersiveCaptionFontSize,
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+      letterSpacing: _captionTracking,
+      fontFamily: theme.fontFamily,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _anchorInset),
+      child: Center(
+        child: Semantics(
+          container: true,
+          label: sentence,
+          excludeSemantics: true,
+          child: seatLayerImmersiveGlass(
+            blur: SeatLayerSizeTokens.immersiveCaptionBlur,
+            fill: SeatLayerDarkTokens.immersiveCaption,
+            border: SeatLayerDarkTokens.immersiveCaptionBorder,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // The seat is what the caption is for. Short of room the
+                  // words after it go first, then the seat takes a new line.
+                  final whole = pickerTextWidth(context, sentence, style)
+                          .ceilToDouble() <=
+                      box.maxWidth;
+                  return Text(
+                    whole || identity.isEmpty
+                        ? sentence
+                        : strings.seatIdentity(identity),
+                    textAlign: TextAlign.center,
+                    style: style,
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -446,19 +498,24 @@ class _BackPill extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => seatLayerImmersiveGlass(
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const StadiumBorder(),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: SeatLayerVenue3D.backPillHeight,
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(start: 9, end: 13),
-                child: _BackPillContents(label: label),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        child: seatLayerImmersiveGlass(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SeatLayerVenue3D.backPillHeight,
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 9, end: 13),
+                  child: _BackPillContents(label: label),
+                ),
               ),
             ),
           ),
@@ -512,40 +569,52 @@ class _ImmersiveAction extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => seatLayerImmersiveGlass(
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onPressed,
-            customBorder: const StadiumBorder(),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minHeight: SeatLayerSizeTokens.minimumHitTarget,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: SeatLayerSizeTokens.immersiveNavChipPaddingX,
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        button: true,
+        enabled: onPressed != null,
+        child: seatLayerImmersiveGlass(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onPressed,
+              customBorder: const StadiumBorder(),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: SeatLayerSizeTokens.minimumHitTarget,
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      icon,
-                      size: SeatLayerSizeTokens.immersiveBackIconSize,
-                      color: SeatLayerDarkTokens.immersiveGlassInk,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      label,
-                      style: TextStyle(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: SeatLayerSizeTokens.immersiveNavChipPaddingX,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        icon,
+                        size: SeatLayerSizeTokens.immersiveBackIconSize,
                         color: SeatLayerDarkTokens.immersiveGlassInk,
-                        fontSize: SeatLayerSizeTokens.immersiveNavChipFontSize,
-                        fontWeight:
-                            seatLayerBoldWeight(context, FontWeight.w700),
-                        fontFamily: theme.fontFamily,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: SeatLayerDarkTokens.immersiveGlassInk,
+                              fontSize:
+                                  SeatLayerSizeTokens.immersiveNavChipFontSize,
+                              fontWeight:
+                                  seatLayerBoldWeight(context, FontWeight.w700),
+                              fontFamily: theme.fontFamily,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -232,7 +232,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   obstructedView: 'Blokkert sikt',
   premiumSeat: 'Premiumplass',
   continueWord: 'Fortsett',
-  allFloors: 'Alle etasjer',
+  allFloors: 'Alle nivåer',
   previousSection: 'Forrige seksjon',
   nextSection: 'Neste seksjon',
   addSeat: 'Legg til plass',

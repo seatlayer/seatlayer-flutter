@@ -277,7 +277,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   obstructedView: 'Užstotas vaizdas',
   premiumSeat: 'Premium vieta',
   continueWord: 'Tęsti',
-  allFloors: 'Visi aukštai',
+  allFloors: 'Visi lygiai',
   previousSection: 'Ankstesnis sektorius',
   nextSection: 'Kitas sektorius',
   addSeat: 'Pridėti vietą',
@@ -370,7 +370,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nepavyko patvirtinti jūsų prieigos',
   accessUnverifiedCopy:
       'Vis dar galite įsigyti viską, kas rodoma kaip laisva. Dėl prieigos prie kitų kreipkitės į tą, kas atsiuntė jums nuorodą.',
-  generalAdmission: 'Laisvas įėjimas',
+  generalAdmission: 'Nenumeruotos vietos',
   numberOfGuests: 'Svečių skaičius',
   chooseGuestsCopy:
       'Pasirinkite, kiek svečių sėdės kartu. Šis stalas rezervuojamas tik jūsų kompanijai.',

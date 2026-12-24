@@ -98,6 +98,7 @@ export 'src/picker/picker_sheet_drag.dart' show SeatLayerSheetDetent;
 export 'src/picker/picker_legend.dart'
     show SeatLayerPickerPriceRail, SeatLayerPriceLegend;
 export 'src/picker/picker_line_note.dart' show SeatLayerPickerLineNote;
+export 'src/picker/picker_level_button.dart' show SeatLayerPickerFloorSelector;
 export 'src/picker/picker_map_controls.dart'
     show
         SeatLayerPicker3DNavigationModeButton,
@@ -148,7 +149,6 @@ export 'src/picker/picker_status_views.dart'
         SeatLayerPickerCheckoutBar,
         SeatLayerPickerEmptyView,
         SeatLayerPickerErrorView,
-        SeatLayerPickerFloorSelector,
         SeatLayerPickerLoadingView,
         SeatLayerPickerTestModeIndicator;
 export 'src/picker/picker_strings.dart' show SeatLayerPickerStrings;

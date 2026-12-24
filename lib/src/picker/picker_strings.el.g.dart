@@ -235,7 +235,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   obstructedView: 'Θέα με εμπόδιο',
   premiumSeat: 'Θέση premium',
   continueWord: 'Συνέχεια',
-  allFloors: 'Όλοι οι όροφοι',
+  allFloors: 'Όλα τα επίπεδα',
   previousSection: 'Προηγούμενο τμήμα',
   nextSection: 'Επόμενο τμήμα',
   addSeat: 'Προσθήκη θέσης',
@@ -332,7 +332,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Δεν μπορέσαμε να επαληθεύσουμε την πρόσβασή σας',
   accessUnverifiedCopy:
       'Μπορείτε ακόμη να αγοράσετε ό,τι εμφανίζεται ως διαθέσιμο. Επικοινωνήστε με όποιον σας έστειλε εδώ για πρόσβαση στα υπόλοιπα.',
-  generalAdmission: 'Ελεύθερη είσοδος',
+  generalAdmission: 'Μη αριθμημένες θέσεις',
   numberOfGuests: 'Αριθμός καλεσμένων',
   chooseGuestsCopy:
       'Επιλέξτε πόσοι καλεσμένοι θα καθίσουν μαζί. Αυτό το τραπέζι κρατείται αποκλειστικά για την παρέα σας.',

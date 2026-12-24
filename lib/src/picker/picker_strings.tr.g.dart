@@ -15,7 +15,7 @@ String _moreCountTr(int count) => '+$count daha';
 
 String _addMinutesTr(int minutes) => '+$minutes dk';
 
-String _fromPriceTr(String money) => '$money den itibaren';
+String _fromPriceTr(String money) => '$money ve üzeri';
 
 String _sightlineTr(String metres) => 'Sahneye ≈ $metres m';
 

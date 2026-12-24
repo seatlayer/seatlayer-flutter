@@ -151,7 +151,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   obstructedView: 'Pandangan terhalang',
   premiumSeat: 'Tempat duduk premium',
   continueWord: 'Teruskan',
-  allFloors: 'Semua tingkat',
+  allFloors: 'Semua aras',
   previousSection: 'Seksyen sebelumnya',
   nextSection: 'Seksyen seterusnya',
   addSeat: 'Tambah tempat duduk',

@@ -232,7 +232,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   obstructedView: 'Закрита видимост',
   premiumSeat: 'Премиум място',
   continueWord: 'Продължи',
-  allFloors: 'Всички етажи',
+  allFloors: 'Всички нива',
   previousSection: 'Предишен сектор',
   nextSection: 'Следващ сектор',
   addSeat: 'Добави място',
@@ -326,7 +326,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Не успяхме да потвърдим достъпа ви',
   accessUnverifiedCopy:
       'Все още можете да купите всичко, показано като налично. За достъп до останалото се свържете с този, който ви изпрати връзката.',
-  generalAdmission: 'Свободен вход',
+  generalAdmission: 'Неномерирани места',
   numberOfGuests: 'Брой гости',
   chooseGuestsCopy:
       'Изберете колко гости ще седят заедно. Тази маса се запазва само за вашата компания.',

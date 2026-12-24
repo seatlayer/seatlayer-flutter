@@ -256,7 +256,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   obstructedView: 'Заклоњен поглед',
   premiumSeat: 'Премијум место',
   continueWord: 'Настави',
-  allFloors: 'Сви спратови',
+  allFloors: 'Сви нивои',
   previousSection: 'Претходни сектор',
   nextSection: 'Следећи сектор',
   addSeat: 'Додај место',
@@ -350,7 +350,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Нисмо могли да потврдимо ваш приступ',
   accessUnverifiedCopy:
       'И даље можете купити све што је приказано као доступно. За приступ осталом обратите се особи која вам је послала линк.',
-  generalAdmission: 'Слободан улаз',
+  generalAdmission: 'Ненумерисана места',
   numberOfGuests: 'Број гостију',
   chooseGuestsCopy:
       'Изаберите колико гостију седи заједно. Овај сто се резервише искључиво за ваше друштво.',

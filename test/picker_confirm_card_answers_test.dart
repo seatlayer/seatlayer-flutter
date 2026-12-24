@@ -37,56 +37,35 @@ Map<String, Object?> _booth() {
 
 void main() {
   group('the answers', () {
-    test('Cancel keeps its 34% where its word fits', () {
-      final answers = seatLayerAnswerLayout(
-        available: 290,
-        reservedFor3d: 0,
-        cancelLabel: 44,
-        primaryLabel: 58,
-      );
-      expect(answers.stacked, isFalse);
-      expect(answers.cancelWidth, 290 * .34);
-    });
+    // 310 of row: 52 for the square that closes the card and its gap, 44 for
+    // a square of the same size, and an action 113 wide with its words.
+    ({bool stacked, bool words}) layout(double primary, {double? action}) =>
+        seatLayerAnswerLayout(
+          available: 310,
+          squares: 52,
+          square: 44,
+          action: action,
+          primary: primary,
+        );
 
-    test('Cancel takes the width its word needs', () {
-      // "Abbrechen" at 1.3: 92 of word and 24 of padding, over a share of
-      // 98.6, with the 3D square in the row.
-      final answers = seatLayerAnswerLayout(
-        available: 290,
-        reservedFor3d: 57.2 + 8,
-        cancelLabel: 91.4,
-        primaryLabel: 60,
-      );
-      expect(answers.stacked, isFalse);
-      expect(answers.cancelWidth, 116);
+    test('the way into 3D keeps its words beside a primary at full size', () {
+      // 310 less 52 and 121 leaves 137: 47 and a word of 90.
+      expect(layout(90, action: 113), (stacked: false, words: true));
+      expect(layout(91, action: 113), (stacked: false, words: false));
     });
 
     test('the primary answer shrinks to 70% before the answers stack', () {
-      // 290 less 98.6 for Cancel and 8 leaves 183.4: a 190-point word needs
-      // 47 + 133 and fits; a 200-point one needs 47 + 140 and does not.
-      expect(
-        seatLayerAnswerLayout(
-          available: 290,
-          reservedFor3d: 0,
-          cancelLabel: 44,
-          primaryLabel: 190,
-        ).stacked,
-        isFalse,
-      );
-      expect(
-        seatLayerAnswerLayout(
-          available: 290,
-          reservedFor3d: 0,
-          cancelLabel: 44,
-          primaryLabel: 200,
-        ).stacked,
-        isTrue,
-      );
+      // Beside two squares 206 is left: 47 and 159, or 227 at 70%.
+      expect(layout(227, action: 113), (stacked: false, words: false));
+      expect(layout(228, action: 113), (stacked: true, words: true));
+      // Beside one square 258: 47 and 211, or 301 at 70%.
+      expect(layout(301), (stacked: false, words: false));
+      expect(layout(302), (stacked: true, words: false));
     });
 
     // Every language the picker speaks, at text 2.0, on the narrowest
-    // phones: Cancel is never cut, and the primary answer never shrinks
-    // below 70%.
+    // phones: no action beside the primary answer is cut, and the primary
+    // answer never shrinks below 70%.
     for (final width in <double>[320, 390]) {
       for (final threeD in <bool>[true, false]) {
         testWidgets(
@@ -126,13 +105,15 @@ void main() {
               });
               await pumpToRest(tester);
               final name = '${entry.key} $question';
-              final cancel = find.text(entry.value.cancel);
-              if (cancel.evaluate().isEmpty) {
+              if (find.byTooltip(entry.value.cancel).evaluate().isEmpty) {
                 cut.add('$name: no Cancel');
-              } else if (tester
-                  .renderObject<RenderParagraph>(cancel.first)
-                  .didExceedMaxLines) {
-                cut.add('$name: "${entry.value.cancel}" cut');
+              }
+              for (final venue
+                  in find.text(entry.value.seeItIn3D).evaluate()) {
+                if ((venue.renderObject! as RenderParagraph)
+                    .didExceedMaxLines) {
+                  cut.add('$name: "${entry.value.seeItIn3D}" cut');
+                }
               }
               final fitted = find.descendant(
                 of: find.byType(FittedBox),
@@ -164,18 +145,18 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final map = FakePickerMap();
       addTearDown(map.dispose);
-      final german = SeatLayerPickerStrings.forLocale(const Locale('de'));
+      const long = SeatLayerPickerStrings(addSeat: 'Put this seat in my cart');
 
       await tester.pumpWidget(pickerHarness(
         map,
         const SeatLayerConfirmCard(),
-        options: SeatLayerPickerOptions(strings: german),
+        options: const SeatLayerPickerOptions(strings: long),
       ));
       map.emit(_with3D(pickerSnapshot()));
       await pumpToRest(tester);
 
-      final cancel = tester.getRect(find.text(german.cancel));
-      final primary = tester.getRect(find.text(german.addSeat));
+      final cancel = tester.getRect(find.byTooltip(long.cancel));
+      final primary = tester.getRect(find.text(long.addSeat));
       expect(primary.bottom, lessThan(cancel.top));
     });
 
@@ -188,7 +169,7 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final map = FakePickerMap();
       addTearDown(map.dispose);
-      final german = SeatLayerPickerStrings.forLocale(const Locale('de'));
+      const long = SeatLayerPickerStrings(addSeat: 'Put this seat in my cart');
 
       await tester.pumpWidget(pickerHarness(
         map,
@@ -196,18 +177,17 @@ void main() {
           textDirection: TextDirection.rtl,
           child: SeatLayerConfirmCard(),
         ),
-        options: SeatLayerPickerOptions(strings: german),
+        options: const SeatLayerPickerOptions(strings: long),
       ));
       map.emit(_with3D(pickerSnapshot()));
       await pumpToRest(tester);
 
-      final cancel = tester.getRect(find.text(german.cancel));
-      final square = tester.getRect(find.text(german.venue3D));
-      final primary = tester.getRect(find.text(german.addSeat));
+      final cancel = tester.getRect(find.byTooltip(long.cancel));
+      final square = tester.getRect(find.byTooltip(long.seeItIn3D));
+      final primary = tester.getRect(find.text(long.addSeat));
       expect(primary.bottom, lessThan(cancel.top));
-      // The square stands in front of Cancel, which in a right-to-left card
-      // is on its right.
-      expect(square.left, greaterThan(cancel.right));
+      // Cancel comes first, which in a right-to-left card is on the right.
+      expect(cancel.left, greaterThan(square.right));
     });
   });
 

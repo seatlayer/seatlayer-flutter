@@ -68,11 +68,14 @@ abstract final class SeatLayerLightTokens {
   /// `#5B4B8A`
   static const Color mapSelection = Color(0xFF5B4B8A);
 
-  /// `#d6dce6`
-  static const Color chrome = Color(0xFFD6DCE6);
+  /// `#FFFFFF`
+  static const Color chrome = Color(0xFFFFFFFF);
 
-  /// `#8C172033`
-  static const Color chromeLine = Color(0x8C172033);
+  /// `#14172033`
+  static const Color chromeLine = Color(0x14172033);
+
+  /// `#2E172033`
+  static const Color chromeShadow = Color(0x2E172033);
 }
 
 /// The dark palette.
@@ -152,11 +155,14 @@ abstract final class SeatLayerDarkTokens {
   /// `#2EFFFFFF`
   static const Color immersiveModeSelected = Color(0x2EFFFFFF);
 
-  /// `#556278`
-  static const Color chrome = Color(0xFF556278);
+  /// `#2B3550`
+  static const Color chrome = Color(0xFF2B3550);
 
-  /// `#8CE9EEF7`
-  static const Color chromeLine = Color(0x8CE9EEF7);
+  /// `#24EEF1F8`
+  static const Color chromeLine = Color(0x24EEF1F8);
+
+  /// `#8C000000`
+  static const Color chromeShadow = Color(0x8C000000);
 }
 
 /// The measured sizes the phone chrome is built from.
@@ -308,14 +314,35 @@ abstract final class SeatLayerSizeTokens {
   /// `16`
   static const double sheetHeadHeight = 16;
 
-  /// `52`
-  static const double cartCardMinHeight = 52;
+  /// `58`
+  static const double cartCardMinHeight = 58;
 
   /// `6`
   static const double cartCardGap = 6;
 
   /// `12`
   static const double cartCardRadius = 12;
+
+  /// `12`
+  static const double cartCardPadX = 12;
+
+  /// `8`
+  static const double cartCardPadY = 8;
+
+  /// `8`
+  static const double cartCardMarkGap = 8;
+
+  /// `2`
+  static const double cartCardLineGap = 2;
+
+  /// `19`
+  static const double cartNameLineHeight = 19;
+
+  /// `18`
+  static const double cartFactLineHeight = 18;
+
+  /// `18`
+  static const double cartActionIconSize = 18;
 
   /// `10`
   static const double cartTrayPadTop = 10;
@@ -326,8 +353,8 @@ abstract final class SeatLayerSizeTokens {
   /// `14`
   static const double cartTrayPadX = 14;
 
-  /// `189`
-  static const double cartPeekMaxHeight = 189;
+  /// `207`
+  static const double cartPeekMaxHeight = 207;
 
   /// `3`
   static const double cartNoteGap = 3;
@@ -356,8 +383,17 @@ abstract final class SeatLayerSizeTokens {
   /// `12`
   static const double confirmCardGutter = 12;
 
-  /// `310`
-  static const double confirmCardMaxWidth = 310;
+  /// `330`
+  static const double confirmCardMaxWidth = 330;
+
+  /// `372`
+  static const double confirmCardWideMaxWidth = 372;
+
+  /// `56`
+  static const double confirmCardWideSeatGap = 56;
+
+  /// `240`
+  static const double confirmCardWideMinHeight = 240;
 
   /// `14`
   static const double confirmCardRestInset = 14;
@@ -374,38 +410,35 @@ abstract final class SeatLayerSizeTokens {
   /// `42`
   static const double confirmIdentityHeight = 42;
 
-  /// `9`
-  static const double confirmIdentityKeyFontSize = 9;
-
-  /// `18`
-  static const double confirmIdentityValueFontSize = 18;
-
-  /// `12.5`
-  static const double confirmIdentityLongSectionFontSize = 12.5;
-
-  /// `6`
-  static const int confirmSectionShortMax = 6;
-
   /// `30`
   static const double confirmBandHeight = 30;
 
+  /// `12`
+  static const double confirmHeadPadX = 12;
+
+  /// `11`
+  static const double confirmHeadPadTop = 11;
+
+  /// `8`
+  static const double confirmHeadGap = 8;
+
+  /// `10`
+  static const double confirmHeadGapBelow = 10;
+
+  /// `10`
+  static const double confirmDot = 10;
+
   /// `15`
-  static const double confirmBandNameFontSize = 15;
+  static const double confirmNameFontSize = 15;
 
-  /// `18`
-  static const double confirmBandPriceFontSize = 18;
+  /// `15`
+  static const double confirmPriceFontSize = 15;
 
-  /// `11`
-  static const double confirmBandPadTop = 11;
+  /// `11.5`
+  static const double confirmMetaFontSize = 11.5;
 
-  /// `11`
-  static const double confirmBandPadBottom = 11;
-
-  /// `14`
-  static const double confirmBandPadLeading = 14;
-
-  /// `16`
-  static const double confirmBandPadTrailing = 16;
+  /// `3`
+  static const double confirmMetaGap = 3;
 
   /// `64`
   static const double confirmPhotoHeight = 64;
@@ -449,14 +482,29 @@ abstract final class SeatLayerSizeTokens {
   /// `15`
   static const double noteCompactIconSize = 15;
 
-  /// `38`
-  static const double confirmTierHeight = 38;
+  /// `44`
+  static const double confirmTierHeight = 44;
+
+  /// `4`
+  static const double confirmTierGap = 4;
 
   /// `44`
   static const double confirmActionHeight = 44;
 
-  /// `9.5`
-  static const double confirm3dSquareFontSize = 9.5;
+  /// `15`
+  static const double confirmActionIconSize = 15;
+
+  /// `13`
+  static const double confirmPrimaryFontSize = 13;
+
+  /// `12`
+  static const double confirm3dFontSize = 12;
+
+  /// `11`
+  static const double confirm3dPadX = 11;
+
+  /// `6`
+  static const double confirm3dGap = 6;
 
   /// `40`
   static const double confirmInspectChipHeight = 40;
@@ -469,30 +517,6 @@ abstract final class SeatLayerSizeTokens {
 
   /// `10`
   static const double confirmCardImmersiveRestInset = 10;
-
-  /// `8`
-  static const double confirmImmersiveCellTop = 8;
-
-  /// `9`
-  static const double confirmImmersiveCellSide = 9;
-
-  /// `7`
-  static const double confirmImmersiveCellBottom = 7;
-
-  /// `17`
-  static const double confirmImmersiveValueFontSize = 17;
-
-  /// `7`
-  static const double confirmImmersiveBandPadY = 7;
-
-  /// `10`
-  static const double confirmImmersiveBandPadX = 10;
-
-  /// `17`
-  static const double confirmImmersiveBandPriceFontSize = 17;
-
-  /// `12`
-  static const double confirmImmersiveSectionFontSize = 12;
 
   /// `8`
   static const double confirmImmersiveBodyTop = 8;
@@ -539,11 +563,20 @@ abstract final class SeatLayerSizeTokens {
   /// `112`
   static const double bestSeatsStepperWidth = 112;
 
-  /// `36`
-  static const double accessibilityControlSize = 36;
+  /// `40`
+  static const double accessibilityControlSize = 40;
 
-  /// `36`
-  static const double mapControlSize = 36;
+  /// `40`
+  static const double mapControlSize = 40;
+
+  /// `20`
+  static const double mapControlIconSize = 20;
+
+  /// `14`
+  static const double mapControlShadowBlur = 14;
+
+  /// `4`
+  static const double mapControlShadowDrop = 4;
 
   /// `18`
   static const double attributionHeight = 18;
@@ -637,6 +670,21 @@ abstract final class SeatLayerSizeTokens {
 
   /// `26`
   static const double floorInfoSize = 26;
+
+  /// `36`
+  static const double levelButtonHeight = 36;
+
+  /// `16`
+  static const double levelButtonIconSize = 16;
+
+  /// `13`
+  static const double levelButtonFontSize = 13;
+
+  /// `168`
+  static const double levelListMinWidth = 168;
+
+  /// `14`
+  static const double levelListRadius = 14;
 
   /// `10`
   static const double dockDotSize = 10;
@@ -918,8 +966,8 @@ abstract final class SeatLayerOpacityTokens {
   /// `0.38`
   static const double confirmScrim = 0.38;
 
-  /// `0.5`
-  static const double confirmScrimFlat = 0.5;
+  /// `0.4`
+  static const double confirmScrimFlat = 0.4;
 }
 
 /// Motion durations, in milliseconds.

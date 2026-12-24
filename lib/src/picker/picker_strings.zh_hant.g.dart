@@ -137,7 +137,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHant =
       obstructedView: '視野被遮蔽',
       premiumSeat: '尊榮座位',
       continueWord: '繼續',
-      allFloors: '所有樓層',
+      allFloors: '所有層級',
       previousSection: '上一個分區',
       nextSection: '下一個分區',
       addSeat: '新增座位',

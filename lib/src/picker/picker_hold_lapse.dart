@@ -49,7 +49,7 @@ class _SeatLayerHoldLapseNoticeState extends State<SeatLayerHoldLapseNotice> {
       return const SizedBox.shrink();
     }
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final theme = seatLayerMapChromeThemeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
     final body = holdLapseBody(strings, lapse);
 
     if (!identical(_announced, lapse)) {

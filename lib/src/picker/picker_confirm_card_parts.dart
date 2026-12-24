@@ -1,215 +1,12 @@
 // The seat card's own pieces: what the buyer reads before deciding.
 //
 // Split out of `picker_confirm_card.dart` so the card itself stays a
-// legible top-to-bottom description of the question it asks. These are the
-// widgets that answer "where is the seat, what does it cost, and what does it
-// look like from there" — the identity grid, the category band, the card's
-// surface, the photo strip and its no-photo rail, the pills that sit on the
-// photo, the ticket-tier picker and the notices under it.
+// legible top-to-bottom description of the question it asks: the photo strip,
+// the pills that sit on it, the 3D venue's inspection row, the ticket-tier
+// picker and the notices under it. The line that names the seat, the card's
+// surface and its buttons are shared with the tablet's card and live in
+// `picker_seat_card_face.dart`.
 part of 'picker_confirm_card.dart';
-
-/// Where the seat is, as labelled cells rather than one long sentence.
-///
-/// Section, row and seat each get their own cell with a small eyebrow over the
-/// value, so the buyer checking a row letter reads one word instead of parsing
-/// `Gallery · Row A · Seat 1`. The three cells are EQUAL and centred: a
-/// section like `209` is as short as the row letter beside it, and giving it
-/// the widest track and the smallest type made a line of three facts read as a
-/// misaligned grid. Only a section longer than [_sectionShortMax] — a venue
-/// phrase such as `Upper Grand Circle` — drops to the small wrapping type,
-/// because at identity-confirmation time a clipped name is a name the buyer
-/// cannot check the map against.
-///
-/// A screen reader still hears the sentence: the grid is one semantics node
-/// carrying the same identity the rest of the picker reads out.
-class _IdentityGrid extends StatelessWidget {
-  const _IdentityGrid({
-    required this.seat,
-    this.suite,
-    this.immersive = false,
-    this.inCart = false,
-  });
-
-  final SelectedSeat seat;
-
-  /// The whole suite [seat] stands for, which the grid then names in two
-  /// cells: its name and its guests.
-  final SeatLayerPickerSuite? suite;
-
-  /// Whether the card asks about a line already in the cart (the remove
-  /// card), whose party a party table then names.
-  final bool inCart;
-
-  /// Whether the card is being read over the 3D venue, where the cells take a
-  /// point more padding and a point less type: the scene is behind the card
-  /// rather than beside it, so the grid can breathe and the names — read at a
-  /// glance against a venue the buyer is already inside — need less weight.
-  final bool immersive;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    final strings = SeatLayerPickerScope.stringsOf(context);
-    final section = suite?.name ?? seat.sectionLabel?.trim() ?? '';
-    final row = pickerRowLabel(
-      seat.rowLabel,
-      seat.sectionLabel,
-      sectionCode: pickerSectionCode(
-        SeatLayerPickerScope.stateOf(context),
-        seat.sectionLabel,
-      ),
-    );
-    final number = seat.seatNumber?.trim().isNotEmpty ?? false
-        ? seat.seatNumber!.trim()
-        : seat.buyerFacingLabel;
-    final rowWord = _rowWord(seat, strings);
-    final seatWord = _seatWord(seat, strings);
-    final layout = theme.layout;
-    final hasSection = section.isNotEmpty;
-    final table = pickerWholeIdentity(seat, suite, strings, inCart: inCart);
-    final cells = <(String, String)>[
-      if (hasSection) (strings.sectionWord, section),
-      if (table != null)
-        ...table
-      else ...[
-        if (row.isNotEmpty) (rowWord, row),
-        (seatWord, number),
-      ],
-    ];
-    final children = <Widget>[];
-    for (var index = 0; index < cells.length; index++) {
-      if (index > 0) {
-        children.add(
-            ColoredBox(color: theme.divider, child: const SizedBox(width: 1)));
-      }
-      children.add(
-        Expanded(
-          // Three equal tracks. The section is no longer the odd one out: the
-          // cells are the same width whether or not there is a section to
-          // show, so the eye lands on the same three places every time.
-          child: _cell(
-            context,
-            cells[index].$1,
-            cells[index].$2,
-            longSection: hasSection &&
-                index == 0 &&
-                cells[index].$2.length > _sectionShortMax,
-          ),
-        ),
-      );
-    }
-    return Semantics(
-      container: true,
-      label: strings.seatIdentity(<String>[
-        if (hasSection) section,
-        if (table != null)
-          for (final (word, value) in table) '$word $value'
-        else ...[
-          if (row.isNotEmpty) '$rowWord $row',
-          // Drawn upper-cased either way; spoken in the word's own case.
-          '${seatLayerSpokenWord(seatWord)} $number',
-        ],
-      ]),
-      child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: theme.divider)),
-          ),
-          child: ConstrainedBox(
-            constraints:
-                BoxConstraints(minHeight: layout.confirmIdentityHeight),
-            // Intrinsic, so a section name that needs its second line gets
-            // one and the hairlines between the cells still run the full
-            // height of whatever the tallest cell turned out to be.
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _cell(
-    BuildContext context,
-    String eyebrow,
-    String value, {
-    required bool longSection,
-  }) {
-    final theme = seatLayerPickerThemeOf(context);
-    return Padding(
-      padding: immersive
-          ? const EdgeInsets.fromLTRB(
-              SeatLayerSizeTokens.confirmImmersiveCellSide,
-              SeatLayerSizeTokens.confirmImmersiveCellTop,
-              SeatLayerSizeTokens.confirmImmersiveCellSide,
-              SeatLayerSizeTokens.confirmImmersiveCellBottom,
-            )
-          : const EdgeInsets.fromLTRB(6, 8, 6, 7),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            eyebrow.toUpperCase(),
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: theme.mutedText,
-              fontSize: SeatLayerSizeTokens.confirmIdentityKeyFontSize,
-              height: 1.2,
-              letterSpacing:
-                  SeatLayerSizeTokens.confirmIdentityKeyFontSize * .1,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-              fontFamily: theme.fontFamily,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            // Only a LONG section name is worth a second line, and only it
-            // gives up the big type to get one. `209` stays the same size as
-            // the row letter and the seat number beside it.
-            maxLines: longSection ? 2 : 1,
-            softWrap: longSection,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: theme.text,
-              fontSize: longSection
-                  ? (immersive
-                      ? SeatLayerSizeTokens.confirmImmersiveSectionFontSize
-                      : SeatLayerSizeTokens.confirmIdentityLongSectionFontSize)
-                  : (immersive
-                      ? SeatLayerSizeTokens.confirmImmersiveValueFontSize
-                      : SeatLayerSizeTokens.confirmIdentityValueFontSize),
-              height: longSection ? 1.2 : 1.1,
-              fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-              fontFamily: theme.fontFamily,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static String _rowWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
-      pickerRowWord(seat, strings);
-
-  static String _seatWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
-      pickerSeatWord(seat, strings);
-}
-
-/// The longest section label that keeps the identity grid's big centred type.
-///
-/// Six characters covers every numbered section a chart writes — `209`,
-/// `A12`, `Box 4` — and stops at the venue phrases that need to wrap.
-const int _sectionShortMax = SeatLayerSizeTokens.confirmSectionShortMax;
 
 /// How far down the card has to be pushed before letting go cancels.
 ///
@@ -222,162 +19,6 @@ const double _dismissDrag = 72;
 /// Points per second. A deliberate flick clears it easily; the drift at the
 /// end of a slow, reconsidered drag does not.
 const double _dismissVelocity = 700;
-
-/// The category, in the category's own colour, and what it costs.
-///
-/// The map is already painted in these colours, so the band is the one place
-/// on the card where naming the category earns its line: the buyer matches the
-/// colour to the seat they just tapped. It is the colour ITSELF, full bleed —
-/// a tint under a nine-point disc said the colour twice and loudly enough
-/// neither time. The words take [pickerBandInk], chosen per colour, so a pale
-/// yellow category keeps its name. The price lives here rather than on the
-/// button, where it would be the same number the cart is about to say.
-///
-/// It prints the name and the price and NOTHING else. A remaining count beside
-/// them — "6,600 left" — said nothing a buyer choosing one seat could act on,
-/// and it pushed the price into the card's edge. The legend still carries the
-/// count, where a buyer comparing categories is actually looking.
-class _CategoryBand extends StatelessWidget {
-  const _CategoryBand({
-    required this.name,
-    required this.color,
-    required this.price,
-    required this.currency,
-    this.immersive = false,
-  });
-
-  final String name;
-  final Color color;
-  final double? price;
-  final String currency;
-
-  /// Whether the card is being read over the 3D venue, where the band gives
-  /// back a few points and the price steps down one size: the scene behind
-  /// the card is the loud thing there, not the card.
-  final bool immersive;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    final layout = theme.layout;
-    final ink = pickerBandInk(color);
-    return DecoratedBox(
-      // The colour the legend and the map speak, undiluted.
-      decoration: BoxDecoration(color: color),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: layout.confirmBandHeight),
-        child: Padding(
-          padding: immersive
-              ? const EdgeInsetsDirectional.symmetric(
-                  vertical: SeatLayerSizeTokens.confirmImmersiveBandPadY,
-                  horizontal: SeatLayerSizeTokens.confirmImmersiveBandPadX,
-                )
-              : const EdgeInsetsDirectional.fromSTEB(
-                  SeatLayerSizeTokens.confirmBandPadLeading,
-                  SeatLayerSizeTokens.confirmBandPadTop,
-                  SeatLayerSizeTokens.confirmBandPadTrailing,
-                  SeatLayerSizeTokens.confirmBandPadBottom,
-                ),
-          child: Row(
-            children: [
-              // The name takes the room and gives way first; the price is the
-              // fact the buyer came for and never truncates.
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: SeatLayerSizeTokens.confirmBandNameFontSize,
-                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                    fontFamily: theme.fontFamily,
-                  ),
-                ),
-              ),
-              if (price != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  pickerMoney(context, price!, currency),
-                  softWrap: false,
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: immersive
-                        ? SeatLayerSizeTokens.confirmImmersiveBandPriceFontSize
-                        : SeatLayerSizeTokens.confirmBandPriceFontSize,
-                    fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                    fontFamily: theme.fontFamily,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The card's own box: the surface, its hairline, and the shadow under it.
-///
-/// Split out so the shadow can be a real `BoxShadow` — long, offset downwards
-/// and drawn tighter than it is blurred — rather than a Material elevation,
-/// which cannot spread inwards. A host that names its own elevation gets
-/// Material's shadow instead, because that is what it asked for.
-class _CardSurface extends StatelessWidget {
-  const _CardSurface({
-    required this.style,
-    required this.child,
-    this.onHeight,
-  });
-
-  final SeatLayerSurfaceStyle style;
-  final Widget child;
-
-  /// Told the card's height each time it changes, for the card's room.
-  final ValueChanged<double>? onHeight;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    final radius = BorderRadius.circular(SeatLayerRadiusTokens.confirmCard);
-    final surface = Material(
-      key: const ValueKey<String>('seatlayer.confirm-card.surface'),
-      color: style.color ?? theme.surface,
-      elevation: style.elevation ?? 0,
-      shadowColor: pickerAlpha(const Color(0xFF000000), .72),
-      shape: style.shape ??
-          RoundedRectangleBorder(
-            borderRadius: radius,
-            // The card's edge is the divider pulled towards the ink, so it
-            // holds against a map of any colour behind it.
-            side: BorderSide(color: Color.lerp(theme.divider, theme.text, .3)!),
-          ),
-      clipBehavior: Clip.antiAlias,
-      child: onHeight == null
-          ? child
-          : SeatLayerHeightReporter(onHeight: onHeight!, child: child),
-    );
-    if (style.elevation != null) return surface;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: pickerAlpha(const Color(0xFF000000), .72),
-            blurRadius: 64,
-            spreadRadius: -18,
-            offset: const Offset(0, 24),
-          ),
-        ],
-      ),
-      child: surface,
-    );
-  }
-}
 
 /// The seat photograph, with both ways into it riding its bottom corners.
 ///
@@ -553,7 +194,7 @@ class _PhotoStripState extends State<_PhotoStrip> {
 /// keeps the card from jumping under a thumb already reaching for `Add seat`.
 ///
 /// [missed] is the card's own state, not this widget's: when the photograph
-/// goes, the 3D action has to appear in the decision row below, and only the
+/// goes, the 3D action has to appear in the answer row below, and only the
 /// card can put it there.
 class _PhotoSlot extends StatelessWidget {
   const _PhotoSlot({
@@ -632,69 +273,6 @@ class _SightlinePill extends StatelessWidget {
 /// a decimal point at all: `7` rather than `7.0`, `7.4` unchanged.
 String _sightlineFigure(double metres) =>
     metres == metres.roundToDouble() ? '${metres.round()}' : '$metres';
-
-/// The 3D way in as a square in the decision row, in front of `Cancel`.
-///
-/// Where there is no photograph there is no strip to hold a pill, and a 44 pt
-/// bar carrying one control was dead height on a card that already covers a
-/// third of the phone. The action keeps its full target and its full spoken
-/// name; what it loses is a row of its own.
-class _See3dSquare extends StatelessWidget {
-  const _See3dSquare({required this.onPressed});
-
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    final strings = SeatLayerPickerScope.stringsOf(context);
-    final side = seatLayerScaledExtent(
-      context,
-      SeatLayerSizeTokens.minimumHitTarget,
-      max: SeatLayerTypeScaleTokens.card,
-    );
-    return SizedBox(
-      width: side,
-      height: side,
-      child: Material(
-        // The accent, held back to a tint: this is the way further in, not
-        // the answer to the card's question.
-        color: Color.alphaBlend(pickerAlpha(theme.accent, .12), theme.surface),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SeatLayerRadiusTokens.button),
-          side: BorderSide(color: theme.divider),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.view_in_ar_rounded, size: 15, color: theme.text),
-              const SizedBox(height: 1),
-              Text(
-                strings.venue3D,
-                // The square has no room for the sentence; a screen reader
-                // hears it anyway.
-                semanticsLabel: strings.seeItIn3D,
-                maxLines: 1,
-                softWrap: false,
-                style: TextStyle(
-                  color: theme.text,
-                  fontSize: SeatLayerSizeTokens.confirm3dSquareFontSize,
-                  height: 1.1,
-                  letterSpacing: .4,
-                  fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                  fontFamily: theme.fontFamily,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// The card's inspection row inside the 3D venue.
 ///
@@ -1048,29 +626,20 @@ class _TierPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+    return Semantics(
+      // The rows say what they are; the words over them are only spoken.
+      container: true,
+      explicitChildNodes: true,
+      label: strings.ticketType,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(
-              strings.ticketType.toUpperCase(),
-              style: TextStyle(
-                color: theme.mutedText,
-                fontSize: 10,
-                letterSpacing: 1.2,
-                fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-                fontFamily: theme.fontFamily,
-              ),
-            ),
-          ),
           for (var index = 0; index < tiers.length; index++)
             Padding(
-              padding: EdgeInsets.only(top: index == 0 ? 0 : 6),
+              padding: EdgeInsets.only(
+                top: index == 0 ? 0 : SeatLayerSizeTokens.confirmTierGap,
+              ),
               child: SeatLayerPickerSeatTierChoice(
                 tier: tiers[index],
                 currency: currency,
@@ -1096,7 +665,7 @@ class _TierNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Text(
         note,
         style: TextStyle(
@@ -1108,91 +677,4 @@ class _TierNote extends StatelessWidget {
       ),
     );
   }
-}
-
-/// What the chart calls [seat]'s row, where it called it anything, else the
-/// buyer's word for a row.
-String pickerRowWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
-    seat.displayType?.trim().isNotEmpty ?? false
-        ? seat.displayType!.trim()
-        : seat.rowType?.trim().isNotEmpty ?? false
-            ? seat.rowType!.trim()
-            : strings.rowWord;
-
-/// The buyer's word for [seat]: a place in a booth, else a seat.
-String pickerSeatWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
-    seat.objectType == ObjectType.booth ? strings.placeWord : strings.seatWord;
-
-/// The cells a table booked as one names itself with, after the section:
-/// its party size and its name, "Guests 4 · Table T2", or null for anything
-/// else. A party table gives its range ("Guests 2–6"); in the cart
-/// ([inCart]), the party it carries ("Guests 3"). Before the buyer chooses,
-/// the runtime sends the least as the count, so only a line in the cart
-/// names one.
-///
-/// The runtime sends such a table with its name as the row and no seat
-/// number, so the row-and-seat cells would print the name twice. The name is
-/// drawn with or without a section.
-List<(String, String)>? pickerTableIdentity(
-  SelectedSeat seat,
-  SeatLayerPickerStrings strings, {
-  bool inCart = false,
-}) {
-  final mode = seat.bookingMode?.trim() ?? '';
-  if (seat.objectType != ObjectType.table || mode.isEmpty) return null;
-  final min = seat.minOccupancy;
-  final max = seat.maxOccupancy;
-  final party = seat.quantity;
-  final chosen = inCart &&
-      party != null &&
-      party > 0 &&
-      (min == null || party >= min) &&
-      (max == null || party <= max);
-  final guests = mode == 'variable' && chosen
-      ? '$party'
-      : mode == 'variable' && min != null && max != null
-          ? (min == max ? '$min' : '$min–$max')
-          : seat.capacity?.toString();
-  final name = <String?>[seat.rowLabel, seat.displayLabel]
-          .map((value) => value?.trim() ?? '')
-          .where((value) => value.isNotEmpty)
-          .firstOrNull ??
-      seat.buyerFacingLabel;
-  return <(String, String)>[
-    if (guests != null) (strings.guestsWord, guests),
-    (strings.tableWord, name),
-  ];
-}
-
-/// The cells of something booked as one, after its section: a whole suite's
-/// guests, or a table's own cells. Null for a seat.
-List<(String, String)>? pickerWholeIdentity(
-  SelectedSeat seat,
-  SeatLayerPickerSuite? suite,
-  SeatLayerPickerStrings strings, {
-  bool inCart = false,
-}) =>
-    suite == null
-        ? pickerTableIdentity(seat, strings, inCart: inCart)
-        : <(String, String)>[(strings.guestsWord, '${suite.guests}')];
-
-/// What the band under the identity says: the ticket type, or what a suite is.
-/// A suite the page has not described yet has only its category.
-String? pickerBandName(SeatLayerPickerSuite? suite, String? categoryLabel) =>
-    suite == null || suite.kindText.isEmpty ? categoryLabel : suite.kindText;
-
-/// The seat card's primary answer, in the page's own words for a whole suite.
-/// A booth, a table or a standing area is not a seat, and the button must not
-/// call it one.
-String pickerConfirmLabel(
-  SelectedSeat seat,
-  SeatLayerPickerSuite? suite,
-  SeatLayerPickerStrings strings, {
-  bool removing = false,
-}) {
-  final words = removing ? suite?.removeText : suite?.addText;
-  if (words != null && words.isNotEmpty) return words;
-  if (removing) return strings.removeSeat;
-  final isSeat = seat.objectType == null || seat.objectType == ObjectType.seat;
-  return isSeat && suite == null ? strings.addSeat : strings.select;
 }

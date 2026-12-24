@@ -14,11 +14,13 @@ import 'package:seatlayer/src/picker/picker_models.dart';
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
 
-/// A card's name is its own line; the grey line under it carries the rest.
+/// A card's name is its own line; the line under it carries the rest.
 Finder _identity(String value) => find.byWidgetPredicate(
       (widget) =>
           widget is Text &&
-          (widget.data ?? widget.textSpan?.toPlainText()) == value,
+          (widget.data ?? widget.textSpan?.toPlainText())
+                  ?.replaceAll('\u00a0', ' ') ==
+              value,
       description: 'a cart card line reading "$value"',
     );
 
@@ -30,7 +32,8 @@ void main() {
     usePhoneSurface(tester);
 
     await tester.pumpWidget(
-      pickerHarness(map, const SingleChildScrollView(child: SeatLayerCartList())),
+      pickerHarness(
+          map, const SingleChildScrollView(child: SeatLayerCartList())),
     );
     map.emit(bestAvailableHeldSnapshot());
     await tester.pumpAndSettle();
@@ -38,8 +41,8 @@ void main() {
     // One card per ticket — no folding — and the row keeps only its own name:
     // the chart authored it `Choir A`, inside a section already named.
     expect(_identity('Choir'), findsNWidgets(2));
-    expect(_identity('A · 9 · Standard'), findsOneWidget);
-    expect(_identity('A · 10 · Standard'), findsOneWidget);
+    expect(_identity('Row A · Seat 9'), findsOneWidget);
+    expect(_identity('Row A · Seat 10'), findsOneWidget);
   });
 
   testWidgets('a line with no address of its own falls back to the join',
@@ -49,14 +52,15 @@ void main() {
     usePhoneSurface(tester);
 
     await tester.pumpWidget(
-      pickerHarness(map, const SingleChildScrollView(child: SeatLayerCartList())),
+      pickerHarness(
+          map, const SingleChildScrollView(child: SeatLayerCartList())),
     );
     // The tapped-seat path: the line carries no identity, the selection does.
     map.emit(pickerSnapshot());
     await tester.pumpAndSettle();
 
     expect(_identity('Gallery'), findsOneWidget);
-    expect(_identity('A · 1 · Standard'), findsOneWidget);
+    expect(_identity('Row A · Seat 1'), findsOneWidget);
   });
 
   testWidgets('an older runtime keeps the category name it always showed',
@@ -66,7 +70,8 @@ void main() {
     usePhoneSurface(tester);
 
     await tester.pumpWidget(
-      pickerHarness(map, const SingleChildScrollView(child: SeatLayerCartList())),
+      pickerHarness(
+          map, const SingleChildScrollView(child: SeatLayerCartList())),
     );
     map.emit(bestAvailableHeldSnapshot(identityOnLines: false));
     await tester.pumpAndSettle();

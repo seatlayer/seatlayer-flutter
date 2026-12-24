@@ -68,7 +68,9 @@ Future<void> _pumpTable(
 Finder _line(String value) => find.byWidgetPredicate(
       (widget) =>
           widget is Text &&
-          (widget.data ?? widget.textSpan?.toPlainText()) == value,
+          (widget.data ?? widget.textSpan?.toPlainText())
+                  ?.replaceAll('\u00a0', ' ') ==
+              value,
       description: 'a cart card line reading "$value"',
     );
 
@@ -77,7 +79,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole');
     expect(_line('Table T2'), findsOneWidget);
-    expect(_line('Guests 4 · Standard'), findsOneWidget);
+    expect(_line('Guests 4'), findsOneWidget);
     expect(find.textContaining('T2 · T2'), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r'Table T2 · Guests 4')),

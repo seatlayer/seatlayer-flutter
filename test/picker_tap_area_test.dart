@@ -47,8 +47,8 @@ void main() {
       // Close, All prices, a price, 3D, display options, whole venue.
       (PhoneState.ready, 6),
       (PhoneState.cart, 6),
-      // Close and Map.
-      (PhoneState.venue3DMap, 2),
+      // Close, All prices, a price and Map.
+      (PhoneState.venue3DMap, 4),
     ]) {
       testWidgets('$phone, ${state.name}', (tester) async {
         await pumpPhone(tester, phone, state);

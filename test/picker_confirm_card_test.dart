@@ -30,6 +30,13 @@ Map<String, Object?> _almostSoldOut(int available) {
 Finder get _surface =>
     find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface'));
 
+/// The square that closes the card: a glyph whose name is Cancel.
+Finder get _close => find.byTooltip('Cancel');
+
+/// The card's first two lines: 11 above them, the seat's name, 3, the
+/// category's name.
+const double _headHeight = 11 + 15 * 1.25 + 3 + 11.5 * 1.3;
+
 Map<String, Object?> _withoutImmersiveFeatures() {
   final snapshot = pickerSnapshot();
   return <String, Object?>{
@@ -145,28 +152,7 @@ late final Uint8List photoBytes;
 void main() {
   setUpAll(() async => photoBytes = await tinyPng());
 
-  testWidgets('the identity grid labels the section, the row and the seat',
-      (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    expect(find.text('SECTION'), findsOneWidget);
-    expect(find.text('ROW'), findsOneWidget);
-    expect(find.text('SEAT'), findsOneWidget);
-    expect(find.text('Gallery'), findsOneWidget);
-    expect(find.text('A'), findsOneWidget);
-    expect(find.text('1'), findsOneWidget);
-    // The sentence is what a screen reader hears, not what the card draws.
-    expect(find.text('Gallery · Row A · Seat 1'), findsNothing);
-    expect(find.bySemanticsLabel('Gallery · Row A · Seat 1'), findsOneWidget);
-  }, semanticsEnabled: true);
-
-  testWidgets('the category band carries the name and the price, and no count',
+  testWidgets('the price stands above the answers, and there is no count',
       (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -192,15 +178,13 @@ void main() {
       find.descendant(of: _button('Add seat'), matching: find.text('€25')),
       findsNothing,
     );
-    // Name 15, price 18, and the price kept off the card's trailing edge.
-    expect(tester.widget<Text>(find.text('Standard')).style!.fontSize, 15);
-    expect(tester.widget<Text>(find.text('€25')).style!.fontSize, 18);
+    // The price keeps off the card's trailing edge.
     final card = tester.getRect(_surface);
     final money = tester.getRect(find.text('€25'));
-    expect(card.right - money.right, greaterThanOrEqualTo(16));
+    expect(card.right - money.right, 12);
   });
 
-  testWidgets('an uncatalogued category leaves the band out', (tester) async {
+  testWidgets('an uncatalogued category leaves its line out', (tester) async {
     final map = FakePickerMap(bundle: thumbnailBundle());
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -217,33 +201,9 @@ void main() {
 
     expect(find.text('Standard'), findsNothing);
     expect(find.text('42 left'), findsNothing);
-    expect(find.text('Gallery'), findsOneWidget);
-    // 48 identity + 64 photo strip + 8 + 44 decision row + 10.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 174);
-  });
-
-  testWidgets('Cancel takes 34% of the decision row and Add seat the rest',
-      (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    final cancel = tester.getSize(_button('Cancel'));
-    final add = tester.getSize(_button('Add seat'));
-    // 310 wide, less the body's 10 pt gutters. The hairline is painted on
-    // the card's edge rather than taken out of its width.
-    const row = 310 - 20;
-    expect(cancel.width, closeTo(row * .34, .5));
-    // Cancel keeps its third of the WHOLE row; the 44 pt 3D square and its
-    // gap come out of what `Add seat` had.
-    expect(add.width, closeTo(row - 8 - (row * .34) - 44 - 8, .5));
-    // Both answers clear the phone's touch floor.
-    expect(cancel.height, 44);
-    expect(add.height, 44);
+    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
+    // 42 name + 10 + 64 photo strip + 10 + 44 answers + 10.
+    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 180);
   });
 
   testWidgets('a booth is selected, never "added" as a seat', (tester) async {
@@ -259,37 +219,6 @@ void main() {
     expect(find.text('Add seat'), findsNothing);
   });
 
-  testWidgets('the identity cells carry the narrow numbers', (tester) async {
-    final map = FakePickerMap(bundle: thumbnailBundle());
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(
-      pickerHarness(
-        map,
-        const SeatLayerConfirmCard(),
-        assetLoader: pendingAssetLoader(),
-      ),
-    );
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    final eyebrow = tester.widget<Text>(find.text('SECTION')).style!;
-    expect(eyebrow.fontSize, 9);
-    expect(eyebrow.fontWeight, FontWeight.w800);
-    expect(eyebrow.letterSpacing, closeTo(9 * .1, .001));
-    // `Gallery` is eight characters, so it is the one value that drops to the
-    // small wrapping type; the seat number keeps the big centred size.
-    final section = tester.widget<Text>(find.text('Gallery'));
-    expect(section.style!.fontSize, 12.5);
-    expect(section.maxLines, 2);
-    final seat = tester.widget<Text>(find.text('1'));
-    expect(seat.style!.fontSize, 18);
-    expect(seat.maxLines, 1);
-    // 48 identity + 48 band + 64 photo strip + 8 + 44 decision row + 10.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 222);
-  });
-
   testWidgets('the card asks the same question inside the 3D venue',
       (tester) async {
     final map = FakePickerMap();
@@ -300,32 +229,30 @@ void main() {
     map.emit(_inVenue3D());
     await pumpToRest(tester);
 
-    // The identity, the band and the two answers are the card's own, whatever
-    // is behind it.
-    expect(find.text('Gallery'), findsOneWidget);
+    // The name, the price and the two answers are the card's own, whatever is
+    // behind it.
+    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
     expect(find.text('Standard'), findsOneWidget);
     expect(find.text('€25'), findsOneWidget);
-    expect(find.text('Cancel'), findsOneWidget);
+    expect(_close, findsOneWidget);
     expect(find.text('Add seat'), findsOneWidget);
-    // The scene is already the picture, so the photo strip and its pills are
-    // replaced by the one view the buyer has not had — as a compact chip
-    // whose visible word is the short one and whose spoken name is not.
-    expect(find.text('3D'), findsNothing);
+    // The scene is already the picture, so the way into it gives its place to
+    // the one view the buyer has not had: short words on the button, and the
+    // whole sentence for a screen reader.
+    expect(find.text('See it in 3D'), findsNothing);
     expect(find.text('View from here'), findsOneWidget);
+    expect(find.bySemanticsLabel('View from this seat'), findsOneWidget);
     expect(
-      tester.widget<Text>(find.text('View from here')).semanticsLabel,
-      'View from this seat',
+      tester.getCenter(find.text('View from here')).dy,
+      closeTo(tester.getCenter(find.text('Add seat')).dy, .5),
     );
     // Nothing is claimed about a seat the snapshot says nothing about: the
     // web card's compare button and confidence teaser have no data behind
     // them in `seatlayer.picker.snapshot/1`.
     expect(find.textContaining('compare'), findsNothing);
     expect(find.textContaining('unverified'), findsNothing);
-    // The card is its own width in the scene, and the cells and the values
-    // take the immersive numbers.
+    // The card is its own width in the scene.
     expect(tester.getSize(_surface).width, 342);
-    expect(tester.widget<Text>(find.text('Gallery')).style!.fontSize, 12);
-    expect(tester.widget<Text>(find.text('1')).style!.fontSize, 17);
   }, semanticsEnabled: true);
 
   testWidgets(
@@ -366,7 +293,7 @@ void main() {
     expect(find.text('Add seat'), findsNothing);
   });
 
-  testWidgets('the 3D inspection row opens the seat view', (tester) async {
+  testWidgets('in the 3D venue the card opens the seat view', (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -385,7 +312,7 @@ void main() {
     expect(find.text('Add seat'), findsOneWidget);
   });
 
-  testWidgets('the phone card selects a tier and updates its headline price',
+  testWidgets('each ticket type says its own price, and the first line none',
       (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -398,14 +325,15 @@ void main() {
     expect(find.text('Adult'), findsOneWidget);
     expect(find.text('Child'), findsOneWidget);
     expect(find.text('For children aged 12 and under.'), findsOneWidget);
-    expect(find.text('€100'), findsNWidgets(2));
+    expect(find.text('€100'), findsOneWidget);
     expect(find.text('€60'), findsOneWidget);
 
     await tester.tap(find.text('Child'));
     await tester.pump();
 
+    // Still one price each: the rows are the only place that says one.
     expect(find.text('€100'), findsOneWidget);
-    expect(find.text('€60'), findsNWidgets(2));
+    expect(find.text('€60'), findsOneWidget);
 
     await tester.tap(find.text('Add seat'));
     await pumpToRest(tester);
@@ -435,15 +363,18 @@ void main() {
     // Both ways into the seat ride the photograph itself, one per corner.
     expect(find.text('View from here'), findsOneWidget);
     expect(find.text('3D'), findsOneWidget);
-    // The full-width "See it in 3D" is the wide card's, not the phone's.
+    // With the photograph's own 3D pill, the answer row has no second one.
     expect(find.text('See it in 3D'), findsNothing);
     final photo = tester.getRect(find.text('View from here'));
     final venue = tester.getRect(find.text('3D'));
     expect(photo.left, lessThan(venue.left));
     // A screen reader still hears the sentence the pill has no room for.
     expect(find.bySemanticsLabel('See it in 3D'), findsOneWidget);
-    // 48 identity + 48 band + 64 photo strip + 8 + 44 decision row + 10.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 222);
+    // The name's two lines + 10 + 64 photo strip + 10 + 44 answers + 10.
+    expect(
+      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
+      closeTo(_headHeight + 138, 1),
+    );
   }, semanticsEnabled: true);
 
   testWidgets('a seat without a real photograph is not offered a view from it',
@@ -461,9 +392,9 @@ void main() {
     await pumpToRest(tester);
 
     // The stand-in the runtime can draw for any seat is never offered from
-    // the card; only the 3D pill stays, on the plain rail.
+    // the card; only the way into 3D stays, in the answer row.
     expect(find.text('View from here'), findsNothing);
-    expect(find.text('3D'), findsOneWidget);
+    expect(find.text('See it in 3D'), findsOneWidget);
   }, semanticsEnabled: true);
 
   testWidgets('the photo strip is full-bleed inside the card', (tester) async {
@@ -498,8 +429,7 @@ void main() {
     expect(strip.height, 64);
   });
 
-  testWidgets('3D alone takes the decision row, not a rail of its own',
-      (tester) async {
+  testWidgets('3D costs the card no row of its own', (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -509,20 +439,15 @@ void main() {
     await pumpToRest(tester);
 
     expect(find.text('View from here'), findsNothing);
-    expect(find.text('3D'), findsOneWidget);
-    // No rail: the square sits in the decision row, in front of Cancel, and
-    // the card spends no height on a bar holding one control.
-    final square = tester.getRect(
-      find.ancestor(of: find.text('3D'), matching: find.byType(SizedBox)).first,
+    final venue = tester.getRect(_button('See it in 3D'));
+    final close = tester.getRect(_close);
+    expect(venue.center.dy, closeTo(close.center.dy, .5));
+    expect(close.right, lessThan(venue.left));
+    // The same height as a card with no 3D at all.
+    expect(
+      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
+      closeTo(_headHeight + 64, 1),
     );
-    final cancel = tester.getRect(_button('Cancel'));
-    expect(square.center.dy, closeTo(cancel.center.dy, .5));
-    expect(square.left, lessThan(cancel.left));
-    expect(square.width, 44);
-    expect(square.height, 44);
-    // 48 identity + 48 band + 8 + 44 decision row + 10 — the same card as one
-    // with no 3D at all, because the action costs it no row.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 158);
   });
 
   testWidgets('an event with neither drops the strip entirely', (tester) async {
@@ -536,11 +461,15 @@ void main() {
 
     expect(find.text('View from here'), findsNothing);
     expect(find.text('3D'), findsNothing);
-    // 48 identity + 48 band + 8 + 44 decision row + 10.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 158);
+    expect(find.text('See it in 3D'), findsNothing);
+    // The name's two lines + 10 + 44 answers + 10.
+    expect(
+      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
+      closeTo(_headHeight + 64, 1),
+    );
   });
 
-  testWidgets('the card is the screen less a gutter, capped at 310',
+  testWidgets('the card is the screen less a gutter, capped at 330',
       (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -558,7 +487,7 @@ void main() {
             ),
           )
           .width,
-      310,
+      330,
     );
   });
 
@@ -652,7 +581,7 @@ void main() {
     map.emit(pickerSnapshot());
     await pumpToRest(tester);
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(_close);
     await pumpToRest(tester);
 
     expect(
@@ -678,7 +607,7 @@ void main() {
     expect(find.text('Add seat'), findsNothing);
   });
 
-  testWidgets('the band never prints a remaining count', (tester) async {
+  testWidgets('the card never prints a remaining count', (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -687,7 +616,7 @@ void main() {
     map.emit(_almostSoldOut(8));
     await pumpToRest(tester);
 
-    // The band never counts, however few are left. A scarcity line on the
+    // The card never counts, however few are left. A scarcity line on the
     // one card a buyer reads to confirm one seat is selling, not informing —
     // and the number belongs to the legend, where categories are compared.
     expect(find.text('8 left'), findsNothing);
@@ -707,8 +636,8 @@ void main() {
     map.emit(_almostSoldOut(0));
     await pumpToRest(tester);
 
-    // Nor when the runtime has not said yet — the band has nowhere to print
-    // a count at all now, which is the same answer for every arrival order.
+    // Nor when the runtime has not said yet — the card has nowhere to print
+    // a count at all, which is the same answer for every arrival order.
     expect(find.text('0 left'), findsNothing);
     expect(find.textContaining('left'), findsNothing);
     expect(find.text('Standard'), findsOneWidget);
@@ -777,7 +706,7 @@ void main() {
     expect(felt, <PickerHapticCue>[PickerHapticCue.cardArrived]);
     expect(pickerHapticStrength(PickerHapticCue.cardArrived), 'light');
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(_close);
     await pumpToRest(tester);
 
     expect(felt.last, PickerHapticCue.cardCancelled);
@@ -1178,8 +1107,8 @@ void main() {
       expect(find.text('View from here'), findsNothing);
       expect(find.textContaining('to stage'), findsNothing);
       expect(asked, isEmpty);
-      // The 3D pill is still offered, on the plain rail.
-      expect(find.text('3D'), findsOneWidget);
+      // The way into 3D is still offered, in the answer row.
+      expect(find.text('See it in 3D'), findsOneWidget);
     });
 
     testWidgets('the photograph is fetched once and drawn', (tester) async {
@@ -1227,14 +1156,8 @@ void main() {
       expect(find.text('View from here'), findsNothing);
       // The strip collapses and the 3D action lands in the decision row, one
       // row further down, without the card jumping under a reaching thumb.
-      expect(find.text('3D'), findsOneWidget);
-      final square = tester.getRect(
-        find
-            .ancestor(of: find.text('3D'), matching: find.byType(SizedBox))
-            .first,
-      );
-      expect(square.center.dy,
-          closeTo(tester.getRect(_button('Cancel')).center.dy, .5));
+      final venue = tester.getRect(_button('See it in 3D'));
+      expect(venue.center.dy, closeTo(tester.getRect(_close).center.dy, .5));
     });
 
     testWidgets('the sight line rides the photograph as a pill',
@@ -1283,7 +1206,7 @@ void main() {
       expect(find.text('≈ 7.4 m to stage'), findsNothing);
       expect(find.text('View from here'), findsNothing);
       // The way into 3D is still one tap away, in the decision row.
-      expect(find.text('3D'), findsOneWidget);
+      expect(find.text('See it in 3D'), findsOneWidget);
     });
 
     testWidgets('the confidence teaser is 3D only, and static without a host',

@@ -231,7 +231,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   obstructedView: 'Varjatud vaade',
   premiumSeat: 'Premium-koht',
   continueWord: 'Jätka',
-  allFloors: 'Kõik korrused',
+  allFloors: 'Kõik tasandid',
   previousSection: 'Eelmine sektor',
   nextSection: 'Järgmine sektor',
   addSeat: 'Lisa koht',
@@ -323,7 +323,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Me ei suutnud sinu juurdepääsu kinnitada',
   accessUnverifiedCopy:
       'Saad endiselt osta kõike, mis on kuvatud saadaolevana. Ülejäänule juurdepääsuks võta ühendust sellega, kes sind siia saatis.',
-  generalAdmission: 'Vaba sissepääs',
+  generalAdmission: 'Nummerdamata kohad',
   numberOfGuests: 'Külaliste arv',
   chooseGuestsCopy:
       'Vali, mitu külalist koos istub. See laud broneeritakse ainult sinu seltskonnale.',
