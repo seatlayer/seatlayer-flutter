@@ -3048,6 +3048,8 @@ of it carries `suiteId`. The words arrive in the page's language.
   `strings.guestsWord` with the number.
 - **The handoff** keeps one line per seat, each with `suite` (`{ id, name, seats }`).
 
+Dart file: `lib/src/picker/picker_suites.dart`.
+
 #### 3.13.18 A ticket offer
 
 An early bird, or any offer the organizer runs for a time. The page reads it and
@@ -3087,7 +3089,8 @@ works nothing out.
   - Each of them reads out the offer's name. A sold-out price shows neither the
     mark nor the price before.
 
-Dart file: `lib/src/picker/picker_suites.dart`.
+Dart files: `lib/src/picker/picker_offer.dart`,
+`lib/src/picker/picker_offer_banner.dart`.
 
 ### 3.14 3D chrome
 
