@@ -292,6 +292,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   viewFromThisSeat: 'Vaizdas iš šios vietos',
   allPrices: 'Visos kainos',
   ticketPrices: 'Bilietų kainos',
+  seatCategories: 'Vietų kategorijos',
+  free: 'Nemokamai',
   yourSeats: 'Jūsų vietos',
   ticketType: 'Bilieto tipas',
   tierCompanionGuidance: 'Reikalinga gretima vieta vežimėliui',

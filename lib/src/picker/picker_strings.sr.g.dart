@@ -271,6 +271,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   viewFromThisSeat: 'Поглед са овог места',
   allPrices: 'Све цене',
   ticketPrices: 'Цене улазница',
+  seatCategories: 'Категорије места',
+  free: 'Бесплатно',
   yourSeats: 'Ваша места',
   ticketType: 'Врста улазнице',
   tierCompanionGuidance: 'Захтева суседно место за инвалидска колица',

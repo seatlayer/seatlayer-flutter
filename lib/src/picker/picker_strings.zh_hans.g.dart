@@ -152,6 +152,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       viewFromThisSeat: '该座位的视野',
       allPrices: '所有价格',
       ticketPrices: '票价',
+      seatCategories: '座位类别',
+      free: '免费',
       yourSeats: '您的座位',
       ticketType: '票种',
       tierCompanionGuidance: '需要相邻的轮椅席位',

@@ -247,6 +247,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   viewFromThisSeat: 'Гледка от това място',
   allPrices: 'Всички цени',
   ticketPrices: 'Цени на билетите',
+  seatCategories: 'Категории места',
+  free: 'Безплатно',
   yourSeats: 'Вашите места',
   ticketType: 'Вид билет',
   tierCompanionGuidance: 'Изисква съседното място за инвалидна количка',

@@ -273,6 +273,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEs = SeatLayerPickerStrings(
   viewFromThisSeat: 'Vista desde este asiento',
   allPrices: 'Todos los precios',
   ticketPrices: 'Precios de entradas',
+  seatCategories: 'Categorías de asientos',
+  free: 'Gratis',
   yourSeats: 'Tus asientos',
   ticketType: 'Tipo de entrada',
   tierCompanionGuidance: 'Requiere la plaza accesible contigua',

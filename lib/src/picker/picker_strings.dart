@@ -55,6 +55,8 @@ class SeatLayerPickerStrings {
     this.anyVenueZone = SeatLayerStringTokens.anyVenueZone,
     this.allPrices = SeatLayerStringTokens.allPrices,
     this.ticketPrices = SeatLayerStringTokens.ticketPrices,
+    this.seatCategories = SeatLayerStringTokens.seatCategories,
+    this.free = SeatLayerStringTokens.free,
     this.yourSeats = SeatLayerStringTokens.yourSeats,
     this.ticketType = SeatLayerStringTokens.ticketType,
     this.tierCompanionGuidance = SeatLayerStringTokens.tierCompanionGuidance,
@@ -481,6 +483,13 @@ class SeatLayerPickerStrings {
   ///
   /// Drawn as given, never upper-cased in code.
   final String ticketPrices;
+
+  /// The same heading where every ticket is free: the list then names the
+  /// categories and prints no price.
+  final String seatCategories;
+
+  /// What an amount of 0 reads, unless the app formats amounts itself.
+  final String free;
 
   /// The wide panel's heading over the buyer's seats and the best-seats card.
   ///

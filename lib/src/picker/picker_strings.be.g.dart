@@ -296,6 +296,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   viewFromThisSeat: 'Від з гэтага месца',
   allPrices: 'Усе цэны',
   ticketPrices: 'Цэны білетаў',
+  seatCategories: 'Катэгорыі месцаў',
+  free: 'Бясплатна',
   yourSeats: 'Вашы месцы',
   ticketType: 'Тып білета',
   tierCompanionGuidance: 'Патрабуецца суседняе месца для калянкі',
@@ -378,7 +380,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Не ўдалося пацвердзіць ваш доступ',
   accessUnverifiedCopy:
       'Вы па-ранейшаму можаце купіць усё, што паказана як даступнае. Па доступ да астатняга звярніцеся да таго, хто даслаў вам спасылку.',
-  generalAdmission: 'Вольная рассадка',
+  generalAdmission: 'Месцы без нумароў',
   numberOfGuests: 'Колькасць гасцей',
   chooseGuestsCopy:
       'Выберыце, колькі гасцей сядзе разам. Гэты стол браніруецца толькі для вашай кампаніі.',

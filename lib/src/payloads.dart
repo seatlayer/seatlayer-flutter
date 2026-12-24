@@ -133,7 +133,6 @@ final class NoOrphanSeats extends SelectionValidator {
   Map<String, Object?> toJson() => const {'type': 'noOrphanSeats'};
 }
 
-/// A ticket tier a category offers (Adult / Child / …).
 /// A price that a ticket offer sets, as the web picker's list marks it.
 ///
 /// Sent by a runtime that advertises `ticket-offer-v1`, and there only while an
@@ -169,6 +168,7 @@ class SeatLayerPriceOffer {
   }
 }
 
+/// A ticket tier a category offers (Adult / Child / …).
 class CategoryTier {
   const CategoryTier({
     required this.id,

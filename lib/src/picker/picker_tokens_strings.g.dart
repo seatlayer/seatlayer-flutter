@@ -121,6 +121,12 @@ abstract final class SeatLayerStringTokens {
   /// Ticket prices
   static const String ticketPrices = 'Ticket prices';
 
+  /// Seat categories
+  static const String seatCategories = 'Seat categories';
+
+  /// Free
+  static const String free = 'Free';
+
   /// Ticket type
   static const String ticketType = 'Ticket type';
 

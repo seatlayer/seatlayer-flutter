@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
-import 'picker_money.dart';
+import 'picker_price_lines.dart';
 import 'picker_styles.dart';
 import 'picker_tap_area.dart';
 import 'picker_tokens.g.dart';
@@ -66,18 +66,9 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final state = controller.state;
     final theme = seatLayerPickerThemeOf(context);
-    final categories = state.categories
-        .where((category) => !category.notForSale)
-        .toList(growable: false);
-    if (categories.isEmpty) return const SizedBox.shrink();
-    final currency = state.snapshot?.currency ?? 'USD';
+    final lines = pickerPriceLines(context);
+    if (lines.isEmpty) return const SizedBox.shrink();
     final active = state.snapshot?.map.categoryFilter ?? const <String>{};
-    // A zero is believed only from a runtime that says it counts: without
-    // `category-availability-v1` an absent or zero figure means "not known
-    // yet", and striking a price the buyer can still book would lie.
-    final countsSeats = controller.mapController.bundleInfo
-            ?.supportsCapability('category-availability-v1') ==
-        true;
     final direction = Directionality.of(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final chipStyle =
@@ -89,57 +80,42 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
       // own edge; the rail's ten points are outside it.
       padding: const EdgeInsets.all(1),
       scrollDirection: Axis.horizontal,
-      // One more than the categories: the key for the grey the map paints on
+      // One more than the prices: the key for the grey the map paints on
       // a seat nobody can take. It is not a category and not a filter, so it
       // closes the row rather than joining it.
       // On the phone the rail carries the prices alone, as the web's does:
       // a key that ends the row half off the screen reads as a cut word, and
       // the grey disc explains itself the moment a seat is tapped. The wide
       // layout has the room, and keeps the key.
-      itemCount: categories.length + (compact ? 0 : 1),
+      itemCount: lines.length + (compact ? 0 : 1),
       separatorBuilder: (_, __) => const SizedBox(width: 5),
       itemBuilder: (context, index) {
-        if (index == categories.length) {
+        if (index == lines.length) {
           return _UnavailableKey(
             theme: theme,
             compact: compact,
             label: strings.notAvailable,
           );
         }
-        final category = categories[index];
-        final selected = active.contains(category.key);
-        final soldOut = countsSeats && category.free == 0;
-        // A spread cannot fit a chip, so it becomes a floor: "€30+" is honest
-        // and short, and the exact range is one tap away in the list. A
-        // category with no configured price is a real chart state, and a chip
-        // that is only a dot says nothing — so it wears its name instead.
-        final priced = category.priceMin > 0 || category.priceMax > 0;
-        final amount = !priced
-            ? null
-            : category.priceMin == category.priceMax
-                ? pickerMoney(context, category.priceMin, currency)
-                : '${pickerMoney(context, category.priceMin, currency)}+';
-        final before = category.onOffer?.previousPrice;
+        final line = lines[index];
+        final selected = active.contains(line.category.key);
+        final amount = line.floor;
+        // A category without a price is a real chart state, and a chip that is
+        // only a dot says nothing — so it wears its name instead.
         return _LegendChip(
           style: chipStyle,
-          was: before == null || amount == null || soldOut
-              ? null
-              : pickerMoney(context, before, currency),
+          was: line.soldOut ? null : line.before,
           label: amount == null
-              ? category.label
+              ? line.label
               : compact
                   ? amount
-                  : '${category.label} · $amount',
-          color: pickerColor(category.color) ?? theme.accent,
+                  : '${line.label} · $amount',
+          color: pickerColor(line.category.color) ?? theme.accent,
           selected: selected,
-          soldOut: soldOut,
+          soldOut: line.soldOut,
           compact: compact,
           theme: theme,
-          semanticsLabel: <String>[
-            amount == null ? category.label : '${category.label} — $amount',
-            if (category.onOffer?.name case final name?) name,
-            if (soldOut) strings.soldOutTitle,
-          ].join(', '),
+          semanticsLabel: line.spoken(amount, strings),
           // `focus` on BOTH directions. Turning a band on flies to its seats;
           // turning it off is "show me everything" and must answer with the
           // whole venue. Clearing without focus left the buyer inside the
@@ -147,7 +123,7 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
           // drawn at full strength — the map came back washed out.
           onPressed: () => ignorePickerAction(
             controller.setCategoryFilter(
-              selected ? const <String>{} : <String>{category.key},
+              selected ? const <String>{} : <String>{line.category.key},
               focus: true,
             ),
           ),

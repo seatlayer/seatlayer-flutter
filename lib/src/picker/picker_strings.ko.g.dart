@@ -160,6 +160,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   viewFromThisSeat: '이 좌석 시야',
   allPrices: '전체 가격',
   ticketPrices: '티켓 가격',
+  seatCategories: '좌석 등급',
+  free: '무료',
   yourSeats: '내 좌석',
   ticketType: '티켓 종류',
   tierCompanionGuidance: '옆 휠체어석과 함께 예매해야 해요',
@@ -233,7 +235,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   accessUnverifiedTitle: '접근 권한을 확인하지 못했어요',
   accessUnverifiedCopy:
       '예매 가능으로 표시된 좌석은 계속 예매할 수 있어요. 나머지 좌석은 이 링크를 보내 준 곳에 문의해 주세요.',
-  generalAdmission: '비지정석',
+  generalAdmission: '좌석 지정 없음',
   numberOfGuests: '인원 수',
   chooseGuestsCopy: '함께 앉을 인원을 선택해 주세요. 이 테이블은 일행 전용으로 확보돼요.',
   fewerGuests: '인원 줄이기',

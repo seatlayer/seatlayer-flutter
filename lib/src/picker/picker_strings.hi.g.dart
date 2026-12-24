@@ -242,6 +242,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   viewFromThisSeat: 'इस सीट से व्यू',
   allPrices: 'सभी कीमतें',
   ticketPrices: 'टिकट की कीमतें',
+  seatCategories: 'सीट कैटेगरी',
+  free: 'फ़्री',
   yourSeats: 'आपकी सीटें',
   ticketType: 'टिकट टाइप',
   tierCompanionGuidance: 'बगल वाला व्हीलचेयर स्थान भी लेना ज़रूरी है',
@@ -325,7 +327,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'हम आपका एक्सेस वेरिफ़ाई नहीं कर पाए',
   accessUnverifiedCopy:
       'उपलब्ध दिख रही कोई भी सीट आप अब भी बुक कर सकते हैं। बाकी सीटों के एक्सेस के लिए उनसे संपर्क करें जिन्होंने आपको यह लिंक भेजा है।',
-  generalAdmission: 'जनरल एडमिशन',
+  generalAdmission: 'सामान्य प्रवेश',
   numberOfGuests: 'मेहमानों की संख्या',
   chooseGuestsCopy:
       'चुनें कि कितने मेहमान साथ बैठेंगे। यह टेबल सिर्फ़ आपके ग्रुप के लिए होल्ड है।',

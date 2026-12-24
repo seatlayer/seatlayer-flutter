@@ -331,6 +331,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   viewFromThisSeat: 'المشهد من هذا المقعد',
   allPrices: 'جميع الأسعار',
   ticketPrices: 'أسعار التذاكر',
+  seatCategories: 'فئات المقاعد',
+  free: 'مجاني',
   yourSeats: 'مقاعدك',
   ticketType: 'نوع التذكرة',
   tierCompanionGuidance: 'يتطلب مكان الكرسي المتحرك المجاور',

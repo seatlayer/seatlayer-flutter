@@ -8,13 +8,11 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_internal.dart';
-import 'picker_money.dart';
-import 'picker_models.dart';
 import 'picker_offer_banner.dart';
+import 'picker_price_lines.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -36,36 +34,22 @@ class SeatLayerWidePriceList extends StatelessWidget {
     final state = controller.state;
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final categories = state.categories
-        .where((category) => !category.notForSale)
-        .toList(growable: false);
-    if (categories.isEmpty) return const SizedBox.shrink();
-    final currency = state.snapshot?.currency ?? 'USD';
+    final lines = pickerPriceLines(context);
+    if (lines.isEmpty) return const SizedBox.shrink();
     final active = state.snapshot?.map.categoryFilter ?? const <String>{};
-    // The rail's rule: a zero is believed only from a runtime that counts.
-    final countsSeats = controller.mapController.bundleInfo
-            ?.supportsCapability('category-availability-v1') ==
-        true;
     final rows = <Widget>[
-      for (final category in categories)
+      for (final line in lines)
         _PriceRow(
           theme: theme,
-          label: category.label,
-          amount: _amount(context, category, currency),
-          offer: category.onOffer,
-          was: switch (category.onOffer?.previousPrice) {
-            final price? => pickerMoney(context, price, currency),
-            null => null,
-          },
-          color: pickerColor(category.color) ?? theme.accent,
-          selected: active.contains(category.key),
-          soldOut: countsSeats && category.free == 0,
-          soldOutWord: strings.soldOutTitle,
+          line: line,
+          spoken: line.spoken(line.range, strings),
+          color: pickerColor(line.category.color) ?? theme.accent,
+          selected: active.contains(line.category.key),
           onPressed: () => ignorePickerAction(
             controller.setCategoryFilter(
-              active.contains(category.key)
+              active.contains(line.category.key)
                   ? const <String>{}
-                  : <String>{category.key},
+                  : <String>{line.category.key},
               focus: true,
             ),
           ),
@@ -89,51 +73,31 @@ class SeatLayerWidePriceList extends StatelessWidget {
       ),
     );
   }
-
-  /// The price as the rail writes it: one figure, or the floor of a spread
-  /// with a `+`; null where the category has no price configured.
-  static String? _amount(
-    BuildContext context,
-    SeatLayerPickerCategory category,
-    String currency,
-  ) {
-    final priced = category.priceMin > 0 || category.priceMax > 0;
-    if (!priced) return null;
-    return category.priceMin == category.priceMax
-        ? pickerMoney(context, category.priceMin, currency)
-        : '${pickerMoney(context, category.priceMin, currency)}+';
-  }
 }
 
 class _PriceRow extends StatelessWidget {
   const _PriceRow({
     required this.theme,
-    required this.label,
-    required this.amount,
-    required this.offer,
-    required this.was,
+    required this.line,
+    required this.spoken,
     required this.color,
     required this.selected,
-    required this.soldOut,
-    required this.soldOutWord,
     required this.onPressed,
   });
 
   final SeatLayerResolvedPickerTheme theme;
-  final String label;
-  final String? amount;
-  final SeatLayerPriceOffer? offer;
-
-  /// The price before the offer.
-  final String? was;
+  final PickerPriceLine line;
+  final String spoken;
   final Color color;
   final bool selected;
-  final bool soldOut;
-  final String soldOutWord;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
+    final amount = line.range;
+    final offer = line.offer;
+    final was = line.before;
+    final soldOut = line.soldOut;
     final ink = soldOut
         ? theme.mutedText
         : selected
@@ -147,11 +111,7 @@ class _PriceRow extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: <String>[
-        amount == null ? label : '$label — $amount',
-        if (offer?.name case final name?) name,
-        if (soldOut) soldOutWord,
-      ].join(', '),
+      label: spoken,
       child: ExcludeSemantics(
         child: Material(
           type: MaterialType.transparency,
@@ -195,7 +155,7 @@ class _PriceRow extends StatelessWidget {
                           children: <Widget>[
                             Flexible(
                               child: Text(
-                                label,
+                                line.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: style.copyWith(
@@ -214,12 +174,14 @@ class _PriceRow extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (was != null && amount != null && !soldOut) ...<Widget>[
+                      if (was != null &&
+                          amount != null &&
+                          !soldOut) ...<Widget>[
                         const SizedBox(
                           width: SeatLayerSizeTokens.widePriceDotGap,
                         ),
                         Text(
-                          was!,
+                          was,
                           maxLines: 1,
                           style: style.copyWith(
                             color: theme.mutedText,
@@ -237,7 +199,7 @@ class _PriceRow extends StatelessWidget {
                           width: SeatLayerSizeTokens.widePriceDotGap,
                         ),
                         Text(
-                          amount!,
+                          amount,
                           maxLines: 1,
                           style: style.copyWith(
                             fontWeight:

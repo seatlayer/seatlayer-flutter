@@ -271,6 +271,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   viewFromThisSeat: 'Priveliștea de la acest loc',
   allPrices: 'Toate prețurile',
   ticketPrices: 'Prețurile biletelor',
+  seatCategories: 'Categorii de locuri',
+  free: 'Gratuit',
   yourSeats: 'Locurile tale',
   ticketType: 'Tip de bilet',
   tierCompanionGuidance: 'Necesită locul alăturat pentru scaun cu rotile',

@@ -278,6 +278,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   viewFromThisSeat: 'Vue depuis cette place',
   allPrices: 'Tous les prix',
   ticketPrices: 'Prix des billets',
+  seatCategories: 'Catégories de places',
+  free: 'Gratuit',
   yourSeats: 'Vos places',
   ticketType: 'Type de billet',
   tierCompanionGuidance: 'Nécessite la place fauteuil roulant adjacente',
@@ -368,7 +370,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nous n’avons pas pu vérifier votre accès',
   accessUnverifiedCopy:
       'Vous pouvez toujours réserver tout ce qui est indiqué comme disponible. Contactez la personne qui vous a envoyé ce lien pour accéder au reste.',
-  generalAdmission: 'Entrée générale',
+  generalAdmission: 'Placement libre',
   numberOfGuests: 'Nombre d’invités',
   chooseGuestsCopy:
       'Choisissez combien d’invités seront assis ensemble. Cette table est réservée exclusivement à votre groupe.',

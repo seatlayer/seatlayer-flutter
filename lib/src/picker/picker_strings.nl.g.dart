@@ -253,6 +253,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   viewFromThisSeat: 'Uitzicht vanaf deze plaats',
   allPrices: 'Alle prijzen',
   ticketPrices: 'Ticketprijzen',
+  seatCategories: 'Plaatscategorieën',
+  free: 'Gratis',
   yourSeats: 'Jouw plaatsen',
   ticketType: 'Tickettype',
   tierCompanionGuidance: 'Vereist de aangrenzende rolstoelplaats',

@@ -250,6 +250,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   viewFromThisSeat: 'Θέα από αυτή τη θέση',
   allPrices: 'Όλες οι τιμές',
   ticketPrices: 'Τιμές εισιτηρίων',
+  seatCategories: 'Κατηγορίες θέσεων',
+  free: 'Δωρεάν',
   yourSeats: 'Οι θέσεις σας',
   ticketType: 'Τύπος εισιτηρίου',
   tierCompanionGuidance: 'Απαιτεί τη διπλανή θέση αναπηρικού αμαξιδίου',

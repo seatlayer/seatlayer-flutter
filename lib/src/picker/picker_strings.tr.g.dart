@@ -242,6 +242,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   viewFromThisSeat: 'Bu koltuktan manzara',
   allPrices: 'Tüm fiyatlar',
   ticketPrices: 'Bilet fiyatları',
+  seatCategories: 'Koltuk kategorileri',
+  free: 'Ücretsiz',
   yourSeats: 'Koltuklarınız',
   ticketType: 'Bilet türü',
   tierCompanionGuidance: 'Bitişikteki tekerlekli sandalye yerini gerektirir',

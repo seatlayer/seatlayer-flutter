@@ -292,6 +292,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   viewFromThisSeat: 'Вид з цього місця',
   allPrices: 'Усі ціни',
   ticketPrices: 'Ціни квитків',
+  seatCategories: 'Категорії місць',
+  free: 'Безкоштовно',
   yourSeats: 'Ваші місця',
   ticketType: 'Тип квитка',
   tierCompanionGuidance: 'Потрібне сусіднє місце для візка',
@@ -372,7 +374,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Не вдалося підтвердити ваш доступ',
   accessUnverifiedCopy:
       'Ви й далі можете купити все, що показано як доступне. За доступом до решти зверніться до того, хто надіслав вам посилання.',
-  generalAdmission: 'Вільна розсадка',
+  generalAdmission: 'Місця без номерів',
   numberOfGuests: 'Кількість гостей',
   chooseGuestsCopy:
       'Оберіть, скільки гостей сяде разом. Цей стіл бронюється лише для вашої компанії.',
