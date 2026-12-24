@@ -350,6 +350,7 @@ class SeatLayerPickerOptions {
     this.confirmSelection = true,
     this.enableBestAvailable = true,
     this.enable3D = true,
+    this.initialBuyerView = SeatLayerInitialBuyerView.chart,
     this.enableSeatView = true,
     this.max3DSeats,
     this.enable3DCrowd = true,
@@ -395,6 +396,11 @@ class SeatLayerPickerOptions {
 
   /// Whether the real venue 3D scene may be entered.
   final bool enable3D;
+
+  /// What the picker opens on: the view the chart's author chose, the map, or
+  /// the venue in 3D. The map is drawn first, and the buyer can always go back
+  /// to it. A runtime without `first-view-v1` opens on the map.
+  final SeatLayerInitialBuyerView initialBuyerView;
 
   /// Whether the view-from-seat surface may be opened.
   final bool enableSeatView;
@@ -508,6 +514,7 @@ class SeatLayerPickerOptions {
         'confirmSelection': confirmSelection,
         'enableBestAvailable': enableBestAvailable,
         'enable3D': enable3D,
+        if (enable3D) 'initialBuyerView': initialBuyerView.raw,
         'enableSeatView': enableSeatView,
         if (max3DSeats != null) 'max3DSeats': max3DSeats,
         if (!enable3DCrowd) 'enable3DCrowd': false,

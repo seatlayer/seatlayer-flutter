@@ -331,6 +331,36 @@ class SeatLayer3DNavigationMode {
   int get hashCode => raw.hashCode;
 }
 
+/// What the picker opens on.
+class SeatLayerInitialBuyerView {
+  const SeatLayerInitialBuyerView(this.raw);
+  final String raw;
+
+  /// The view the chart's author chose: "Opens in", under Venue look in the
+  /// Designer. The default.
+  static const chart = SeatLayerInitialBuyerView('chart');
+
+  /// The seat map, whatever the chart says.
+  static const map = SeatLayerInitialBuyerView('map');
+
+  /// The venue in 3D, whatever the chart says. Where 3D cannot be shown the
+  /// map stays.
+  static const venue3D = SeatLayerInitialBuyerView('venue3d');
+
+  factory SeatLayerInitialBuyerView.fromRaw(String raw) => switch (raw) {
+        'chart' => chart,
+        'map' => map,
+        'venue3d' => venue3D,
+        _ => SeatLayerInitialBuyerView(raw),
+      };
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeatLayerInitialBuyerView && other.raw == raw;
+  @override
+  int get hashCode => raw.hashCode;
+}
+
 /// How fingers move the real venue-3D surface.
 class SeatLayer3DTouchNavigation {
   const SeatLayer3DTouchNavigation(this.raw);
