@@ -33,6 +33,7 @@ import 'picker_venue_3d.dart';
 import 'picker_venue_places.dart';
 import 'picker_price_list.dart';
 import 'picker_wide_panel.dart';
+import 'picker_wide_scene.dart';
 import 'picker_dock_bar.dart';
 import 'picker_floor_strip.dart';
 import 'picker_floor_strip_touch.dart';
@@ -57,9 +58,6 @@ import 'seat_layer_picker_theme.dart';
 const double _badgeGap = PickerPhoneTop.gap;
 const double _mapInset = PickerPhoneTop.inset;
 const double _railTop = PickerPhoneTop.railTop;
-
-/// The widest the connection status is drawn on a wide map.
-const double _wideStatusMaxWidth = 360;
 
 /// How much closer to the foot the card rests in 3D: ten, not fourteen.
 const double _cardLift3D = seatLayerConfirmCardRestInset -
@@ -430,6 +428,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                             : immersiveTopInset,
                         // On a phone the top rail below owns the Map/3D control.
                         includeViewModeControl: wide,
+                        besideVenue3D: chrome.showVenue3DChrome,
                         accessibilityControl: accessibility,
                       )
                     : const SizedBox.shrink(),
@@ -576,8 +575,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                 SeatLayerVenue3D(
                   // The scene's chrome starts at the map's edge: the prices
                   // are a row above the map, not a band on it.
-                  topInset: immersiveTopInset,
-                  bottomInset: mapChromeBottom,
+                  topInset: wide ? _mapInset : immersiveTopInset,
+                  bottomInset: wide ? _mapInset : mapChromeBottom,
                   cardAsking: seatCardUp,
                   showSceneControls: !sceneControls,
                 ),
@@ -667,7 +666,13 @@ class _SeatLayerPickerAdaptiveLayoutState
                 )
             : null;
 
+        // `‹ Back to venue` is drawn only once the scene is aimed at a seat,
+        // so only then does anything stand in the badge's corner.
+        final sceneChromeUp = venue3DUp && chrome.showVenue3DChrome;
+        final backPillUp = sceneChromeUp && targeted;
+
         if (wide) {
+          final lineTop = PickerWideScene.top(backPill: backPillUp);
           // The wide composition puts its chrome beside the map rather than
           // on it, so the runtime frames against the whole surface again.
           _reportViewportInsets(SeatLayerViewportInsets.zero);
@@ -688,7 +693,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                           children: [
                             Positioned.fill(child: mapSurface),
                             PositionedDirectional(
-                                top: _mapInset,
+                                top: lineTop,
                                 start: _mapInset,
                                 child: SeatLayerMapChromeRegion(
                                     child: PickerMeasuredWidth(
@@ -698,18 +703,16 @@ class _SeatLayerPickerAdaptiveLayoutState
                             if (!panoramaUp)
                               Positioned.fill(
                                 child: SeatLayerPickerConnectionStatus(
-                                  place: PickerPhoneTop.connectionPlace(
-                                    top: _mapInset,
-                                    badgeWidth:
-                                        state.isTestEvent ? _badgeWidth : 0,
-                                    controlWidth: 0,
-                                    maxWidth: _wideStatusMaxWidth,
+                                  place: PickerWideScene.connectionPlace(
+                                    top: lineTop,
+                                    badge: state.isTestEvent ? _badgeWidth : 0,
                                   ),
                                 ),
                               ),
                             // The column stands at the map's bottom end.
                             PositionedDirectional(
-                                bottom: _mapInset,
+                                bottom: PickerWideScene.columnFoot(context,
+                                    sceneRow: sceneChromeUp && !sceneControls),
                                 end: _mapInset,
                                 child: SeatLayerMapChromeRegion(
                                     child: PickerControlsWhileAsking(
@@ -728,6 +731,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                   ),
                                 ),
                               ),
+                            if (chrome.showVenue3DChrome)
+                              Positioned.fill(child: venue3D),
                             Positioned.fill(child: seatViewChrome),
                             if (!panoramaUp)
                               Positioned.fill(
@@ -827,9 +832,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         // The controls ride above the dock so neither covers the other; the
         // dock itself is edge-to-edge at the map's own bottom.
         final dockLift = dockUp ? SeatLayerDockBar.heightFor(context) : 0.0;
-        // `‹ Back to venue` is drawn only once the scene is aimed at a seat,
-        // so only then does anything stand in the badge's corner.
-        final backPillUp = venue3DUp && chrome.showVenue3DChrome && targeted;
         // One chrome row, not map chrome: the prices and the Map/3D control
         // are a band of their own between the header and the map, so the last
         // chip is never clipped under the control and no seat number is read
