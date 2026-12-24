@@ -88,6 +88,7 @@ mixin _PickerPageReload on ValueNotifier<SeatLayerPickerState> {
     // A retry is a second open, and its own wait starts here.
     controller._tapToReadyMs = null;
     controller._readyInfo = null;
+    controller._loadsBeforeReady.clear();
     controller._mountClock
       ..reset()
       ..start();

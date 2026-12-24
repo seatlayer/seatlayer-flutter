@@ -55,6 +55,14 @@ Map<String, Object?> _trace({Map<String, Object?> overrides = const {}}) =>
       ...overrides,
     };
 
+const ReadyInfo _ready = ReadyInfo(
+  protocolRevision: 2,
+  mode: EventMode.test,
+  transport: TransportName.flutter,
+  eventKey: 'ev_reference',
+  timeToReadyMs: 1082,
+);
+
 BundleInfo _tracingBundle() => nativeChromeBundle(
       capabilities: const <String>[
         'native-chrome-contract-v1',
@@ -125,6 +133,24 @@ void main() {
       expect(trace.bootMs, 1018);
     });
 
+    test('a span the page measured in fractions is rounded, a count is not',
+        () {
+      final trace = SeatLayerChartLoadTrace.fromJson(
+        _trace(overrides: <String, Object?>{
+          'bootMs': 804.9,
+          'documentMs': 607.4,
+          'handshakeMs': -1,
+          'seats': 2.5,
+        }),
+      )!;
+
+      expect(trace.bootMs, 805);
+      expect(trace.documentMs, 607);
+      expect(trace.handshakeMs, isNull);
+      expect(trace.seats, isNull);
+      expect(trace.raw['bootMs'], 804.9);
+    });
+
     test('a payload that is not an object is not a trace', () {
       expect(SeatLayerChartLoadTrace.fromJson(null), isNull);
       expect(SeatLayerChartLoadTrace.fromJson('boot'), isNull);
@@ -181,15 +207,7 @@ void main() {
       addTearDown(map.dispose);
       final seen = await _pump(tester, map);
 
-      map.emitReady(
-        const ReadyInfo(
-          protocolRevision: 2,
-          mode: EventMode.test,
-          transport: TransportName.flutter,
-          eventKey: 'ev_reference',
-          timeToReadyMs: 1082,
-        ),
-      );
+      map.emitReady(_ready);
       map.emitEvent(
         'telemetry.chartLoad',
         <String, Object?>{'trace': _trace()},
@@ -205,6 +223,54 @@ void main() {
       // And the handshake travels with it, so a host has both spans at once.
       expect(seen.single.ready?.timeToReadyMs, 1082);
       expect(seen.single.ready?.eventKey, 'ev_reference');
+    });
+
+    testWidgets('a load reported just before ready waits for its times',
+        (tester) async {
+      final map = FakePickerMap(bundle: _tracingBundle());
+      addTearDown(map.dispose);
+      final seen = await _pump(tester, map);
+
+      map.emitEvent(
+        'telemetry.chartLoad',
+        <String, Object?>{'trace': _trace()},
+      );
+      await tester.pump();
+      expect(seen, isEmpty);
+
+      map.emitReady(_ready);
+      await tester.pump();
+
+      expect(seen, hasLength(1));
+      expect(seen.single.tapToReadyMs, isNotNull);
+      expect(seen.single.hostMs, isNotNull);
+      expect(seen.single.ready?.eventKey, 'ev_reference');
+    });
+
+    testWidgets('a page that takes another\'s place starts with no load of it',
+        (tester) async {
+      final map = FakePickerMap(bundle: _tracingBundle());
+      addTearDown(map.dispose);
+      final controller = SeatLayerPickerController(mapController: map);
+      addTearDown(controller.dispose);
+      final streamed = <SeatLayerChartLoad>[];
+      final subscription = controller.onChartLoad.listen(streamed.add);
+      addTearDown(subscription.cancel);
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        pickerHarness(map, const SizedBox.shrink(), controller: controller),
+      );
+      map.emitEvent(
+        'telemetry.chartLoad',
+        <String, Object?>{'trace': _trace()},
+      );
+      await tester.pump();
+
+      await controller.retry();
+      map.emitReady(_ready);
+      await tester.pump();
+
+      expect(streamed, isEmpty);
     });
 
     testWidgets('a runtime that never said it traces is never read for one',
@@ -285,6 +351,7 @@ void main() {
       await tester.pumpWidget(
         pickerHarness(map, const SizedBox.shrink(), controller: controller),
       );
+      map.emitReady(_ready);
       map.emitEvent(
         'telemetry.chartLoad',
         <String, Object?>{'trace': _trace()},

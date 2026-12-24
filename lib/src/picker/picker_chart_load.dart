@@ -198,14 +198,14 @@ class SeatLayerChartLoadTrace {
       surface: jStr(raw['surface']),
       outcome: jStr(raw['outcome']),
       stage: jStr(raw['stage']),
-      ms: jInt(raw['ms']),
-      api: jInt(raw['api']),
-      scene: jInt(raw['scene']),
-      panel: jInt(raw['panel']),
-      paint: jInt(raw['paint']),
-      normalize: jInt(raw['normalize']),
-      renderer: jInt(raw['renderer']),
-      availabilityMs: jInt(raw['availabilityMs']),
+      ms: _milliseconds(raw['ms']),
+      api: _milliseconds(raw['api']),
+      scene: _milliseconds(raw['scene']),
+      panel: _milliseconds(raw['panel']),
+      paint: _milliseconds(raw['paint']),
+      normalize: _milliseconds(raw['normalize']),
+      renderer: _milliseconds(raw['renderer']),
+      availabilityMs: _milliseconds(raw['availabilityMs']),
       seats: jInt(raw['seats']),
       floors: jInt(raw['floors']),
       view: jStr(raw['view']),
@@ -213,25 +213,31 @@ class SeatLayerChartLoadTrace {
       transport: jStr(raw['transport']),
       chartBytes: jInt(raw['chartBytes']),
       chartCache: jStr(raw['chartCache']),
-      server: jInt(raw['server']),
-      r2Head: jInt(raw['r2Head']),
-      cacheLookup: jInt(raw['cacheLookup']),
-      r2Get: jInt(raw['r2Get']),
-      transform: jInt(raw['transform']),
+      server: _milliseconds(raw['server']),
+      r2Head: _milliseconds(raw['r2Head']),
+      cacheLookup: _milliseconds(raw['cacheLookup']),
+      r2Get: _milliseconds(raw['r2Get']),
+      transform: _milliseconds(raw['transform']),
       host: jStr(raw['host']),
       platform: jStr(raw['platform']),
       bundle: jStr(raw['bundle']),
       protocol: jInt(raw['protocol']),
       chromeOwner: jStr(raw['chromeOwner']),
-      bootMs: jInt(raw['bootMs']),
-      documentMs: jInt(raw['documentMs']),
-      handshakeMs: jInt(raw['handshakeMs']),
+      bootMs: _milliseconds(raw['bootMs']),
+      documentMs: _milliseconds(raw['documentMs']),
+      handshakeMs: _milliseconds(raw['handshakeMs']),
     );
   }
 
   @override
   String toString() => 'SeatLayerChartLoadTrace($outcome, boot: $bootMs ms, '
       'render: $ms ms, bundle: $bundle)';
+}
+
+/// The page measures some spans in fractions of a millisecond.
+int? _milliseconds(Object? value) {
+  if (value is! num || !value.isFinite || value < 0) return null;
+  return value.round();
 }
 
 /// One chart load, measured from the buyer's tap rather than from the page.
@@ -263,8 +269,8 @@ class SeatLayerChartLoad {
   /// not the page was prewarmed, so a prewarm's saving shows up here as a
   /// smaller number rather than as a hidden one.
   ///
-  /// Null when the trace arrived before the runtime ever reported ready, which
-  /// is the ordinary shape of a failed load.
+  /// A successful load is handed over once the picker is ready, so it has this
+  /// number. Null on a load that failed before the picker was ready.
   final int? tapToReadyMs;
 
   /// The handshake the runtime reported, when one has happened.
