@@ -181,6 +181,28 @@ void main() {
     );
   });
 
+  testWidgets('a long price in large text goes under its name', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _mount(
+      tester,
+      _hall,
+      size: _tablet,
+      pricing: SeatLayerPickerPricing(
+        formatter: (amount, currency) => 'CHF ${amount.toStringAsFixed(2)}',
+      ),
+    );
+    final name = tester.getRect(find.text('Stalls'));
+    final price = tester.getRect(find.text('CHF 30.00–CHF 40.00'));
+    expect(price.top, greaterThanOrEqualTo(name.bottom));
+    expect(price.right, greaterThan(name.right));
+    // A short one stays on the line.
+    expect(
+      tester.getCenter(find.text('CHF 600.00')).dy,
+      closeTo(tester.getCenter(find.text('Suites')).dy, 1),
+    );
+  });
+
   testWidgets('a chip prints the floor', (tester) async {
     await _mount(tester, _hall);
     for (final chip in <String>['€30+', 'Free', '€600', '€9,000+']) {

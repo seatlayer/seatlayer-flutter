@@ -13,6 +13,7 @@ import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_internal.dart';
 import 'picker_offer_banner.dart';
 import 'picker_price_lines.dart';
+import 'picker_seat_card_face.dart' show pickerTextWidth;
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -75,6 +76,10 @@ class SeatLayerWidePriceList extends StatelessWidget {
   }
 }
 
+/// What a name and its colour keep of the row before the price goes under them:
+/// a price says nothing without its name.
+const double _nameLeastShare = .4;
+
 class _PriceRow extends StatelessWidget {
   const _PriceRow({
     required this.theme,
@@ -96,8 +101,8 @@ class _PriceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final amount = line.range;
     final offer = line.offer;
-    final was = line.before;
     final soldOut = line.soldOut;
+    final before = soldOut ? null : line.before;
     final ink = soldOut
         ? theme.mutedText
         : selected
@@ -108,6 +113,70 @@ class _PriceRow extends StatelessWidget {
       fontSize: SeatLayerSizeTokens.widePriceFontSize,
       fontFamily: theme.fontFamily,
     );
+    final priceStyle = style.copyWith(
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
+      decoration: soldOut ? TextDecoration.lineThrough : null,
+      decorationColor: ink,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    );
+    final beforeStyle = style.copyWith(
+      color: theme.mutedText,
+      fontSize: 11,
+      decoration: TextDecoration.lineThrough,
+      decorationColor: theme.mutedText,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+    );
+    final name = Row(
+      children: <Widget>[
+        Opacity(
+          opacity: soldOut ? SeatLayerOpacityTokens.legendSoldOut : 1,
+          child: Container(
+            width: SeatLayerSizeTokens.widePriceDotSize,
+            height: SeatLayerSizeTokens.widePriceDotSize,
+            decoration: BoxDecoration(
+              color: soldOut ? theme.mutedText : color,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        const SizedBox(width: SeatLayerSizeTokens.widePriceDotGap),
+        Flexible(
+          child: Text(
+            line.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(
+              fontWeight: seatLayerBoldWeight(context, FontWeight.w600),
+            ),
+          ),
+        ),
+        if (offer?.name != null && !soldOut) ...<Widget>[
+          const SizedBox(width: 5),
+          SeatLayerOfferMark(
+            earlyBird: offer!.earlyBird,
+            color: seatLayerAccentText(theme),
+          ),
+        ],
+      ],
+    );
+    final price = amount == null
+        ? null
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (before != null) ...<Widget>[
+                Text(before, maxLines: 1, style: beforeStyle),
+                const SizedBox(width: SeatLayerSizeTokens.widePriceDotGap),
+              ],
+              Flexible(
+                child: Text(
+                  amount,
+                  textAlign: TextAlign.end,
+                  style: priceStyle,
+                ),
+              ),
+            ],
+          );
     return Semantics(
       button: true,
       selected: selected,
@@ -134,87 +203,43 @@ class _PriceRow extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: SeatLayerSizeTokens.widePriceRowPadX,
                   ),
-                  child: Row(
-                    children: <Widget>[
-                      Opacity(
-                        opacity:
-                            soldOut ? SeatLayerOpacityTokens.legendSoldOut : 1,
-                        child: Container(
-                          width: SeatLayerSizeTokens.widePriceDotSize,
-                          height: SeatLayerSizeTokens.widePriceDotSize,
-                          decoration: BoxDecoration(
-                            color: soldOut ? theme.mutedText : color,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(
-                          width: SeatLayerSizeTokens.widePriceDotGap),
-                      Expanded(
-                        child: Row(
-                          children: <Widget>[
-                            Flexible(
-                              child: Text(
-                                line.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: style.copyWith(
-                                  fontWeight: seatLayerBoldWeight(
-                                      context, FontWeight.w600),
+                  child: price == null
+                      ? name
+                      : LayoutBuilder(
+                          builder: (context, box) {
+                            final rest = box.maxWidth -
+                                SeatLayerSizeTokens.widePriceDotGap -
+                                <double>[
+                                  if (before != null)
+                                    pickerTextWidth(
+                                            context, before, beforeStyle) +
+                                        SeatLayerSizeTokens.widePriceDotGap,
+                                  pickerTextWidth(context, amount!, priceStyle),
+                                ].fold<double>(0, (sum, one) => sum + one);
+                            if (rest < box.maxWidth * _nameLeastShare) {
+                              return Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  name,
+                                  Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: price,
+                                  ),
+                                ],
+                              );
+                            }
+                            return Row(
+                              children: <Widget>[
+                                Expanded(child: name),
+                                const SizedBox(
+                                  width: SeatLayerSizeTokens.widePriceDotGap,
                                 ),
-                              ),
-                            ),
-                            if (offer?.name != null && !soldOut) ...<Widget>[
-                              const SizedBox(width: 5),
-                              SeatLayerOfferMark(
-                                earlyBird: offer!.earlyBird,
-                                color: seatLayerAccentText(theme),
-                              ),
-                            ],
-                          ],
+                                price,
+                              ],
+                            );
+                          },
                         ),
-                      ),
-                      if (was != null &&
-                          amount != null &&
-                          !soldOut) ...<Widget>[
-                        const SizedBox(
-                          width: SeatLayerSizeTokens.widePriceDotGap,
-                        ),
-                        Text(
-                          was,
-                          maxLines: 1,
-                          style: style.copyWith(
-                            color: theme.mutedText,
-                            fontSize: 11,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: theme.mutedText,
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                        ),
-                      ],
-                      if (amount != null) ...<Widget>[
-                        const SizedBox(
-                          width: SeatLayerSizeTokens.widePriceDotGap,
-                        ),
-                        Text(
-                          amount,
-                          maxLines: 1,
-                          style: style.copyWith(
-                            fontWeight:
-                                seatLayerBoldWeight(context, FontWeight.w800),
-                            decoration:
-                                soldOut ? TextDecoration.lineThrough : null,
-                            decorationColor: ink,
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ),
               ),
             ),
