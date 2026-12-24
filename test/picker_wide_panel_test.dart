@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
+import 'package:seatlayer/src/picker/picker_best_seats.dart';
 import 'package:seatlayer/src/picker/picker_builders.dart';
 import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_map_controls.dart';
@@ -144,12 +145,7 @@ void main() {
     );
     map.emit(pickerSnapshot());
     await pumpToRest(tester);
-    await tester.tap(find.text(strings.addSeat));
-    await pumpToRest(tester);
-    for (final words in <String>[
-      strings.holdAndCheckout,
-      strings.findBestSeats(2),
-    ]) {
+    void expectWhole(String words) {
       final text = find.text(words);
       expect(text, findsOneWidget, reason: words);
       final lines = tester.renderObject<RenderParagraph>(text);
@@ -166,13 +162,41 @@ void main() {
         reason: words,
       );
     }
-    // The ticket is a scroll away: the prices and the card scroll with it.
+
+    // The seat is still being asked about, so the cart is empty.
+    expectWhole(strings.findBestSeats(2));
+    await tester.tap(find.text(strings.addSeat));
+    await pumpToRest(tester);
+    expectWhole(strings.holdAndCheckout);
+    // The ticket is a scroll away: the prices scroll with it.
     final ticket = find.byType(SeatLayerCartCard);
     await tester.ensureVisible(ticket);
     await pumpToRest(tester);
     final foot = tester.getRect(find.byType(SeatLayerWideCheckoutFoot));
     expect(tester.getRect(ticket).bottom, lessThanOrEqualTo(foot.top + .5));
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the best-seats card stands in the empty cart alone',
+      (tester) async {
+    final map = await _mount(tester, pickerSnapshot(withSelection: false));
+    expect(find.byType(SeatLayerBestSeatsForm), findsOneWidget);
+
+    // A card that still asks about a seat has put nothing in the cart.
+    map.emit(pickerSnapshot(revision: 2));
+    await pumpToRest(tester);
+    expect(find.byType(SeatLayerBestSeatsForm), findsOneWidget);
+
+    await tester.tap(find.text('Add seat'));
+    await pumpToRest(tester);
+    expect(find.byType(SeatLayerBestSeatsForm), findsNothing);
+    final heading = _rect(tester, find.text('Your seats'));
+    final ticket = _rect(tester, find.byType(SeatLayerCartCard));
+    expect(ticket.top - heading.bottom, inInclusiveRange(8, 16));
+
+    map.emit(pickerSnapshot(revision: 3, withSelection: false));
+    await pumpToRest(tester);
+    expect(find.byType(SeatLayerBestSeatsForm), findsOneWidget);
   });
 
   group('the control column', () {
