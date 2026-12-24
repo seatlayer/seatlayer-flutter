@@ -30,6 +30,7 @@ import 'picker_layout.dart';
 import 'picker_legend.dart';
 import 'picker_map_controls.dart';
 import 'picker_venue_3d.dart';
+import 'picker_venue_places.dart';
 import 'picker_price_list.dart';
 import 'picker_wide_panel.dart';
 import 'picker_dock_bar.dart';
@@ -249,11 +250,12 @@ class _SeatLayerPickerAdaptiveLayoutState
             !panoramaUp && (state.snapshot?.map.isVenue3D ?? false);
         // Whether the scene has finished diving to a seat.
         final targeted = state.snapshot?.map.view3DTargetSeatId != null;
-        // NO DOCK ON THE PHONE by default. The bar
-        // is auto-resolved wide-only, and the drop-in mounts it only in the
-        // narrow branch, so by default nothing docks anywhere and a phone's
-        // bottom-corner controls sit at the map's own edge. A host that asks
-        // for it explicitly gets it back, on the phone, exactly as before.
+        // The map's own controls stand over a 3D view that names its places.
+        final sceneControls = !panoramaUp &&
+            chrome.showMapControls &&
+            state.snapshot?.map.scenePlaces != null;
+        // NO DOCK ON THE PHONE by default: a phone's bottom-corner controls sit
+        // at the map's own edge. A host that asks for it gets it, on the phone.
         final dockUp = !panoramaUp &&
             !venue3DUp &&
             chrome.dockBarFor(phone: !wide) &&
@@ -328,11 +330,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                           compact: !wide, enabled: stripRoom > 0)
                       : const SizedBox.shrink(),
                 ));
-        // Nothing is drawn on a venue with one floor, so nothing is reserved
-        // either: the band is reported only when the strip is really there.
+        // The band is reported only when the strip is really there.
         final floorStripUp = !panoramaUp &&
             stripWanted &&
-            (state.snapshot?.map.floors.length ?? 0) > 1;
+            (state.snapshot?.map.hasFloorStrip ?? false);
         final floorStripHeight = SeatLayerFloorStrip.heightFor(compact: !wide);
         // Held sideways the map is short, and the levels stand on its top
         // line, between the badge and the Map/3D control, where all three fit.
@@ -578,6 +579,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                   topInset: immersiveTopInset,
                   bottomInset: mapChromeBottom,
                   cardAsking: seatCardUp,
+                  showSceneControls: !sceneControls,
                 ),
               );
         // An immersive inspection takes the card off the picture, not the
@@ -714,7 +716,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                         asking: seatCardUp || seatCardWide,
                                         child: controls))),
                             if (floorListUp(chrome, widget.builders,
-                                phone: false))
+                                phone: false,
+                                map: panoramaUp ? null : state.snapshot?.map))
                               PositionedDirectional(
                                 start: _mapInset,
                                 bottom: _mapInset,
@@ -798,11 +801,6 @@ class _SeatLayerPickerAdaptiveLayoutState
                                       sections,
                                       SeatLayerWidePanelHeading.seats(
                                           strings.yourSeats),
-                                      // The filter control used to be repeated here,
-                                      // under the best-seats card, while a second copy
-                                      // stood in the map's bottom-left corner. One
-                                      // control, in the map's column.
-                                      //
                                       // The card is the empty cart's way to
                                       // seats: a ticket takes its place.
                                       if (controller.confirmedTicketCount == 0)
@@ -878,6 +876,7 @@ class _SeatLayerPickerAdaptiveLayoutState
           seated: targeted,
           dockLift: dockLift,
           venue3D: venue3DUp,
+          sceneControls: sceneControls,
         );
         // Where the seat card and the message over it rest. In the scene the
         // seat deck has left, so the card takes its place.
@@ -1063,12 +1062,12 @@ class _SeatLayerPickerAdaptiveLayoutState
                           ),
                         if (!panoramaUp &&
                             floorListUp(chrome, widget.builders,
-                                phone: true, venue3D: venue3DUp))
+                                phone: true, map: state.snapshot?.map))
                           Positioned.fill(
                             child: seatLayerReadingOrder(
                               SeatLayerPickerReadingOrder.mapChrome,
                               PickerPhoneLevels(
-                                  lift: dockLift, asking: seatCardUp),
+                                  lift: bottomBand, asking: seatCardUp),
                             ),
                           ),
                         Positioned.fill(

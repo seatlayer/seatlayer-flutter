@@ -10,6 +10,7 @@ import 'picker_camera_actions.dart';
 import 'picker_confirm_card.dart';
 import 'picker_strings.dart';
 import 'picker_models.dart';
+import 'picker_venue_places.dart';
 import 'picker_motion.dart';
 import 'picker_prompt_presentation.dart';
 import 'picker_seat_card_face.dart';
@@ -52,6 +53,7 @@ class SeatLayerVenue3D extends StatelessWidget {
     this.topInset = 10,
     this.bottomInset = 10,
     this.cardAsking = false,
+    this.showSceneControls = true,
   });
 
   /// Replaces the built-in return from a seat target to the 3D venue.
@@ -66,6 +68,15 @@ class SeatLayerVenue3D extends StatelessWidget {
   /// Whether a seat card is up. The controls at the foot of the scene leave
   /// for as long as it asks: the card stands there, and names the seat itself.
   final bool cardAsking;
+
+  /// Whether the zoom buttons stand at the foot of the scene while no seat is
+  /// the target.
+  ///
+  /// False where `SeatLayerPickerMapControls` is on the same map: they stand
+  /// over the scene themselves, and two sets of zoom buttons are one too many.
+  /// With a page that does not name the scene's places they do not, and the
+  /// buttons stay.
+  final bool showSceneControls;
 
   /// How tall `‹ Back to venue` is.
   ///
@@ -150,16 +161,19 @@ class SeatLayerVenue3D extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: bottomInset,
-                    child: PickerControlsWhileAsking(
-                      asking: cardAsking,
-                      child: SeatLayerTypeScale.rail(
-                          child: _SeatDeck(theme: theme)),
+                  if (targeted ||
+                      showSceneControls ||
+                      map?.scenePlaces == null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: bottomInset,
+                      child: PickerControlsWhileAsking(
+                        asking: cardAsking,
+                        child: SeatLayerTypeScale.rail(
+                            child: _SeatDeck(theme: theme)),
+                      ),
                     ),
-                  ),
                 ],
               ),
       ),
