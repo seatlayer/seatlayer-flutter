@@ -437,7 +437,7 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
                                 // layout: a toast is gone in four seconds, and the
                                 // offer to take lapsed seats back has to outlive it.
                                 news: <Widget>[
-                                  const SeatLayerHoldLapseNotice(),
+                                  const PickerHoldLapseSlot(),
                                   const SeatLayerHoldEndingCue(),
                                   widget.actionError ??
                                       const SeatLayerPickerActionError(),

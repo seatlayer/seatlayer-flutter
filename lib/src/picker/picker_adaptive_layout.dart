@@ -27,6 +27,7 @@ import 'picker_map_region.dart';
 import 'picker_confirm_card.dart';
 import 'picker_connection_status.dart';
 import 'picker_header.dart';
+import 'picker_hold_lapse.dart';
 import 'picker_layout.dart';
 import 'picker_legend.dart';
 import 'picker_map_controls.dart';
@@ -377,16 +378,10 @@ class _SeatLayerPickerAdaptiveLayoutState
           widget.builders.checkoutBar,
           wide
               ? SeatLayerWideCheckoutFoot(onCheckout: _checkoutAndAnnounce)
-              : SeatLayerBookButton(onCheckout: _checkoutAndAnnounce),
-        );
-        final sheet = pickerPart(
-          context,
-          widget.builders.cartSheet,
-          SeatLayerCartSheet(
-            expanded: _sheetExpanded,
-            onExpandedChanged: _setSheetExpanded,
-            onCheckout: _checkoutAndAnnounce,
-          ),
+              : SeatLayerBookButton(
+                  onCheckout: _checkoutAndAnnounce,
+                  onFindBestSeats: () => _setSheetExpanded(true),
+                ),
         );
         // What chrome standing on the map's bottom edge has to clear.
         final mapChromeBottom =
@@ -440,6 +435,23 @@ class _SeatLayerPickerAdaptiveLayoutState
           context,
           widget.builders.actionError,
           const SeatLayerPickerActionError(),
+        );
+        // The sheet draws its own parts and knows their place in it. Only a
+        // host's own is handed over.
+        Widget? own(SeatLayerPickerPartBuilder? builder, Widget part) =>
+            builder == null ? null : part;
+        final sheet = pickerPart(
+          context,
+          widget.builders.cartSheet,
+          SeatLayerCartSheet(
+            expanded: _sheetExpanded,
+            onExpandedChanged: _setSheetExpanded,
+            onCheckout: _checkoutAndAnnounce,
+            cartList: own(widget.builders.selectionTray, tray),
+            bestSeats: own(widget.builders.bestAvailable, best),
+            checkoutBar: own(widget.builders.checkoutBar, checkout),
+            actionError: own(widget.builders.actionError, actionError),
+          ),
         );
 
         // The controller owns which seat is still being asked about, so the
@@ -530,7 +542,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                     SeatLayerPickerPhase.failed ||
                     SeatLayerPickerPhase.unavailable
                         when state.phase == SeatLayerPickerPhase.failed ||
-                            widget.builders.error != null =>
+                            (widget.builders.error != null &&
+                                widget.builders.accessPanel == null) =>
                       // Opaque: the page under it has words of its own.
                       ColoredBox(
                         color: pickerAlpha(resolved.background, 1),
@@ -638,7 +651,11 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 child: SeatLayerMapChromeRegion(
                                   child: PickerControlsWhileAsking(
                                     asking: seatCardUp || seatCardWide,
-                                    child: const SeatLayerPickerFloorSelector(),
+                                    child: pickerPart(
+                                      context,
+                                      widget.builders.floorSelector,
+                                      const SeatLayerPickerFloorSelector(),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -676,8 +693,12 @@ class _SeatLayerPickerAdaptiveLayoutState
                               ),
                             // --- toasts and buyer-facing states (P4) ---
                             Positioned.fill(
-                              child: SeatLayerPickerToastLayer(
-                                onCheckout: _checkoutAndAnnounce,
+                              child: pickerPart(
+                                context,
+                                widget.builders.toast,
+                                SeatLayerPickerToastLayer(
+                                  onCheckout: _checkoutAndAnnounce,
+                                ),
                               ),
                             ),
                             Positioned.fill(
@@ -731,6 +752,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                               16, 8, 16, 0),
                                           child: best,
                                         ),
+                                      const PickerHoldLapseSlot(),
                                     ],
                                   ),
                                   actionError,
@@ -1077,10 +1099,14 @@ class _SeatLayerPickerAdaptiveLayoutState
                           child: seatLayerReadingOrder(
                             SeatLayerPickerReadingOrder.notice,
                             SeatLayerTypeScale.state(
-                              child: SeatLayerPickerToastLayer(
-                                bottomInset: cardFoot,
-                                lifted: seatCardUp,
-                                onCheckout: _checkoutAndAnnounce,
+                              child: pickerPart(
+                                context,
+                                widget.builders.toast,
+                                SeatLayerPickerToastLayer(
+                                  bottomInset: cardFoot,
+                                  lifted: seatCardUp,
+                                  onCheckout: _checkoutAndAnnounce,
+                                ),
                               ),
                             ),
                           ),
@@ -1159,7 +1185,10 @@ class _SeatLayerPickerAdaptiveLayoutState
       },
       child: SeatLayerMapChromeScope(
         latch: _mapChromeLatch,
-        child: PickerTapAreaRoot(latch: _mapChromeLatch, child: themed),
+        child: PickerTapAreaRoot(
+          latch: _mapChromeLatch,
+          child: PickerBuildersScope(builders: widget.builders, child: themed),
+        ),
       ),
     );
   }

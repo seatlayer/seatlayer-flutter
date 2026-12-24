@@ -206,6 +206,13 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
   /// The handoff that is booked, or null.
   SeatLayerCheckoutHandoff? get bookedHandoff => _booked.booked;
 
+  /// Gives the map back after [bookedHandoff] has been thanked for.
+  void dismissBookedOverlay() {
+    if (_booked.booked == null) return;
+    _booked.reset();
+    notifyListeners();
+  }
+
   /// The page said that [holdId] is booked.
   @internal
   void bookedByPage(String? holdId) {

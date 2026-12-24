@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'picker_availability.dart';
+import 'picker_builders.dart';
 import 'picker_internal.dart';
 import 'picker_strings.dart';
 import 'picker_toast.dart';
@@ -130,6 +131,24 @@ class _SeatLayerHoldLapseNoticeState extends State<SeatLayerHoldLapseNotice> {
         ],
       ),
     );
+  }
+}
+
+/// The lapse notice where the ready-made layout puts it, or the host's own.
+///
+/// A host's own is asked for only while there is a lapse to tell.
+class PickerHoldLapseSlot extends StatelessWidget {
+  /// Creates the slot.
+  const PickerHoldLapseSlot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const notice = SeatLayerHoldLapseNotice();
+    final told = SeatLayerPickerScope.optionsOf(context).announceHoldLapse &&
+        SeatLayerPickerScope.controllerOf(context).holdLapse != null;
+    return told
+        ? pickerSlot(context, (builders) => builders.holdLapse, notice)
+        : notice;
   }
 }
 

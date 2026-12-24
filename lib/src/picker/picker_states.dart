@@ -11,12 +11,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'picker_builders.dart';
 import 'picker_header.dart';
 import 'picker_internal.dart';
 import 'picker_layout.dart';
 import 'picker_line_note.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
+import 'picker_status_views.dart';
 import 'picker_strings.dart';
 import 'picker_toast.dart';
 import 'picker_tokens.g.dart';
@@ -44,6 +46,26 @@ bool seatLayerPickerIsSoldOut(SeatLayerPickerState state) {
       .toList(growable: false);
   if (seated.isEmpty) return false;
   return seated.every((category) => category.available <= 0);
+}
+
+/// Whether the page has said that nothing at all is left: no seat, no place in a
+/// standing area, and nothing in the buyer's own cart.
+///
+/// A sale that is not open says so in its own words, not here. An area whose
+/// count is not known leaves this false: a map a buyer can still use must not be
+/// covered.
+bool pickerNothingLeft(SeatLayerPickerState state) {
+  final snapshot = state.snapshot;
+  if (snapshot == null || snapshot.event.salesClosed) return false;
+  if (snapshot.selection.isNotEmpty || snapshot.cartLines.isNotEmpty) {
+    return false;
+  }
+  final areas = snapshot.generalAdmissionAreas;
+  if (snapshot.categories.isEmpty && areas.isEmpty) return false;
+  return snapshot.categories.every(
+        (category) => category.notForSale || category.available <= 0,
+      ) &&
+      areas.every((area) => (area.available ?? 1) <= 0);
 }
 
 /// "Sales are closed", said once, where the tickets would have been.
@@ -687,19 +709,9 @@ class _SeatLayerPickerExtendHoldPromptState
 /// buyer, and a second telling behind a dead route would be a screen nobody
 /// asked for. `Back to map` takes the overlay away without
 /// touching the hold, because the seats are booked either way.
-class SeatLayerPickerBookedOverlay extends StatefulWidget {
+class SeatLayerPickerBookedOverlay extends StatelessWidget {
   /// Creates the booked overlay.
   const SeatLayerPickerBookedOverlay({super.key});
-
-  @override
-  State<SeatLayerPickerBookedOverlay> createState() =>
-      _SeatLayerPickerBookedOverlayState();
-}
-
-class _SeatLayerPickerBookedOverlayState
-    extends State<SeatLayerPickerBookedOverlay> {
-  /// The hold whose confirmation the buyer has already dismissed.
-  String? _dismissed;
 
   @override
   Widget build(BuildContext context) {
@@ -709,7 +721,6 @@ class _SeatLayerPickerBookedOverlayState
     final controller = SeatLayerPickerScope.controllerOf(context);
     final handoff = controller.bookedHandoff;
     if (handoff == null) return const SizedBox.shrink();
-    if (_dismissed == handoff.holdId) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final tickets = handoff.lineItems.fold<int>(
@@ -771,7 +782,7 @@ class _SeatLayerPickerBookedOverlayState
                     padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 16, 0),
                     shape: const StadiumBorder(),
                   ),
-                  onPressed: () => setState(() => _dismissed = handoff.holdId),
+                  onPressed: controller.dismissBookedOverlay,
                   icon: const Icon(Icons.chevron_left_rounded, size: 18),
                   label: Text(
                     strings.backToMap,
@@ -917,23 +928,70 @@ class SeatLayerPickerStateLayer extends StatelessWidget {
   final bool showExtendHoldPrompt;
 
   @override
-  Widget build(BuildContext context) => Stack(
-        children: <Widget>[
-          const Positioned.fill(child: SeatLayerPickerSoldOutOverlay()),
-          if (showExtendHoldPrompt)
-            Positioned(
-              left: 14,
-              right: 14,
-              // Above the toast band, which is where the answer to pressing
-              // `Add time` will arrive.
-              bottom: bottomInset + 14 + 56,
-              child: const Align(
-                alignment: Alignment.bottomCenter,
-                child: SeatLayerPickerExtendHoldPrompt(),
-              ),
+  Widget build(BuildContext context) {
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    final state = controller.state;
+    final soldOut = state.isReady && seatLayerPickerIsSoldOut(state);
+    // A host's own part is asked for only while there is something to say. The
+    // ready-made ones draw nothing until then.
+    return Stack(
+      children: <Widget>[
+        if (soldOut || (state.isReady && pickerNothingLeft(state)))
+          Positioned.fill(
+            child: pickerSlot(
+              context,
+              (builders) => builders.empty,
+              soldOut
+                  ? const SeatLayerPickerSoldOutOverlay()
+                  : const _NothingLeft(),
             ),
-          const Positioned.fill(child: SeatLayerPickerAccessPanel()),
-          const Positioned.fill(child: SeatLayerPickerBookedOverlay()),
-        ],
+          ),
+        if (showExtendHoldPrompt)
+          Positioned(
+            left: 14,
+            right: 14,
+            // Above the toast band, which is where the answer to pressing
+            // `Add time` will arrive.
+            bottom: bottomInset + 14 + 56,
+            child: const Align(
+              alignment: Alignment.bottomCenter,
+              child: SeatLayerPickerExtendHoldPrompt(),
+            ),
+          ),
+        if (state.phase == SeatLayerPickerPhase.unavailable)
+          Positioned.fill(
+            child: pickerSlot(
+              context,
+              (builders) => builders.accessPanel,
+              const SeatLayerPickerAccessPanel(),
+            ),
+          ),
+        if (controller.bookedHandoff != null &&
+            SeatLayerPickerScope.optionsOf(context).showBookedOverlay)
+          Positioned.fill(
+            child: pickerSlot(
+              context,
+              (builders) => builders.bookedOverlay,
+              const SeatLayerPickerBookedOverlay(),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// [SeatLayerPickerEmptyView] over a map with nothing left to choose.
+class _NothingLeft extends StatelessWidget {
+  const _NothingLeft();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        liveRegion: true,
+        child: ColoredBox(
+          color:
+              pickerAlpha(seatLayerMapChromeThemeOf(context).background, .82),
+          child: const SeatLayerPickerEmptyView(),
+        ),
       );
 }
