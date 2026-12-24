@@ -334,9 +334,35 @@ builders: SeatLayerPickerBuilders(
 ),
 ```
 
-Slots: `map`, `header`, `legend`, `floorStrip`, `sectionNavigator`, `dockBar`,
-`accessibilityFilters`, `mapControls`, `selectionTray`, `cartSheet`,
-`checkoutBar`, `venue3D`, `seatViewChrome`.
+Return `part.defaultChild` inside your own widget to wrap a part, leave it out to
+replace it, and return an empty widget to remove it.
+
+| Slot | Phone | Wide | The part |
+| --- | --- | --- | --- |
+| `header` | yes | yes | The bar at the top, with the hold's clock and the way out |
+| `holdCountdown` | yes | yes | The hold's clock in the ready-made header |
+| `legend` or `priceRail` | yes | yes | The prices: chips over a phone's map, a list beside a wide one |
+| `map` | yes | yes | The map itself |
+| `mapControls` | yes | yes | The buttons on the map |
+| `accessibilityFilters` | yes | yes | The accessibility button |
+| `floorSelector` | yes | in 3D | The level button. With `showFloorStrip: false` the wide layout has it on the flat map too |
+| `floorStrip` | yes | yes | The strip of levels. Your own is drawn on a phone too |
+| `sectionNavigator` | no | yes | The list of sections |
+| `dockBar` | yes | no | The bar of the section the buyer is in, with `showDockBar: true` |
+| `venue3D`, `seatViewChrome` | yes | yes | The controls over the 3D venue and over the view from a seat |
+| `confirmCard` | yes | no | The card that asks about a seat |
+| `seatConfirmation` | without `confirmCard` | yes | The same beside the seat |
+| `generalAdmissionPrompt`, `tablePrompt`, `suiteRequest` | yes | yes | How many tickets, how many guests, and a suite sold on request |
+| `cartSheet` | yes | no | The whole cart, with the five parts below in it |
+| `selectionTray` | yes | yes | The tickets in the cart |
+| `bestAvailable` | yes | yes | The best-seats form |
+| `checkoutBar` | yes | yes | The checkout button; in the wide layout with the total |
+| `holdLapse` | yes | yes | A hold ran out. `reselectLapsedSeats()` takes the seats back |
+| `actionError` | yes | yes | What a refused action says |
+| `toast` | yes | yes | The short messages. Wrap or remove them: the text is not handed over |
+| `loading`, `error`, `empty` | yes | yes | The map loads, did not load, or has nothing left. `retry()` loads it again |
+| `accessPanel` | yes | yes | Why the map is closed to this buyer. `refreshAccess()` asks again |
+| `bookedOverlay` | yes | yes | The thank-you after a sale. `dismissBookedOverlay()` gives the map back |
 
 The test badge has no builder slot: its colours and type follow your theme, but
 it cannot be returned as an empty widget. Organizer ticket categories are never

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
 
+import 'picker_builders.dart';
 import 'picker_internal.dart';
 import 'picker_connection.dart';
 import 'picker_motion.dart';
@@ -86,7 +87,11 @@ class SeatLayerPickerHeader extends StatelessWidget {
       // The turn of a waiting line has the hold's own pill, until a hold takes
       // it: never two clocks.
       clock: showHoldPill && (state.hold != null || state.lineTurn != null)
-          ? SeatLayerPickerHoldCountdown(compact: compact)
+          ? pickerSlot(
+              context,
+              (builders) => builders.holdCountdown,
+              SeatLayerPickerHoldCountdown(compact: compact),
+            )
           : null,
       onClose: onClose,
       compact: compact,

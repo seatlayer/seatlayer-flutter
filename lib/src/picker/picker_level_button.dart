@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
 import 'picker_blocked_regions.dart';
+import 'picker_builders.dart';
 import 'picker_camera_actions.dart';
 import 'picker_internal.dart';
 import 'picker_map_disc.dart';
@@ -564,8 +565,12 @@ class PickerPhoneLevels extends StatelessWidget {
         alignment: AlignmentDirectional.bottomStart,
         child: PickerControlsWhileAsking(
           asking: asking,
-          child: const SeatLayerMapChromeRegion(
-            child: SeatLayerPickerFloorSelector(),
+          child: SeatLayerMapChromeRegion(
+            child: pickerSlot(
+              context,
+              (builders) => builders.floorSelector,
+              const SeatLayerPickerFloorSelector(),
+            ),
           ),
         ),
       ),

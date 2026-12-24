@@ -15,9 +15,13 @@
 - **Prices as the web picker lists them,** with a page that names `category-prices-v1`. A category's price now covers the seats that have a price of their own, private channels and whole suites, and follows what is still on sale. The list beside the map prints both ends, "€30–€40"; a chip keeps "€30+". Whole suites have a line of their own where single seats of their category sell too, and read "On request" while buyers ask the organizer. For your own layout: `SeatLayerPickerCategory.wholeSuites` (`SeatLayerCategorySuites`) and `hasPrice`.
 - **A price of 0 reads "Free",** in the prices, on the seat card, in the ticket types and in the cart. Where everything is free the prices name the categories only, under "Seat categories". An app with its own price formatter still writes 0 itself. The words are `SeatLayerPickerStrings.free` and `seatCategories`.
 - **The venue's own blocks while the map loads,** with a page that names `venue-sketch-v1`. The loading picture was the same for every venue. Now it gives way to this venue's blocks, in the place the map will take, a second or more before a large map is there. A loading picture of your own (`SeatLayerPickerBuilders(loading:)`) stays as it is. For your own layout: `SeatLayerPickerMap(showVenueWhileLoading: true)` and `SeatLayerPickerController.venueShown`.
+- **Your app can replace every part of the picker.** Five parts have a builder of their own now: `floorSelector`, `holdLapse`, `accessPanel` (why the map is closed to this buyer), `bookedOverlay` (the thank-you after a sale) and `toast` (the short messages, to wrap or remove). `SeatLayerPickerController.dismissBookedOverlay()` puts the thank-you away. The README lists every builder and which layout has its part.
 
 **Fixed**
 
+- **Builders that did nothing.** On a phone `selectionTray`, `bestAvailable`, `checkoutBar` and `actionError` were not used in the cart. `holdCountdown` and `empty` were used nowhere. They work now.
+- A tablet says in the side panel that a hold ran out and offers the seats back, as a phone does. It showed a short message only.
+- A venue whose last standing places are taken says that nothing is left. The map stayed as if there was something to choose.
 - **3D from a seat on a tablet** has what a phone has: "Back to venue", the seat's name, the seats beside it and "View from here". The wide layout drew none of them, so the only way out was the map.
 - A long price in large text goes under its name in the price list beside the map. It pushed the name off the row.
 - A list of levels taller than the room over its button ends under the top of the screen and scrolls. It covered the button.
