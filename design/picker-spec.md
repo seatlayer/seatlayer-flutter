@@ -3514,19 +3514,6 @@ not fake them, and do not design around their absence as if it were permanent.
   reports neither the saved set nor a command to change it, so the native card
   does not draw the action. It is not a styling gap: a compare button that
   cannot say what is already saved would be lying.
-- **Per-seat accessibility nodes on the map.** The venue is drawn on a canvas
-  inside a web view, and a canvas exposes nothing to VoiceOver or TalkBack. The
-  map is therefore ONE named region with a hint that says where the controls
-  that pick a seat are (§4.10), which is honest but is not the design: a buyer
-  who cannot see the screen should be able to move seat by seat through a
-  section. Building that needs two things from the runtime — `seat-screen-point-v1`
-  for each seat's rectangle, so a native node can be placed over it, and a
-  `picker.listSeatsInView` command that answers with the seats currently drawn,
-  their identity, price and state. With both, the native side can mount a real
-  accessibility node per seat over the web view and hand its activation back as
-  an ordinary tap. Neither exists today, and nothing may pretend they do: a
-  fabricated seat list read out over a map that does not match it is worse than
-  a region that says it cannot be explored.
 
 ### 4.10 Accessibility
 
@@ -3571,10 +3558,20 @@ mountable on its own, where there is no order to join. Dart file:
 
 **What each surface says.**
 
-- *Map* — one node, named `strings.venueMap` with the venue's name, and a hint
-  (`strings.venueMapHint`) that says the seats are picked with the controls
-  around it. See the runtime gap in §4.9: naming a region that cannot be
-  explored is the honest form of a canvas, not the intended design.
+- *Map* — the page's own buttons (`screen-reader-map-v1`). When the platform's
+  screen reader goes on, the SDK sends `picker.setScreenReader { on: true }`;
+  the page puts a button over every section, standing area and free seat, a
+  heading at every row, and answers once they are there. The group is named
+  after the venue by the page, and a seat says its row, number, category, price
+  and notes. From that answer on the native region has no name of its own and
+  the screen reader goes into the web view. `{ on: false }` is sent only to a
+  page that was told `true`, and a page loaded again is told again. After a card
+  the page puts the reader back on the seat, so the native side leaves the focus
+  alone.
+  Until the answer, on a page without the capability, after a refusal, and in
+  3D, the map is ONE node named `strings.venueMap` with the venue's name, and a
+  hint (`strings.venueMapHint`) that says the seats are picked with the controls
+  around it. The view from a seat keeps the page's own close button reachable.
 - *Live regions*, and only these three among the surfaces that are always up
   (the dock's is there only where a host opted into a dock; a default picker
   has two): the foot's total line, the section dock's name and seats-left, and the
@@ -3690,6 +3687,8 @@ from the wrong one.
 | `waiting-line-v1` | a big on-sale's waiting line: `snapshot.line`, `evt picker.line`, `evt picker.notice`, `picker.joinLine` (§3.13.15) |
 | `whole-suites-v1` | a section sold as one: `snapshot.suites`, `cart.countText`, `suiteId` on cart lines, `suite` on seats (§3.13.17) |
 | `ticket-offer-v1` | a ticket offer in the page's words: `snapshot.offer`, `onOffer` on categories and their ticket types (§3.13.18) |
+| `venue-3d-places-v1` | the levels and zones of the 3D view, `map.view3dPlaces`; `picker.setFloor` and `picker.focusSection` go to them, and the accessibility and price filters work inside 3D |
+| `screen-reader-map-v1` | the page's own buttons over the map for VoiceOver and TalkBack: `picker.setScreenReader { on }` (§4.10) |
 | `first-view-v1` | what the picker opens on: `init.config.initialBuyerView`, `"chart"` (the default: what the chart's author chose), `"map"` or `"venue3d"`; left out where the app switched 3D off |
 | `hold-mark-booked-v1` | `picker.markBooked { holdId? }`: the host's server booked the hold; the runtime settles it and the booked state follows (§3.13) |
 
