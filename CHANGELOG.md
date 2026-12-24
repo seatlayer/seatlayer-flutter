@@ -13,6 +13,7 @@
 
 **Fixed**
 
+- **3D from a seat on a tablet** has what a phone has: "Back to venue", the seat's name, the seats beside it and "View from here". The wide layout drew none of them, so the only way out was the map.
 - A list of levels taller than the room over its button ends under the top of the screen and scrolls. It covered the button.
 - **`onChartLoad` has its times.** `tapToReadyMs`, `hostMs` and `ready` were null on every load, because the page reports a load just before it is ready. A successful load is now handed over once the picker is ready. A failed one still comes at once.
 - `bootMs`, `documentMs` and `handshakeMs` were null when the page measured a fraction, for example 804.9. They are rounded.
