@@ -23,6 +23,7 @@ import 'picker_best_seats.dart';
 import 'picker_blocked_regions.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_map_over_sheet.dart';
+import 'picker_map_region.dart';
 import 'picker_confirm_card.dart';
 import 'picker_connection_status.dart';
 import 'picker_header.dart';
@@ -629,28 +630,10 @@ class _SeatLayerPickerAdaptiveLayoutState
             statusOverlay != null ||
             state.phase == SeatLayerPickerPhase.unavailable;
         final strings = SeatLayerPickerScope.stringsOf(context);
-        final mapSurface = Semantics(
-          // One node, and it says so. The seats are drawn on a canvas inside
-          // the web view, which exposes nothing to assistive technology: a
-          // buyer listening to this screen cannot explore the venue, and the
-          // honest thing is to name the region and say where the controls
-          // that DO pick a seat are, rather than leave a silent rectangle
-          // filling most of the screen. Per-seat nodes are a runtime gap —
-          // see `design/picker-spec.md` 4.9.
-          container: true,
-          label: strings.venueMap(
-            state.event?.venue ?? state.event?.name ?? strings.venueView,
-          ),
-          hint: strings.venueMapHint,
-          child: Focus(
-            focusNode: _mapFocus,
-            child: IgnorePointer(
-              // A platform view joins iOS gesture recognition before the overlay
-              // does: visual stacking alone does not prevent tap-through.
-              ignoring: mapCovered,
-              child: map,
-            ),
-          ),
+        final mapSurface = PickerMapRegion(
+          focusNode: _mapFocus,
+          covered: mapCovered,
+          child: map,
         );
         _syncMapInteraction(
           controller,
@@ -1323,10 +1306,12 @@ class _SeatLayerPickerAdaptiveLayoutState
   ///
   /// After the frame that unmounts the card: requesting focus while the node
   /// that has it is still mounted is a request the framework immediately
-  /// overrides.
+  /// overrides. With the page's own buttons up it is the page that takes the
+  /// reader back, to the seat that was pressed.
   void _returnFocusToMap() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _mapFocus.canRequestFocus) _mapFocus.requestFocus();
+      if (!mounted || _picker?.mapIsReadable == true) return;
+      if (_mapFocus.canRequestFocus) _mapFocus.requestFocus();
     });
   }
 

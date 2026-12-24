@@ -33,6 +33,7 @@ import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
 
 part 'picker_page_reload.dart';
+part 'picker_screen_reader.dart';
 part 'picker_seat_answers.dart';
 part 'picker_selection_commands.dart';
 part 'picker_line_answers.dart';
@@ -50,6 +51,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         _PickerSelectionCommands,
         _PickerStandingPlaces,
         _PickerLineAnswers,
+        _PickerScreenReader,
         _PickerPageReload {
   SeatLayerPickerController({SeatLayerController? mapController})
       : mapController = mapController ?? SeatLayerController(),
@@ -69,6 +71,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       if (!_mapInteractionEnabled) {
         unawaited(setMapInteractionEnabled(false).catchError((Object _) {}));
       }
+      _screenReaderPageReady();
       final theme = _themeForReady;
       _themeForReady = null;
       if (theme != null) {

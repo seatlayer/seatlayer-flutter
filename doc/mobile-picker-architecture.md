@@ -98,7 +98,8 @@ Actions cover selection (`selectObjects`, `deselectObjects`, `setSeatTier`,
 (`setCategoryFilter`, `setAccessibilityFilter`, `setLimitedViewHidden`),
 navigation (`focusSection`, `overview`, `setRung`, `setFloor`, `setViewMode`,
 `setBuyerView`, `showSeatIn3D`, `openSeatView`, `set3DNavigationMode`,
-`zoomIn`, `zoomOut`, `zoomToFit`, `setMapInteractionEnabled`) and inventory
+`zoomIn`, `zoomOut`, `zoomToFit`, `setMapInteractionEnabled`,
+`setScreenReaderEnabled`) and inventory
 (`resumeHold`, `extendHold`, `checkout`, `rejectCheckoutHandoff`,
 `releasePickerOwnedHold`, `close`, `destroy`, `retry`, `synchronize`) and the
 waiting line (`joinLine`).
@@ -297,6 +298,13 @@ Every buyer-facing string is overridable, and
 `SeatLayerPickerStrings.forLocale` resolves the shipped translations by
 language — and by script for Chinese — falling back to the English default for
 an untranslated locale.
+
+With VoiceOver or TalkBack on, every section, standing area and free seat of the
+map is a button and every row a heading, so a buyer can choose a seat by touch or
+by swiping. `SeatLayerPickerMap` tells the page about the screen reader from
+`MediaQueryData.accessibleNavigation`. It needs a page with
+`screen-reader-map-v1` (`supportsScreenReader`); on an earlier one, and in 3D,
+the map is one region that names the venue and says where the seats are picked.
 
 Accessibility gates are semantics on every control, dynamic safe areas,
 container breakpoints, and a colourblind-safe mode in which state never relies

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_builders.dart';
 import 'package:seatlayer/src/picker/picker_cart_sheet.dart';
@@ -16,6 +17,7 @@ import 'package:seatlayer/src/picker/picker_dock_bar.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
+import 'package:seatlayer/src/picker/seat_layer_picker_scope.dart';
 
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
@@ -44,6 +46,20 @@ Map<String, Object?> _onTheMap({int revision = 1, String rung = 'sections'}) =>
 /// The same venue with a tapped seat still waiting for an answer.
 Map<String, Object?> _cardUp({int revision = 2}) =>
     pickerSnapshot(revision: revision, sections: pickerSections());
+
+/// A page with buttons over its map for a screen reader.
+BundleInfo _readableBundle() => nativeChromeBundle(
+      capabilities: const <String>[
+        'native-chrome-contract-v1',
+        'viewport-insets-v1',
+        'screen-reader-map-v1',
+      ],
+      commands: const <String>[
+        'picker.setThemeMode',
+        'picker.setViewportInsets',
+        'picker.setScreenReader',
+      ],
+    );
 
 /// [child] under a platform text-size setting of [factor].
 Widget _atTextScale(double factor, Widget child) => Builder(
@@ -176,6 +192,50 @@ void main() {
       final node = tester.getSemantics(find.byKey(_mapSurfaceKey));
       expect(node.label, contains('seat map'));
       expect(node.hint, strings.venueMapHint);
+      handle.dispose();
+    });
+
+    testWidgets('a map with the page\'s own buttons says nothing over them',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      final map = FakePickerMap(bundle: _readableBundle());
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+      late BuildContext inside;
+      await tester.pumpWidget(pickerHarness(
+        map,
+        SeatLayerPickerAdaptiveLayout(
+          onCheckout: (_) async {},
+          builders: SeatLayerPickerBuilders(
+            map: (context, part) {
+              inside = context;
+              return const SizedBox.expand(key: _mapSurfaceKey);
+            },
+          ),
+        ),
+      ));
+      map.emit(_onTheMap());
+      await pumpToRest(tester);
+      SemanticsNode region() => tester.getSemantics(find.byKey(_mapSurfaceKey));
+      expect(region().hint, strings.venueMapHint);
+
+      final picker = SeatLayerPickerScope.controllerOf(inside);
+      await picker.setScreenReaderEnabled(true);
+      await pumpToRest(tester);
+      expect(region().label, isNot(contains('seat map')));
+      expect(region().hint, isEmpty);
+
+      // 3D has no buttons in it.
+      final venue = _onTheMap(revision: map.revision + 1);
+      map.emit(<String, Object?>{
+        ...venue,
+        'map': <String, Object?>{
+          ...venue['map']! as Map<String, Object?>,
+          'buyerView': 'venue3d',
+        },
+      });
+      await pumpToRest(tester);
+      expect(region().hint, strings.venueMapHint);
       handle.dispose();
     });
 
@@ -523,6 +583,31 @@ void main() {
         focused?.debugLabel,
         'seatlayer-picker-map-region',
         reason: 'focus goes back where the buyer was, not to the header',
+      );
+    });
+
+    testWidgets('with the page\'s own buttons up the page takes the buyer back',
+        (tester) async {
+      final map = FakePickerMap(bundle: _readableBundle());
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+
+      await tester.pumpWidget(pickerHarness(map, _layout()));
+      map.emit(_cardUp());
+      await pumpToRest(tester);
+      final picker = SeatLayerPickerScope.controllerOf(
+        tester.element(find.byKey(_mapSurfaceKey)),
+      );
+      await picker.setScreenReaderEnabled(true);
+
+      await tester.tap(find.text(strings.addSeat));
+      await pumpToRest(tester);
+      map.emit(_onTheMap(revision: map.revision + 1));
+      await pumpToRest(tester);
+
+      expect(
+        FocusManager.instance.primaryFocus?.debugLabel,
+        isNot('seatlayer-picker-map-region'),
       );
     });
   });

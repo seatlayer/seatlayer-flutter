@@ -16,6 +16,7 @@ import 'picker_best_seats.dart';
 import 'picker_builders.dart';
 import 'picker_cart_list.dart';
 import 'picker_internal.dart';
+import 'picker_map_region.dart';
 import 'picker_options.dart';
 import 'picker_system_overlay.dart';
 import 'picker_theme_sync.dart';
@@ -355,21 +356,23 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
         // changed profile reboots the runtime. Nothing here may follow the
         // device's appearance: the boot theme is frozen per reload generation
         // and a flip travels as `picker.setThemeMode`.
-        builder: (context, boot) => SeatLayerView(
-          key: ValueKey<int>(picker.reloadGeneration),
-          controller: picker.mapController,
-          configuration: configuration,
-          bridgeProfile: SeatLayerBridgeProfile.picker(
-            config: <String, Object?>{
-              ...options.toBridgeConfig(
-                withInitialHold: !picker.bootsWithoutInitialHold,
-              ),
-              'theme': <String, Object?>{'mode': boot.mode.raw},
-              if (boot.mapTheme != null)
-                'mapTheme': boot.mapTheme!.toBridgeConfig(),
-            },
+        builder: (context, boot) => PickerScreenReaderSync(
+          child: SeatLayerView(
+            key: ValueKey<int>(picker.reloadGeneration),
+            controller: picker.mapController,
+            configuration: configuration,
+            bridgeProfile: SeatLayerBridgeProfile.picker(
+              config: <String, Object?>{
+                ...options.toBridgeConfig(
+                  withInitialHold: !picker.bootsWithoutInitialHold,
+                ),
+                'theme': <String, Object?>{'mode': boot.mode.raw},
+                if (boot.mapTheme != null)
+                  'mapTheme': boot.mapTheme!.toBridgeConfig(),
+              },
+            ),
+            backgroundColor: Colors.transparent,
           ),
-          backgroundColor: Colors.transparent,
         ),
       ),
     );
