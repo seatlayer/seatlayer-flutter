@@ -6,9 +6,15 @@ import '../json.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_connection.dart';
+import 'picker_offer.dart';
 import 'picker_suites.dart';
 import 'picker_waiting_line.dart';
 
+export 'picker_offer.dart'
+    show
+        SeatLayerPickerPriceOffers,
+        SeatLayerTicketOffer,
+        seatLayerTicketOfferCapability;
 export 'picker_seat_view.dart' show SeatLayerSeatView;
 export 'picker_suites.dart'
     show SeatLayerPickerSuite, seatLayerWholeSuitesCapability;
@@ -176,6 +182,7 @@ class SeatLayerPickerCategory {
     required this.notForSale,
     required this.tiers,
     this.free,
+    this.onOffer,
   });
 
   final String key;
@@ -195,6 +202,10 @@ class SeatLayerPickerCategory {
   /// zero before counts arrive, an absent value here means unknown and a
   /// zero means sold out — so this is the number to print.
   final int? free;
+
+  /// The ticket offer that sets this price, or one of its ticket types' prices;
+  /// null without one.
+  final SeatLayerPriceOffer? onOffer;
 
   static SeatLayerPickerCategory? fromJson(Object? value) {
     final key = jStr(jGet(value, 'key'));
@@ -224,6 +235,7 @@ class SeatLayerPickerCategory {
       notForSale: jBool(jGet(value, 'notForSale')) ?? false,
       tiers: tiers,
       free: jInt(jGet(value, 'free')),
+      onOffer: SeatLayerPriceOffer.fromJson(jGet(value, 'onOffer')),
     );
   }
 }
@@ -977,6 +989,7 @@ class SeatLayerPickerSnapshot {
     this.line,
     this.suites = const <SeatLayerPickerSuite>[],
     this.cartCountText,
+    this.offer,
   });
 
   final String schema;
@@ -1018,6 +1031,9 @@ class SeatLayerPickerSnapshot {
   /// What the cart holds, in the page's words ("1 suite · 12 guests"), or null
   /// without a suite. Print it in the place of a ticket count.
   final String? cartCountText;
+
+  /// The ticket offer that runs, or the next one, in the page's words.
+  final SeatLayerTicketOffer? offer;
 
   List<FloorInfo> get floors => map.floors;
   SeatLayerHoldOwner? get holdOwner => hold.owner;
@@ -1119,6 +1135,7 @@ class SeatLayerPickerSnapshot {
         jListOf(jGet(value, 'suites'), SeatLayerPickerSuite.fromJson),
       ),
       cartCountText: completed ? null : _countText(cart),
+      offer: SeatLayerTicketOffer.fromJson(jGet(value, 'offer')),
     );
   }
 }
@@ -1210,6 +1227,10 @@ class SeatLayerPickerState {
       snapshot?.selection ?? const <SelectedSeat>[];
   List<SeatLayerCheckoutLineItem> get cartLines =>
       snapshot?.cartLines ?? const <SeatLayerCheckoutLineItem>[];
+
+  /// The ticket offer that runs, or the next one; null without one, and on a
+  /// page without `ticket-offer-v1`.
+  SeatLayerTicketOffer? get offer => snapshot?.offer;
 
   /// The whole suites the buyer has chosen or holds.
   List<SeatLayerPickerSuite> get suites =>

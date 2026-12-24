@@ -50,6 +50,12 @@ abstract final class SeatLayerLightTokens {
   /// `#6C5E3F`
   static const Color premiumText = Color(0xFF6C5E3F);
 
+  /// `#F8B302`
+  static const Color offerGold = Color(0xFFF8B302);
+
+  /// `#FD6D00`
+  static const Color offerGoldDeep = Color(0xFFFD6D00);
+
   /// `#5B4B8A`
   static const Color accent = Color(0xFF5B4B8A);
 
@@ -115,6 +121,12 @@ abstract final class SeatLayerDarkTokens {
 
   /// `#DCCBA5`
   static const Color premiumText = Color(0xFFDCCBA5);
+
+  /// `#F8B302`
+  static const Color offerGold = Color(0xFFF8B302);
+
+  /// `#FD6D00`
+  static const Color offerGoldDeep = Color(0xFFFD6D00);
 
   /// `#9B8AFB`
   static const Color accent = Color(0xFF9B8AFB);
@@ -220,6 +232,15 @@ abstract final class SeatLayerSizeTokens {
 
   /// `220`
   static const double widePriceListMaxHeight = 220;
+
+  /// `12`
+  static const double offerPad = 12;
+
+  /// `14`
+  static const double offerMarkSize = 14;
+
+  /// `18`
+  static const double offerMarkLargeSize = 18;
 
   /// `320`
   static const double accessPopoverWidth = 320;

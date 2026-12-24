@@ -30,6 +30,8 @@ import 'picker_cart_facts.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
+import 'picker_header.dart' show seatLayerAccentText;
+import 'picker_offer_banner.dart';
 import 'picker_seat_card_face.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
@@ -65,7 +67,12 @@ class SeatLayerTicketLine {
     required this.held,
     this.seat,
     this.suite,
+    this.offer,
   });
+
+  /// The ticket offer that sets the price of the ticket, or null. The card has
+  /// its mark after the name.
+  final SeatLayerPriceOffer? offer;
 
   /// The cart line this stands for; [SeatLayerCheckoutLineItem.label] is the
   /// inventory identity used for removal.
@@ -341,6 +348,7 @@ SeatLayerTicketLine _resolveLine(
   return SeatLayerTicketLine(
     item: item,
     seat: seat,
+    offer: state.priceOfferOf(item.categoryKey, tierId: item.tierId),
     section: table
         ? '${strings.tableWord} '
             '${row ?? _first(item.displayLabel, seat?.displayLabel) ?? item.buyerFacingLabel}'
@@ -492,6 +500,7 @@ class SeatLayerCartCard extends StatelessWidget {
           ...facts.map(pickerCartFactText),
         ]),
         if (suite?.placeText case final String place) place,
+        if (line.offer?.name case final name?) name,
         if (line.amountText.isNotEmpty) line.amountText,
         for (final note in notes) note.spoken,
       ].join(', '),
@@ -645,7 +654,24 @@ class _CardLines extends StatelessWidget {
                         padding: const EdgeInsetsDirectional.only(
                           end: SeatLayerSizeTokens.cartCardPadX,
                         ),
-                        child: Text(line.section, style: name),
+                        child: Text.rich(
+                          TextSpan(
+                            text: line.section,
+                            children: <InlineSpan>[
+                              if (line.offer?.name != null) ...<InlineSpan>[
+                                const TextSpan(text: '\u00a0'),
+                                WidgetSpan(
+                                  alignment: PlaceholderAlignment.middle,
+                                  child: SeatLayerOfferMark(
+                                    earlyBird: line.offer!.earlyBird,
+                                    color: seatLayerAccentText(theme),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          style: name,
+                        ),
                       ),
                       const SizedBox(
                           height: SeatLayerSizeTokens.cartCardLineGap),

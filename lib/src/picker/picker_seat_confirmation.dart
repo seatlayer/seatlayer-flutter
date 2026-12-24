@@ -10,6 +10,7 @@ import 'picker_beside_seat.dart';
 import 'picker_card_scroll.dart';
 import 'picker_confirm_card.dart' show PickerSeatCardPrimary;
 import 'picker_internal.dart';
+import 'picker_offer.dart';
 import 'picker_seat_card_face.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
@@ -225,6 +226,11 @@ class _SeatLayerPickerSeatConfirmationState
                                                 child:
                                                     SeatLayerPickerSeatTierChoice(
                                                   tier: tier,
+                                                  offer: controller.state
+                                                      .priceOfferOf(
+                                                    seat.categoryKey,
+                                                    tierId: tier.id,
+                                                  ),
                                                   currency:
                                                       seat.currency ?? 'USD',
                                                   selected: _tierId == tier.id,

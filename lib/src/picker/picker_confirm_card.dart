@@ -14,6 +14,7 @@ import 'picker_card_scroll.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
+import 'picker_offer.dart';
 import 'picker_seat_card_face.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
@@ -541,6 +542,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                               ),
                                               child: tiers.length > 1
                                                   ? _TierPicker(
+                                                      categoryKey:
+                                                          seat.categoryKey,
                                                       tiers: tiers,
                                                       currency: seat.currency ??
                                                           'USD',

@@ -14,6 +14,7 @@ import 'picker_header.dart';
 import 'picker_hold_lapse.dart';
 import 'picker_internal.dart';
 import 'picker_line_note.dart';
+import 'picker_offer_banner.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
@@ -133,6 +134,9 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
   /// What the cart, the open-only extras and the foot measured at.
   double _cartNatural = 0;
   double _extrasNatural = 0;
+
+  /// How tall the banner of the event's ticket offer is; zero without one.
+  double _offerNatural = 0;
   double _footHeight = 0;
 
   PickerSheetDetents _detents = const PickerSheetDetents(content: 0, full: 0);
@@ -315,7 +319,8 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
         layout.cartPeekMaxHeight == SeatLayerSizeTokens.cartPeekMaxHeight
             ? PickerCartBarSize.listMaxHeight
             : layout.cartPeekMaxHeight;
-    final openNatural = _atMost(_cartNatural, cap) + _extrasNatural;
+    final openNatural =
+        _offerNatural + _atMost(_cartNatural, cap) + _extrasNatural;
     final content = _atMost(openNatural, maxBody).clamp(0.0, maxBody);
     // The one height the web has no equivalent for: how far a FINGER may pull
     // the sheet past the ceiling the picker itself would stop at. Offered only
@@ -393,6 +398,10 @@ class _SeatLayerCartSheetState extends State<SeatLayerCartSheet>
                               hasTickets: hasTickets,
                               cartList: widget.cartList,
                               bestSeats: widget.bestSeats,
+                              onOffer: (value) =>
+                                  _measured(_offerNatural, value, (v) {
+                                _offerNatural = v;
+                              }),
                               onCart: (value) =>
                                   _measured(_cartNatural, value, (v) {
                                 _cartNatural = v;
@@ -526,6 +535,7 @@ class _CartRegion extends StatelessWidget {
     required this.hasTickets,
     required this.cartList,
     required this.bestSeats,
+    required this.onOffer,
     required this.onCart,
     required this.onExtras,
   });
@@ -536,6 +546,7 @@ class _CartRegion extends StatelessWidget {
   final bool hasTickets;
   final Widget? cartList;
   final Widget? bestSeats;
+  final ValueChanged<double> onOffer;
   final ValueChanged<double> onCart;
   final ValueChanged<double> onExtras;
 
@@ -552,6 +563,20 @@ class _CartRegion extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            Offstage(
+              offstage: !open,
+              child: PickerMeasuredHeight(
+                onHeight: onOffer,
+                child: const SeatLayerPickerOfferBanner(
+                  margin: EdgeInsets.fromLTRB(
+                    SeatLayerSizeTokens.cartTrayPadX,
+                    SeatLayerSizeTokens.cartTrayPadTop,
+                    SeatLayerSizeTokens.cartTrayPadX,
+                    0,
+                  ),
+                ),
+              ),
+            ),
             PickerMeasuredHeight(
               onHeight: onCart,
               child: hasTickets

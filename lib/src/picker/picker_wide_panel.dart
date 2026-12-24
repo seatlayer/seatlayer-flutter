@@ -15,6 +15,7 @@ import 'picker_checkout_cta.dart';
 import 'picker_internal.dart';
 import 'picker_line_note.dart';
 import 'picker_motion.dart';
+import 'picker_offer_banner.dart';
 import 'picker_options.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
@@ -371,7 +372,16 @@ class SeatLayerWidePanelBody extends StatelessWidget {
     final large = seatLayerTypeScaleOf(context, max: double.infinity) >
         SeatLayerTypeScaleTokens.rail;
     final parts = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        const SeatLayerPickerOfferBanner(
+          margin: EdgeInsets.fromLTRB(
+            SeatLayerSizeTokens.widePanelPadX,
+            SeatLayerSizeTokens.widePanelPadX,
+            SeatLayerSizeTokens.widePanelPadX,
+            0,
+          ),
+        ),
         ...above,
         SeatLayerWidePanelCart(tray: tray, scrolls: !large),
       ],

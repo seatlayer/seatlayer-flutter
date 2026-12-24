@@ -611,6 +611,7 @@ const Color _plateInk = Color(0xFFFFFFFF);
 /// prices are the point of the choice, and a closed menu hides them.
 class _TierPicker extends StatelessWidget {
   const _TierPicker({
+    required this.categoryKey,
     required this.tiers,
     required this.currency,
     required this.selectedId,
@@ -618,6 +619,7 @@ class _TierPicker extends StatelessWidget {
     required this.onSelected,
   });
 
+  final String? categoryKey;
   final List<CategoryTier> tiers;
   final String currency;
   final String? selectedId;
@@ -627,6 +629,7 @@ class _TierPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = SeatLayerPickerScope.stringsOf(context);
+    final state = SeatLayerPickerScope.stateOf(context);
     return Semantics(
       // The rows say what they are; the words over them are only spoken.
       container: true,
@@ -642,6 +645,8 @@ class _TierPicker extends StatelessWidget {
               ),
               child: SeatLayerPickerSeatTierChoice(
                 tier: tiers[index],
+                offer:
+                    state.priceOfferOf(categoryKey, tierId: tiers[index].id),
                 currency: currency,
                 selected: selectedId == tiers[index].id,
                 enabled: enabled,

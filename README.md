@@ -311,6 +311,9 @@ charge from your server.
 seats; on a touch screen the default is 30,000 unless you set this option.
 `enable3DCrowd: false` hides the crowd in standing areas, and
 `touchNavigation3D: SeatLayer3DTouchNavigation.classic` keeps the 0.12 gestures.
+A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
+`initialBuyerView: SeatLayerInitialBuyerView.map` or `.venue3D` to decide it in
+the app. Where 3D cannot be shown the map stays.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.
@@ -401,6 +404,12 @@ a turn went by, and the header counts the buyer's turn. In a layout of your own,
 `note`, `turn`), once a second during a countdown, and `picker.joinLine()` joins.
 `state.line` has the same value; a tick of the countdown alone does not notify
 the controller's own listeners.
+
+**A ticket offer,** such as an early bird, needs no code either. A banner says
+its name, its price, how many tickets are left and when it ends. Each price it
+sets has the offer's mark, with the price before it struck through. For your own
+layout: the widget `SeatLayerPickerOfferBanner`, `SeatLayerPickerState.offer`
+for its words, and `priceOfferOf(categoryKey, tierId: …)` for one price.
 
 **A section sold as one whole suite** needs no code either: one card, one cart
 line and one price for all of its seats. In a layout of your own, a seat of
@@ -541,6 +550,7 @@ scope.
 | `SeatLayerBestSeatsForm` | Two selects, a stepper, one action |
 | `SeatLayerBookButton` | The full-width checkout call to action |
 | `SeatLayerPickerLineNote` | What an event's waiting line says above the cart |
+| `SeatLayerPickerOfferBanner` | The ticket offer that runs, or the next one |
 | `SeatLayerVenue3D` | Caption, seat stepper and exits over the 3D scene |
 | `SeatLayerSeatViewChrome` | Caption strip and badge over the panorama |
 | `SeatLayerPickerAccessibilityFilters` | Access needs, colourblind palette |
