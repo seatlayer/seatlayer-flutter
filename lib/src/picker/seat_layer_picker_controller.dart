@@ -29,6 +29,7 @@ import 'picker_sheet_drag.dart';
 import 'picker_standing_amounts.dart';
 import 'picker_suite_request.dart';
 import 'picker_suites.dart';
+import 'picker_venue_sketch.dart';
 import 'picker_viewport_report.dart';
 import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
@@ -181,6 +182,14 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
   bool _holdExpiryReported = false;
   final PickerBookedTracker _booked = PickerBookedTracker();
   final SeatLayerConnectionWatch _connection = SeatLayerConnectionWatch();
+  final ValueNotifier<bool> _venueShown = ValueNotifier<bool>(false);
+
+  /// Whether the venue's own blocks stand on the page while it builds the map.
+  ///
+  /// Only where [SeatLayerPickerMap.showVenueWhileLoading] asks for them, and
+  /// on a page with `venue-sketch-v1`. Take the cover off your own loading
+  /// picture then; [SeatLayerPickerLoadingView] gives way by itself.
+  ValueListenable<bool> get venueShown => _venueShown;
 
   /// What the connection status says: none on a page without
   /// `connection-state-v1`.
@@ -200,8 +209,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
   /// The page said that [holdId] is booked.
   @internal
   void bookedByPage(String? holdId) {
-    final booked =
-        _booked.said(handoff: value.checkoutHandoff, holdId: holdId);
+    final booked = _booked.said(handoff: value.checkoutHandoff, holdId: holdId);
     if (booked == null) return;
     notifyListeners();
     _callbacks.onBooked?.call(booked);
@@ -369,6 +377,10 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     }
     if (event.name == 'picker.line') return _hearLine(event.payload);
     if (event.name == 'suite.ask') return _hearSuiteAsk(event.payload);
+    if (event.name == seatLayerVenueSketchEvent) {
+      _venueShown.value = true;
+      return;
+    }
     if (event.name == 'connection.changed') {
       if (supportsConnectionState) {
         _connection.heard(
@@ -1426,6 +1438,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     if (_disposed) return;
     _disposed = true;
     _connection.dispose();
+    _venueShown.dispose();
     _revisionWaiters.failAll();
     _reloadHold.forget();
     unawaited(_bridgeSubscription.cancel());

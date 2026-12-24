@@ -15,6 +15,7 @@ import 'picker_money.dart';
 import 'picker_motion.dart';
 import 'picker_options.dart';
 import 'picker_strings.dart';
+import 'picker_venue_sketch.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_checkout_cta.dart';
 import 'seat_layer_picker_scope.dart';
@@ -281,9 +282,21 @@ class _SeatLayerPickerLoadingViewState
     final palette = widget.theme ?? seatLayerPickerThemeOf(context);
     final words = widget.strings ?? SeatLayerPickerScope.stringsOf(context);
     final line = _isSlow ? words.loadingTakingLonger : words.loading;
+    // Read once when it changes: the slow line is news.
+    final said = Semantics(
+      liveRegion: _isSlow,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 280),
+        child: Text(
+          line,
+          textAlign: TextAlign.center,
+          style: TextStyle(color: palette.text, fontFamily: palette.fontFamily),
+        ),
+      ),
+    );
     // Scaled down, never cut, where the map is short: a phone held sideways
     // leaves the map 145 to 170 points, under the silhouette and its line.
-    return Center(
+    final picture = Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(
@@ -291,24 +304,43 @@ class _SeatLayerPickerLoadingViewState
           children: <Widget>[
             _VenueSilhouette(accent: palette.accent),
             const SizedBox(height: 16),
-            // Read once when it changes: the slow line is news.
-            Semantics(
-              liveRegion: _isSlow,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 280),
-                child: Text(
-                  line,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: palette.text,
-                    fontFamily: palette.fontFamily,
-                  ),
-                ),
-              ),
-            ),
+            said,
           ],
         ),
       ),
+    );
+    if (widget.theme != null) return picture;
+    return ValueListenableBuilder<bool>(
+      valueListenable: SeatLayerPickerScope.controllerOf(context).venueShown,
+      builder: (context, shown, _) => shown && _isSlow
+          ? Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    border: Border.all(color: palette.divider),
+                    borderRadius:
+                        BorderRadius.circular(SeatLayerRadiusTokens.pill),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: said,
+                  ),
+                ),
+              ),
+            )
+          // The venue itself stands on the page now. The words are still said.
+          : AnimatedOpacity(
+              opacity: shown ? 0 : 1,
+              duration: pickerVenueFade(context),
+              alwaysIncludeSemantics: true,
+              child: TickerMode(enabled: !shown, child: picture),
+            ),
     );
   }
 }
