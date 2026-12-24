@@ -78,6 +78,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         );
       }
       _callbacks.onReady?.call(info);
+      _reportLoadsBeforeReady();
       _reloadHold.pageReady();
     });
     _accessExpiredSubscription = this.mapController.onBuyerAccessExpired.listen(
@@ -127,6 +128,10 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
 
   /// Started when the picker mounts; the clock `tapToReadyMs` is read off.
   final Stopwatch _mountClock = Stopwatch();
+
+  /// Successful loads the page reported before it said it was ready.
+  final List<SeatLayerChartLoadTrace> _loadsBeforeReady =
+      <SeatLayerChartLoadTrace>[];
   int? _tapToReadyMs;
   bool _mapInteractionEnabled = true;
 
@@ -424,6 +429,23 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     }
     final trace = SeatLayerChartLoadTrace.fromJson(jGet(payload, 'trace'));
     if (trace == null) return;
+    // The page reports the load it drew just before it says it is ready. The
+    // wait is known only then, so a successful load waits for it.
+    if (trace.succeeded && _readyInfo == null) {
+      if (_loadsBeforeReady.length == 4) _loadsBeforeReady.removeAt(0);
+      _loadsBeforeReady.add(trace);
+      return;
+    }
+    _reportChartLoad(trace);
+  }
+
+  void _reportLoadsBeforeReady() {
+    final waiting = _loadsBeforeReady.toList();
+    _loadsBeforeReady.clear();
+    waiting.forEach(_reportChartLoad);
+  }
+
+  void _reportChartLoad(SeatLayerChartLoadTrace trace) {
     final load = SeatLayerChartLoad(
       trace: trace,
       tapToReadyMs: _tapToReadyMs,
