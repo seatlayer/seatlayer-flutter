@@ -83,6 +83,7 @@ currency, categories, prices, tiers and availability
 active category/accessibility filters and limited-view preference
 floors, current floor, section focus and map rung
 buyer view (map / venue 3D), 3D target seat and navigation mode
+the levels and zones to go to in 3D, and where the buyer is
 committed selection, table occupancy and selection validity
 general-admission prompt candidate
 active-hold status, owner and server expiry — never the hold id

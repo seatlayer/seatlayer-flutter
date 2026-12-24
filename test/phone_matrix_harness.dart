@@ -117,6 +117,9 @@ enum PhoneState {
   /// The 3D venue under the older gestures, with the Rotate / Move pair.
   venue3DClassic,
 
+  /// The 3D venue on a page that names its levels and zones.
+  venue3DPlaces,
+
   /// The buyer's access to the seats has run out.
   access,
 }
@@ -219,6 +222,8 @@ Map<String, Object?> _snapshotFor(PhoneState state) {
       final snapshot = _confirmedCart(1);
       (snapshot['map']! as Map<String, Object?>)['buyerView'] = 'venue3d';
       return snapshot;
+    case PhoneState.venue3DPlaces:
+      return scenePlacesSnapshot(_confirmedCart(1));
     case PhoneState.access:
       return <String, Object?>{
         ...pickerSnapshot(withSelection: false, sections: pickerSections()),

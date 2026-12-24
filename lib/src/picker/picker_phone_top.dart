@@ -180,7 +180,8 @@ abstract final class PickerPhoneTop {
   ///
   /// The dock on the map — zero unless a host asked for one, since the phone
   /// mounts none — and in the scene the seat deck above it, which is taller
-  /// once the buyer is sitting somewhere because it grows a caption. The
+  /// once the buyer is sitting somewhere because it grows a caption, and not
+  /// there without a seat where [sceneControls] stand over the scene. The
   /// header and the cart sheet are rows of the same Column as the map, so the
   /// map surface already ends where they begin and they are correctly not
   /// reported.
@@ -189,10 +190,11 @@ abstract final class PickerPhoneTop {
     required bool seated,
     required double dockLift,
     required bool venue3D,
+    bool sceneControls = false,
   }) {
     // `dockLift` is already zero unless a dock is really drawn.
     final dock = dockLift;
-    if (!venue3D || !chrome.showVenue3DChrome) return dock;
+    if (!venue3D || !chrome.showVenue3DChrome || sceneControls) return dock;
     final deck =
         inset + dockLift + SeatLayerVenue3D.seatDeckHeight(seated: seated);
     return deck > dock ? deck : dock;

@@ -6,6 +6,7 @@ import '../payloads.dart';
 import 'picker_builders.dart';
 import 'picker_models.dart';
 import 'picker_options.dart';
+import 'picker_venue_places.dart';
 
 /// Whether the ready-made layout draws the floor strip, on a venue that has
 /// floors to choose from. A host's own strip is drawn on every width.
@@ -21,17 +22,20 @@ bool floorStripWanted(
 /// strip's own chips are not, so a venue has one level selector.
 ///
 /// A host's own strip may be anything, so the button stays beside it.
-/// [venue3D] is the phone's 3D scene, which has the scene's own controls in
-/// the button's corner.
+/// Over a 3D view that names its places it lists those, on every width. A
+/// phone's 3D view that does not has its own controls in the button's corner.
 bool floorListUp(
   SeatLayerPickerChromeOptions chrome,
   SeatLayerPickerBuilders builders, {
   required bool phone,
-  bool venue3D = false,
+  required SeatLayerPickerMapState? map,
 }) {
   if (!chrome.showFloorSelector) return false;
+  if (map?.isVenue3D == true && map?.view3DPlaces != null) {
+    return map?.scenePlaces != null;
+  }
   if (!chrome.showFloorStrip || builders.floorStrip != null) return true;
-  if (venue3D) return !chrome.showVenue3DChrome;
+  if (phone && map?.isVenue3D == true) return !chrome.showVenue3DChrome;
   return !chrome.floorStripFor(phone: phone);
 }
 

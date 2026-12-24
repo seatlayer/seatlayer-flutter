@@ -21,6 +21,15 @@ abstract final class SeatLayerStringTokens {
   /// All levels
   static const String allFloors = 'All levels';
 
+  /// Levels & zones
+  static const String levelsAndAreas = 'Levels & zones';
+
+  /// Levels
+  static const String levels = 'Levels';
+
+  /// Zones
+  static const String areas = 'Zones';
+
   /// Previous section
   static const String previousSection = 'Previous section';
 

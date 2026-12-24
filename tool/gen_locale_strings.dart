@@ -68,6 +68,9 @@ const List<String> _plainFields = <String>[
   // every locale but English says "Continue" under a translated map.
   'continueWord',
   'allFloors',
+  'levelsAndAreas',
+  'levels',
+  'areas',
   'previousSection',
   'nextSection',
   'addSeat',

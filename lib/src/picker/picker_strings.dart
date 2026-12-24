@@ -21,6 +21,9 @@ class SeatLayerPickerStrings {
     this.chooseSeats = SeatLayerStringTokens.chooseSeats,
     this.overview = SeatLayerStringTokens.overview,
     this.allFloors = SeatLayerStringTokens.allFloors,
+    this.levelsAndAreas = SeatLayerStringTokens.levelsAndAreas,
+    this.levels = SeatLayerStringTokens.levels,
+    this.areas = SeatLayerStringTokens.areas,
     this.previousSection = SeatLayerStringTokens.previousSection,
     this.nextSection = SeatLayerStringTokens.nextSection,
     this.backToVenue = SeatLayerStringTokens.backToVenue,
@@ -305,6 +308,18 @@ class SeatLayerPickerStrings {
   /// it keeps its English wording in every locale until one exists. A host
   /// that ships a multi-floor venue outside English should override it.
   final String allFloors;
+
+  /// The level button over the 3D view, where the venue has both levels and
+  /// zones to go to.
+  final String levelsAndAreas;
+
+  /// The level button where the 3D view has levels only, and the title of the
+  /// levels in its list.
+  final String levels;
+
+  /// The level button where the 3D view has zones only, and the title of the
+  /// zones in its list.
+  final String areas;
 
   /// Tooltip on the dock bar's previous-section step.
   final String previousSection;

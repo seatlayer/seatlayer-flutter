@@ -129,6 +129,9 @@ const KEYS = {
   // sentence. Where it differs in meaning, nothing is taken, and the English
   // default stays.
   allFloors: 'picker.allLevels',
+  levelsAndAreas: 'picker.levelsAndAreas',
+  levels: 'picker.levels',
+  areas: 'picker.areas',
   previousSection: 'picker.previousSection',
   nextSection: 'picker.nextSection',
   addSeat: 'picker.addSeat',

@@ -11,6 +11,7 @@ import 'picker_blocked_regions.dart';
 import 'picker_map_disc.dart';
 import 'picker_accessibility_popover.dart';
 import 'picker_tokens.g.dart';
+import 'picker_venue_places.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 import 'picker_a11y.dart';
@@ -80,6 +81,9 @@ Widget seatLayerImmersiveGlass({
 /// disagree about whether there is a venue left to go back to.
 ///
 /// The wide layout keeps the vertical rail, where there is room for it.
+///
+/// Over a 3D view that names its places the same controls stand while no seat is
+/// the target, and the zoom is always live: the scene has no rungs.
 class SeatLayerPickerMapControls extends StatelessWidget {
   /// Creates the map controls for the current layout.
   const SeatLayerPickerMapControls({
@@ -143,6 +147,7 @@ class _RailControls extends StatelessWidget {
     final options = SeatLayerPickerScope.optionsOf(context);
     final chrome = options.chrome;
     final map = state.snapshot?.map;
+    final inScene = map?.scenePlaces != null;
     return AnimatedSize(
       duration: SeatLayerPickerMotion.of(context, SeatLayerPickerMotion.pop),
       curve: SeatLayerPickerMotion.easeEnter,
@@ -158,14 +163,20 @@ class _RailControls extends StatelessWidget {
           // section fills the map, so it never pushes the others down under a
           // pointer already on its way to them; Map | 3D heads the column
           // otherwise; then display options, then `+` and `−`.
-          if (chrome.overviewControlFor(phone: false) &&
+          // Over a 3D view that names its places the whole-venue disc stands
+          // there instead, at all times.
+          if (inScene && chrome.zoomToFitControlFor(phone: false))
+            const SeatLayerPickerShowWholeVenueButton(),
+          if (!inScene &&
+              chrome.overviewControlFor(phone: false) &&
               map?.focusedSection != null)
             const SeatLayerPickerOverviewButton(),
           if (chrome.showViewModeControl &&
               options.enable3D &&
               state.snapshot?.capabilities.contains('venue3d') == true)
             const SeatLayerPickerViewModeButton(),
-          if (map?.isVenue3D == true)
+          if (map?.isVenue3D == true &&
+              options.touchNavigation3D == SeatLayer3DTouchNavigation.classic)
             const SeatLayerPicker3DNavigationModeButton(),
           // Here its options open as a popover beside it, not a sheet.
           if (chrome.showAccessibilityControl)
@@ -211,9 +222,12 @@ class _CornerControls extends StatelessWidget {
         chrome.showViewModeControl &&
         options.enable3D &&
         state.snapshot?.capabilities.contains('venue3d') == true;
-    // While the immersive scene is up there is no flat map to fit, filter or
-    // pan, and SeatLayerVenue3D owns that corner. Only the way back stays.
-    final onMap = !(state.snapshot?.map.isVenue3D ?? false);
+    // Over the immersive scene SeatLayerVenue3D owns that corner and only the
+    // way back stays, unless the page names the scene's places: then the same
+    // column stands there as on the map.
+    final map = state.snapshot?.map;
+    final onMap = !(map?.isVenue3D ?? false);
+    final columnUp = onMap || map?.scenePlaces != null;
     // THREE DISCS, ALWAYS THE SAME THREE. `+` steps in, `−` walks one rung
     // back out, and the framed dot shows the whole venue from wherever the
     // buyer is. None of them is conditional on the camera: a control that
@@ -236,7 +250,7 @@ class _CornerControls extends StatelessWidget {
       // with it, beside it rather than above it: they are one subject. It
       // draws nothing at all until a filter is on and the runtime answers the
       // tour, so the column is three discs the rest of the time.
-      if (onMap && chrome.showAccessibilityControl)
+      if (columnUp && chrome.showAccessibilityControl)
         Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -252,13 +266,13 @@ class _CornerControls extends StatelessWidget {
       // sometimes worked. Pinch steps out; the disc below goes home.
       // "+" stays in its place and dims once the buyer is among the seats or
       // at the zoom ceiling: there is nothing more to step in to.
-      if (onMap && chrome.zoomControlsFor(phone: true))
+      if (columnUp && chrome.zoomControlsFor(phone: true))
         const SeatLayerPickerZoomInButton._phone(),
-      if (onMap && chrome.zoomToFitControlFor(phone: true))
+      if (columnUp && chrome.zoomToFitControlFor(phone: true))
         const SeatLayerPickerShowWholeVenueButton(),
     ];
     final bottomLeftColumn = <Widget>[
-      if (onMap && chrome.colorblindControlFor(phone: true))
+      if (columnUp && chrome.colorblindControlFor(phone: true))
         const SeatLayerPickerColorblindButton(),
     ];
     // The column's ceiling: under whatever stands on the map's top line on
@@ -279,7 +293,7 @@ class _CornerControls extends StatelessWidget {
         bottomLeftColumn: bottomLeftColumn,
         showOverview: onMap &&
             chrome.overviewControlFor(phone: true) &&
-            state.snapshot?.map.focusedSection != null,
+            map?.focusedSection != null,
       ),
     );
   }
@@ -583,10 +597,11 @@ class SeatLayerPickerZoomInButton extends StatelessWidget {
     return _ControlButton(
       icon: Icons.add_rounded,
       tooltip: SeatLayerPickerScope.stringsOf(context).zoomIn,
-      onPressed:
-          map?.canZoomIn == false || (_endsAtSeats && map?.rung == 'seats')
-              ? null
-              : controller.zoomIn,
+      onPressed: map?.scenePlaces == null &&
+              (map?.canZoomIn == false ||
+                  (_endsAtSeats && map?.rung == 'seats'))
+          ? null
+          : controller.zoomIn,
     );
   }
 }
@@ -610,7 +625,8 @@ class SeatLayerPickerZoomOutButton extends StatelessWidget {
       // Live only once the buyer is in among the seats: at a section's own
       // frame the only step back is the whole venue, and that is the disc
       // below this one. Two discs for one move read as a puzzle.
-      onPressed: map?.canStepBack == false || map?.rung != 'seats'
+      onPressed: map?.scenePlaces == null &&
+              (map?.canStepBack == false || map?.rung != 'seats')
           ? null
           : controller.zoomOut,
     );
