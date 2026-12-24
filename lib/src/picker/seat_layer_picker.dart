@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:meta/meta.dart';
 
 import '../bridge/bridge_profile.dart';
 import '../seat_layer_configuration.dart';
@@ -17,9 +18,11 @@ import 'picker_builders.dart';
 import 'picker_cart_list.dart';
 import 'picker_internal.dart';
 import 'picker_map_region.dart';
+import 'picker_models.dart';
 import 'picker_options.dart';
 import 'picker_system_overlay.dart';
 import 'picker_theme_sync.dart';
+import 'picker_venue_sketch.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -240,10 +243,35 @@ class _PickerRouteResumeState extends State<_PickerRouteResume>
 /// inside a [SeatLayerPickerScope] to compose a layout of your own.
 class SeatLayerPickerMap extends StatefulWidget {
   /// Creates the map surface.
-  const SeatLayerPickerMap({super.key, this.backgroundColor});
+  const SeatLayerPickerMap({
+    super.key,
+    this.backgroundColor,
+    this.showVenueWhileLoading = false,
+  }) : venueInsets3D = null;
+
+  /// The map of the ready-made layout, whose loading picture gives way to the
+  /// venue. [venueInsets3D] is what its Map/3D control covers of the map.
+  @internal
+  const SeatLayerPickerMap.readyMade({
+    super.key,
+    required this.showVenueWhileLoading,
+    this.venueInsets3D,
+  }) : backgroundColor = null;
 
   /// Fill behind the transparent canvas; defaults to the resolved map ground.
   final Color? backgroundColor;
+
+  /// Shows the venue's own blocks on the page while the map is built, on a page
+  /// with `venue-sketch-v1`.
+  ///
+  /// The ready-made layout does. In a layout of your own, a cover over the map
+  /// has to go once [SeatLayerPickerController.venueShown] is true, or nobody
+  /// sees them. It is read when the page loads. A see-through
+  /// [backgroundColor] shows no blocks.
+  final bool showVenueWhileLoading;
+
+  @internal
+  final SeatLayerViewportInsets? venueInsets3D;
 
   @override
   State<SeatLayerPickerMap> createState() => _SeatLayerPickerMapState();
@@ -252,6 +280,8 @@ class SeatLayerPickerMap extends StatefulWidget {
 class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
     with WidgetsBindingObserver {
   SeatLayerPickerController? _picker;
+  int? _venueGeneration;
+  Map<String, Object?>? _venue;
 
   late final SeatLayerPageKeeper _keeper = SeatLayerPageKeeper(() {
     final picker = _picker;
@@ -341,12 +371,32 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
     super.dispose();
   }
 
+  /// Read once for each page, like everything in its config: a changed config
+  /// loads the page again.
+  Map<String, Object?>? _venueConfig(
+    SeatLayerPickerController picker,
+    SeatLayerResolvedPickerTheme theme,
+  ) {
+    if (_venueGeneration == picker.reloadGeneration) return _venue;
+    _venueGeneration = picker.reloadGeneration;
+    return _venue = widget.showVenueWhileLoading
+        ? pickerVenueSketchConfig(
+            ground: widget.backgroundColor ??
+                theme.mapBackground ??
+                theme.background,
+            ink: theme.text,
+            insets3D: widget.venueInsets3D,
+          )
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final picker = SeatLayerPickerScope.controllerOf(context);
     final configuration = SeatLayerPickerScope.configurationOf(context);
     final options = SeatLayerPickerScope.optionsOf(context);
     final resolved = seatLayerPickerThemeOf(context);
+    final venue = _venueConfig(picker, resolved);
     final readyMade = context
             .findAncestorWidgetOfExactType<SeatLayerPickerAdaptiveLayout>() !=
         null;
@@ -374,6 +424,7 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
                 'theme': <String, Object?>{'mode': boot.mode.raw},
                 if (boot.mapTheme != null)
                   'mapTheme': boot.mapTheme!.toBridgeConfig(),
+                if (venue != null) 'venueSketch': venue,
               },
             ),
             backgroundColor: Colors.transparent,

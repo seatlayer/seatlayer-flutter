@@ -32,6 +32,7 @@ import 'picker_legend.dart';
 import 'picker_map_controls.dart';
 import 'picker_venue_3d.dart';
 import 'picker_venue_places.dart';
+import 'picker_venue_sketch.dart';
 import 'picker_price_lines.dart';
 import 'picker_price_list.dart';
 import 'picker_wide_panel.dart';
@@ -256,7 +257,16 @@ class _SeatLayerPickerAdaptiveLayoutState
         final map = pickerPart(
           context,
           widget.builders.map,
-          SeatLayerPickerMap(key: _mapKey),
+          SeatLayerPickerMap.readyMade(
+            key: _mapKey,
+            // A loading picture of the host's own stays over the page.
+            showVenueWhileLoading: widget.builders.loading == null,
+            venueInsets3D: viewModeControlUp
+                ? const SeatLayerViewportInsets(
+                    top: _railTop + SeatLayerPickerViewModeControl.height,
+                  )
+                : null,
+          ),
         );
         final header = pickerPart(
           context,
@@ -508,7 +518,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             !_framingGraceLapsed;
         final Widget? statusOverlay =
             state.phase == SeatLayerPickerPhase.initializing || framing
-                ? ColoredBox(
+                ? PickerLoadingCover(
                     color: pickerAlpha(resolved.background, .84),
                     child: pickerPart(
                       context,
