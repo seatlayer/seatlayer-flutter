@@ -421,6 +421,17 @@ has the suite's words and its price, the cart lines of one suite share
 place of a ticket count. Show the suite's `price`, never the price of one of its
 seats. Removing any one of its lines gives back the whole suite.
 
+**A suite sold on request** needs no code in the drop-in picker: a press on it
+opens a card that says "Price on request" and a form, and the organizer answers
+by email. Nothing joins the cart. In a layout of your own, set
+`SeatLayerPickerOptions(suiteRequests: true)` and put a
+`SeatLayerSuiteRequestCard` over the map. Or draw it yourself:
+`picker.suiteRequest` has every word of the card and the form,
+`picker.sendSuiteRequest(name: …, email: …)` answers with what is wrong beside a
+field or that it was sent, and `picker.dismissSuiteRequest()` takes the light off
+the suite. `suiteRequests: false` switches it off: a press on such a suite then
+does nothing.
+
 Dispose a controller you created, and `await picker.close()` first so a
 picker-owned hold is acknowledged as released.
 
@@ -547,6 +558,7 @@ scope.
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
 | `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D in the corners |
 | `SeatLayerConfirmCard` | The phone's one-seat decision card |
+| `SeatLayerSuiteRequestCard` | A suite sold on request, and the form that asks for it |
 | `SeatLayerCartSheet` | Peek bar and content-height cart |
 | `SeatLayerCartList` | The dense ticket list with run folding |
 | `SeatLayerBestSeatsForm` | Two selects, a stepper, one action |

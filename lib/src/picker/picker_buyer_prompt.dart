@@ -14,6 +14,7 @@ import 'picker_builders.dart';
 import 'picker_confirm_card.dart';
 import 'picker_prompts.dart';
 import 'picker_seat_confirmation.dart';
+import 'picker_suite_request_card.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 
@@ -61,6 +62,21 @@ class PickerBuyerPrompt {
           context,
           builders.generalAdmissionPrompt,
           const SeatLayerPickerGeneralAdmissionPrompt(),
+        ),
+      );
+    }
+    // Always the phone's card: the page reports no place on the map for a
+    // suite that is in no selection.
+    if (controller.suiteRequest case final asked? when !options.readOnly) {
+      return PickerBuyerPrompt._(
+        cardAtFoot: true,
+        pickerPart(
+          context,
+          builders.suiteRequest,
+          SeatLayerSuiteRequestCard(
+            key: ValueKey<String>('suite:${asked.id}'),
+            request: asked,
+          ),
         ),
       );
     }

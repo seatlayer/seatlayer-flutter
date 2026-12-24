@@ -10,6 +10,7 @@ import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_beside_seat.dart';
 import 'picker_buyer_asset_loader.dart';
+import 'picker_card_push.dart';
 import 'picker_card_scroll.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
@@ -456,7 +457,7 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                 (details.primaryVelocity ?? 0).toDouble(),
                               ),
                       child: Transform.translate(
-                        offset: Offset(0, _rubberBand(_drag)),
+                        offset: Offset(0, pickerCardPushed(_drag)),
                         child: PickerSeatCardSurface(
                           style: cardStyle,
                           onHeight: _rememberCard,
@@ -681,24 +682,13 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     });
   }
 
-  /// How far the card actually moves when it has been pushed [drag] points.
-  ///
-  /// One to one until the card is far enough down to let go of, and a third
-  /// of that afterwards. Upward it barely moves at all: there is nothing above
-  /// the card to drag it towards.
-  static double _rubberBand(double drag) {
-    if (drag <= 0) return drag / 6;
-    if (drag <= _dismissDrag) return drag;
-    return _dismissDrag + ((drag - _dismissDrag) / 3);
-  }
-
   /// The buyer let go: either the card leaves, or it springs back.
   void _settleDrag(
     SeatLayerPickerController controller,
     SelectedSeat seat,
     double velocity,
   ) {
-    if (_drag >= _dismissDrag || velocity >= _dismissVelocity) {
+    if (pickerCardPushedAway(_drag, velocity)) {
       unawaited(_cancel(controller, seat));
       return;
     }

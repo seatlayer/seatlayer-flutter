@@ -74,6 +74,7 @@ class SeatLayerPickerBuilders {
     this.confirmCard,
     this.generalAdmissionPrompt,
     this.tablePrompt,
+    this.suiteRequest,
     this.selectionTray,
     this.cartSheet,
     this.venue3D,
@@ -127,6 +128,12 @@ class SeatLayerPickerBuilders {
 
   /// Replaces the table quantity prompt.
   final SeatLayerPickerPartBuilder? tablePrompt;
+
+  /// Replaces the card of a suite that buyers ask the organizer for.
+  ///
+  /// It reads `SeatLayerPickerController.suiteRequest`, sends the answers with
+  /// `sendSuiteRequest` and leaves with `dismissSuiteRequest`.
+  final SeatLayerPickerPartBuilder? suiteRequest;
 
   /// Replaces the ticket list inside the cart.
   final SeatLayerPickerPartBuilder? selectionTray;

@@ -8,18 +8,6 @@
 // `picker_seat_card_face.dart`.
 part of 'picker_confirm_card.dart';
 
-/// How far down the card has to be pushed before letting go cancels.
-///
-/// Far enough that a thumb resting on the card while the map settles cannot
-/// reach it, and short enough to be one comfortable flick.
-const double _dismissDrag = 72;
-
-/// A downward flick this fast cancels however short it was.
-///
-/// Points per second. A deliberate flick clears it easily; the drift at the
-/// end of a slow, reconsidered drag does not.
-const double _dismissVelocity = 700;
-
 /// The seat photograph, with both ways into it riding its bottom corners.
 ///
 /// The photograph is authored: the runtime names it as an event-scoped API

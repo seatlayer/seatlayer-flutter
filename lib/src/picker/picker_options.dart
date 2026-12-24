@@ -365,6 +365,7 @@ class SeatLayerPickerOptions {
     this.refreshOnResume = true,
     this.announceHoldLapse = true,
     this.showBookedOverlay = true,
+    this.suiteRequests,
     this.chrome = const SeatLayerPickerChromeOptions(),
     this.languages = const <Locale>[],
     this.pricing,
@@ -483,6 +484,20 @@ class SeatLayerPickerOptions {
   /// fires either way.
   final bool showBookedOverlay;
 
+  /// Whether a press on a suite that shows no price asks the organizer for it.
+  ///
+  /// The organizer can sell a suite on request instead of at a price. With
+  /// this on, a press on one raises [SeatLayerPickerController.suiteRequest]
+  /// and its card, whose form the organizer answers by email. With it off such
+  /// a press does nothing.
+  ///
+  /// Left out, it is on in the ready-made layout, unless
+  /// [SeatLayerPickerChromeOptions.showConfirmCard] is off. A layout of your
+  /// own switches it on once it draws a `SeatLayerSuiteRequestCard`, or a card
+  /// of its own. A [readOnly] picker never asks. Needs a page with
+  /// `suite-ask-v1`.
+  final bool? suiteRequests;
+
   /// Which parts of the native chrome render.
   final SeatLayerPickerChromeOptions chrome;
 
@@ -506,6 +521,11 @@ class SeatLayerPickerOptions {
   /// anything, and telling it about a purely native preference would only
   /// invite a second implementation of the same feeling.
   final bool haptics;
+
+  /// Resolve [suiteRequests] for a map in the ready-made layout, or not.
+  bool suiteRequestsFor({required bool readyMadeLayout}) =>
+      !readOnly &&
+      (suiteRequests ?? (readyMadeLayout && chrome.showConfirmCard));
 
   /// The subset of these options the runtime is told about at init.
   Map<String, Object?> toBridgeConfig({bool withInitialHold = true}) =>

@@ -144,6 +144,12 @@ has the page's words for the rest ("1 suite · 12 guests"), or null where the
 number of tickets says it. A suite's price is the page's `price`: the unit
 prices of its lines are parts of it for your checkout, not prices to show.
 
+A suite the organizer sells on request is no question about the cart: the page
+selects nothing, lights it and sends `suite.ask`. `SeatLayerPickerController.suiteRequest`
+holds it until `dismissSuiteRequest`, a press on another place or a new page, and
+`sendSuiteRequest` sends what was typed. The page sends the event only to a map
+that asked for it at its start (`SeatLayerPickerOptions.suiteRequests`).
+
 State arrives as whole replacements, never partial patches: the picker reads
 one snapshot at a time and drops stale ones. Actions that can change inventory
 ownership are serialized, so repeated checkout taps cannot create parallel hold

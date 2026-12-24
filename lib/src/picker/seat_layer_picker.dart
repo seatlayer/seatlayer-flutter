@@ -347,6 +347,9 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
     final configuration = SeatLayerPickerScope.configurationOf(context);
     final options = SeatLayerPickerScope.optionsOf(context);
     final resolved = seatLayerPickerThemeOf(context);
+    final readyMade = context
+            .findAncestorWidgetOfExactType<SeatLayerPickerAdaptiveLayout>() !=
+        null;
     return ColoredBox(
       color: widget.backgroundColor ??
           resolved.mapBackground ??
@@ -366,6 +369,8 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
                 ...options.toBridgeConfig(
                   withInitialHold: !picker.bootsWithoutInitialHold,
                 ),
+                if (options.suiteRequestsFor(readyMadeLayout: readyMade))
+                  'askForSuites': true,
                 'theme': <String, Object?>{'mode': boot.mode.raw},
                 if (boot.mapTheme != null)
                   'mapTheme': boot.mapTheme!.toBridgeConfig(),
