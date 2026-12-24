@@ -802,11 +802,15 @@ class _SeatLayerPickerAdaptiveLayoutState
                                       // under the best-seats card, while a second copy
                                       // stood in the map's bottom-left corner. One
                                       // control, in the map's column.
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(
-                                            16, 8, 16, 0),
-                                        child: best,
-                                      ),
+                                      //
+                                      // The card is the empty cart's way to
+                                      // seats: a ticket takes its place.
+                                      if (controller.confirmedTicketCount == 0)
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                              16, 8, 16, 0),
+                                          child: best,
+                                        ),
                                     ],
                                   ),
                                   actionError,

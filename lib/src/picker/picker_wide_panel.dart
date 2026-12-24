@@ -297,7 +297,7 @@ class SeatLayerWidePanelTickets extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: EdgeInsets.fromLTRB(
           SeatLayerSizeTokens.widePanelPadX,
-          // As far from the best-seats card as the lines are from each other.
+          // As far from what stands over them as the lines are from each other.
           SeatLayerPickerScope.stateOf(context).cartLines.isEmpty
               ? 0
               : seatLayerPickerThemeOf(context).layout.cartCardGap,
@@ -347,7 +347,7 @@ class SeatLayerWidePanelCart extends StatelessWidget {
   }
 }
 
-/// The panel over its foot: the prices, the best-seats card and the tickets.
+/// The panel over its foot: the prices, then the best-seats card or the tickets.
 ///
 /// The tickets scroll in the height the parts above them leave. Above a text
 /// size of 1.3 those parts can take all of it, and a ticket that cannot be

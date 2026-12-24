@@ -159,10 +159,12 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   port upper-cases them in code, which breaks Turkish. Each is exposed to
   assistive technology as a heading.
 - **The tickets keep the panel's padding**: the cart's cards stand
-  `size.widePanelPadX` from both edges, in line with the headings, the
-  best-seats card and the checkout button, and the first one stands
-  `size.cartCardGap` under the best-seats card, as the cards do among
-  themselves.
+  `size.widePanelPadX` from both edges, in line with the headings and the
+  checkout button.
+- **The best-seats card belongs to the empty cart**, as in the phone's sheet
+  (§3.11). The first ticket takes its place under the heading, and the card is
+  back when the cart is empty again. A seat whose card still asks is not a
+  ticket yet, and leaves it standing.
 - **The control column stands at the map's bottom end**, `size.mapAnchorInset`
   from both edges, and grows upward: the way back joins its top, so nothing
   below it moves.
@@ -181,9 +183,9 @@ Header   brand · name over "date · venue" · sales-closed pill · hold pill ·
   `strings.selectSeats`, off. The state comes from the ladder's own
   find-best-seats flag, never from comparing label text.
 - **Large text keeps the tickets in reach.** The tickets scroll in the height the
-  prices and the best-seats card leave them. Above a text size of 1.3 those
-  parts can take all of it, so there the prices, the card and the tickets scroll
-  as one list over the foot. The foot's button takes a second line where its
+  prices leave them. Above a text size of 1.3 those can take all of it, so there
+  the prices, the best-seats card or the tickets scroll as one list over the
+  foot. The foot's button takes a second line where its
   words need one: they are never cut.
 - **The credit closes the panel**, under the checkout button, end-aligned. The
   bottom safe inset is taken once, under the credit, not between the button and
@@ -2360,8 +2362,9 @@ The total is said ONCE, on the foot's own line, and there is no separate
 
 **Name** `SeatLayerBestSeatsForm` · **file** `lib/src/picker/picker_best_seats.dart`
 
-Shown in the sheet while the cart is empty, and hidden the moment the cart has
-anything — once a phone cart has tickets it stays a cart. It stands on one
+Shown in the sheet and in the wide panel while the cart is empty, and hidden the
+moment the cart has anything — once a cart has tickets it stays a cart. It
+stands on one
 plate: padding 8, corner 11, a hairline of the accent at `.34` over
 `color.*.divider`, and a diagonal wash of the accent from `.05` to `.11` over
 `color.*.surface`.
