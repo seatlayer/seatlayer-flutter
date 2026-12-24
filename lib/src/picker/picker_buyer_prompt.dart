@@ -1,0 +1,166 @@
+/// Which question the picker asks over the map, and where it stands.
+///
+/// Split out of `picker_adaptive_layout.dart`: the layout places the prompt,
+/// and this decides which one is up.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+
+import '../open_enums.dart';
+import '../payloads.dart';
+import 'picker_builders.dart';
+import 'picker_confirm_card.dart';
+import 'picker_prompts.dart';
+import 'picker_seat_confirmation.dart';
+import 'seat_layer_picker_controller.dart';
+import 'seat_layer_picker_scope.dart';
+
+/// What stands over the map now, waiting for the buyer's answer.
+class PickerBuyerPrompt {
+  const PickerBuyerPrompt._(
+    this.child, {
+    this.cardAtFoot = false,
+    this.cardBesideSeat = false,
+  });
+
+  static const PickerBuyerPrompt _none = PickerBuyerPrompt._(null);
+
+  /// The prompt, or null while nothing is asked.
+  final Widget? child;
+
+  /// Whether [child] is a card at the foot of the map: the one prompt that
+  /// arrives as a moment of its own rather than as a dialog.
+  final bool cardAtFoot;
+
+  /// Whether [child] is the wide layout's card, which stands beside its seat.
+  final bool cardBesideSeat;
+
+  /// What to ask in the picker above [context].
+  ///
+  /// [onConfirm] and [onRemove] are the layout's answers for the seat card.
+  static PickerBuyerPrompt of(
+    BuildContext context, {
+    required SeatLayerPickerController controller,
+    required SeatLayerPickerBuilders builders,
+    required bool wide,
+    required bool venue3DUp,
+    required bool panoramaUp,
+    required FutureOr<void> Function(SelectedSeat seat) onConfirm,
+    required FutureOr<void> Function(SelectedSeat seat) onRemove,
+  }) {
+    final options = SeatLayerPickerScope.optionsOf(context);
+    final state = controller.state;
+    // The panorama shows one seat's own view: nothing is asked over it, and
+    // it stays the buyer's to turn. The question waits under it.
+    if (panoramaUp) return _none;
+    if (!options.readOnly && state.generalAdmissionCandidate != null) {
+      return PickerBuyerPrompt._(
+        pickerPart(
+          context,
+          builders.generalAdmissionPrompt,
+          const SeatLayerPickerGeneralAdmissionPrompt(),
+        ),
+      );
+    }
+    final pendingSeat = controller.unansweredSeat;
+    if (pendingSeat != null &&
+        pendingSeat.objectType == ObjectType.table &&
+        pendingSeat.suite == null &&
+        pendingSeat.bookingMode == 'variable') {
+      return PickerBuyerPrompt._(
+        pickerPart(
+          context,
+          builders.tablePrompt,
+          SeatLayerPickerTablePrompt(
+            key: ValueKey<String>(_question(controller, pendingSeat)),
+            table: pendingSeat,
+            onConfirm: onConfirm,
+            onCancel: onRemove,
+          ),
+        ),
+      );
+    }
+    final seat = pendingSeat ?? controller.seatAwaitingRemoval;
+    if (seat == null || !options.chrome.showConfirmCard) return _none;
+    final removing = pendingSeat == null;
+    final capabilities = state.snapshot?.capabilities ?? const <String>{};
+    final onViewFromSeat =
+        options.enableSeatView && capabilities.contains('seatView')
+            ? (SelectedSeat seat) =>
+                _inspect(context, () => controller.openSeatView(seat))
+            : null;
+    final onShow3D = options.enable3D && capabilities.contains('venue3d')
+        ? (SelectedSeat seat) =>
+            _inspect(context, () => controller.showSeatIn3D(seat))
+        : null;
+    // The primary answer is whichever answer the card is asking for, and
+    // Cancel is always "leave it as it was": for an add that drops the
+    // candidate, for a remove that keeps the seat.
+    final onPrimary = removing ? onRemove : onConfirm;
+    final onSecondary = removing
+        ? (SelectedSeat seat) => controller.dismissSeatRemoval()
+        : onRemove;
+    // The phone gets the card at the foot of the map, the wide layout beside
+    // the seat. Over the 3D scene, which reports no such place, the wide
+    // layout has the phone's card too. Only the phone's card carries the
+    // second question, so a retap raises that card in either width.
+    final atFoot = !wide || venue3DUp;
+    return PickerBuyerPrompt._(
+      cardAtFoot: atFoot,
+      cardBesideSeat: !atFoot,
+      !atFoot && !removing
+          ? pickerPart(
+              context,
+              builders.seatConfirmation,
+              SeatLayerPickerSeatConfirmation(
+                key: ValueKey<String>(_question(controller, seat)),
+                seat: seat,
+                onConfirm: onPrimary,
+                onCancel: onSecondary,
+                onViewFromSeat: onViewFromSeat,
+                onShow3D: onShow3D,
+              ),
+            )
+          : pickerPart(
+              context,
+              builders.confirmCard ?? builders.seatConfirmation,
+              SeatLayerConfirmCard(
+                // An add and a remove about the same seat are two different
+                // questions, so they are two different cards.
+                key: ValueKey<String>(
+                  '${removing ? 'remove' : 'add'}:'
+                  '${_question(controller, seat)}',
+                ),
+                seat: seat,
+                mode: removing
+                    ? SeatLayerConfirmCardMode.remove
+                    : SeatLayerConfirmCardMode.add,
+                onConfirm: onPrimary,
+                onCancel: onSecondary,
+                onViewFromSeat: onViewFromSeat,
+                onShow3D: onShow3D,
+              ),
+            ),
+    );
+  }
+
+  /// What a prompt about [seat] is keyed by: the seat, and which question
+  /// about it this is, so a seat tapped again gets a card of its own.
+  static String _question(
+    SeatLayerPickerController controller,
+    SelectedSeat seat,
+  ) =>
+      '${seat.label}#${controller.seatQuestion(seat.label)}';
+
+  /// The controller only completes after the command is accepted. The page's
+  /// panorama or 3D state then hides the card without answering it, so
+  /// returning to the map restores the same decision.
+  static Future<void> _inspect(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    if (context.mounted) await action();
+  }
+}
