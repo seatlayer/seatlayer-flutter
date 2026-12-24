@@ -461,5 +461,5 @@ void main() {
         },
       );
     }
-  });
+  }, skip: goldenSkip);
 }
