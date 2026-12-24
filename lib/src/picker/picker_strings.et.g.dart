@@ -246,6 +246,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   viewFromThisSeat: 'Vaade sellelt kohalt',
   allPrices: 'Kõik hinnad',
   ticketPrices: 'Piletihinnad',
+  seatCategories: 'Kohakategooriad',
+  free: 'Tasuta',
   yourSeats: 'Sinu kohad',
   ticketType: 'Piletitüüp',
   tierCompanionGuidance: 'Nõuab kõrvalasuvat ratastoolikohta',

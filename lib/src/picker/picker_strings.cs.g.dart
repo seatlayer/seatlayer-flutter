@@ -295,6 +295,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   viewFromThisSeat: 'Výhled z tohoto místa',
   allPrices: 'Všechny ceny',
   ticketPrices: 'Ceny vstupenek',
+  seatCategories: 'Kategorie míst',
+  free: 'Zdarma',
   yourSeats: 'Vaše místa',
   ticketType: 'Typ vstupenky',
   tierCompanionGuidance: 'Vyžaduje sousední místo pro vozík',

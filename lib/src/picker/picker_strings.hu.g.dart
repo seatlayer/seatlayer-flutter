@@ -245,6 +245,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   viewFromThisSeat: 'Kilátás erről a helyről',
   allPrices: 'Minden ár',
   ticketPrices: 'Jegyárak',
+  seatCategories: 'Helykategóriák',
+  free: 'Ingyenes',
   yourSeats: 'A helyei',
   ticketType: 'Jegytípus',
   tierCompanionGuidance: 'A szomszédos kerekesszékes helyet igényli',
@@ -328,7 +330,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Nem tudtuk ellenőrizni a hozzáférését',
   accessUnverifiedCopy:
       'Továbbra is megvásárolhat mindent, ami szabadként látszik. A többihez való hozzáférésért forduljon ahhoz, aki ide küldte.',
-  generalAdmission: 'Szabad beülés',
+  generalAdmission: 'Számozatlan helyek',
   numberOfGuests: 'Vendégek száma',
   chooseGuestsCopy:
       'Válassza ki, hány vendég ül együtt. Ezt az asztalt kizárólag az Ön társaságának tartjuk fenn.',

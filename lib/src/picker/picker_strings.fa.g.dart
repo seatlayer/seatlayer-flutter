@@ -244,6 +244,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   viewFromThisSeat: 'دید از این صندلی',
   allPrices: 'همهٔ قیمت‌ها',
   ticketPrices: 'قیمت بلیت‌ها',
+  seatCategories: 'دسته‌های صندلی',
+  free: 'رایگان',
   yourSeats: 'صندلی‌های شما',
   ticketType: 'نوع بلیت',
   tierCompanionGuidance: 'به جایگاه ویلچر مجاور نیاز دارد',

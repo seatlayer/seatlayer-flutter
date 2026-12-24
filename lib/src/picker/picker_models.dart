@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import '../json.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
+import 'picker_category.dart';
 import 'picker_connection.dart';
 import 'picker_offer.dart';
 import 'picker_suites.dart';
 import 'picker_venue_places.dart';
 import 'picker_waiting_line.dart';
 
+export 'picker_category.dart';
 export 'picker_offer.dart'
     show
         SeatLayerPickerPriceOffers,
@@ -172,76 +174,6 @@ class SeatLayerPickerBranding {
       line: jStr(jGet(tokens, 'line')),
       fontFamily: jStr(jGet(tokens, 'fontFamily')),
       radius: jDouble(jGet(tokens, 'radius')),
-    );
-  }
-}
-
-@immutable
-class SeatLayerPickerCategory {
-  const SeatLayerPickerCategory({
-    required this.key,
-    required this.label,
-    required this.color,
-    required this.priceMin,
-    required this.priceMax,
-    required this.available,
-    required this.notForSale,
-    required this.tiers,
-    this.free,
-    this.onOffer,
-  });
-
-  final String key;
-  final String label;
-  final String color;
-  final double priceMin;
-  final double priceMax;
-  final int available;
-  final bool notForSale;
-  final List<CategoryTier> tiers;
-
-  /// Seats still free in this category on live inventory, or null when the
-  /// runtime has not said.
-  ///
-  /// Sent by a runtime that advertises `category-availability-v1`, and
-  /// refreshed on every availability push. Unlike [available], which reads
-  /// zero before counts arrive, an absent value here means unknown and a
-  /// zero means sold out — so this is the number to print.
-  final int? free;
-
-  /// The ticket offer that sets this price, or one of its ticket types' prices;
-  /// null without one.
-  final SeatLayerPriceOffer? onOffer;
-
-  static SeatLayerPickerCategory? fromJson(Object? value) {
-    final key = jStr(jGet(value, 'key'));
-    if (key == null) return null;
-    final tiers = List<CategoryTier>.unmodifiable(
-      jListOf(jGet(value, 'tiers'), CategoryTier.fromJson),
-    );
-    final base = jDouble(jGet(value, 'price')) ??
-        (tiers.isEmpty ? 0 : tiers.first.price);
-    return SeatLayerPickerCategory(
-      key: key,
-      label: jStr(jGet(value, 'label')) ?? key,
-      color: jStr(jGet(value, 'color')) ?? '#6e7bff',
-      priceMin: jDouble(jGet(value, 'priceMin')) ??
-          (tiers.isEmpty
-              ? base
-              : tiers
-                  .map((tier) => tier.price)
-                  .reduce((a, b) => a < b ? a : b)),
-      priceMax: jDouble(jGet(value, 'priceMax')) ??
-          (tiers.isEmpty
-              ? base
-              : tiers
-                  .map((tier) => tier.price)
-                  .reduce((a, b) => a > b ? a : b)),
-      available: jInt(jGet(value, 'available')) ?? 0,
-      notForSale: jBool(jGet(value, 'notForSale')) ?? false,
-      tiers: tiers,
-      free: jInt(jGet(value, 'free')),
-      onOffer: SeatLayerPriceOffer.fromJson(jGet(value, 'onOffer')),
     );
   }
 }

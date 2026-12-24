@@ -32,6 +32,7 @@ import 'picker_legend.dart';
 import 'picker_map_controls.dart';
 import 'picker_venue_3d.dart';
 import 'picker_venue_places.dart';
+import 'picker_price_lines.dart';
 import 'picker_price_list.dart';
 import 'picker_wide_panel.dart';
 import 'picker_wide_scene.dart';
@@ -280,9 +281,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                     : const SizedBox.shrink(),
               );
         // The panel names the prices only while there are prices under it.
-        final pricesUp = !panoramaUp &&
-            chrome.showPriceRail &&
-            state.categories.any((category) => !category.notForSale);
+        final forSale =
+            state.categories.where((category) => !category.notForSale);
+        final pricesUp =
+            !panoramaUp && chrome.showPriceRail && forSale.isNotEmpty;
         final sections = pickerPart(
           context,
           widget.builders.sectionNavigator,
@@ -696,7 +698,9 @@ class _SeatLayerPickerAdaptiveLayoutState
                                     above: <Widget>[
                                       if (pricesUp)
                                         SeatLayerWidePanelHeading(
-                                            strings.ticketPrices),
+                                            pickerAllFree(forSale)
+                                                ? strings.seatCategories
+                                                : strings.ticketPrices),
                                       prices,
                                       // Beside the map rather than on it, so the wide
                                       // layout reports no band for it.

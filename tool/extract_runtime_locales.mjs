@@ -145,6 +145,8 @@ const KEYS = {
   viewFromThisSeat: 'picker.viewFromThisSeat',
   allPrices: 'picker.allPrices',
   ticketPrices: 'picker.ticketPrices',
+  seatCategories: 'picker.seatCategories',
+  free: 'checkout.free',
   yourSeats: 'picker.yourSeats',
   ticketType: 'picker.ticketType',
   tierCompanionGuidance: 'picker.companionRequiresWheelchair',

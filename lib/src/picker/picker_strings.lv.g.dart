@@ -271,6 +271,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   viewFromThisSeat: 'Skats no šīs vietas',
   allPrices: 'Visas cenas',
   ticketPrices: 'Biļešu cenas',
+  seatCategories: 'Vietu kategorijas',
+  free: 'Bez maksas',
   yourSeats: 'Jūsu vietas',
   ticketType: 'Biļetes veids',
   tierCompanionGuidance: 'Nepieciešama blakus esošā ratiņkrēsla vieta',

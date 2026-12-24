@@ -248,6 +248,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   viewFromThisSeat: 'Dîmen ji vî cihî',
   allPrices: 'Hemû biha',
   ticketPrices: 'Bihayên bilêtan',
+  seatCategories: 'Kategoriyên cihan',
+  free: 'Belaş',
   yourSeats: 'Cihên te',
   ticketType: 'Cureya bilêtê',
   tierCompanionGuidance: 'Cihê kursiya teker ya cîran hewce ye',

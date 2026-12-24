@@ -253,6 +253,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   viewFromThisSeat: 'Ansicht von diesem Platz',
   allPrices: 'Alle Preise',
   ticketPrices: 'Ticketpreise',
+  seatCategories: 'Platzkategorien',
+  free: 'Kostenlos',
   yourSeats: 'Ihre Plätze',
   ticketType: 'Ticketart',
   tierCompanionGuidance: 'Benachbarter Rollstuhlplatz erforderlich',
@@ -342,7 +344,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Ihr Zugang konnte nicht bestätigt werden',
   accessUnverifiedCopy:
       'Sie können weiterhin alles buchen, was als verfügbar angezeigt wird. Wenden Sie sich für Zugang zum Rest an die Person, die Ihnen den Link geschickt hat.',
-  generalAdmission: 'Stehplatz',
+  generalAdmission: 'Freie Platzwahl',
   numberOfGuests: 'Anzahl der Gäste',
   chooseGuestsCopy:
       'Wählen Sie, wie viele Gäste zusammensitzen. Dieser Tisch ist exklusiv für Ihre Gruppe reserviert.',

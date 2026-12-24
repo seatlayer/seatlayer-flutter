@@ -55,10 +55,12 @@ final class PickerMoneyRule {
 }
 
 /// Render [amount] the way the host asked, or as the picker's language writes
-/// the currency when the host supplied no formatter.
+/// the currency when the host supplied no formatter. Exactly 0 reads "Free",
+/// as on the web; a formatter of the host's own writes that amount too.
 String pickerMoney(BuildContext context, double amount, String currency) {
   final formatter = SeatLayerPickerScope.optionsOf(context).pricing?.formatter;
   if (formatter != null) return formatter(amount, currency);
+  if (amount == 0) return SeatLayerPickerScope.stringsOf(context).free;
   return pickerCompactMoney(
     amount,
     currency,

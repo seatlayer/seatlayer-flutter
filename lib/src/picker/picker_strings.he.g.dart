@@ -262,6 +262,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   viewFromThisSeat: 'הנוף מהמושב הזה',
   allPrices: 'כל המחירים',
   ticketPrices: 'מחירי כרטיסים',
+  seatCategories: 'קטגוריות מושבים',
+  free: 'חינם',
   yourSeats: 'המושבים שלכם',
   ticketType: 'סוג כרטיס',
   tierCompanionGuidance: 'נדרש מקום הכיסא הגלגלים הסמוך',

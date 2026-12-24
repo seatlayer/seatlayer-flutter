@@ -247,6 +247,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   viewFromThisSeat: 'Utsikt fra denne plassen',
   allPrices: 'Alle priser',
   ticketPrices: 'Billettpriser',
+  seatCategories: 'Plasskategorier',
+  free: 'Gratis',
   yourSeats: 'Plassene dine',
   ticketType: 'Billettype',
   tierCompanionGuidance: 'Krever den tilstøtende rullestolplassen',

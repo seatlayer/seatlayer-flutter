@@ -244,6 +244,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   viewFromThisSeat: 'Näkymä tältä paikalta',
   allPrices: 'Kaikki hinnat',
   ticketPrices: 'Lippujen hinnat',
+  seatCategories: 'Paikkaluokat',
+  free: 'Ilmainen',
   yourSeats: 'Paikkasi',
   ticketType: 'Lipputyyppi',
   tierCompanionGuidance: 'Vaatii viereisen pyörätuolipaikan',

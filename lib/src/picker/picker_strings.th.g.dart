@@ -162,6 +162,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   viewFromThisSeat: 'มุมมองจากที่นั่งนี้',
   allPrices: 'ทุกราคา',
   ticketPrices: 'ราคาบัตร',
+  seatCategories: 'ประเภทที่นั่ง',
+  free: 'ฟรี',
   yourSeats: 'ที่นั่งของคุณ',
   ticketType: 'ประเภทบัตร',
   tierCompanionGuidance: 'ต้องจองคู่กับที่สำหรับรถเข็นที่อยู่ติดกัน',

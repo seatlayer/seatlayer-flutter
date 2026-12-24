@@ -272,6 +272,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHr = SeatLayerPickerStrings(
   viewFromThisSeat: 'Pogled s ovog mjesta',
   allPrices: 'Sve cijene',
   ticketPrices: 'Cijene ulaznica',
+  seatCategories: 'Kategorije mjesta',
+  free: 'Besplatno',
   yourSeats: 'Vaša mjesta',
   ticketType: 'Vrsta ulaznice',
   tierCompanionGuidance: 'Zahtijeva susjedno mjesto za invalidska kolica',

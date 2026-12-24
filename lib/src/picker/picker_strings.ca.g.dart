@@ -274,6 +274,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   viewFromThisSeat: 'Vista des d\'aquest seient',
   allPrices: 'Tots els preus',
   ticketPrices: 'Preus de les entrades',
+  seatCategories: 'Categories de seients',
+  free: 'Gratuït',
   yourSeats: 'Els teus seients',
   ticketType: 'Tipus d’entrada',
   tierCompanionGuidance: 'Requereix la plaça de cadira de rodes contigua',

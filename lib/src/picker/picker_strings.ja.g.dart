@@ -154,6 +154,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   viewFromThisSeat: 'この席からの眺め',
   allPrices: 'すべての価格',
   ticketPrices: 'チケット価格',
+  seatCategories: '座席区分',
+  free: '無料',
   yourSeats: 'あなたの座席',
   ticketType: 'チケット種別',
   tierCompanionGuidance: '隣接する車椅子スペースが必要です',
@@ -226,7 +228,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'アクセス権を確認できませんでした',
   accessUnverifiedCopy:
       '「空席」と表示されているものは引き続きご購入いただけます。その他へのアクセスは、このリンクを送った方にお問い合わせください。',
-  generalAdmission: '自由席',
+  generalAdmission: '座席指定なし',
   numberOfGuests: 'ご人数',
   chooseGuestsCopy: '何名で同席するかをお選びください。このテーブルはお連れ様専用に確保されます。',
   fewerGuests: '人数を減らす',

@@ -163,6 +163,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   viewFromThisSeat: 'Tầm nhìn từ ghế này',
   allPrices: 'Tất cả mức giá',
   ticketPrices: 'Giá vé',
+  seatCategories: 'Hạng ghế',
+  free: 'Miễn phí',
   yourSeats: 'Ghế của bạn',
   ticketType: 'Loại vé',
   tierCompanionGuidance: 'Cần đặt kèm chỗ dành cho xe lăn bên cạnh',

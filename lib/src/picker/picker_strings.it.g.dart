@@ -272,6 +272,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   viewFromThisSeat: 'Visuale da questo posto',
   allPrices: 'Tutti i prezzi',
   ticketPrices: 'Prezzi dei biglietti',
+  seatCategories: 'Categorie di posti',
+  free: 'Gratis',
   yourSeats: 'I tuoi posti',
   ticketType: 'Tipo di biglietto',
   tierCompanionGuidance: 'Richiede il posto per sedia a rotelle adiacente',

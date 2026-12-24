@@ -244,6 +244,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   viewFromThisSeat: 'View from this seat',
   allPrices: 'All prices',
   ticketPrices: 'Ticket prices',
+  seatCategories: 'Seat categories',
+  free: 'Free',
   yourSeats: 'Your seats',
   ticketType: 'Ticket type',
   tierCompanionGuidance: 'Requires the adjacent wheelchair place',

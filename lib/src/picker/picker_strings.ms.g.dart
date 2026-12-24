@@ -166,6 +166,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   viewFromThisSeat: 'Pandangan dari tempat duduk ini',
   allPrices: 'Semua harga',
   ticketPrices: 'Harga tiket',
+  seatCategories: 'Kategori tempat duduk',
+  free: 'Percuma',
   yourSeats: 'Tempat duduk anda',
   ticketType: 'Jenis tiket',
   tierCompanionGuidance: 'Mesti bersama ruang kerusi roda di sebelahnya',

@@ -82,6 +82,8 @@ const List<String> _plainFields = <String>[
   'viewFromThisSeat',
   'allPrices',
   'ticketPrices',
+  'seatCategories',
+  'free',
   'yourSeats',
   'ticketType',
   'tierCompanionGuidance',

@@ -288,6 +288,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   viewFromThisSeat: 'Вид с этого места',
   allPrices: 'Все цены',
   ticketPrices: 'Цены билетов',
+  seatCategories: 'Категории мест',
+  free: 'Бесплатно',
   yourSeats: 'Ваши места',
   ticketType: 'Тип билета',
   tierCompanionGuidance: 'Требуется соседнее место для коляски',
@@ -371,7 +373,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   accessUnverifiedTitle: 'Не удалось подтвердить ваш доступ',
   accessUnverifiedCopy:
       'Вы по-прежнему можете купить всё, что показано как доступное. За доступом к остальному обратитесь к тому, кто прислал вам ссылку.',
-  generalAdmission: 'Свободная рассадка',
+  generalAdmission: 'Места без номеров',
   numberOfGuests: 'Количество гостей',
   chooseGuestsCopy:
       'Выберите, сколько гостей сядет вместе. Этот стол бронируется только для вашей компании.',

@@ -341,6 +341,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   viewFromThisSeat: 'Golygfa o\'r sedd hon',
   allPrices: 'Pob pris',
   ticketPrices: 'Prisiau tocynnau',
+  seatCategories: 'Categorïau seddi',
+  free: 'Am ddim',
   yourSeats: 'Dy seddi',
   ticketType: 'Math o docyn',
   tierCompanionGuidance: 'Mae angen y lle cadair olwyn cyfagos',
