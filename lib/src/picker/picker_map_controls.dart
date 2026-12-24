@@ -93,6 +93,7 @@ class SeatLayerPickerMapControls extends StatelessWidget {
     this.bottomInset = 0,
     this.topInset = 0,
     this.includeViewModeControl = true,
+    this.besideVenue3D = false,
     this.accessibilityControl,
   });
 
@@ -123,6 +124,11 @@ class SeatLayerPickerMapControls extends StatelessWidget {
   /// places it itself. A host composing its own layout keeps the default.
   final bool includeViewModeControl;
 
+  /// Whether a `SeatLayerVenue3D` is on the same map. It has the way back to
+  /// the venue and the rotate and move pair of the older 3D gestures itself,
+  /// so in 3D the wide column leaves both out.
+  final bool besideVenue3D;
+
   /// The control drawn at the head of the map's control column.
   ///
   /// Null draws the picker's own [SeatLayerPickerAccessibilityFilters]. The
@@ -148,6 +154,7 @@ class _RailControls extends StatelessWidget {
     final chrome = options.chrome;
     final map = state.snapshot?.map;
     final inScene = map?.scenePlaces != null;
+    final sceneHasItsOwn = owner.besideVenue3D && map?.isVenue3D == true;
     return AnimatedSize(
       duration: SeatLayerPickerMotion.of(context, SeatLayerPickerMotion.pop),
       curve: SeatLayerPickerMotion.easeEnter,
@@ -168,6 +175,7 @@ class _RailControls extends StatelessWidget {
           if (inScene && chrome.zoomToFitControlFor(phone: false))
             const SeatLayerPickerShowWholeVenueButton(),
           if (!inScene &&
+              !sceneHasItsOwn &&
               chrome.overviewControlFor(phone: false) &&
               map?.focusedSection != null)
             const SeatLayerPickerOverviewButton(),
@@ -175,7 +183,8 @@ class _RailControls extends StatelessWidget {
               options.enable3D &&
               state.snapshot?.capabilities.contains('venue3d') == true)
             const SeatLayerPickerViewModeButton(),
-          if (map?.isVenue3D == true &&
+          if (!sceneHasItsOwn &&
+              map?.isVenue3D == true &&
               options.touchNavigation3D == SeatLayer3DTouchNavigation.classic)
             const SeatLayerPicker3DNavigationModeButton(),
           // Here its options open as a popover beside it, not a sheet.

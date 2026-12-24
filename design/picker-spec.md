@@ -801,7 +801,12 @@ map moves.
 upward. Top to bottom: the way back to the venue
 while a section is framed, the Map | 3D control, the 3D Rotate / Move pair while
 the scene is up under the older gestures (§3.14), the same ♿ disc, then `+` and `−`. The way back joins the top
-and leaves again, so it never moves a control below it. The standalone
+and leaves again, so it never moves a control below it. Where the layout draws
+the scene's own chrome over the map, as the ready-made one does, the column has
+neither the way back nor the pair in 3D: the scene has both. While the scene's
+bottom row is drawn the column stands over it, `size.minimumHitTarget` plus a
+gap higher, and in a right-to-left locale over the small plan of the venue the
+page draws at the left, 104 high. The standalone
 colourblind toggle is **off by default on both widths** — the palette is a
 switch in the accessibility sheet — and `showColorblindControl: true` adds it
 last, under `−`. The column has **no fit control of its own**. It carried a plain fit-to-screen
@@ -3136,6 +3141,9 @@ Dart files: `lib/src/picker/picker_offer.dart`,
 
 **Name** `SeatLayerVenue3D` · **slot** `pillStyle` · **file**
 `lib/src/picker/picker_venue_3d.dart`
+
+**Both widths.** The phone and the wide composition draw the same chrome over the
+scene. On wide it stands `size.mapAnchorInset` from the map's edges.
 
 **Glass recipe.** All 3D chrome wears one **dark glass** whatever the resolved
 mode is, because it floats over a rendered venue:
