@@ -21,6 +21,8 @@ import 'picker_widget_harness.dart';
 final Finder _button = find.byType(SeatLayerPickerFloorSelector);
 final Finder _press =
     find.descendant(of: _button, matching: find.byType(InkWell));
+final Finder _rows =
+    find.byWidgetPredicate((widget) => widget is PopupMenuItem);
 
 Future<FakePickerMap> _pump(
   WidgetTester tester, {
@@ -119,13 +121,12 @@ void main() {
     final button = tester.getRect(_press);
     await tester.tap(_press);
     await pumpToRest(tester);
-    final rows = find.byType(PopupMenuItem<String>);
-    expect(rows, findsNWidgets(3));
+    expect(_rows, findsNWidgets(3));
     expect(
-      find.descendant(of: rows, matching: find.text('All levels')),
+      find.descendant(of: _rows, matching: find.text('All levels')),
       findsOneWidget,
     );
-    for (final row in rows.evaluate()) {
+    for (final row in _rows.evaluate()) {
       final box = tester.getRect(find.byWidget(row.widget));
       expect(box.height, greaterThanOrEqualTo(44));
       expect(box.bottom, lessThanOrEqualTo(button.top));
@@ -138,7 +139,7 @@ void main() {
     );
     await tester.tap(find.text('Dress circle'));
     await pumpToRest(tester);
-    expect(rows, findsNothing);
+    expect(_rows, findsNothing);
     expect(
       map.callsTo('picker.setFloor').single.$2,
       <String, Object?>{'floorId': 'circle'},
@@ -151,7 +152,7 @@ void main() {
     await tester.tap(_press);
     await pumpToRest(tester);
     await tester.tap(find.descendant(
-      of: find.byType(PopupMenuItem<String>),
+      of: _rows,
       matching: find.text('Stalls'),
     ));
     await pumpToRest(tester);
@@ -159,7 +160,7 @@ void main() {
     await pumpToRest(tester);
     await tester.tapAt(const Offset(300, 300));
     await pumpToRest(tester);
-    expect(find.byType(PopupMenuItem<String>), findsNothing);
+    expect(_rows, findsNothing);
     expect(map.callsTo('picker.setFloor'), isEmpty);
   });
 
@@ -168,7 +169,7 @@ void main() {
     await _pump(tester, stacks: false);
     await tester.tap(_press);
     await pumpToRest(tester);
-    expect(find.byType(PopupMenuItem<String>), findsNWidgets(2));
+    expect(_rows, findsNWidgets(2));
     expect(find.text('All levels'), findsNothing);
   });
 
@@ -223,14 +224,13 @@ void main() {
       final button = tester.getRect(_press);
       await tester.tap(_press);
       await pumpToRest(tester);
-      final rows = find.byType(PopupMenuItem<String>);
-      final name = find.descendant(of: rows, matching: find.text(long));
+      final name = find.descendant(of: _rows, matching: find.text(long));
       final words = tester.renderObject<RenderParagraph>(
         find.descendant(of: name, matching: find.byType(RichText)),
       );
       expect(words.didExceedMaxLines, isFalse);
       expect(words.size.height, greaterThan(20 * text));
-      expect(tester.getRect(rows.last).bottom, lessThanOrEqualTo(button.top));
+      expect(tester.getRect(_rows.last).bottom, lessThanOrEqualTo(button.top));
       await tester.tapAt(const Offset(2, 2));
       await pumpToRest(tester);
     }
@@ -242,7 +242,7 @@ void main() {
     await _pump(tester, direction: TextDirection.rtl);
     await tester.tap(_press);
     await pumpToRest(tester);
-    final row = find.byType(PopupMenuItem<String>).last;
+    final row = _rows.last;
     final name = tester.getRect(
       find.descendant(of: row, matching: find.text('Dress circle')),
     );
@@ -270,16 +270,15 @@ void main() {
         );
         await tester.tap(_press);
         await pumpToRest(tester);
-        final rows = find.byType(PopupMenuItem<String>);
         final ink = tester
             .widget<Text>(
-              find.descendant(of: rows, matching: find.text('Stalls')),
+              find.descendant(of: _rows, matching: find.text('Stalls')),
             )
             .style!
             .color!;
         final ground = tester
             .widget<Material>(
-              find.ancestor(of: rows, matching: find.byType(Material)).first,
+              find.ancestor(of: _rows, matching: find.byType(Material)).first,
             )
             .color!;
         final light = math.max(
@@ -312,10 +311,10 @@ void main() {
     await tester.tap(_press);
     await tester.pump();
     await tester.pump();
-    final opening = tester.getRect(find.byType(PopupMenuItem<String>).last);
+    final opening = tester.getRect(_rows.last);
     await tester.pump(const Duration(seconds: 1));
     expect(
-      tester.getRect(find.byType(PopupMenuItem<String>).last),
+      tester.getRect(_rows.last),
       opening,
     );
   });

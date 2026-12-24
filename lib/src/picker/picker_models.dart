@@ -8,6 +8,7 @@ import '../payloads.dart';
 import 'picker_connection.dart';
 import 'picker_offer.dart';
 import 'picker_suites.dart';
+import 'picker_venue_places.dart';
 import 'picker_waiting_line.dart';
 
 export 'picker_offer.dart'
@@ -18,6 +19,11 @@ export 'picker_offer.dart'
 export 'picker_seat_view.dart' show SeatLayerSeatView;
 export 'picker_suites.dart'
     show SeatLayerPickerSuite, seatLayerWholeSuitesCapability;
+export 'picker_venue_places.dart'
+    show
+        SeatLayerPickerVenueArea,
+        SeatLayerPickerVenuePlaces,
+        seatLayerVenuePlacesCapability;
 export 'picker_waiting_line.dart'
     show
         SeatLayerWaitingLine,
@@ -784,6 +790,7 @@ class SeatLayerPickerMapState {
     this.view3DPreviousSeatId,
     this.view3DNextSeatId,
     this.view3DFocusedSectionId,
+    this.view3DPlaces,
     this.reportsView3DPosition = false,
     this.viewportInsets,
     this.connection,
@@ -804,6 +811,9 @@ class SeatLayerPickerMapState {
 
   /// The section framed by the 3D scene, separate from the 2D map focus.
   final String? view3DFocusedSectionId;
+
+  /// The 3D view's levels and areas; null while the map is up.
+  final SeatLayerPickerVenuePlaces? view3DPlaces;
 
   /// Whether the runtime reports the explicit 3D target/neighbour contract.
   ///
@@ -920,6 +930,9 @@ class SeatLayerPickerMapState {
         view3DPreviousSeatId: jStr(jGet(value, 'view3dPreviousSeatId')),
         view3DNextSeatId: jStr(jGet(value, 'view3dNextSeatId')),
         view3DFocusedSectionId: jStr(jGet(value, 'view3dFocusedSectionId')),
+        view3DPlaces: SeatLayerPickerVenuePlaces.fromJson(
+          jGet(value, 'view3dPlaces'),
+        ),
         reportsView3DPosition: <String>[
           'view3dPreviousSeatId',
           'view3dNextSeatId',

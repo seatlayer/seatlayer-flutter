@@ -500,3 +500,41 @@ Map<String, Object?> lifecycleResult({
       },
       'snapshot': snapshot ?? pickerSnapshot(revision: revision),
     };
+
+/// The levels and zones a page names in its 3D view.
+const Map<String, Object?> venuePlaces = <String, Object?>{
+  'floors': <Object?>[
+    <String, Object?>{'id': 'ground', 'name': 'Ground floor'},
+    <String, Object?>{'id': 'balcony', 'name': 'Balcony'},
+  ],
+  'floorId': null,
+  'areas': <Object?>[
+    <String, Object?>{
+      'id': 'main',
+      'kind': 'zone',
+      'label': 'Main room',
+      'note': 'From €95',
+    },
+    <String, Object?>{
+      'id': 'gallery',
+      'kind': 'zone',
+      'label': 'Gallery',
+      'note': 'From €70',
+    },
+  ],
+  'areaId': null,
+};
+
+/// [snapshot] in the 3D view, on a page that names [places] there.
+Map<String, Object?> scenePlacesSnapshot(
+  Map<String, Object?> snapshot, {
+  Object? places = venuePlaces,
+}) =>
+    <String, Object?>{
+      ...snapshot,
+      'map': <String, Object?>{
+        ...snapshot['map']! as Map<String, Object?>,
+        'buyerView': 'venue3d',
+        'view3dPlaces': places,
+      },
+    };

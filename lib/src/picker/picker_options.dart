@@ -182,6 +182,9 @@ class SeatLayerPickerChromeOptions {
   /// multi-floor venue. It names the level the map shows and opens the list of
   /// them. It is drawn only where the floor strip's own chips are not; place a
   /// `SeatLayerPickerFloorSelector` to have both.
+  ///
+  /// Over a 3D view that names its places it lists the levels and the zones to go
+  /// to, on every width, and the strip is not drawn.
   final bool showFloorSelector;
 
   final bool? _showFloorStrip;
@@ -218,8 +221,8 @@ class SeatLayerPickerChromeOptions {
   /// framed section as it fits. The wide rail drew a second, plainer
   /// fit-to-screen control beside it until 2026-09-06; it went, because two
   /// ways to frame the same venue on one layout is one too many and the flat
-  /// map is what pinch already walks. The immersive scene keeps its own Fit
-  /// chip, which frames a camera rather than a map.
+  /// map is what pinch already walks. Over a 3D view that names its places the
+  /// control stands on both layouts; otherwise the scene keeps its own Fit chip.
   ///
   /// It stopped being drawn on the phone once, as a second round button beside
   /// `−` with nothing on either saying which was which. Naming it — "Show
@@ -311,8 +314,8 @@ class SeatLayerPickerChromeOptions {
 
   /// Resolve [showZoomToFitControl] for a layout.
   ///
-  /// The same answer either way: only the phone corner asks, since the wide
-  /// rail no longer carries a fit control of its own.
+  /// The same answer either way. The wide rail asks only over the 3D view: on
+  /// the map it carries no fit control of its own.
   bool zoomToFitControlFor({required bool phone}) =>
       showZoomToFitControl ?? true;
 

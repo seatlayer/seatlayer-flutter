@@ -7,9 +7,12 @@
 - **Ticket offers,** with a page that names `ticket-offer-v1`. While an early bird or another offer runs, a banner says its name, its price, how many tickets are left and the time left. It stands over the prices beside the map, and at the top of the phone's open cart. A price on offer has the offer's mark, and the price before it is struck through beside it: in the price chips and in the price list. A ticket type on offer says so on the seat card, and a ticket in the cart has the mark. All words come from the page, in its language. Before, only the new price was shown.
 - **For your own layout with an offer:** `SeatLayerPickerOfferBanner`, `SeatLayerPickerState.offer` (`SeatLayerTicketOffer`), `priceOfferOf()`, `SeatLayerPickerCategory.onOffer` and `CategoryTier.onOffer` (`SeatLayerPriceOffer`), and `SeatLayerTicketLine.offer`.
 - **The picker opens in 3D where the chart says so,** with a page that names `first-view-v1`. A chart whose author chose "Opens in 3D" always opened on the map in an app. `SeatLayerPickerOptions(initialBuyerView:)` takes `SeatLayerInitialBuyerView.chart` (the default), `.map` or `.venue3D`.
+- **Levels and zones inside 3D,** with a page that names `venue-3d-places-v1`. The level button stands over the 3D view too, says "Levels & zones" and lists both, each zone with what it starts at. A choice flies there. The accessibility button and the zoom buttons keep their places from the map, in place of the row at the foot of the 3D view, and the accessibility and price filters work in 3D. Before, a buyer had to go back to the map for any of them.
+- **For your own layout in 3D:** `SeatLayerPickerMapState.view3DPlaces` (`SeatLayerPickerVenuePlaces`), and `SeatLayerVenue3D(showSceneControls: false)` to leave out its own zoom buttons where `SeatLayerPickerMapControls` is on the same map.
 
 **Fixed**
 
+- A list of levels taller than the room over its button ends under the top of the screen and scrolls. It covered the button.
 - **`onChartLoad` has its times.** `tapToReadyMs`, `hostMs` and `ready` were null on every load, because the page reports a load just before it is ready. A successful load is now handed over once the picker is ready. A failed one still comes at once.
 - `bootMs`, `documentMs` and `handshakeMs` were null when the page measured a fraction, for example 804.9. They are rounded.
 

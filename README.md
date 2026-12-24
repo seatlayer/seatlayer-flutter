@@ -313,7 +313,9 @@ seats; on a touch screen the default is 30,000 unless you set this option.
 `touchNavigation3D: SeatLayer3DTouchNavigation.classic` keeps the 0.12 gestures.
 A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
 `initialBuyerView: SeatLayerInitialBuyerView.map` or `.venue3D` to decide it in
-the app. Where 3D cannot be shown the map stays.
+the app. Where 3D cannot be shown the map stays. Over the 3D venue the level
+button lists the levels and the zones to go to, and the accessibility and price
+filters work as on the map.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.
@@ -357,7 +359,7 @@ SeatLayerPickerScope(
       Positioned(top: 40, left: 0, right: 0, child: SeatLayerFloorStrip()),
       Positioned.fill(child: SeatLayerPickerMapControls(compact: true)),
       Positioned(left: 0, right: 0, bottom: 0, child: SeatLayerDockBar()),
-      Positioned.fill(child: SeatLayerVenue3D()),
+      Positioned.fill(child: SeatLayerVenue3D(showSceneControls: false)),
       Positioned.fill(child: SeatLayerSeatViewChrome()),
     ])),
     SeatLayerCartSheet(expanded: expanded, onCheckout: book,
@@ -540,7 +542,7 @@ scope.
 | `SeatLayerChart` | The map itself (alias of `SeatLayerPickerMap`) |
 | `SeatLayerPickerHeader` | Event identity, hold pill, dismiss |
 | `SeatLayerPriceLegend` | Price chips that filter the map |
-| `SeatLayerPickerFloorSelector` | The level button and its list on a multi-floor venue |
+| `SeatLayerPickerFloorSelector` | The level button and its list on a multi-floor venue; in 3D also the zones |
 | `SeatLayerFloorStrip` | Floor chips on a multi-floor venue |
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
 | `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D in the corners |
