@@ -119,8 +119,12 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
             : category.priceMin == category.priceMax
                 ? pickerMoney(context, category.priceMin, currency)
                 : '${pickerMoney(context, category.priceMin, currency)}+';
+        final before = category.onOffer?.previousPrice;
         return _LegendChip(
           style: chipStyle,
+          was: before == null || amount == null || soldOut
+              ? null
+              : pickerMoney(context, before, currency),
           label: amount == null
               ? category.label
               : compact
@@ -133,6 +137,7 @@ class _SeatLayerPriceLegendState extends State<SeatLayerPriceLegend> {
           theme: theme,
           semanticsLabel: <String>[
             amount == null ? category.label : '${category.label} — $amount',
+            if (category.onOffer?.name case final name?) name,
             if (soldOut) strings.soldOutTitle,
           ].join(', '),
           // `focus` on BOTH directions. Turning a band on flies to its seats;
@@ -273,6 +278,7 @@ class _LegendChip extends StatelessWidget {
     required this.color,
     required this.selected,
     this.soldOut = false,
+    this.was,
     required this.compact,
     required this.semanticsLabel,
     required this.theme,
@@ -290,6 +296,9 @@ class _LegendChip extends StatelessWidget {
   /// quieter, and stays a toggle: a buyer who pinned it must be able to
   /// switch the filter off from the chip they switched it on with.
   final bool soldOut;
+
+  /// The price before a ticket offer, struck through beside the price now.
+  final String? was;
   final bool compact;
   final String semanticsLabel;
   final SeatLayerResolvedPickerTheme theme;
@@ -367,6 +376,30 @@ class _LegendChip extends StatelessWidget {
                         : SeatLayerSizeTokens.legendChipDotSize + 3,
                   ),
                   const SizedBox(width: 5),
+                ],
+                if (was case final before?) ...<Widget>[
+                  ExcludeSemantics(
+                    child: Text(
+                      before,
+                      style: TextStyle(
+                        color: selected
+                            ? pickerAlpha(theme.onAccent, .7)
+                            : theme.mutedText,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: selected
+                            ? pickerAlpha(theme.onAccent, .7)
+                            : theme.mutedText,
+                        fontSize:
+                            compact ? theme.layout.legendChipFontSize : 12,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: theme.fontFamily,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
                 ],
                 ExcludeSemantics(
                   child: Text(

@@ -8,11 +8,13 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
+import 'picker_offer_banner.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -50,6 +52,11 @@ class SeatLayerWidePriceList extends StatelessWidget {
           theme: theme,
           label: category.label,
           amount: _amount(context, category, currency),
+          offer: category.onOffer,
+          was: switch (category.onOffer?.previousPrice) {
+            final price? => pickerMoney(context, price, currency),
+            null => null,
+          },
           color: pickerColor(category.color) ?? theme.accent,
           selected: active.contains(category.key),
           soldOut: countsSeats && category.free == 0,
@@ -103,6 +110,8 @@ class _PriceRow extends StatelessWidget {
     required this.theme,
     required this.label,
     required this.amount,
+    required this.offer,
+    required this.was,
     required this.color,
     required this.selected,
     required this.soldOut,
@@ -113,6 +122,10 @@ class _PriceRow extends StatelessWidget {
   final SeatLayerResolvedPickerTheme theme;
   final String label;
   final String? amount;
+  final SeatLayerPriceOffer? offer;
+
+  /// The price before the offer.
+  final String? was;
   final Color color;
   final bool selected;
   final bool soldOut;
@@ -136,6 +149,7 @@ class _PriceRow extends StatelessWidget {
       selected: selected,
       label: <String>[
         amount == null ? label : '$label — $amount',
+        if (offer?.name case final name?) name,
         if (soldOut) soldOutWord,
       ].join(', '),
       child: ExcludeSemantics(
@@ -177,16 +191,47 @@ class _PriceRow extends StatelessWidget {
                       const SizedBox(
                           width: SeatLayerSizeTokens.widePriceDotGap),
                       Expanded(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: style.copyWith(
-                            fontWeight:
-                                seatLayerBoldWeight(context, FontWeight.w600),
-                          ),
+                        child: Row(
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: style.copyWith(
+                                  fontWeight: seatLayerBoldWeight(
+                                      context, FontWeight.w600),
+                                ),
+                              ),
+                            ),
+                            if (offer?.name != null && !soldOut) ...<Widget>[
+                              const SizedBox(width: 5),
+                              SeatLayerOfferMark(
+                                earlyBird: offer!.earlyBird,
+                                color: seatLayerAccentText(theme),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
+                      if (was != null && amount != null && !soldOut) ...<Widget>[
+                        const SizedBox(
+                          width: SeatLayerSizeTokens.widePriceDotGap,
+                        ),
+                        Text(
+                          was!,
+                          maxLines: 1,
+                          style: style.copyWith(
+                            color: theme.mutedText,
+                            fontSize: 11,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: theme.mutedText,
+                            fontFeatures: const <FontFeature>[
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (amount != null) ...<Widget>[
                         const SizedBox(
                           width: SeatLayerSizeTokens.widePriceDotGap,

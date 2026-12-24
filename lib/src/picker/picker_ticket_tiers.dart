@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../payloads.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
+import 'picker_offer_banner.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -43,7 +44,11 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
     required this.enabled,
     required this.onTap,
     this.compact = false,
+    this.offer,
   });
+
+  /// The ticket offer that sets this type's price, or null.
+  final SeatLayerPriceOffer? offer;
 
   /// The ticket type this row offers.
   final CategoryTier tier;
@@ -89,6 +94,7 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
     return Semantics(
       label: <String>[
         tier.name,
+        if (offer?.name case final name?) name,
         price,
         if (guidance != null) guidance,
       ].join(' · '),
@@ -153,6 +159,19 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
                                   fontFamily: theme.fontFamily,
                                 ),
                               ),
+                              if (offer?.name case final name?)
+                                SeatLayerOfferBadge(
+                                  name: name,
+                                  earlyBird: offer!.earlyBird,
+                                  color: selected
+                                      ? mark
+                                      : seatLayerAccentTextFor(
+                                          theme.accent,
+                                          theme.background,
+                                          theme.surface,
+                                          theme.text,
+                                        ),
+                                ),
                               if (guidance != null)
                                 Text(
                                   guidance,

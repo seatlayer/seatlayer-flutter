@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:ui' show Offset;
 
+import 'package:flutter/foundation.dart' show immutable;
+
 import 'bridge/bridge_protocol.dart';
 import 'json.dart';
 import 'open_enums.dart';
@@ -132,6 +134,41 @@ final class NoOrphanSeats extends SelectionValidator {
 }
 
 /// A ticket tier a category offers (Adult / Child / …).
+/// A price that a ticket offer sets, as the web picker's list marks it.
+///
+/// Sent by a runtime that advertises `ticket-offer-v1`, and there only while an
+/// offer sets the price.
+@immutable
+class SeatLayerPriceOffer {
+  /// Creates the offer of one price.
+  const SeatLayerPriceOffer({
+    this.name,
+    this.earlyBird = false,
+    this.previousPrice,
+  });
+
+  /// The offer's name, "Early bird"; null where the organizer gave it none.
+  final String? name;
+
+  /// Whether the organizer calls it an early bird, which has its own mark.
+  final bool earlyBird;
+
+  /// The price before the offer, to strike through beside the price now. Null
+  /// where it was not higher, and on a category whose ticket types alone are on
+  /// offer: each of those has its own.
+  final double? previousPrice;
+
+  static SeatLayerPriceOffer? fromJson(Object? v) {
+    if (jObj(v) == null) return null;
+    final name = jStr(jGet(v, 'name'))?.trim() ?? '';
+    return SeatLayerPriceOffer(
+      name: name.isEmpty ? null : name,
+      earlyBird: jBool(jGet(v, 'earlyBird')) ?? false,
+      previousPrice: jDouble(jGet(v, 'previousPrice')),
+    );
+  }
+}
+
 class CategoryTier {
   const CategoryTier({
     required this.id,
@@ -140,6 +177,7 @@ class CategoryTier {
     this.currency,
     this.restriction,
     this.buyerMessage,
+    this.onOffer,
   });
   final String id;
   final String name;
@@ -147,6 +185,10 @@ class CategoryTier {
   final String? currency;
   final String? restriction;
   final String? buyerMessage;
+
+  /// The ticket offer that sets [price], or null. Known on the types of a
+  /// `SeatLayerPickerCategory`; a selected seat's own types never have it.
+  final SeatLayerPriceOffer? onOffer;
 
   static CategoryTier? fromJson(Object? v) {
     final id = jStr(jGet(v, 'id'));
@@ -160,6 +202,7 @@ class CategoryTier {
       currency: jStr(jGet(v, 'currency')),
       restriction: jStr(jGet(v, 'restriction')),
       buyerMessage: jStr(jGet(v, 'buyerMessage')),
+      onOffer: SeatLayerPriceOffer.fromJson(jGet(v, 'onOffer')),
     );
   }
 }
