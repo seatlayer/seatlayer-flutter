@@ -422,6 +422,7 @@ await picker.focusSection('section-a');
 await picker.setFloor('mezzanine');     // or picker.showAllFloors()
 await picker.showSeatIn3D(seat);        // enter or retarget without remounting
 await picker.openSeatView(seat);        // authored 360° or drawn preview
+await picker.seatStill(seat.id);        // that view as a JPEG, inside 3D
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```
 

@@ -128,6 +128,7 @@ export 'src/picker/picker_seat_confirmation.dart'
         SeatLayerPickerSeat3DButton,
         SeatLayerPickerSeatConfirmation,
         SeatLayerPickerSeatViewButton;
+export 'src/picker/picker_seat_still.dart' show SeatLayerPickerSeatStill;
 export 'src/picker/picker_seat_view_chrome.dart' show SeatLayerSeatViewChrome;
 export 'src/picker/picker_selection_focus.dart'
     show SeatLayerPickerSelectionFocus;
