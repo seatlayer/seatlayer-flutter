@@ -27,6 +27,7 @@ import 'picker_revision_waiters.dart';
 import 'picker_selection_focus.dart';
 import 'picker_sheet_drag.dart';
 import 'picker_standing_amounts.dart';
+import 'picker_suite_request.dart';
 import 'picker_suites.dart';
 import 'picker_viewport_report.dart';
 import 'picker_waiting_line.dart';
@@ -38,6 +39,7 @@ part 'picker_seat_answers.dart';
 part 'picker_selection_commands.dart';
 part 'picker_line_answers.dart';
 part 'picker_standing_places.dart';
+part 'picker_suite_asking.dart';
 
 /// State and actions for one high-level picker session.
 ///
@@ -52,6 +54,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         _PickerStandingPlaces,
         _PickerLineAnswers,
         _PickerScreenReader,
+        _PickerSuiteAsking,
         _PickerPageReload {
   SeatLayerPickerController({SeatLayerController? mapController})
       : mapController = mapController ?? SeatLayerController(),
@@ -72,6 +75,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         unawaited(setMapInteractionEnabled(false).catchError((Object _) {}));
       }
       _screenReaderPageReady();
+      _setSuiteRequest(null);
       final theme = _themeForReady;
       _themeForReady = null;
       if (theme != null) {
@@ -99,6 +103,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       final live = seatLayerLiveStandingArea(area, value.snapshot);
       if (!_options.readOnly &&
           seatLayerStandingAmounts(live, value.snapshot) != null) {
+        _leaveSuiteRequest();
         value = value.withGeneralAdmissionCandidate(area);
       }
     });
@@ -363,6 +368,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
       return _hearFocusPoint(event.payload);
     }
     if (event.name == 'picker.line') return _hearLine(event.payload);
+    if (event.name == 'suite.ask') return _hearSuiteAsk(event.payload);
     if (event.name == 'connection.changed') {
       if (supportsConnectionState) {
         _connection.heard(
@@ -480,6 +486,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     _syncSeatAnswers(snapshot.selection.map((seat) => seat.label).toSet());
 
     if (!pickerSameSelection(previousSelection, snapshot.selection)) {
+      _makeRoomFor(previousSelection, snapshot.selection);
       _callbacks.onSelectionChanged?.call(snapshot.selection);
     }
     if (snapshot.selectionValidity != null &&

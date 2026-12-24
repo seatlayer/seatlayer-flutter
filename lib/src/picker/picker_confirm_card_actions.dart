@@ -34,6 +34,7 @@ class PickerSeatCardPrimary extends StatefulWidget {
     this.invite = false,
     this.onInviteEnd,
     this.destructive = false,
+    this.tick = true,
     this.style,
   });
 
@@ -46,6 +47,9 @@ class PickerSeatCardPrimary extends StatefulWidget {
   /// colour and a bin rather than the accent and a tick. A tick reads as
   /// "done, added", and a cross is the button beside it that closes the card.
   final bool destructive;
+
+  /// Whether the button carries the tick: a press that adds nothing has none.
+  final bool tick;
 
   /// Whether the press has been committed and the button is now a receipt.
   final bool added;
@@ -246,7 +250,7 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
                                   size: 17,
                                   color: ink,
                                 )
-                              else
+                              else if (widget.tick)
                                 SizedBox.square(
                                   dimension: 16,
                                   child: CustomPaint(
@@ -256,7 +260,8 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
                                     ),
                                   ),
                                 ),
-                              const SizedBox(width: 7),
+                              if (widget.destructive || widget.tick)
+                                const SizedBox(width: 7),
                               // Shrinks only when it must: `Remove seat` beside
                               // the 3D square and a 34% Cancel does not fit at
                               // full size on a 390 pt phone, and an answer the

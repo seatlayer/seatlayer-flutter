@@ -360,6 +360,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (seat == null || seatLayerSameTicket(seat, _confirmCardSeat)) return;
     // The same rule the add card follows: no card over a seat nobody can take.
     if (!mayAskAboutSeat(seat)) return;
+    _controller._leaveSuiteRequest();
     if (_retapSeat?.label == seat.label && _retapSeat == seat) return;
     _retapSeat = seat;
     _syncSelectionFocus();

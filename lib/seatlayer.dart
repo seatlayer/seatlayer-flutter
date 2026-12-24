@@ -153,6 +153,13 @@ export 'src/picker/picker_status_views.dart'
         SeatLayerPickerLoadingView,
         SeatLayerPickerTestModeIndicator;
 export 'src/picker/picker_strings.dart' show SeatLayerPickerStrings;
+export 'src/picker/picker_suite_request.dart'
+    show
+        SeatLayerPickerSuiteRequest,
+        SeatLayerSuiteRequestAnswer,
+        SeatLayerSuiteRequestForm;
+export 'src/picker/picker_suite_request_card.dart'
+    show SeatLayerSuiteRequestCard;
 export 'src/picker/picker_toast.dart'
     show
         SeatLayerPickerToast,

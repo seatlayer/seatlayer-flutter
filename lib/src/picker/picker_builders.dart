@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'picker_models.dart';
 import 'seat_layer_picker_controller.dart';
+import 'seat_layer_picker_scope.dart';
 
 /// Builds a replacement for one part of the default picker composition.
 typedef SeatLayerPickerPartBuilder = Widget Function(
@@ -31,6 +32,26 @@ class SeatLayerPickerPartContext {
   final Widget defaultChild;
 }
 
+/// [child], or what the host's [builder] makes of it.
+///
+/// Not exported.
+Widget pickerPart(
+  BuildContext context,
+  SeatLayerPickerPartBuilder? builder,
+  Widget child,
+) {
+  if (builder == null) return child;
+  final controller = SeatLayerPickerScope.controllerOf(context);
+  return builder(
+    context,
+    SeatLayerPickerPartContext(
+      state: controller.state,
+      controller: controller,
+      defaultChild: child,
+    ),
+  );
+}
+
 /// Optional replacements for non-mandatory parts of the adaptive picker.
 ///
 /// The complete layout and the test-mode marker do not have builder slots, so a
@@ -53,6 +74,7 @@ class SeatLayerPickerBuilders {
     this.confirmCard,
     this.generalAdmissionPrompt,
     this.tablePrompt,
+    this.suiteRequest,
     this.selectionTray,
     this.cartSheet,
     this.venue3D,
@@ -106,6 +128,12 @@ class SeatLayerPickerBuilders {
 
   /// Replaces the table quantity prompt.
   final SeatLayerPickerPartBuilder? tablePrompt;
+
+  /// Replaces the card of a suite that buyers ask the organizer for.
+  ///
+  /// It reads `SeatLayerPickerController.suiteRequest`, sends the answers with
+  /// `sendSuiteRequest` and leaves with `dismissSuiteRequest`.
+  final SeatLayerPickerPartBuilder? suiteRequest;
 
   /// Replaces the ticket list inside the cart.
   final SeatLayerPickerPartBuilder? selectionTray;
