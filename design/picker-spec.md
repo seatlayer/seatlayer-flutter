@@ -1681,8 +1681,9 @@ point it stands in the middle of the map over the wash.
 | --- | --- | --- | --- |
 | entrance | `motion.duration.cardEnter` | `motion.curve.spring` | opacity in, a small rise and scale-up, growing from the seat's direction |
 | invitation — sweep | `motion.durationOutsideBudget.inviteSweep` after `motion.durationOutsideBudget.inviteDelay`, once | `motion.curve.easeEnter` | a soft band of the button's own ink sweeps across `Add seat` |
-| invitation — breathe | `motion.durationOutsideBudget.inviteBreathe`, from `motion.durationOutsideBudget.inviteBreatheDelay`, repeating | ease in and out | a halo grows and fades with a ~2 % scale |
+| invitation — breathe | `motion.durationOutsideBudget.inviteBreathe`, from `motion.durationOutsideBudget.inviteBreatheDelay`, repeating | ease in and out | a ring around the button, six points wide in the accent, fades in and out; the button inside it stands still |
 | invitation stops | — | — | on the first touch or key anywhere on the card, or focus on the button |
+| no invitation | — | — | under reduced motion, and on the card that takes a seat out of the cart (§3.8.4a): nothing invites a buyer to remove a seat |
 | press sweep | `motion.duration.pressSweep` | `motion.curve.easeEnter` | the button fills with its own ink from the leading edge |
 | press tick | `motion.duration.pressSweep` | `motion.curve.easeEnter` | the check mark draws itself |
 | label swap | immediate | — | `strings.addSeat` → `strings.added` |

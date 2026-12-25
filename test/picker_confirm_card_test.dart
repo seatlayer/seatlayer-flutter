@@ -783,20 +783,20 @@ void main() {
   });
 
   group('the invitation', () {
-    // The breath is one `Transform.scale` around `Add seat` and one halo
-    // painted outside it, both driven off the same number. The scale is the
-    // half a test can read, and reading it is enough: a halo at rest and a
-    // button at rest are the same frame.
-
-    /// How far `Add seat` has swelled out of its resting size.
-    double swell(WidgetTester tester, [String label = 'Add seat']) => tester
-        .widget<Transform>(
-          find
-              .ancestor(of: find.text(label), matching: find.byType(Transform))
-              .first,
+    /// How deep the ring around the primary answer stands: 0 at rest, 1 at the
+    /// top of a breath.
+    double ring(WidgetTester tester, [String label = 'Add seat']) => tester
+        .widgetList<CustomPaint>(
+          find.ancestor(
+            of: find.text(label),
+            matching: find.byType(CustomPaint),
+          ),
         )
-        .transform
-        .getMaxScaleOnAxis();
+        .map((paint) => paint.painter)
+        .whereType<PickerInviteRing>()
+        .single
+        .breath
+        .value;
 
     /// Put a card on screen and leave it at the instant the breath starts.
     Future<void> card(WidgetTester tester, {bool reduced = false}) async {
@@ -817,7 +817,7 @@ void main() {
 
     testWidgets('breathes for as long as the buyer hesitates', (tester) async {
       await card(tester);
-      expect(swell(tester), 1);
+      expect(ring(tester), 0);
 
       // Ten seconds of nothing — four breaths past where a bounded invitation
       // would have given up.
@@ -826,26 +826,24 @@ void main() {
       }
 
       // One more breath, sampled: it has to reach the top of it and come back.
-      var peak = 1.0;
-      var trough = 2.0;
+      var peak = 0.0;
+      var trough = 1.0;
       for (var i = 0; i < 24; i++) {
-        peak = math.max(peak, swell(tester));
-        trough = math.min(trough, swell(tester));
+        peak = math.max(peak, ring(tester));
+        trough = math.min(trough, ring(tester));
         await tester.pump(const Duration(milliseconds: 100));
       }
-      // 1.02 at the top of the breath and 1 at the bottom, as the web's
-      // `slAddBreathe` keyframes have it.
-      expect(peak, closeTo(1.02, .001));
-      expect(trough, closeTo(1, .002));
+      expect(peak, closeTo(1, .001));
+      expect(trough, closeTo(0, .02));
     });
 
     testWidgets('stops on the first touch anywhere on the card, in one frame',
         (tester) async {
       await card(tester);
-      // 1200 ms into the breath is the top of it: the largest the button ever
-      // gets, and so the frame a stop is most visible on.
+      // 1200 ms into the breath is the top of it, and so the frame a stop is
+      // most visible on.
       await tester.pump(const Duration(milliseconds: 1200));
-      expect(swell(tester), closeTo(1.02, .001));
+      expect(ring(tester), closeTo(1, .001));
 
       final gesture = await tester.startGesture(tester.getCenter(_surface));
       addTearDown(gesture.removePointer);
@@ -853,16 +851,16 @@ void main() {
 
       // Not eased back down: the card is being touched, and the invitation is
       // over as of this frame.
-      expect(swell(tester), 1);
+      expect(ring(tester), 0);
       await gesture.up();
       await tester.pump();
-      expect(swell(tester), 1);
+      expect(ring(tester), 0);
     });
 
     testWidgets('stops when the button takes focus', (tester) async {
       await card(tester);
       await tester.pump(const Duration(milliseconds: 1200));
-      expect(swell(tester), closeTo(1.02, .001));
+      expect(ring(tester), closeTo(1, .001));
 
       // A buyer who reached `Add seat` by keyboard has found it as surely as
       // one who put a thumb on it.
@@ -873,7 +871,7 @@ void main() {
       button.onFocusChange!(true);
       await tester.pump();
 
-      expect(swell(tester), 1);
+      expect(ring(tester), 0);
     });
 
     testWidgets('a card asking about a second seat invites again',
@@ -890,21 +888,56 @@ void main() {
       final gesture = await tester.startGesture(tester.getCenter(_surface));
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 1200));
-      expect(swell(tester), 1);
+      expect(ring(tester), 0);
 
       // A different seat is now being asked about, on the same button.
       map.emit(_secondSeat());
       await pumpToRest(tester);
       await tester.pump(const Duration(milliseconds: 1200));
 
-      expect(swell(tester), closeTo(1.02, .001));
+      expect(ring(tester), closeTo(1, .001));
+    });
+
+    testWidgets('builds nothing while it runs', (tester) async {
+      await card(tester);
+      final built = <String>[];
+      debugOnRebuildDirtyWidget =
+          (element, _) => built.add('${element.widget.runtimeType}');
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      debugOnRebuildDirtyWidget = null;
+      expect(built, isEmpty);
+    });
+
+    testWidgets('never points at Remove seat', (tester) async {
+      final map = FakePickerMap();
+      addTearDown(map.dispose);
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          const SeatLayerConfirmCard(mode: SeatLayerConfirmCardMode.remove),
+        ),
+      );
+      map.emit(pickerSnapshot());
+      await pumpToRest(tester);
+
+      for (var i = 0; i < 24; i++) {
+        expect(ring(tester, 'Remove seat'), 0);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.hasRunningAnimations, isFalse);
     });
 
     testWidgets('never starts under reduced motion', (tester) async {
       await card(tester, reduced: true);
 
       for (var i = 0; i < 40; i++) {
-        expect(swell(tester), 1);
+        expect(ring(tester), 0);
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.hasRunningAnimations, isFalse);
@@ -926,16 +959,16 @@ void main() {
       map.emit(pickerSnapshot());
       await pumpToRest(tester);
       await tester.pump(const Duration(milliseconds: 1200));
-      expect(swell(tester), closeTo(1.02, .001));
+      expect(ring(tester), closeTo(1, .001));
 
       await tester.tap(find.text('Add seat'));
       await tester.pump();
       await tester.pump();
 
-      // The seat is in the cart on the press, the button is back at its
-      // resting size, and it now says so.
+      // The seat is in the cart on the press, the ring is gone, and the button
+      // says so.
       expect(order, <String>['committed']);
-      expect(swell(tester, 'Added'), 1);
+      expect(ring(tester, 'Added'), 0);
       expect(find.text('Added'), findsOneWidget);
 
       // The receipt is played out over the sweep, and only then does the card
