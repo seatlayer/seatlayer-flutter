@@ -124,6 +124,10 @@ String _maintenancePausedVi(int count) =>
 
 String _addSeatsVi(int count) => 'Thêm $count ghế';
 
+String _removeSeatsVi(int count) => 'Bỏ $count ghế';
+
+String _soldTogetherVi(int count) => '$count ghế này được bán cùng nhau.';
+
 String _continueWithTotalVi(String money) => 'Tiếp tục \u00b7 $money';
 
 /// The `vi` defaults for the native picker chrome.
@@ -328,6 +332,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   lookAround: 'Nhìn xung quanh',
   aisleSeat: 'Ghế sát lối đi',
   entrance: 'Lối vào',
+  resale: 'Bán lại',
+  resaleHolder: 'Người giữ ghế này đang bán lại.',
   accessNeeds: <String, String>{
     'wheelchair': 'Chỗ xe lăn',
     'companion': 'Ghế người đi kèm',
@@ -399,5 +405,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftVi,
   maintenancePaused: _maintenancePausedVi,
   addSeats: _addSeatsVi,
+  removeSeats: _removeSeatsVi,
+  soldTogether: _soldTogetherVi,
   continueWithTotal: _continueWithTotalVi,
 );

@@ -261,6 +261,21 @@ String _addSeatsBe(int count) => switch (pickerPluralCategory('be', count)) {
   _ => 'Дадаць $count месца',
 };
 
+String _removeSeatsBe(int count) => switch (pickerPluralCategory('be', count)) {
+  PickerPluralCategory.one => 'Выдаліць $count месца',
+  PickerPluralCategory.few => 'Выдаліць $count месцы',
+  PickerPluralCategory.many => 'Выдаліць $count месцаў',
+  _ => 'Выдаліць $count месца',
+};
+
+String _soldTogetherBe(int count) =>
+    switch (pickerPluralCategory('be', count)) {
+      PickerPluralCategory.one => 'Гэта $count месца прадаецца разам.',
+      PickerPluralCategory.few => 'Гэтыя $count месцы прадаюцца разам.',
+      PickerPluralCategory.many => 'Гэтыя $count месцаў прадаюцца разам.',
+      _ => 'Гэтыя $count месцы прадаюцца разам.',
+    };
+
 String _continueWithTotalBe(String money) => 'Працягнуць \u00b7 $money';
 
 /// The `be` defaults for the native picker chrome.
@@ -466,6 +481,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   lookAround: 'Агледзецца',
   aisleSeat: 'Месца ля праходу',
   entrance: 'Уваход',
+  resale: 'Перапродаж',
+  resaleHolder: 'Уладальнік гэтага месца прадае яго.',
   accessNeeds: <String, String>{
     'wheelchair': 'Месца для калянкі',
     'companion': 'Месца суправаджэння',
@@ -537,5 +554,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftBe,
   maintenancePaused: _maintenancePausedBe,
   addSeats: _addSeatsBe,
+  removeSeats: _removeSeatsBe,
+  soldTogether: _soldTogetherBe,
   continueWithTotal: _continueWithTotalBe,
 );

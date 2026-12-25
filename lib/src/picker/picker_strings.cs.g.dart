@@ -261,6 +261,21 @@ String _addSeatsCs(int count) => switch (pickerPluralCategory('cs', count)) {
   _ => 'Přidat $count míst',
 };
 
+String _removeSeatsCs(int count) => switch (pickerPluralCategory('cs', count)) {
+  PickerPluralCategory.one => 'Odebrat $count místo',
+  PickerPluralCategory.few => 'Odebrat $count místa',
+  PickerPluralCategory.many => 'Odebrat $count místa',
+  _ => 'Odebrat $count míst',
+};
+
+String _soldTogetherCs(int count) =>
+    switch (pickerPluralCategory('cs', count)) {
+      PickerPluralCategory.one => 'Toto $count místo se prodává společně.',
+      PickerPluralCategory.few => 'Tato $count místa se prodávají společně.',
+      PickerPluralCategory.many => 'Těchto $count místa se prodává společně.',
+      _ => 'Těchto $count míst se prodává společně.',
+    };
+
 String _continueWithTotalCs(String money) => 'Pokračovat \u00b7 $money';
 
 /// The `cs` defaults for the native picker chrome.
@@ -465,6 +480,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   lookAround: 'Rozhlédnout se',
   aisleSeat: 'Místo u uličky',
   entrance: 'Vchod',
+  resale: 'Přeprodej',
+  resaleHolder: 'Držitel tohoto místa ho prodává.',
   accessNeeds: <String, String>{
     'wheelchair': 'Místo pro vozík',
     'companion': 'Místo pro doprovod',
@@ -536,5 +553,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftCs,
   maintenancePaused: _maintenancePausedCs,
   addSeats: _addSeatsCs,
+  removeSeats: _removeSeatsCs,
+  soldTogether: _soldTogetherCs,
   continueWithTotal: _continueWithTotalCs,
 );

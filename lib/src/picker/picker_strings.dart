@@ -259,6 +259,10 @@ class SeatLayerPickerStrings {
     this.fewerSeats = SeatLayerStringTokens.fewerSeats,
     this.priceEach = _defaultPriceEach,
     this.addSeats = _defaultAddSeats,
+    this.removeSeats = _defaultRemoveSeats,
+    this.resale = SeatLayerStringTokens.resale,
+    this.resaleHolder = SeatLayerStringTokens.resaleHolder,
+    this.soldTogether = _defaultSoldTogether,
     this.lookAround = SeatLayerStringTokens.lookAround,
     this.aisleSeat = SeatLayerStringTokens.aisleSeat,
     this.entrance = SeatLayerStringTokens.entrance,
@@ -1269,6 +1273,21 @@ class SeatLayerPickerStrings {
 
   /// "Add 3 seats": the seat card's button for several seats.
   final String Function(int count) addSeats;
+
+  /// "Remove 2 seats": the same button for seats in the cart that are sold
+  /// only together.
+  final String Function(int count) removeSeats;
+
+  /// "Resale": a seat that its holder sells on.
+  final String resale;
+
+  /// "The holder of this seat is selling it.": what [resale] means on the card
+  /// of one seat.
+  final String resaleHolder;
+
+  /// "These 2 seats are sold together.": seats of one holder that are bought
+  /// together or not at all.
+  final String Function(int count) soldTogether;
 
   /// "Look around": the button on the seat card that opens the 3D view from
   /// the seat.

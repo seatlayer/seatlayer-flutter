@@ -213,6 +213,17 @@ String _addSeatsEl(int count) => switch (pickerPluralCategory('el', count)) {
   _ => 'Προσθήκη $count θέσεων',
 };
 
+String _removeSeatsEl(int count) => switch (pickerPluralCategory('el', count)) {
+  PickerPluralCategory.one => 'Αφαίρεση $count θέσης',
+  _ => 'Αφαίρεση $count θέσεων',
+};
+
+String _soldTogetherEl(int count) =>
+    switch (pickerPluralCategory('el', count)) {
+      PickerPluralCategory.one => 'Αυτή η $count θέση πωλείται μαζί.',
+      _ => 'Αυτές οι $count θέσεις πωλούνται μαζί.',
+    };
+
 String _continueWithTotalEl(String money) => 'Συνέχεια \u00b7 $money';
 
 /// The `el` defaults for the native picker chrome.
@@ -422,6 +433,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   lookAround: 'Κοιτάξτε γύρω',
   aisleSeat: 'Θέση στον διάδρομο',
   entrance: 'Είσοδος',
+  resale: 'Μεταπώληση',
+  resaleHolder: 'Ο κάτοχος αυτής της θέσης την πουλά.',
   accessNeeds: <String, String>{
     'wheelchair': 'Θέση αμαξιδίου',
     'companion': 'Θέση συνοδού',
@@ -493,5 +506,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftEl,
   maintenancePaused: _maintenancePausedEl,
   addSeats: _addSeatsEl,
+  removeSeats: _removeSeatsEl,
+  soldTogether: _soldTogetherEl,
   continueWithTotal: _continueWithTotalEl,
 );

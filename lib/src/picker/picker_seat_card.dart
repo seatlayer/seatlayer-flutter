@@ -144,15 +144,13 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
   /// Every seat the card asks about, the pressed one first.
   List<SelectedSeat> _seats(SeatLayerPickerController controller) {
     final seat = widget.seat;
+    final selection = controller.value.selection;
     final together = _removing ? null : controller.togetherOn(seat);
+    if (together == null) return seatLayerSoldTogether(selection, seat);
     return <SelectedSeat>[
-      if (together == null)
-        seat
-      else ...<SelectedSeat>[
-        pickerSeatNow(controller.value.selection, seat),
-        for (final one in controller.value.selection)
-          if (one.id != seat.id && together.seatIds.contains(one.id)) one,
-      ],
+      pickerSeatNow(selection, seat),
+      for (final one in selection)
+        if (one.id != seat.id && together.seatIds.contains(one.id)) one,
     ];
   }
 
@@ -229,6 +227,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
             showEntrance: shows.showEntrance,
           )
         : seatLayerSuiteNotes(suite);
+    final resale = suite == null
+        ? seatLayerResaleNote(seats.first, seats.length, strings)
+        : null;
     final hasTiers =
         tiers.length > 1 || PickerCardTiers.loneNote(tiers, strings) != null;
     final together = _removing || !shows.showSeatsTogether
@@ -258,7 +259,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     );
 
     final label = seats.length > 1
-        ? strings.addSeats(seats.length)
+        ? _removing
+            ? strings.removeSeats(seats.length)
+            : strings.addSeats(seats.length)
         : pickerConfirmLabel(seat, suite, strings, removing: _removing);
     return PickerCardShell(
       wide: widget.wide,
@@ -298,7 +301,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         besideClose: besideClose,
       ),
       parts: <Widget>[
-        if (notes.isNotEmpty) SeatLayerSeatNotes(rows: notes),
+        if (resale != null || notes.isNotEmpty)
+          SeatLayerSeatNotes(
+            rows: <SeatLayerSeatNote>[if (resale != null) resale, ...notes],
+          ),
         if (hasTiers)
           PickerCardTiers(
             categoryKey: seat.categoryKey,
@@ -321,7 +327,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           ),
         if (own.isNotEmpty)
           PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
-        if (together != null && together.most > 1)
+        if (together != null && together.most > 1 && !together.whole)
           PickerSeatsTogetherRow(
             count: controller.askedSeats ?? seats.length,
             most: together.most,

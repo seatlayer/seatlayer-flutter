@@ -263,6 +263,21 @@ String _addSeatsSl(int count) => switch (pickerPluralCategory('sl', count)) {
   _ => 'Dodaj $count sedežev',
 };
 
+String _removeSeatsSl(int count) => switch (pickerPluralCategory('sl', count)) {
+  PickerPluralCategory.one => 'Odstrani $count sedež',
+  PickerPluralCategory.two => 'Odstrani $count sedeža',
+  PickerPluralCategory.few => 'Odstrani $count sedeže',
+  _ => 'Odstrani $count sedežev',
+};
+
+String _soldTogetherSl(int count) =>
+    switch (pickerPluralCategory('sl', count)) {
+      PickerPluralCategory.one => 'Ta $count sedež se prodaja skupaj.',
+      PickerPluralCategory.two => 'Ta $count sedeža se prodajata skupaj.',
+      PickerPluralCategory.few => 'Ti $count sedeži se prodajajo skupaj.',
+      _ => 'Teh $count sedežev se prodaja skupaj.',
+    };
+
 String _continueWithTotalSl(String money) => 'Nadaljuj \u00b7 $money';
 
 /// The `sl` defaults for the native picker chrome.
@@ -468,6 +483,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   lookAround: 'Razglej se',
   aisleSeat: 'Sedež ob prehodu',
   entrance: 'Vhod',
+  resale: 'Nadaljnja prodaja',
+  resaleHolder: 'Imetnik tega sedeža ga prodaja.',
   accessNeeds: <String, String>{
     'wheelchair': 'Mesto za voziček',
     'companion': 'Spremljevalni sedež',
@@ -539,5 +556,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftSl,
   maintenancePaused: _maintenancePausedSl,
   addSeats: _addSeatsSl,
+  removeSeats: _removeSeatsSl,
+  soldTogether: _soldTogetherSl,
   continueWithTotal: _continueWithTotalSl,
 );

@@ -206,6 +206,17 @@ String _addSeatsHi(int count) => switch (pickerPluralCategory('hi', count)) {
   _ => '$count सीटें जोड़ें',
 };
 
+String _removeSeatsHi(int count) => switch (pickerPluralCategory('hi', count)) {
+  PickerPluralCategory.one => '$count सीट हटाएँ',
+  _ => '$count सीटें हटाएँ',
+};
+
+String _soldTogetherHi(int count) =>
+    switch (pickerPluralCategory('hi', count)) {
+      PickerPluralCategory.one => 'यह $count सीट एक साथ बेची जाती है।',
+      _ => 'ये $count सीटें एक साथ बेची जाती हैं।',
+    };
+
 String _continueWithTotalHi(String money) => 'आगे बढ़ें \u00b7 $money';
 
 /// The `hi` defaults for the native picker chrome.
@@ -411,6 +422,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   lookAround: 'चारों ओर देखें',
   aisleSeat: 'आइल सीट',
   entrance: 'प्रवेश द्वार',
+  resale: 'पुनर्विक्रय',
+  resaleHolder: 'इस सीट का धारक इसे बेच रहा है।',
   accessNeeds: <String, String>{
     'wheelchair': 'व्हीलचेयर स्थान',
     'companion': 'साथी सीट',
@@ -482,5 +495,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftHi,
   maintenancePaused: _maintenancePausedHi,
   addSeats: _addSeatsHi,
+  removeSeats: _removeSeatsHi,
+  soldTogether: _soldTogetherHi,
   continueWithTotal: _continueWithTotalHi,
 );

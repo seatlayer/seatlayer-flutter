@@ -210,6 +210,17 @@ String _addSeatsEt(int count) => switch (pickerPluralCategory('et', count)) {
   _ => 'Lisa $count kohta',
 };
 
+String _removeSeatsEt(int count) => switch (pickerPluralCategory('et', count)) {
+  PickerPluralCategory.one => 'Eemalda $count koht',
+  _ => 'Eemalda $count kohta',
+};
+
+String _soldTogetherEt(int count) =>
+    switch (pickerPluralCategory('et', count)) {
+      PickerPluralCategory.one => 'See $count koht müüakse koos.',
+      _ => 'Need $count kohta müüakse koos.',
+    };
+
 String _continueWithTotalEt(String money) => 'Jätka \u00b7 $money';
 
 /// The `et` defaults for the native picker chrome.
@@ -412,6 +423,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   lookAround: 'Vaata ringi',
   aisleSeat: 'Vahekäigukoht',
   entrance: 'Sissepääs',
+  resale: 'Edasimüük',
+  resaleHolder: 'Selle koha omanik müüb seda.',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratastoolikoht',
     'companion': 'Saatjakoht',
@@ -483,5 +496,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftEt,
   maintenancePaused: _maintenancePausedEt,
   addSeats: _addSeatsEt,
+  removeSeats: _removeSeatsEt,
+  soldTogether: _soldTogetherEt,
   continueWithTotal: _continueWithTotalEt,
 );

@@ -227,6 +227,19 @@ String _addSeatsHe(int count) => switch (pickerPluralCategory('he', count)) {
   _ => 'הוספת $count מושבים',
 };
 
+String _removeSeatsHe(int count) => switch (pickerPluralCategory('he', count)) {
+  PickerPluralCategory.one => 'הסרת $count מושב',
+  PickerPluralCategory.two => 'הסרת $count מושבים',
+  _ => 'הסרת $count מושבים',
+};
+
+String _soldTogetherHe(int count) =>
+    switch (pickerPluralCategory('he', count)) {
+      PickerPluralCategory.one => '$count המושבים האלה נמכרים יחד.',
+      PickerPluralCategory.two => '$count המושבים האלה נמכרים יחד.',
+      _ => '$count המושבים האלה נמכרים יחד.',
+    };
+
 String _continueWithTotalHe(String money) => 'המשך \u00b7 $money';
 
 /// The `he` defaults for the native picker chrome.
@@ -425,6 +438,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   lookAround: 'להביט סביב',
   aisleSeat: 'מושב ליד המעבר',
   entrance: 'כניסה',
+  resale: 'מכירה חוזרת',
+  resaleHolder: 'בעל המושב הזה מוכר אותו.',
   accessNeeds: <String, String>{
     'wheelchair': 'מקום לכיסא גלגלים',
     'companion': 'מושב מלווה',
@@ -496,5 +511,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftHe,
   maintenancePaused: _maintenancePausedHe,
   addSeats: _addSeatsHe,
+  removeSeats: _removeSeatsHe,
+  soldTogether: _soldTogetherHe,
   continueWithTotal: _continueWithTotalHe,
 );

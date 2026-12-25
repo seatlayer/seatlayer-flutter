@@ -116,6 +116,10 @@ String _maintenancePausedJa(int count) =>
 
 String _addSeatsJa(int count) => '$count席を追加';
 
+String _removeSeatsJa(int count) => '$count席を削除';
+
+String _soldTogetherJa(int count) => 'この$count席はまとめて販売されます。';
+
 String _continueWithTotalJa(String money) => '次へ \u00b7 $money';
 
 /// The `ja` defaults for the native picker chrome.
@@ -306,6 +310,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   lookAround: '周りを見る',
   aisleSeat: '通路側の席',
   entrance: '入口',
+  resale: 'リセール',
+  resaleHolder: 'この座席の所有者が販売しています。',
   accessNeeds: <String, String>{
     'wheelchair': '車椅子スペース',
     'companion': '同伴者席',
@@ -377,5 +383,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftJa,
   maintenancePaused: _maintenancePausedJa,
   addSeats: _addSeatsJa,
+  removeSeats: _removeSeatsJa,
+  soldTogether: _soldTogetherJa,
   continueWithTotal: _continueWithTotalJa,
 );

@@ -208,6 +208,17 @@ String _addSeatsFi(int count) => switch (pickerPluralCategory('fi', count)) {
   _ => 'Lisää $count paikkaa',
 };
 
+String _removeSeatsFi(int count) => switch (pickerPluralCategory('fi', count)) {
+  PickerPluralCategory.one => 'Poista $count paikka',
+  _ => 'Poista $count paikkaa',
+};
+
+String _soldTogetherFi(int count) =>
+    switch (pickerPluralCategory('fi', count)) {
+      PickerPluralCategory.one => 'Tämä $count paikka myydään yhdessä.',
+      _ => 'Nämä $count paikkaa myydään yhdessä.',
+    };
+
 String _continueWithTotalFi(String money) => 'Jatka \u00b7 $money';
 
 /// The `fi` defaults for the native picker chrome.
@@ -413,6 +424,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   lookAround: 'Katso ympärille',
   aisleSeat: 'Käytäväpaikka',
   entrance: 'Sisäänkäynti',
+  resale: 'Jälleenmyynti',
+  resaleHolder: 'Tämän paikan haltija myy sen.',
   accessNeeds: <String, String>{
     'wheelchair': 'Pyörätuolipaikka',
     'companion': 'Avustajapaikka',
@@ -484,5 +497,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftFi,
   maintenancePaused: _maintenancePausedFi,
   addSeats: _addSeatsFi,
+  removeSeats: _removeSeatsFi,
+  soldTogether: _soldTogetherFi,
   continueWithTotal: _continueWithTotalFi,
 );

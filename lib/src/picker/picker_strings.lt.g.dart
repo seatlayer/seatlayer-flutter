@@ -258,6 +258,21 @@ String _addSeatsLt(int count) => switch (pickerPluralCategory('lt', count)) {
   _ => 'Pridėti $count vietų',
 };
 
+String _removeSeatsLt(int count) => switch (pickerPluralCategory('lt', count)) {
+  PickerPluralCategory.one => 'Pašalinti $count vietą',
+  PickerPluralCategory.few => 'Pašalinti $count vietas',
+  PickerPluralCategory.many => 'Pašalinti $count vietos',
+  _ => 'Pašalinti $count vietų',
+};
+
+String _soldTogetherLt(int count) =>
+    switch (pickerPluralCategory('lt', count)) {
+      PickerPluralCategory.one => 'Kartu parduodama $count vieta.',
+      PickerPluralCategory.few => 'Kartu parduodamos $count vietos.',
+      PickerPluralCategory.many => 'Kartu parduodama $count vietos.',
+      _ => 'Kartu parduodama $count vietų.',
+    };
+
 String _continueWithTotalLt(String money) => 'Tęsti \u00b7 $money';
 
 /// The `lt` defaults for the native picker chrome.
@@ -461,6 +476,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   lookAround: 'Apsidairyti',
   aisleSeat: 'Vieta prie tako',
   entrance: 'Įėjimas',
+  resale: 'Perpardavimas',
+  resaleHolder: 'Šios vietos turėtojas ją parduoda.',
   accessNeeds: <String, String>{
     'wheelchair': 'Vieta vežimėliui',
     'companion': 'Palydovo vieta',
@@ -532,5 +549,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftLt,
   maintenancePaused: _maintenancePausedLt,
   addSeats: _addSeatsLt,
+  removeSeats: _removeSeatsLt,
+  soldTogether: _soldTogetherLt,
   continueWithTotal: _continueWithTotalLt,
 );

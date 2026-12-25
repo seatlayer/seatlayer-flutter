@@ -210,6 +210,17 @@ String _addSeatsDa(int count) => switch (pickerPluralCategory('da', count)) {
   _ => 'Tilføj $count pladser',
 };
 
+String _removeSeatsDa(int count) => switch (pickerPluralCategory('da', count)) {
+  PickerPluralCategory.one => 'Fjern $count plads',
+  _ => 'Fjern $count pladser',
+};
+
+String _soldTogetherDa(int count) =>
+    switch (pickerPluralCategory('da', count)) {
+      PickerPluralCategory.one => 'Denne $count plads sælges samlet.',
+      _ => 'Disse $count pladser sælges samlet.',
+    };
+
 String _continueWithTotalDa(String money) => 'Fortsæt \u00b7 $money';
 
 /// The `da` defaults for the native picker chrome.
@@ -416,6 +427,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   lookAround: 'Se dig omkring',
   aisleSeat: 'Gangplads',
   entrance: 'Indgang',
+  resale: 'Videresalg',
+  resaleHolder: 'Indehaveren af denne plads sælger den.',
   accessNeeds: <String, String>{
     'wheelchair': 'Kørestolsplads',
     'companion': 'Ledsagerplads',
@@ -487,5 +500,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftDa,
   maintenancePaused: _maintenancePausedDa,
   addSeats: _addSeatsDa,
+  removeSeats: _removeSeatsDa,
+  soldTogether: _soldTogetherDa,
   continueWithTotal: _continueWithTotalDa,
 );

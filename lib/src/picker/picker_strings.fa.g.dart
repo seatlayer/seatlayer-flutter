@@ -208,6 +208,17 @@ String _addSeatsFa(int count) => switch (pickerPluralCategory('fa', count)) {
   _ => 'افزودن $count صندلی',
 };
 
+String _removeSeatsFa(int count) => switch (pickerPluralCategory('fa', count)) {
+  PickerPluralCategory.one => 'حذف $count صندلی',
+  _ => 'حذف $count صندلی',
+};
+
+String _soldTogetherFa(int count) =>
+    switch (pickerPluralCategory('fa', count)) {
+      PickerPluralCategory.one => 'این $count صندلی با هم فروخته می‌شوند.',
+      _ => 'این $count صندلی با هم فروخته می‌شوند.',
+    };
+
 String _continueWithTotalFa(String money) => 'ادامه \u00b7 $money';
 
 /// The `fa` defaults for the native picker chrome.
@@ -412,6 +423,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   lookAround: 'نگاه به اطراف',
   aisleSeat: 'صندلی کنار راهرو',
   entrance: 'ورودی',
+  resale: 'فروش مجدد',
+  resaleHolder: 'دارندهٔ این صندلی آن را می‌فروشد.',
   accessNeeds: <String, String>{
     'wheelchair': 'جایگاه ویلچر',
     'companion': 'صندلی همراه',
@@ -483,5 +496,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftFa,
   maintenancePaused: _maintenancePausedFa,
   addSeats: _addSeatsFa,
+  removeSeats: _removeSeatsFa,
+  soldTogether: _soldTogetherFa,
   continueWithTotal: _continueWithTotalFa,
 );

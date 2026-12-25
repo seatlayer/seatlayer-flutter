@@ -251,3 +251,15 @@ String _defaultAddSeats(int count) => _english(
       SeatLayerStringTokens.addSeatsOne,
       SeatLayerStringTokens.addSeatsOther,
     );
+
+String _defaultRemoveSeats(int count) => _english(
+      count,
+      SeatLayerStringTokens.removeSeatsOne,
+      SeatLayerStringTokens.removeSeatsOther,
+    );
+
+String _defaultSoldTogether(int count) => _english(
+      count,
+      SeatLayerStringTokens.soldTogetherOne,
+      SeatLayerStringTokens.soldTogetherOther,
+    );

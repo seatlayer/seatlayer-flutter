@@ -258,6 +258,21 @@ String _addSeatsUk(int count) => switch (pickerPluralCategory('uk', count)) {
   _ => 'Додати $count місця',
 };
 
+String _removeSeatsUk(int count) => switch (pickerPluralCategory('uk', count)) {
+  PickerPluralCategory.one => 'Видалити $count місце',
+  PickerPluralCategory.few => 'Видалити $count місця',
+  PickerPluralCategory.many => 'Видалити $count місць',
+  _ => 'Видалити $count місця',
+};
+
+String _soldTogetherUk(int count) =>
+    switch (pickerPluralCategory('uk', count)) {
+      PickerPluralCategory.one => 'Це $count місце продається разом.',
+      PickerPluralCategory.few => 'Ці $count місця продаються разом.',
+      PickerPluralCategory.many => 'Ці $count місць продаються разом.',
+      _ => 'Ці $count місця продаються разом.',
+    };
+
 String _continueWithTotalUk(String money) => 'Продовжити \u00b7 $money';
 
 /// The `uk` defaults for the native picker chrome.
@@ -460,6 +475,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   lookAround: 'Озирнутися',
   aisleSeat: 'Місце біля проходу',
   entrance: 'Вхід',
+  resale: 'Перепродаж',
+  resaleHolder: 'Власник цього місця його продає.',
   accessNeeds: <String, String>{
     'wheelchair': 'Місце для візка',
     'companion': 'Місце для супроводу',
@@ -531,5 +548,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftUk,
   maintenancePaused: _maintenancePausedUk,
   addSeats: _addSeatsUk,
+  removeSeats: _removeSeatsUk,
+  soldTogether: _soldTogetherUk,
   continueWithTotal: _continueWithTotalUk,
 );

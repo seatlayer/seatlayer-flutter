@@ -113,6 +113,10 @@ String _maintenancePausedZhHant(int count) => '訂位因維護暫時停止。請
 
 String _addSeatsZhHant(int count) => '新增 $count 個座位';
 
+String _removeSeatsZhHant(int count) => '移除 $count 個座位';
+
+String _soldTogetherZhHant(int count) => '這 $count 個座位一起出售。';
+
 String _continueWithTotalZhHant(String money) => '繼續 \u00b7 $money';
 
 /// The `zh-Hant` defaults for the native picker chrome.
@@ -301,6 +305,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHant =
       lookAround: '環顧四周',
       aisleSeat: '靠走道座位',
       entrance: '入口',
+      resale: '轉售',
+      resaleHolder: '此座位由其持有人轉售。',
       accessNeeds: <String, String>{
         'wheelchair': '輪椅席位',
         'companion': '陪同席位',
@@ -372,5 +378,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHant =
       onlyLeft: _onlyLeftZhHant,
       maintenancePaused: _maintenancePausedZhHant,
       addSeats: _addSeatsZhHant,
+      removeSeats: _removeSeatsZhHant,
+      soldTogether: _soldTogetherZhHant,
       continueWithTotal: _continueWithTotalZhHant,
     );

@@ -126,6 +126,10 @@ String _maintenancePausedId(int count) =>
 
 String _addSeatsId(int count) => 'Tambah $count kursi';
 
+String _removeSeatsId(int count) => 'Hapus $count kursi';
+
+String _soldTogetherId(int count) => '$count kursi ini dijual bersama.';
+
 String _continueWithTotalId(String money) => 'Lanjut \u00b7 $money';
 
 /// The `id` defaults for the native picker chrome.
@@ -333,6 +337,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   lookAround: 'Lihat sekeliling',
   aisleSeat: 'Kursi lorong',
   entrance: 'Pintu masuk',
+  resale: 'Dijual kembali',
+  resaleHolder: 'Pemegang kursi ini menjualnya.',
   accessNeeds: <String, String>{
     'wheelchair': 'Tempat kursi roda',
     'companion': 'Kursi pendamping',
@@ -404,5 +410,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftId,
   maintenancePaused: _maintenancePausedId,
   addSeats: _addSeatsId,
+  removeSeats: _removeSeatsId,
+  soldTogether: _soldTogetherId,
   continueWithTotal: _continueWithTotalId,
 );

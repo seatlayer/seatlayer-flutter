@@ -236,6 +236,19 @@ String _addSeatsHr(int count) => switch (pickerPluralCategory('hr', count)) {
   _ => 'Dodaj $count mjesta',
 };
 
+String _removeSeatsHr(int count) => switch (pickerPluralCategory('hr', count)) {
+  PickerPluralCategory.one => 'Ukloni $count mjesto',
+  PickerPluralCategory.few => 'Ukloni $count mjesta',
+  _ => 'Ukloni $count mjesta',
+};
+
+String _soldTogetherHr(int count) =>
+    switch (pickerPluralCategory('hr', count)) {
+      PickerPluralCategory.one => 'Ovo $count mjesto prodaje se zajedno.',
+      PickerPluralCategory.few => 'Ova $count mjesta prodaju se zajedno.',
+      _ => 'Ovih $count mjesta prodaje se zajedno.',
+    };
+
 String _continueWithTotalHr(String money) => 'Nastavi \u00b7 $money';
 
 /// The `hr` defaults for the native picker chrome.
@@ -442,6 +455,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHr = SeatLayerPickerStrings(
   lookAround: 'Pogledaj oko sebe',
   aisleSeat: 'Mjesto uz prolaz',
   entrance: 'Ulaz',
+  resale: 'Preprodaja',
+  resaleHolder: 'Vlasnik ovog mjesta ga prodaje.',
   accessNeeds: <String, String>{
     'wheelchair': 'Mjesto za kolica',
     'companion': 'Mjesto za pratnju',
@@ -513,5 +528,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHr = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftHr,
   maintenancePaused: _maintenancePausedHr,
   addSeats: _addSeatsHr,
+  removeSeats: _removeSeatsHr,
+  soldTogether: _soldTogetherHr,
   continueWithTotal: _continueWithTotalHr,
 );

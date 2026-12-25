@@ -224,7 +224,15 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
     final removals = seatLayerCartRemovalsOf(controller);
     final label = line.item.label;
-    removals.mark(label);
+    // Seats that are sold only together leave together.
+    final leaving = <String>[
+      label,
+      if (line.seat case final seat?)
+        for (final one
+            in seatLayerSoldTogether(controller.value.selection, seat))
+          if (one.label != label) one.label,
+    ];
+    leaving.forEach(removals.mark);
     // Felt, not just seen: the card is on its way out from under the finger,
     // and nothing else will say so.
     controller.emitHaptic(PickerHapticCue.ticketRemoved);
@@ -240,13 +248,15 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
       // The controller has already published the typed failure, which the
       // sheet's inline action error draws. What is owed here is the card: it
       // was faded in the same frame as the press, and it comes back.
-      removals.restore(label);
+      leaving.forEach(removals.restore);
       return;
     }
     // A reply that left the line standing is not a removal, however it was
     // reported; the card comes back rather than staying faded for good.
-    removals.restore(label);
-    callbacks.onSeatRemoved?.call(label);
+    leaving.forEach(removals.restore);
+    for (final gone in leaving) {
+      callbacks.onSeatRemoved?.call(gone);
+    }
   }
 }
 
@@ -487,9 +497,12 @@ class SeatLayerCartCard extends StatelessWidget {
     final notes = suite == null
         ? seatLayerCartNoteLines(line.seat, strings)
         : const <SeatLayerCartNoteLine>[];
-    final removeWords = suite == null || suite.removeText.isEmpty
-        ? strings.removeSeat
-        : suite.removeText;
+    final together = line.seat?.resale?.seatIds.length ?? 0;
+    final removeWords = switch (suite?.removeText ?? '') {
+      '' when together > 1 => strings.removeSeats(together),
+      '' => '${strings.removeSeat} ${line.section} ${line.seatLabel}',
+      final words => '$words ${line.section} ${line.seatLabel}',
+    };
 
     return Semantics(
       container: true,
@@ -565,9 +578,7 @@ class SeatLayerCartCard extends StatelessWidget {
                         if (removable)
                           _CardAction(
                             icon: Icons.close_rounded,
-                            label:
-                                '$removeWords ${line.section} ${line.seatLabel}'
-                                    .trimRight(),
+                            label: removeWords.trimRight(),
                             // Inert, not gone: a target that disappears under
                             // the thumb takes the card's shape with it, and the
                             // press it was answering has already been accepted.
@@ -876,11 +887,16 @@ List<SeatLayerCartNoteLine> seatLayerCartNoteLines(
   SeatLayerPickerStrings strings,
 ) {
   if (seat == null) return const <SeatLayerCartNoteLine>[];
-  return List<SeatLayerCartNoteLine>.unmodifiable(
-    seatLayerSeatNotesFor(seat, strings).map(
-      (row) => SeatLayerCartNoteLine(title: row.title, note: row.note),
-    ),
-  );
+  final together = seat.resale?.seatIds.length ?? 0;
+  return List<SeatLayerCartNoteLine>.unmodifiable(<SeatLayerCartNoteLine>[
+    if (seat.resale != null)
+      SeatLayerCartNoteLine(
+        title: strings.resale,
+        note: together > 1 ? strings.soldTogether(together) : null,
+      ),
+    for (final row in seatLayerSeatNotesFor(seat, strings))
+      SeatLayerCartNoteLine(title: row.title, note: row.note),
+  ]);
 }
 
 /// The notes, as a footnote under the line they belong to.

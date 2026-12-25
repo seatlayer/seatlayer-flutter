@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:ui' show Offset;
 
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 
 import 'bridge/bridge_protocol.dart';
 import 'json.dart';
@@ -360,6 +360,34 @@ class SeatSuite {
   int get hashCode => Object.hash(id, name, seats);
 }
 
+/// What a seat that its holder sells on is sold with.
+///
+/// Seats that a holder put up together are bought together: the page chooses
+/// and gives back all of them at once.
+class SeatResale {
+  const SeatResale({required this.seatIds});
+
+  /// The ids of the seats that go together, this one among them, in the order
+  /// of the map. One id for a seat that is sold on its own.
+  final List<String> seatIds;
+
+  static SeatResale? fromJson(Object? v) {
+    if (v is! Map) return null;
+    return SeatResale(
+      seatIds: List<String>.unmodifiable(
+        jListOf(jGet(v, 'seatIds'), (item) => jStr(item)),
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is SeatResale && listEquals(other.seatIds, seatIds);
+
+  @override
+  int get hashCode => Object.hashAll(seatIds);
+}
+
 /// One selected seat.
 class SelectedSeat {
   const SelectedSeat({
@@ -397,6 +425,7 @@ class SelectedSeat {
     this.floorId,
     this.levelName,
     this.suite,
+    this.resale,
     String? seatViewKind,
   }) : _seatViewKind = seatViewKind;
 
@@ -513,6 +542,10 @@ class SelectedSeat {
   /// them as one, with the price of the suite rather than this seat's [price].
   final SeatSuite? suite;
 
+  /// Set on a seat that its holder sells on, with the seats that go with it;
+  /// null for any other seat.
+  final SeatResale? resale;
+
   /// What to show the buyer. Booking still uses [label].
   String get buyerFacingLabel => displayLabel ?? label;
 
@@ -559,6 +592,7 @@ class SelectedSeat {
       floorId: jStr(jGet(v, 'floorId')),
       levelName: jStr(jGet(v, 'levelName')),
       suite: SeatSuite.fromJson(jGet(v, 'suite')),
+      resale: SeatResale.fromJson(jGet(v, 'resale')),
       seatViewKind: jStr(jGet(v, 'seatViewKind')),
     );
   }
