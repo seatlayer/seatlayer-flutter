@@ -20,12 +20,14 @@ const String seatLayerVenueSketchEvent = 'picker.venueShown';
 Map<String, Object?>? pickerVenueSketchConfig({
   required Color ground,
   required Color ink,
+  SeatLayerViewportInsets? insets,
   SeatLayerViewportInsets? insets3D,
 }) {
   if (_argb(ground) >>> 24 != 0xFF) return null;
   return <String, Object?>{
     'ground': _hex(ground),
     'ink': _hex(ink),
+    if (insets != null) 'insets': insets.toBridgePayload(),
     if (insets3D != null) 'insets3D': insets3D.toBridgePayload(),
   };
 }

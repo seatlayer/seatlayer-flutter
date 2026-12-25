@@ -8,13 +8,7 @@
 // action the buyer started.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
-import 'package:seatlayer/src/picker/picker_models.dart';
-import 'package:seatlayer/src/picker/picker_options.dart';
-import 'package:seatlayer/src/picker/picker_map_controls.dart';
-import 'package:seatlayer/src/picker/picker_status_views.dart';
-import 'package:seatlayer/src/picker/picker_venue_3d.dart';
-import 'package:seatlayer/src/picker/seat_layer_picker_controller.dart';
+import 'package:seatlayer/seatlayer.dart';
 
 import 'fake_webview_platform.dart';
 import 'picker_test_fixture.dart';
@@ -372,5 +366,101 @@ void main() {
           SeatLayerVenue3D.captionGap,
       reason: 'the caption chip plus its gap',
     );
+  });
+
+  group('the buttons in the corner of the map', () {
+    // Every page that reads this has colours for a colour-blind buyer, and with
+    // them the disc at the head of the column.
+    BundleInfo page() => nativeChromeBundle(
+          capabilities: const <String>[
+            'native-chrome-contract-v1',
+            'viewport-insets-v1',
+            'colorblind-safe',
+          ],
+          commands: const <String>[
+            'picker.setViewportInsets',
+            'picker.setColorblindSafe',
+          ],
+        );
+
+    Future<Map<String, Object?>> report(
+      WidgetTester tester, {
+      SeatLayerPickerOptions? options,
+      SeatLayerPickerBuilders? builders,
+      TextDirection direction = TextDirection.ltr,
+    }) async {
+      final map = FakePickerMap(bundle: page());
+      addTearDown(map.dispose);
+      useFakeWebViewPlatform();
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          Directionality(
+            textDirection: direction,
+            child: SeatLayerPickerAdaptiveLayout(
+              onCheckout: (_) async {},
+              builders: builders ?? const SeatLayerPickerBuilders(),
+            ),
+          ),
+          options: options ?? const SeatLayerPickerOptions(),
+        ),
+      );
+      map.emit(pickerSnapshot(withSelection: false));
+      await pumpToRest(tester);
+      return _insetPayloads(map).last! as Map<String, Object?>;
+    }
+
+    testWidgets('are named as they are drawn, with the air around them',
+        (tester) async {
+      final corner = (await report(tester))['corner']! as Map<String, Object?>;
+      final map = tester.getRect(find.byType(SeatLayerPickerMap));
+      final head =
+          tester.getRect(find.byType(SeatLayerPickerAccessibilityFilters));
+      expect(corner['width'], map.right - head.left + 8);
+      expect(corner['height'], map.bottom - head.top + 8);
+    });
+
+    testWidgets('count one disc less where the host leaves one out',
+        (tester) async {
+      final all = (await report(tester))['corner']! as Map<String, Object?>;
+      await tester.pumpWidget(const SizedBox());
+      final fewer = (await report(
+        tester,
+        options: const SeatLayerPickerOptions(
+          chrome: SeatLayerPickerChromeOptions(showZoomControls: false),
+        ),
+      ))['corner']! as Map<String, Object?>;
+      expect(fewer['width'], all['width']);
+      expect(fewer['height'], (all['height']! as double) - 46);
+    });
+
+    testWidgets('stand on the other side from right to left', (tester) async {
+      final insets = await report(tester, direction: TextDirection.rtl);
+      expect(insets['corner'], <String, Object?>{'width': 0.0, 'height': 152.0});
+    });
+
+    testWidgets('are not named where the host draws its own, or has none',
+        (tester) async {
+      expect(
+        await report(
+          tester,
+          builders: SeatLayerPickerBuilders(
+            mapControls: (_, __) => const SizedBox(),
+          ),
+        ),
+        isNot(contains('corner')),
+      );
+      await tester.pumpWidget(const SizedBox());
+      expect(
+        await report(
+          tester,
+          options: const SeatLayerPickerOptions(
+            chrome: SeatLayerPickerChromeOptions(showMapControls: false),
+          ),
+        ),
+        isNot(contains('corner')),
+      );
+    });
   });
 }

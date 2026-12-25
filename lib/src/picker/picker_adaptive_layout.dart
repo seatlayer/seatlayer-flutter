@@ -255,6 +255,13 @@ class _SeatLayerPickerAdaptiveLayoutState
         final immersiveTopInset = PickerPhoneTop.immersiveTopInset(
           viewModeControl: viewModeControlUp,
         );
+        // A host's own controls stand where the host puts them.
+        final corner = wide || widget.builders.mapControls != null
+            ? null
+            : SeatLayerPickerMapControls.phoneCorner(
+                chrome,
+                Directionality.of(context),
+              );
         final map = pickerPart(
           context,
           widget.builders.map,
@@ -262,9 +269,12 @@ class _SeatLayerPickerAdaptiveLayoutState
             key: _mapKey,
             // A loading picture of the host's own stays over the page.
             showVenueWhileLoading: widget.builders.loading == null,
+            venueInsets:
+                corner == null ? null : SeatLayerViewportInsets(corner: corner),
             venueInsets3D: viewModeControlUp
-                ? const SeatLayerViewportInsets(
+                ? SeatLayerViewportInsets(
                     top: _railTop + SeatLayerPickerViewModeControl.height,
+                    corner: corner,
                   )
                 : null,
           ),
@@ -846,6 +856,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             top: topBand,
             bottom:
                 !liftsSeat && sheetBand > bottomBand ? sheetBand : bottomBand,
+            corner: corner,
           ),
         );
         // The pull-back after an add waits for the chip to land (web 0.84.1):
