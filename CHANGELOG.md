@@ -9,6 +9,7 @@
 
 **Improved**
 
+- **3D opens sooner.** With a page that names `prepare-3d-v1` the venue is built while the buyer looks at the map, and a press on 3D only draws it. `SeatLayerPickerOptions(prepare3D: false)` waits for the press.
 - **The whole venue stands clear of the map's buttons** where there is room above them, as on the web, and is as large as before. Your own layout can say what its buttons cover with `SeatLayerViewportInsets.corner`.
 - **An open seat card works less.** The light that crosses "Add seat" and the breath after it are only painted. Before, the button was built and laid out again for every frame, for as long as the card was open. As on the web, a ring now fades in and out around the button, and the button stands still.
 

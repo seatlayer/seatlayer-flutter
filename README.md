@@ -315,7 +315,9 @@ A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
 `initialBuyerView: SeatLayerInitialBuyerView.map` or `.venue3D` to decide it in
 the app. Where 3D cannot be shown the map stays. Over the 3D venue the level
 button lists the levels and the zones to go to, and the accessibility and price
-filters work as on the map.
+filters work as on the map. While the buyer looks at the map the page makes 3D
+ready, so that it opens at once; `prepare3D: false` waits for the press and saves
+a download of about 330 kB for buyers who never open it.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.

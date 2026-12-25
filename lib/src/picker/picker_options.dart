@@ -357,6 +357,7 @@ class SeatLayerPickerOptions {
     this.enableSeatView = true,
     this.max3DSeats,
     this.enable3DCrowd = true,
+    this.prepare3D = true,
     this.touchNavigation3D,
     this.hideEventDetails = false,
     this.eventName,
@@ -414,6 +415,15 @@ class SeatLayerPickerOptions {
 
   /// Whether the 3D venue draws its standing crowd. False turns it off.
   final bool enable3DCrowd;
+
+  /// Whether the venue in 3D is made ready while the buyer looks at the map, so
+  /// that a press on 3D shows it at once.
+  ///
+  /// It begins a few seconds after the last touch on the map, never while seats
+  /// are held, and is let go after three minutes. The first time it downloads
+  /// about 330 kB, also for a buyer who never opens 3D; false waits for the
+  /// press. A page without `prepare-3d-v1` always waits for it.
+  final bool prepare3D;
 
   /// How fingers move the 3D venue. Null takes the runtime's default,
   /// [SeatLayer3DTouchNavigation.map].
@@ -541,6 +551,7 @@ class SeatLayerPickerOptions {
         'enableSeatView': enableSeatView,
         if (max3DSeats != null) 'max3DSeats': max3DSeats,
         if (!enable3DCrowd) 'enable3DCrowd': false,
+        if (enable3D && prepare3D) 'prepare3D': true,
         if (touchNavigation3D != null)
           'touchNavigation3D': touchNavigation3D!.raw,
         'hideEventDetails': hideEventDetails,

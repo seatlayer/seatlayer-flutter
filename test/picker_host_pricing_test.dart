@@ -128,6 +128,17 @@ void main() {
       expect(config.containsKey('touchNavigation3D'), isFalse);
     });
 
+    test('3D is made ready ahead unless the app says no, or has no 3D', () {
+      expect(
+          const SeatLayerPickerOptions().toBridgeConfig()['prepare3D'], isTrue);
+      for (final options in const <SeatLayerPickerOptions>[
+        SeatLayerPickerOptions(prepare3D: false),
+        SeatLayerPickerOptions(enable3D: false),
+      ]) {
+        expect(options.toBridgeConfig().containsKey('prepare3D'), isFalse);
+      }
+    });
+
     test(
         'the crowd opt-out and the touch mode travel as the runtime reads them',
         () {
