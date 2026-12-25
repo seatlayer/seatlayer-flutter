@@ -13,7 +13,7 @@ import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_internal.dart';
 import 'picker_offer_banner.dart';
 import 'picker_price_lines.dart';
-import 'picker_seat_card_face.dart' show pickerTextWidth;
+import 'picker_seat_card_parts.dart' show pickerTextWidth;
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';

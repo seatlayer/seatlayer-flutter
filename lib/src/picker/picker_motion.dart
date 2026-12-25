@@ -96,30 +96,6 @@ abstract final class SeatLayerPickerMotion {
   static const Duration connectionRing =
       Duration(milliseconds: SeatLayerMotionTokens.connectionRing);
 
-  /// How long a newly arrived card is left alone before it points at itself.
-  ///
-  /// The buyer is still reading the seat they just tapped; a highlight that
-  /// starts in the same frame as the card is part of the arrival rather than
-  /// an invitation to answer.
-  static const Duration inviteDelay =
-      Duration(milliseconds: SeatLayerMotionTokens.inviteDelay);
-
-  /// The one highlight that crosses a newly arrived primary action.
-  ///
-  /// Longer than anything in [catalog] on purpose: this is not the interface
-  /// answering the buyer, it is the interface pointing at the answer, and a
-  /// pointing gesture the eye can miss has not pointed at anything.
-  static const Duration inviteSweep =
-      Duration(milliseconds: SeatLayerMotionTokens.inviteSweep);
-
-  /// How long after the card lands the breath starts.
-  static const Duration inviteBreatheDelay =
-      Duration(milliseconds: SeatLayerMotionTokens.inviteBreatheDelay);
-
-  /// One breath of the same action while it waits to be pressed.
-  static const Duration inviteBreathe =
-      Duration(milliseconds: SeatLayerMotionTokens.inviteBreathe);
-
   /// The seat chip's flight from the confirm card to the peek summary.
   ///
   /// Deliberately outside [catalog]'s budget: nothing waits on it. The cart,

@@ -297,30 +297,15 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pump();
 
-    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
-    expect(find.text('Standard'), findsOneWidget);
+    expect(find.text('Gallery · Standard'), findsOneWidget);
+    expect(find.text('Row A, seat 1'), findsOneWidget);
     expect(find.text('€25'), findsOneWidget);
-    // One row: close, the view from the seat, the venue in 3D, the answer.
-    final row = <Finder>[
-      find.byTooltip('Cancel'),
-      find.byTooltip('View from here'),
-      find.byTooltip('See it in 3D'),
-      find.text('Add seat'),
-    ];
-    for (final (index, button) in row.indexed) {
-      expect(button, findsOneWidget);
-      expect(
-        tester.getCenter(button).dy,
-        closeTo(tester.getCenter(row.first).dy, .5),
-      );
-      if (index > 0) {
-        expect(
-          tester.getRect(button).left,
-          greaterThan(tester.getRect(row[index - 1]).right),
-        );
-      }
-    }
-    expect(find.text('See it in 3D'), findsOneWidget);
+    expect(find.byTooltip('Cancel'), findsOneWidget);
+    // One row: the venue in 3D, and then the answer.
+    final look = tester.getRect(find.text('Look around'));
+    final add = tester.getRect(find.text('Add seat'));
+    expect(look.center.dy, closeTo(add.center.dy, .5));
+    expect(look.right, lessThan(add.left));
     // Only the answer is filled with the accent.
     expect(
       tester
@@ -339,7 +324,7 @@ void main() {
     expect(confirmed, isTrue);
   });
 
-  testWidgets('the ticket types of the wide card each say their own price',
+  testWidgets('the ticket types of the wide card each say their price',
       (tester) async {
     final map = _FakeMapController();
     addTearDown(map.dispose);
@@ -349,11 +334,15 @@ void main() {
     map.emit(tieredSeatSnapshot());
     await tester.pump();
 
-    expect(find.text('€100'), findsOneWidget);
+    expect(find.text('€100'), findsNWidgets(2));
     expect(find.text('€60'), findsOneWidget);
 
     await tester.tap(find.text('Child'));
     await tester.pump();
+
+    // The first line has the price of the chosen one.
+    expect(find.text('€100'), findsOneWidget);
+    expect(find.text('€60'), findsNWidgets(2));
 
     await tester.tap(find.text('Add seat'));
     await tester.pump();
@@ -361,27 +350,6 @@ void main() {
       map.calls.where((call) => call.$1 == 'picker.setSeatTier').single.$2,
       <String, Object?>{'seatId': 'seat-a-1', 'tierId': 'child'},
     );
-  });
-
-  testWidgets('a narrow wide card draws the ways to look as glyphs',
-      (tester) async {
-    final map = _FakeMapController();
-    addTearDown(map.dispose);
-    await tester.binding.setSurfaceSize(const Size(320, 700));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      _app(
-        map,
-        const SeatLayerPickerSeatConfirmation(),
-      ),
-    );
-    map.emit(pickerSnapshot());
-    await tester.pump();
-
-    expect(find.text('See it in 3D'), findsNothing);
-    expect(find.byTooltip('See it in 3D'), findsOneWidget);
-    expect(find.byTooltip('View from here'), findsOneWidget);
-    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -399,7 +367,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('View from here'), findsOneWidget);
-    expect(find.text('See it in 3D'), findsNothing);
+    expect(find.text('Look around'), findsNothing);
     await tester.tap(find.text('View from here'));
     await tester.pump();
 
@@ -416,6 +384,7 @@ void main() {
       _app(
         map,
         SeatLayerPickerSeatConfirmation(
+          show3D: false,
           onViewFromSeat: (_) => ready.future,
         ),
       ),
@@ -423,7 +392,7 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pump();
 
-    await tester.tap(find.byTooltip('View from here'));
+    await tester.tap(find.text('View from here'));
     await tester.pump();
 
     // The card continues to absorb the originating iOS gesture while the
@@ -586,7 +555,7 @@ void main() {
       ),
     );
     map.emit(pickerSnapshot());
-    await tester.pump();
+    await pumpToRest(tester);
 
     IgnorePointer mapGate() => tester.widget<IgnorePointer>(
           find.byWidgetPredicate(

@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeKu(String time) =>
 
 String _accessNeedWithCountKu(String need, int count) => '$need · $count';
 
+String _rowSeatKu(String row, String seat) => 'Rêz $row, cihê $seat';
+
+String _rowSeatsKu(String row, String seats) => 'Rêza $row, kursiyên $seats';
+
+String _placeSeatKu(String place, String seat) => '$place, cihê $seat';
+
+String _placeSeatsKu(String place, String seats) => '$place, kursiyên $seats';
+
+String _seatAloneKu(String seat) => 'Cihê $seat';
+
+String _seatsAloneKu(String seats) => 'Kursiyên $seats';
+
+String _seatRangeKu(String from, String to) => 'ji $from heta $to';
+
+String _listPairKu(String first, String second) => '$first û $second';
+
+String _listMiddleKu(String first, String second) => '$first, $second';
+
+String _listLastKu(String first, String second) => '$first û $second';
+
+String _priceEachKu(String price) => '$price ji bo her cihî';
+
 String _ticketCountKu(int count) => switch (pickerPluralCategory('ku', count)) {
   PickerPluralCategory.one => '$count bilêt',
   _ => '$count bilêt',
@@ -184,6 +206,11 @@ String _maintenancePausedKu(int count) => switch (pickerPluralCategory(
     'Rezervasyon ji bo lênihêrînê hatiye rawestandin. Ji kerema xwe piştî nêzîkî $count deqeyan dîsa biceribîne.',
 };
 
+String _addSeatsKu(int count) => switch (pickerPluralCategory('ku', count)) {
+  PickerPluralCategory.one => '$count cihî zêde bike',
+  _ => '$count cihan zêde bike',
+};
+
 String _continueWithTotalKu(String money) => 'Berdewam bike \u00b7 $money';
 
 /// The `ku` defaults for the native picker chrome.
@@ -278,7 +305,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   flat2dMap: 'Nexşeya 2D ya rast',
   interactive3dVenueView: 'Dîmena 3D ya înteraktîv a cihê',
   venueView: 'Dîmena cihê',
-  holdLapsedTitle: 'Cihên we hatin berdan',
+  holdLapsedTitle: 'Cihên te hatin berdan',
   salesClosed: 'Firotin girtî ye',
   salesClosedCopy: 'Firotina bilêtan ji bo vê çalakiyê qediya.',
   salesClosedToast: 'Firotin ji bo vê çalakiyê girtî ye.',
@@ -329,12 +356,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   accessPausedTitle: 'Ev cih niha hatine girtin',
   accessPausedCopy:
       'Organîzator ev hilbijartin rawestandiye. Piştî çend deqîqeyan dîsa biceribîne.',
-  accessRevokedTitle: 'Ev girêdana gihîştinê êdî çalak nîne',
+  accessRevokedTitle: 'Ev lînka gihîştinê êdî çalak nîne',
   accessRevokedCopy:
-      'Ji kesê ku ev girêdan ji te re şand girêdanek nû bixwaze da ku tu van cihan berdewam bikirî.',
+      'Ji kesê ku ev lînk ji te re şand lînkeke nû bixwaze da ku tu van cihan berdewam bikirî.',
   accessUnverifiedTitle: 'Me nekarî gihîştina te piştrast bike',
   accessUnverifiedCopy:
-      'Tu hîn jî dikarî her tiştê ku wek berdest xuya dike bikirî. Ji bo gihîştina yên din bi kesê ku ev girêdan ji te re şand re têkilî daynê.',
+      'Tu hîn jî dikarî her tiştê ku wek berdest xuya dike bikirî. Ji bo gihîştina yên din bi kesê ku ev lînk ji te re şand re têkilî daynê.',
   generalAdmission: 'Ketina giştî',
   numberOfGuests: 'Hejmara mêvanan',
   chooseGuestsCopy:
@@ -386,6 +413,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   testModeLong: 'Moda ceribandinê · tiştek nayê rezervekirin',
   seatRemoved: 'Bilêt hat rakirin',
   reloadSeatMap: 'Nexşeya cihan ji nû ve bar bike',
+  seatsTogether: 'Cihên li kêleka hev',
+  moreSeats: 'Cihên zêdetir',
+  fewerSeats: 'Cihên kêmtir',
+  lookAround: 'Li dora xwe binêre',
+  aisleSeat: 'Cihê li kêleka rê',
+  entrance: 'Deriyê ketinê',
   accessNeeds: <String, String>{
     'wheelchair': 'Cihê kursiya teker',
     'companion': 'Cihê hevaltiyê',
@@ -399,6 +432,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
     'sensory-friendly': 'Bêdeng û aram',
     'plus-size': 'Cihê fireh',
     'lift-armrest': 'Destgirê hilkêşbar',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Stenda rêzê · 1 aliyê vekirî',
+    'corner': 'Stenda goşeyê · 2 aliyên vekirî',
+    'peninsula': 'Stenda nîvgiravê · 3 aliyên vekirî',
+    'island': 'Stenda giravê · 4 aliyên vekirî',
   },
   seatsLeft: _seatsLeftKu,
   moreCount: _moreCountKu,
@@ -420,6 +459,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   chooseMore: _chooseMoreKu,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeKu,
   accessNeedWithCount: _accessNeedWithCountKu,
+  rowSeat: _rowSeatKu,
+  rowSeats: _rowSeatsKu,
+  placeSeat: _placeSeatKu,
+  placeSeats: _placeSeatsKu,
+  seatAlone: _seatAloneKu,
+  seatsAlone: _seatsAloneKu,
+  seatRange: _seatRangeKu,
+  listPair: _listPairKu,
+  listMiddle: _listMiddleKu,
+  listLast: _listLastKu,
+  priceEach: _priceEachKu,
   ticketCount: _ticketCountKu,
   findBestSeats: _findBestSeatsKu,
   reselectSeats: _reselectSeatsKu,
@@ -439,5 +489,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveKu,
   onlyLeft: _onlyLeftKu,
   maintenancePaused: _maintenancePausedKu,
+  addSeats: _addSeatsKu,
   continueWithTotal: _continueWithTotalKu,
 );

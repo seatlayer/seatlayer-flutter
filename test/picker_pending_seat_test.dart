@@ -78,7 +78,7 @@ Offset _mapOrigin(WidgetTester tester) => tester.getTopLeft(
       find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
     );
 
-/// The card's own top edge, in the map surface's coordinates.
+/// The card's own top edge, in the test surface's coordinates.
 double _cardTop(WidgetTester tester) => tester
     .getTopLeft(
       find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
@@ -394,17 +394,12 @@ void main() {
     }
     expect(tops, hasLength(1));
 
-    // And that one place is the resting sheet: 14 pt of daylight under it.
-    final area = tester.getRect(
-      find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
-    );
+    // And that one place is the foot of the screen, over the cart.
     final card = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
     );
-    expect(
-      card.bottom,
-      closeTo(area.bottom - SeatLayerSizeTokens.confirmCardRestInset, .01),
-    );
+    expect(card.bottom, phoneSize.height);
+    expect(card.width, phoneSize.width);
   });
 
   testWidgets('the sheet is part of the band the runtime frames above', (
@@ -418,20 +413,27 @@ void main() {
     usePhoneSurface(tester);
 
     await tester.pumpWidget(pickerHarness(map, _layout(), controller: picker));
-    map.emit(_seatDrawnAt(195, 520));
+    // A card with enough to say to reach past the cart it stands on.
+    final asked = _seatDrawnAt(195, 520);
+    final selection = asked['selection']! as Map<String, Object?>;
+    ((selection['seats']! as List<Object?>).first!
+        as Map<String, Object?>)['accessibility'] = <String>[
+      'companion',
+      'hearing'
+    ];
+    map.emit(asked);
     await pumpToRest(tester);
 
-    // Everything from the foot of the map up to the daylight above the card,
-    // so a fit or a focus glide lands the seat in the band the buyer can read
-    // rather than behind the card asking about it.
-    final area = tester.getRect(
-      find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
-    );
+    // Everything from the foot of the map, which ends where the cart begins,
+    // up to the daylight above the card, so a fit or a focus glide lands the
+    // seat in the band the buyer can read rather than behind the card asking
+    // about it.
+    final foot = tester.getRect(_sheetPause).top;
     final withCard = _reportedBottomInset(map);
     expect(
       withCard,
       closeTo(
-        area.bottom - _cardTop(tester) + SeatLayerSizeTokens.confirmCardSeatGap,
+        foot - _cardTop(tester) + SeatLayerSizeTokens.confirmCardSeatGap,
         .01,
       ),
     );
@@ -570,16 +572,7 @@ void main() {
     final card = tester.getRect(
       find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
     );
-    final area = tester.getRect(
-      find.byKey(const ValueKey<String>('seatlayer-picker-prompt-transition')),
-    );
-    expect(
-      card.bottom,
-      closeTo(
-        area.bottom - SeatLayerSizeTokens.confirmCardImmersiveRestInset,
-        .01,
-      ),
-    );
+    expect(card.bottom, phoneSize.height);
 
     // Answered, the way between seats is back.
     await tester.tap(find.text('Add seat'));

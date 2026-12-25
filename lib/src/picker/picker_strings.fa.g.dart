@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeFa(String time) =>
 
 String _accessNeedWithCountFa(String need, int count) => '$need · $count';
 
+String _rowSeatFa(String row, String seat) => 'ردیف $row، صندلی $seat';
+
+String _rowSeatsFa(String row, String seats) => 'ردیف $row، صندلی‌های $seats';
+
+String _placeSeatFa(String place, String seat) => '$place، صندلی $seat';
+
+String _placeSeatsFa(String place, String seats) => '$place، صندلی‌های $seats';
+
+String _seatAloneFa(String seat) => 'صندلی $seat';
+
+String _seatsAloneFa(String seats) => 'صندلی‌های $seats';
+
+String _seatRangeFa(String from, String to) => '$from تا $to';
+
+String _listPairFa(String first, String second) => '$first و $second';
+
+String _listMiddleFa(String first, String second) => '$first،‏ $second';
+
+String _listLastFa(String first, String second) => '$first، و $second';
+
+String _priceEachFa(String price) => 'هر صندلی $price';
+
 String _ticketCountFa(int count) => switch (pickerPluralCategory('fa', count)) {
   PickerPluralCategory.one => '$count بلیت',
   _ => '$count بلیت',
@@ -179,6 +201,11 @@ String _maintenancePausedFa(int count) => switch (pickerPluralCategory(
     'رزرو به‌دلیل نگهداری موقتاً متوقف شده است. لطفاً حدود $count دقیقه دیگر دوباره تلاش کنید.',
   _ =>
     'رزرو به‌دلیل نگهداری موقتاً متوقف شده است. لطفاً حدود $count دقیقه دیگر دوباره تلاش کنید.',
+};
+
+String _addSeatsFa(int count) => switch (pickerPluralCategory('fa', count)) {
+  PickerPluralCategory.one => 'افزودن $count صندلی',
+  _ => 'افزودن $count صندلی',
 };
 
 String _continueWithTotalFa(String money) => 'ادامه \u00b7 $money';
@@ -379,6 +406,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   testModeLong: 'حالت آزمایشی · چیزی رزرو نمی‌شود',
   seatRemoved: 'بلیت حذف شد',
   reloadSeatMap: 'بارگذاری دوبارهٔ نقشهٔ صندلی‌ها',
+  seatsTogether: 'صندلی‌های کنار هم',
+  moreSeats: 'صندلی بیشتر',
+  fewerSeats: 'صندلی کمتر',
+  lookAround: 'نگاه به اطراف',
+  aisleSeat: 'صندلی کنار راهرو',
+  entrance: 'ورودی',
   accessNeeds: <String, String>{
     'wheelchair': 'جایگاه ویلچر',
     'companion': 'صندلی همراه',
@@ -392,6 +425,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
     'sensory-friendly': 'کم‌محرک',
     'plus-size': 'صندلی پهن‌تر',
     'lift-armrest': 'دسته تاشو',
+  },
+  boothTypes: <String, String>{
+    'inline': 'غرفه ردیفی · یک ضلع باز',
+    'corner': 'غرفه گوشه · دو ضلع باز',
+    'peninsula': 'غرفه شبه‌جزیره · سه ضلع باز',
+    'island': 'غرفه جزیره · چهار ضلع باز',
   },
   seatsLeft: _seatsLeftFa,
   moreCount: _moreCountFa,
@@ -413,6 +452,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   chooseMore: _chooseMoreFa,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeFa,
   accessNeedWithCount: _accessNeedWithCountFa,
+  rowSeat: _rowSeatFa,
+  rowSeats: _rowSeatsFa,
+  placeSeat: _placeSeatFa,
+  placeSeats: _placeSeatsFa,
+  seatAlone: _seatAloneFa,
+  seatsAlone: _seatsAloneFa,
+  seatRange: _seatRangeFa,
+  listPair: _listPairFa,
+  listMiddle: _listMiddleFa,
+  listLast: _listLastFa,
+  priceEach: _priceEachFa,
   ticketCount: _ticketCountFa,
   findBestSeats: _findBestSeatsFa,
   reselectSeats: _reselectSeatsFa,
@@ -432,5 +482,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveFa,
   onlyLeft: _onlyLeftFa,
   maintenancePaused: _maintenancePausedFa,
+  addSeats: _addSeatsFa,
   continueWithTotal: _continueWithTotalFa,
 );

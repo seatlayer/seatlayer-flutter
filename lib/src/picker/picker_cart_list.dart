@@ -32,7 +32,7 @@ import 'picker_money.dart';
 import 'picker_models.dart';
 import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_offer_banner.dart';
-import 'picker_seat_card_face.dart';
+import 'picker_seat_card_parts.dart' show PickerFirstLine;
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
 import 'picker_cart_removal.dart';

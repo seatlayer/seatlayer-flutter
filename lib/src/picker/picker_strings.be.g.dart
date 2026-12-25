@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeBe(String time) =>
 
 String _accessNeedWithCountBe(String need, int count) => '$need · $count';
 
+String _rowSeatBe(String row, String seat) => 'Рад $row, месца $seat';
+
+String _rowSeatsBe(String row, String seats) => 'Рад $row, месцы $seats';
+
+String _placeSeatBe(String place, String seat) => '$place, месца $seat';
+
+String _placeSeatsBe(String place, String seats) => '$place, месцы $seats';
+
+String _seatAloneBe(String seat) => 'Месца $seat';
+
+String _seatsAloneBe(String seats) => 'Месцы $seats';
+
+String _seatRangeBe(String from, String to) => 'з $from па $to';
+
+String _listPairBe(String first, String second) => '$first і $second';
+
+String _listMiddleBe(String first, String second) => '$first, $second';
+
+String _listLastBe(String first, String second) => '$first і $second';
+
+String _priceEachBe(String price) => '$price за месца';
+
 String _ticketCountBe(int count) => switch (pickerPluralCategory('be', count)) {
   PickerPluralCategory.one => '$count білет',
   PickerPluralCategory.few => '$count білеты',
@@ -230,6 +252,13 @@ String _maintenancePausedBe(int count) => switch (pickerPluralCategory(
     'Браніраванне прыпынена на тэхнічнае абслугоўванне. Паспрабуйце зноў прыкладна праз $count хвілін.',
   _ =>
     'Браніраванне прыпынена на тэхнічнае абслугоўванне. Паспрабуйце зноў прыкладна праз $count хвіліны.',
+};
+
+String _addSeatsBe(int count) => switch (pickerPluralCategory('be', count)) {
+  PickerPluralCategory.one => 'Дадаць $count месца',
+  PickerPluralCategory.few => 'Дадаць $count месцы',
+  PickerPluralCategory.many => 'Дадаць $count месцаў',
+  _ => 'Дадаць $count месца',
 };
 
 String _continueWithTotalBe(String money) => 'Працягнуць \u00b7 $money';
@@ -431,6 +460,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   testModeLong: 'Тэставы рэжым · нічога не браніруецца',
   seatRemoved: 'Білет прыбраны',
   reloadSeatMap: 'Абнавіць схему месцаў',
+  seatsTogether: 'Месцы побач',
+  moreSeats: 'Больш месцаў',
+  fewerSeats: 'Менш месцаў',
+  lookAround: 'Агледзецца',
+  aisleSeat: 'Месца ля праходу',
+  entrance: 'Уваход',
   accessNeeds: <String, String>{
     'wheelchair': 'Месца для калянкі',
     'companion': 'Месца суправаджэння',
@@ -444,6 +479,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
     'sensory-friendly': 'Сенсорна камфортныя',
     'plus-size': 'Пашыранае месца',
     'lift-armrest': 'Падымальны падлакотнік',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Лінейны стэнд · 1 адкрыты бок',
+    'corner': 'Вуглавы стэнд · 2 адкрытыя бакі',
+    'peninsula': 'Паўастраўны стэнд · 3 адкрытыя бакі',
+    'island': 'Астраўны стэнд · 4 адкрытыя бакі',
   },
   seatsLeft: _seatsLeftBe,
   moreCount: _moreCountBe,
@@ -465,6 +506,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   chooseMore: _chooseMoreBe,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeBe,
   accessNeedWithCount: _accessNeedWithCountBe,
+  rowSeat: _rowSeatBe,
+  rowSeats: _rowSeatsBe,
+  placeSeat: _placeSeatBe,
+  placeSeats: _placeSeatsBe,
+  seatAlone: _seatAloneBe,
+  seatsAlone: _seatsAloneBe,
+  seatRange: _seatRangeBe,
+  listPair: _listPairBe,
+  listMiddle: _listMiddleBe,
+  listLast: _listLastBe,
+  priceEach: _priceEachBe,
   ticketCount: _ticketCountBe,
   findBestSeats: _findBestSeatsBe,
   reselectSeats: _reselectSeatsBe,
@@ -484,5 +536,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveBe,
   onlyLeft: _onlyLeftBe,
   maintenancePaused: _maintenancePausedBe,
+  addSeats: _addSeatsBe,
   continueWithTotal: _continueWithTotalBe,
 );

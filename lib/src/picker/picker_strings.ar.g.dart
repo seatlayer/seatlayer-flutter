@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeAr(String time) =>
 
 String _accessNeedWithCountAr(String need, int count) => '$need · $count';
 
+String _rowSeatAr(String row, String seat) => 'الصف $row، المقعد $seat';
+
+String _rowSeatsAr(String row, String seats) => 'الصف $row، المقاعد $seats';
+
+String _placeSeatAr(String place, String seat) => '$place، المقعد $seat';
+
+String _placeSeatsAr(String place, String seats) => '$place، المقاعد $seats';
+
+String _seatAloneAr(String seat) => 'المقعد $seat';
+
+String _seatsAloneAr(String seats) => 'المقاعد $seats';
+
+String _seatRangeAr(String from, String to) => 'من $from إلى $to';
+
+String _listPairAr(String first, String second) => '$first و$second';
+
+String _listMiddleAr(String first, String second) => '$first و$second';
+
+String _listLastAr(String first, String second) => '$first و$second';
+
+String _priceEachAr(String price) => '$price للمقعد';
+
 String _ticketCountAr(int count) => switch (pickerPluralCategory('ar', count)) {
   PickerPluralCategory.zero => '$count تذكرة',
   PickerPluralCategory.one => '$count تذكرة',
@@ -268,6 +290,15 @@ String _maintenancePausedAr(int count) => switch (pickerPluralCategory(
     'الحجز متوقف مؤقتًا للصيانة. يُرجى المحاولة مجددًا بعد نحو $count دقيقة.',
 };
 
+String _addSeatsAr(int count) => switch (pickerPluralCategory('ar', count)) {
+  PickerPluralCategory.zero => 'إضافة $count مقعد',
+  PickerPluralCategory.one => 'إضافة $count مقعد',
+  PickerPluralCategory.two => 'إضافة $count مقعد',
+  PickerPluralCategory.few => 'إضافة $count مقاعد',
+  PickerPluralCategory.many => 'إضافة $count مقعدًا',
+  _ => 'إضافة $count مقعد',
+};
+
 String _continueWithTotalAr(String money) => 'متابعة \u00b7 $money';
 
 /// The `ar` defaults for the native picker chrome.
@@ -462,6 +493,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   testModeLong: 'وضع الاختبار · لا يُحجز أي شيء',
   seatRemoved: 'تمت إزالة التذكرة',
   reloadSeatMap: 'إعادة تحميل خريطة المقاعد',
+  seatsTogether: 'مقاعد متجاورة',
+  moreSeats: 'مقاعد أكثر',
+  fewerSeats: 'مقاعد أقل',
+  lookAround: 'انظر حولك',
+  aisleSeat: 'مقعد على الممر',
+  entrance: 'المدخل',
   accessNeeds: <String, String>{
     'wheelchair': 'مكان لكرسي متحرك',
     'companion': 'مقعد مرافق',
@@ -475,6 +512,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
     'sensory-friendly': 'مراعٍ للحواس',
     'plus-size': 'مقعد واسع',
     'lift-armrest': 'مسند قابل للرفع',
+  },
+  boothTypes: <String, String>{
+    'inline': 'جناح صفّي · جانب مفتوح واحد',
+    'corner': 'جناح زاوية · جانبان مفتوحان',
+    'peninsula': 'جناح شبه جزيرة · ثلاثة جوانب مفتوحة',
+    'island': 'جناح جزيرة · أربعة جوانب مفتوحة',
   },
   seatsLeft: _seatsLeftAr,
   moreCount: _moreCountAr,
@@ -496,6 +539,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   chooseMore: _chooseMoreAr,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeAr,
   accessNeedWithCount: _accessNeedWithCountAr,
+  rowSeat: _rowSeatAr,
+  rowSeats: _rowSeatsAr,
+  placeSeat: _placeSeatAr,
+  placeSeats: _placeSeatsAr,
+  seatAlone: _seatAloneAr,
+  seatsAlone: _seatsAloneAr,
+  seatRange: _seatRangeAr,
+  listPair: _listPairAr,
+  listMiddle: _listMiddleAr,
+  listLast: _listLastAr,
+  priceEach: _priceEachAr,
   ticketCount: _ticketCountAr,
   findBestSeats: _findBestSeatsAr,
   reselectSeats: _reselectSeatsAr,
@@ -515,5 +569,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveAr,
   onlyLeft: _onlyLeftAr,
   maintenancePaused: _maintenancePausedAr,
+  addSeats: _addSeatsAr,
   continueWithTotal: _continueWithTotalAr,
 );

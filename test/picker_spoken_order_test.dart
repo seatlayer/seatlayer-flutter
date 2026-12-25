@@ -44,19 +44,19 @@ void main() {
     ('phone', const Size(390, 844)),
     ('tablet', const Size(1180, 820)),
   ]) {
-    testWidgets('the $name card names its seat first and its answers last',
+    testWidgets('the $name card says its seat first and its answers last',
         (tester) async {
       await _open(tester, size);
       final labels = _labels(tester);
       printOnFailure(labels.join('\n'));
-      final seat = labels.indexWhere((label) => label.contains('Seat 1'));
+      final seat = labels.indexWhere((label) => label.contains('seat 1'));
       final close = labels.indexOf('Cancel');
       final add = labels.indexOf('Add seat');
       expect(seat, isNonNegative);
       expect(close, greaterThan(seat));
       expect(add, greaterThan(close));
-      // The category is read after the seat, never before it.
-      expect(labels.indexOf('Standard'), inExclusiveRange(seat, close));
+      // Read as it is drawn: where the seat is, and then its name.
+      expect(labels.indexOf('Gallery · Standard'), seat - 1);
       // The answer is announced as a button.
       expect(
         _spoken(tester)[add],

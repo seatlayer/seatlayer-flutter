@@ -57,6 +57,28 @@ String _seatsHeldForNeedMoreTimeTh(String time) =>
 
 String _accessNeedWithCountTh(String need, int count) => '$need · $count';
 
+String _rowSeatTh(String row, String seat) => 'แถว $row, ที่นั่ง $seat';
+
+String _rowSeatsTh(String row, String seats) => 'แถว $row ที่นั่ง $seats';
+
+String _placeSeatTh(String place, String seat) => '$place, ที่นั่ง $seat';
+
+String _placeSeatsTh(String place, String seats) => '$place, ที่นั่ง $seats';
+
+String _seatAloneTh(String seat) => 'ที่นั่ง $seat';
+
+String _seatsAloneTh(String seats) => 'ที่นั่ง $seats';
+
+String _seatRangeTh(String from, String to) => '$from ถึง $to';
+
+String _listPairTh(String first, String second) => '$firstและ$second';
+
+String _listMiddleTh(String first, String second) => '$first $second';
+
+String _listLastTh(String first, String second) => '$first และ$second';
+
+String _priceEachTh(String price) => 'ที่นั่งละ $price';
+
 String _ticketCountTh(int count) => '$count ใบ';
 
 String _findBestSeatsTh(int count) => 'หาที่นั่งที่ดีที่สุด $count ที่';
@@ -99,6 +121,8 @@ String _onlyLeftTh(int count) => 'เหลือ $count ที่นั่ง';
 
 String _maintenancePausedTh(int count) =>
     'ระบบหยุดรับจองชั่วคราวเพื่อปรับปรุง กรุณาลองใหม่ในอีกประมาณ $count นาที';
+
+String _addSeatsTh(int count) => 'เพิ่ม $count ที่นั่ง';
 
 String _continueWithTotalTh(String money) => 'ดำเนินการต่อ \u00b7 $money';
 
@@ -293,6 +317,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   testModeLong: 'โหมดทดสอบ · ไม่มีการจองจริง',
   seatRemoved: 'นำบัตรออกแล้ว',
   reloadSeatMap: 'โหลดผังที่นั่งใหม่',
+  seatsTogether: 'ที่นั่งติดกัน',
+  moreSeats: 'เพิ่มจำนวนที่นั่ง',
+  fewerSeats: 'ลดจำนวนที่นั่ง',
+  lookAround: 'มองรอบๆ',
+  aisleSeat: 'ที่นั่งริมทางเดิน',
+  entrance: 'ทางเข้า',
   accessNeeds: <String, String>{
     'wheelchair': 'ที่สำหรับรถเข็น',
     'companion': 'ที่นั่งผู้ติดตาม',
@@ -306,6 +336,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
     'sensory-friendly': 'โซนเงียบ',
     'plus-size': 'ขนาดใหญ่',
     'lift-armrest': 'ที่วางแขนยกได้',
+  },
+  boothTypes: <String, String>{
+    'inline': 'บูธแถว · เปิด 1 ด้าน',
+    'corner': 'บูธมุม · เปิด 2 ด้าน',
+    'peninsula': 'บูธคาบสมุทร · เปิด 3 ด้าน',
+    'island': 'บูธเกาะ · เปิด 4 ด้าน',
   },
   seatsLeft: _seatsLeftTh,
   moreCount: _moreCountTh,
@@ -327,6 +363,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   chooseMore: _chooseMoreTh,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeTh,
   accessNeedWithCount: _accessNeedWithCountTh,
+  rowSeat: _rowSeatTh,
+  rowSeats: _rowSeatsTh,
+  placeSeat: _placeSeatTh,
+  placeSeats: _placeSeatsTh,
+  seatAlone: _seatAloneTh,
+  seatsAlone: _seatsAloneTh,
+  seatRange: _seatRangeTh,
+  listPair: _listPairTh,
+  listMiddle: _listMiddleTh,
+  listLast: _listLastTh,
+  priceEach: _priceEachTh,
   ticketCount: _ticketCountTh,
   findBestSeats: _findBestSeatsTh,
   reselectSeats: _reselectSeatsTh,
@@ -346,5 +393,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveTh,
   onlyLeft: _onlyLeftTh,
   maintenancePaused: _maintenancePausedTh,
+  addSeats: _addSeatsTh,
   continueWithTotal: _continueWithTotalTh,
 );

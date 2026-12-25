@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeLt(String time) =>
 
 String _accessNeedWithCountLt(String need, int count) => '$need · $count';
 
+String _rowSeatLt(String row, String seat) => 'Eilė $row, vieta $seat';
+
+String _rowSeatsLt(String row, String seats) => 'Eilė $row, vietos $seats';
+
+String _placeSeatLt(String place, String seat) => '$place, vieta $seat';
+
+String _placeSeatsLt(String place, String seats) => '$place, vietos $seats';
+
+String _seatAloneLt(String seat) => 'Vieta $seat';
+
+String _seatsAloneLt(String seats) => 'Vietos $seats';
+
+String _seatRangeLt(String from, String to) => 'nuo $from iki $to';
+
+String _listPairLt(String first, String second) => '$first ir $second';
+
+String _listMiddleLt(String first, String second) => '$first, $second';
+
+String _listLastLt(String first, String second) => '$first ir $second';
+
+String _priceEachLt(String price) => '$price už vietą';
+
 String _ticketCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
   PickerPluralCategory.one => '$count bilietas',
   PickerPluralCategory.few => '$count bilietai',
@@ -227,6 +249,13 @@ String _maintenancePausedLt(int count) => switch (pickerPluralCategory(
     'Rezervavimas pristabdytas dėl techninės priežiūros. Bandykite dar kartą maždaug po $count minutės.',
   _ =>
     'Rezervavimas pristabdytas dėl techninės priežiūros. Bandykite dar kartą maždaug po $count minučių.',
+};
+
+String _addSeatsLt(int count) => switch (pickerPluralCategory('lt', count)) {
+  PickerPluralCategory.one => 'Pridėti $count vietą',
+  PickerPluralCategory.few => 'Pridėti $count vietas',
+  PickerPluralCategory.many => 'Pridėti $count vietos',
+  _ => 'Pridėti $count vietų',
 };
 
 String _continueWithTotalLt(String money) => 'Tęsti \u00b7 $money';
@@ -426,6 +455,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   testModeLong: 'Bandymo režimas · nieko nerezervuojama',
   seatRemoved: 'Bilietas pašalintas',
   reloadSeatMap: 'Iš naujo įkelti vietų planą',
+  seatsTogether: 'Vietos greta',
+  moreSeats: 'Daugiau vietų',
+  fewerSeats: 'Mažiau vietų',
+  lookAround: 'Apsidairyti',
+  aisleSeat: 'Vieta prie tako',
+  entrance: 'Įėjimas',
   accessNeeds: <String, String>{
     'wheelchair': 'Vieta vežimėliui',
     'companion': 'Palydovo vieta',
@@ -439,6 +474,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
     'sensory-friendly': 'Jusliškai draugiška',
     'plus-size': 'Platesnė vieta',
     'lift-armrest': 'Pakeliamas porankis',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Eilinis stendas · 1 atvira pusė',
+    'corner': 'Kampinis stendas · 2 atviros pusės',
+    'peninsula': 'Pusiasalio stendas · 3 atviros pusės',
+    'island': 'Salos stendas · 4 atviros pusės',
   },
   seatsLeft: _seatsLeftLt,
   moreCount: _moreCountLt,
@@ -460,6 +501,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   chooseMore: _chooseMoreLt,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeLt,
   accessNeedWithCount: _accessNeedWithCountLt,
+  rowSeat: _rowSeatLt,
+  rowSeats: _rowSeatsLt,
+  placeSeat: _placeSeatLt,
+  placeSeats: _placeSeatsLt,
+  seatAlone: _seatAloneLt,
+  seatsAlone: _seatsAloneLt,
+  seatRange: _seatRangeLt,
+  listPair: _listPairLt,
+  listMiddle: _listMiddleLt,
+  listLast: _listLastLt,
+  priceEach: _priceEachLt,
   ticketCount: _ticketCountLt,
   findBestSeats: _findBestSeatsLt,
   reselectSeats: _reselectSeatsLt,
@@ -479,5 +531,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveLt,
   onlyLeft: _onlyLeftLt,
   maintenancePaused: _maintenancePausedLt,
+  addSeats: _addSeatsLt,
   continueWithTotal: _continueWithTotalLt,
 );

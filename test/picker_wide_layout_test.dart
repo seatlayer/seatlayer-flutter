@@ -468,7 +468,8 @@ void main() {
         <String, Object?>{...snapshot, 'selection': selection},
       );
 
-      expect(find.text('Gallery · Guests 2–6 · Table T2'), findsOneWidget);
+      expect(find.text('Table T2'), findsOneWidget);
+      expect(find.textContaining('· Guests 2–6'), findsOneWidget);
       expect(find.textContaining('Row'), findsNothing);
       expect(find.textContaining('Seat '), findsNothing);
     });
@@ -482,13 +483,10 @@ void main() {
         options: SeatLayerPickerOptions(strings: turkish),
       );
 
-      // The row's word is the seat's own, from the chart; the seat's is the
-      // translator's, letter for letter. Dart's toUpperCase would turn `i`
-      // into `I` where Turkish writes `İ`.
-      expect(
-        find.text('Gallery · Row A · ${turkish.seatWord} 1'),
-        findsOneWidget,
-      );
+      // The row's word is the seat's own, from the chart; the rest of the
+      // sentence is the translator's, letter for letter. Dart's toUpperCase
+      // would turn `i` into `I` where Turkish writes `İ`.
+      expect(find.text(turkish.placeSeat('Row A', '1')), findsOneWidget);
     });
   });
 }

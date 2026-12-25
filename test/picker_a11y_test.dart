@@ -330,7 +330,7 @@ void main() {
       expect(data.flagsCollection.namesRoute, isTrue);
       // One sentence: where the seat is, what it is, what it costs.
       expect(data.label, contains('Row A'));
-      expect(data.label, contains('Seat'));
+      expect(data.label, contains('seat 1'));
       final actions = data.customSemanticsActionIds ?? const <int>[];
       final names = actions
           .map((id) => CustomSemanticsAction.getAction(id)!.label)

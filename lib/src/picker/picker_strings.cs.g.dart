@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeCs(String time) =>
 
 String _accessNeedWithCountCs(String need, int count) => '$need · $count';
 
+String _rowSeatCs(String row, String seat) => 'Řada $row, místo $seat';
+
+String _rowSeatsCs(String row, String seats) => 'Řada $row, místa $seats';
+
+String _placeSeatCs(String place, String seat) => '$place, místo $seat';
+
+String _placeSeatsCs(String place, String seats) => '$place, místa $seats';
+
+String _seatAloneCs(String seat) => 'Místo $seat';
+
+String _seatsAloneCs(String seats) => 'Místa $seats';
+
+String _seatRangeCs(String from, String to) => '$from až $to';
+
+String _listPairCs(String first, String second) => '$first a $second';
+
+String _listMiddleCs(String first, String second) => '$first, $second';
+
+String _listLastCs(String first, String second) => '$first a $second';
+
+String _priceEachCs(String price) => '$price za místo';
+
 String _ticketCountCs(int count) => switch (pickerPluralCategory('cs', count)) {
   PickerPluralCategory.one => '$count vstupenka',
   PickerPluralCategory.few => '$count vstupenky',
@@ -230,6 +252,13 @@ String _maintenancePausedCs(int count) => switch (pickerPluralCategory(
     'Rezervace je pozastavena kvůli údržbě. Zkuste to znovu asi za $count minuty.',
   _ =>
     'Rezervace je pozastavena kvůli údržbě. Zkuste to znovu asi za $count minut.',
+};
+
+String _addSeatsCs(int count) => switch (pickerPluralCategory('cs', count)) {
+  PickerPluralCategory.one => 'Přidat $count místo',
+  PickerPluralCategory.few => 'Přidat $count místa',
+  PickerPluralCategory.many => 'Přidat $count místa',
+  _ => 'Přidat $count míst',
 };
 
 String _continueWithTotalCs(String money) => 'Pokračovat \u00b7 $money';
@@ -430,6 +459,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   testModeLong: 'Testovací režim · nic se nerezervuje',
   seatRemoved: 'Vstupenka odebrána',
   reloadSeatMap: 'Znovu načíst plán sedadel',
+  seatsTogether: 'Místa vedle sebe',
+  moreSeats: 'Více míst',
+  fewerSeats: 'Méně míst',
+  lookAround: 'Rozhlédnout se',
+  aisleSeat: 'Místo u uličky',
+  entrance: 'Vchod',
   accessNeeds: <String, String>{
     'wheelchair': 'Místo pro vozík',
     'companion': 'Místo pro doprovod',
@@ -443,6 +478,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
     'sensory-friendly': 'Šetrné ke smyslům',
     'plus-size': 'Rozšířené místo',
     'lift-armrest': 'Sklopná područka',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Řadový stánek · 1 otevřená strana',
+    'corner': 'Rohový stánek · 2 otevřené strany',
+    'peninsula': 'Poloostrovní stánek · 3 otevřené strany',
+    'island': 'Ostrovní stánek · 4 otevřené strany',
   },
   seatsLeft: _seatsLeftCs,
   moreCount: _moreCountCs,
@@ -464,6 +505,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   chooseMore: _chooseMoreCs,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeCs,
   accessNeedWithCount: _accessNeedWithCountCs,
+  rowSeat: _rowSeatCs,
+  rowSeats: _rowSeatsCs,
+  placeSeat: _placeSeatCs,
+  placeSeats: _placeSeatsCs,
+  seatAlone: _seatAloneCs,
+  seatsAlone: _seatsAloneCs,
+  seatRange: _seatRangeCs,
+  listPair: _listPairCs,
+  listMiddle: _listMiddleCs,
+  listLast: _listLastCs,
+  priceEach: _priceEachCs,
   ticketCount: _ticketCountCs,
   findBestSeats: _findBestSeatsCs,
   reselectSeats: _reselectSeatsCs,
@@ -483,5 +535,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveCs,
   onlyLeft: _onlyLeftCs,
   maintenancePaused: _maintenancePausedCs,
+  addSeats: _addSeatsCs,
   continueWithTotal: _continueWithTotalCs,
 );

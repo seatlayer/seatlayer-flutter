@@ -20,22 +20,19 @@
 ///    "Empty wheelchair space" already says everything "wheelchair space"
 ///    would, and more precisely; listing both is one seat explained twice.
 ///
-/// The rows are drawn by [SeatLayerSeatNotes] as full-bleed BANDS in the
-/// card, under the line that names the seat. Rounded plates with their own
-/// borders would read as small cards floating inside a card.
+/// [SeatLayerSeatNotes] draws what the buyer has to know in quiet boxes, and
+/// where the seat is in plain lines.
 library;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 
-import 'picker_a11y.dart';
-import 'picker_internal.dart';
+import '../payloads.dart';
+import 'picker_seat_card_parts.dart';
 import 'picker_seat_icons.dart';
 import 'picker_strings.dart';
 import 'picker_suites.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_theme.dart';
-import '../payloads.dart';
 
 /// How a note row reads: its meaning is here, its colour is the surface's.
 enum SeatLayerSeatNoteTone {
@@ -50,6 +47,9 @@ enum SeatLayerSeatNoteTone {
 
   /// The organizer's own sentence, with no attribute of its own.
   note,
+
+  /// Where the seat is: at an aisle, in which kind of booth, by which way in.
+  place,
 }
 
 /// One row of a seat's notes.
@@ -95,18 +95,30 @@ class SeatLayerSeatNote {
 
 /// Every row a seat's attributes earn, in reading order.
 ///
-/// The order is fixed and is not discovery order: what the seat PROVIDES first
-/// (accommodations, then the physical wheelchair fact), then what a buyer
-/// should know before paying (restricted, obstructed, premium), then the
-/// organizer's own words. Two seats with the same attributes always produce
-/// the same list.
+/// The order is fixed and is not discovery order: what kind of booth it is,
+/// then what the seat PROVIDES (accommodations, then the physical wheelchair
+/// fact) and that it is at an aisle, then what a buyer should know before
+/// paying (restricted, obstructed, premium), then the organizer's own words,
+/// and the way in last. Two seats with the same attributes always produce the
+/// same list.
 List<SeatLayerSeatNote> seatLayerSeatNoteRows({
   required SeatLayerPickerStrings strings,
   List<String>? accessibility,
   String? wheelchairSpaceType,
   SeatCommercialAttributes? commercial,
+  bool aisle = false,
+  String? boothType,
+  String? entrance,
 }) {
   final rows = <SeatLayerSeatNote>[];
+  if (strings.boothTypes[boothType] case final booth?) {
+    rows.add(SeatLayerSeatNote(
+      key: 'booth:$boothType',
+      iconKey: 'booth',
+      title: booth,
+      tone: SeatLayerSeatNoteTone.place,
+    ));
+  }
   final provision = wheelchairSpaceType;
   for (final type in accessibility ?? const <String>[]) {
     if (type == _wheelchairKey && provision != null) continue;
@@ -134,6 +146,14 @@ List<SeatLayerSeatNote> seatLayerSeatNoteRows({
       tone: SeatLayerSeatNoteTone.access,
     ));
   }
+  if (aisle) {
+    rows.add(SeatLayerSeatNote(
+      key: 'place:aisle',
+      iconKey: 'aisle',
+      title: strings.aisleSeat,
+      tone: SeatLayerSeatNoteTone.place,
+    ));
+  }
   if (commercial?.restrictedView == true) {
     rows.add(SeatLayerSeatNote(
       key: 'mark:restrictedView',
@@ -158,8 +178,26 @@ List<SeatLayerSeatNote> seatLayerSeatNoteRows({
       tone: SeatLayerSeatNoteTone.premium,
     ));
   }
-  final note = commercial?.note?.trim();
-  if (note == null || note.isEmpty) return rows;
+  _addOrganizerNote(rows, commercial?.note?.trim() ?? '', strings);
+  final door = entrance?.trim() ?? '';
+  if (door.isNotEmpty) {
+    rows.add(SeatLayerSeatNote(
+      key: 'place:entrance',
+      iconKey: 'entrance',
+      title: strings.entrance,
+      tone: SeatLayerSeatNoteTone.place,
+      note: door,
+    ));
+  }
+  return rows;
+}
+
+void _addOrganizerNote(
+  List<SeatLayerSeatNote> rows,
+  String note,
+  SeatLayerPickerStrings strings,
+) {
+  if (note.isEmpty) return;
   // The sentence belongs to the FIRST selling mark on the seat: an organizer
   // writing "pillar at the aisle end" is explaining the restriction, not
   // adding a second unrelated fact. With no mark to explain, it is its own row.
@@ -175,7 +213,7 @@ List<SeatLayerSeatNote> seatLayerSeatNoteRows({
       tone: explained.tone,
       note: note,
     );
-    return rows;
+    return;
   }
   rows.add(SeatLayerSeatNote(
     key: 'note',
@@ -184,19 +222,22 @@ List<SeatLayerSeatNote> seatLayerSeatNoteRows({
     tone: SeatLayerSeatNoteTone.note,
     note: note,
   ));
-  return rows;
 }
 
 /// The rows a selected seat earns, read from the runtime's own fields.
 List<SeatLayerSeatNote> seatLayerSeatNotesFor(
   SelectedSeat seat,
-  SeatLayerPickerStrings strings,
-) =>
+  SeatLayerPickerStrings strings, {
+  bool showEntrance = true,
+}) =>
     seatLayerSeatNoteRows(
       strings: strings,
       accessibility: seat.accessibility,
       wheelchairSpaceType: seat.wheelchairSpaceType,
       commercial: seat.commercial,
+      aisle: seat.aisle,
+      boothType: seat.boothType,
+      entrance: showEntrance ? seat.entrance : null,
     );
 
 /// What stands under a whole suite's band: where its seats are, then what
@@ -217,293 +258,82 @@ List<SeatLayerSeatNote> seatLayerSuiteNotes(SeatLayerPickerSuite suite) =>
 
 const String _wheelchairKey = 'wheelchair';
 
-/// What one tone paints: the band's ground, its title ink, its body ink.
-@immutable
-class SeatLayerSeatNoteToneColors {
-  /// Creates a resolved tone.
-  const SeatLayerSeatNoteToneColors({
-    required this.ground,
-    required this.ink,
-    required this.bodyInk,
-    required this.iconInk,
-  });
-
-  /// The band's own ground, tinted out of the surface it sits on.
-  final Color ground;
-
-  /// The title's ink, measured against [ground] rather than against the
-  /// surface the ground is mixed from.
-  final Color ink;
-
-  /// The organizer's second line, one step quieter than [ink].
-  final Color bodyInk;
-
-  /// The glyph's ink.
-  final Color iconInk;
-}
-
-/// The colours [tone] paints in [theme].
-///
-/// Public and pure so a test can measure the contrast of every pair against
-/// the ground it actually paints on, in both themes, rather than against the
-/// surface each tint is mixed from — which is how a 1.8:1 amber shipped.
-SeatLayerSeatNoteToneColors seatLayerSeatNoteToneColors(
+/// The colour of a note's drawing: only a warning and a premium seat have one
+/// of their own.
+Color seatLayerSeatNoteIconInk(
   SeatLayerResolvedPickerTheme theme,
   SeatLayerSeatNoteTone tone,
-) {
-  final (Color ground, Color ink) = switch (tone) {
-    SeatLayerSeatNoteTone.warn => (
-        Color.alphaBlend(
-          pickerAlpha(theme.warning, SeatLayerOpacityTokens.noteToneWash),
-          theme.surface,
-        ),
-        theme.warnText,
-      ),
-    SeatLayerSeatNoteTone.premium => (
-        Color.alphaBlend(
-          pickerAlpha(theme.premium, SeatLayerOpacityTokens.noteToneWash),
-          theme.surface,
-        ),
-        theme.premiumText,
-      ),
-    _ => (
-        Color.alphaBlend(
-          pickerAlpha(theme.text, SeatLayerOpacityTokens.noteNeutralWash),
-          theme.surface,
-        ),
-        theme.text,
-      ),
-  };
-  return SeatLayerSeatNoteToneColors(
-    ground: ground,
-    ink: ink,
-    // The organizer's second line is the muted ink walked a quarter of the way
-    // toward the text: bare muted on the tint measures below the bar.
-    bodyInk: Color.lerp(
-      theme.mutedText,
-      theme.text,
-      1 - SeatLayerOpacityTokens.noteBodyInk,
-    )!,
-    iconInk: tone == SeatLayerSeatNoteTone.warn ||
-            tone == SeatLayerSeatNoteTone.premium
-        ? ink
-        : theme.mutedText,
-  );
-}
+) =>
+    switch (tone) {
+      SeatLayerSeatNoteTone.warn => theme.warnText,
+      SeatLayerSeatNoteTone.premium => theme.premiumText,
+      _ => theme.mutedText,
+    };
 
-/// A seat's notes, as full-bleed bands under the line that names the seat.
-///
-/// No radius, no border and no inset: a band is the card's full width or it is
-/// a plate again. The hairline lives on the JOIN between two bands, never above
-/// the first one.
-///
-/// [compact] is the tap card's form — a narrower popup floating over the map,
-/// so the type comes down a rung and the text inset moves to the tap card's
-/// own leading inset. The bands stay bands.
+/// A seat's notes, one under the other.
 class SeatLayerSeatNotes extends StatelessWidget {
-  /// Creates the note block for [rows].
-  const SeatLayerSeatNotes({
-    super.key,
-    required this.rows,
-    this.compact = false,
-  });
+  /// Draws [rows].
+  const SeatLayerSeatNotes({super.key, required this.rows});
 
-  /// The rows, already in reading order from [seatLayerSeatNoteRows].
+  /// The notes, in reading order.
   final List<SeatLayerSeatNote> rows;
 
-  /// Whether to draw the tap card's tighter form.
-  final bool compact;
-
   @override
-  Widget build(BuildContext context) {
-    if (rows.isEmpty) return const SizedBox.shrink();
-    final firstRow = SeatLayerFirstNoteRowListener.maybeOf(context);
-    final theme = seatLayerPickerThemeOf(context);
-    final hairline = pickerAlpha(
-      theme.divider,
-      theme.divider.a * SeatLayerOpacityTokens.noteHairline,
-    );
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (var index = 0; index < rows.length; index++)
-          if (index == 0 && firstRow != null)
-            SeatLayerHeightReporter(
-              onHeight: firstRow,
-              child: _NoteBand(
-                row: rows[index],
-                compact: compact,
-                hairline: null,
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (index, row) in rows.indexed)
+            Padding(
+              padding: EdgeInsets.only(
+                top: index == 0 ? 0 : SeatLayerSizeTokens.confirmBodyGap,
               ),
-            )
-          else
-            _NoteBand(
-              row: rows[index],
-              compact: compact,
-              // Only BETWEEN bands: the first one's tint is its own edge.
-              hairline: index == 0 ? null : hairline,
+              child: _NoteRow(row: row),
             ),
-      ],
-    );
-  }
+        ],
+      );
 }
 
-class _NoteBand extends StatelessWidget {
-  const _NoteBand({
-    required this.row,
-    required this.compact,
-    required this.hairline,
-  });
+class _NoteRow extends StatelessWidget {
+  const _NoteRow({required this.row});
 
   final SeatLayerSeatNote row;
-  final bool compact;
-  final Color? hairline;
 
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
-    final tone = seatLayerSeatNoteToneColors(theme, row.tone);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tone.ground,
-        border:
-            hairline == null ? null : Border(top: BorderSide(color: hairline!)),
-      ),
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          compact
-              ? SeatLayerSizeTokens.noteCompactPadLeading
-              : SeatLayerSizeTokens.notePadX,
-          compact
-              ? SeatLayerSizeTokens.noteCompactPadY
-              : SeatLayerSizeTokens.notePadY,
-          compact
-              ? SeatLayerSizeTokens.noteCompactPadX
-              : SeatLayerSizeTokens.notePadX,
-          compact
-              ? SeatLayerSizeTokens.noteCompactPadY
-              : SeatLayerSizeTokens.notePadY,
+    final Widget? icon = switch (row.iconKey) {
+      null => null,
+      final key => SeatLayerSeatIcon(
+          iconKey: key,
+          size: SeatLayerSizeTokens.confirmNoteIconSize,
+          color: seatLayerSeatNoteIconInk(theme, row.tone),
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (row.iconKey case final iconKey?) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: SeatLayerSeatIcon(
-                  iconKey: iconKey,
-                  color: tone.iconInk,
-                  size: compact
-                      ? SeatLayerSizeTokens.noteCompactIconSize
-                      : SeatLayerSizeTokens.noteIconSize,
-                ),
-              ),
-              const SizedBox(width: SeatLayerSizeTokens.noteIconGap),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    row.title,
-                    style: TextStyle(
-                      color: tone.ink,
-                      fontSize: compact ? 11.5 : 12.5,
-                      fontWeight: seatLayerBoldWeight(
-                        context,
-                        compact ? FontWeight.w700 : FontWeight.w800,
-                      ),
-                      fontFamily: theme.fontFamily,
-                    ),
-                  ),
-                  if (row.note != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        row.note!,
-                        style: TextStyle(
-                          color: tone.bodyInk,
-                          fontSize: compact ? 10.5 : 11,
-                          height: 1.4,
-                          fontFamily: theme.fontFamily,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+    };
+    final note = row.note;
+    if (row.tone != SeatLayerSeatNoteTone.place) {
+      return PickerCardBox(title: row.title, detail: note, leading: icon);
+    }
+    // Where the seat is needs no box: it is a fact, not something to weigh.
+    final words = PickerCardBox.detailStyle(context).copyWith(
+      color: theme.text,
+    );
+    return MergeSemantics(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (icon != null) ...<Widget>[
+            PickerFirstLine(style: words, child: icon),
+            const SizedBox(width: SeatLayerSizeTokens.confirmNoteGap),
           ],
-        ),
+          Expanded(
+            child: Text(
+              note == null ? row.title : '${row.title}: $note',
+              style: words,
+            ),
+          ),
+        ],
       ),
     );
-  }
-}
-
-/// Hears the first note band's height: the seat card's body never shows less
-/// than one note. Not exported.
-class SeatLayerFirstNoteRowListener extends InheritedWidget {
-  /// Hands [onHeight] to the [SeatLayerSeatNotes] below.
-  const SeatLayerFirstNoteRowListener({
-    super.key,
-    required this.onHeight,
-    required super.child,
-  });
-
-  /// Called after a layout that changed the first band's height.
-  final ValueChanged<double> onHeight;
-
-  /// The listener above [context], if any.
-  static ValueChanged<double>? maybeOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<SeatLayerFirstNoteRowListener>()
-      ?.onHeight;
-
-  @override
-  bool updateShouldNotify(SeatLayerFirstNoteRowListener oldWidget) =>
-      oldWidget.onHeight != onHeight;
-}
-
-/// Reports its child's laid-out height after the frame that changed it.
-/// Not exported.
-class SeatLayerHeightReporter extends SingleChildRenderObjectWidget {
-  /// Reports [child]'s height to [onHeight].
-  const SeatLayerHeightReporter({
-    super.key,
-    required this.onHeight,
-    required super.child,
-  });
-
-  /// Called after a layout that changed the height.
-  final ValueChanged<double> onHeight;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      RenderSeatLayerHeightReporter(onHeight);
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderSeatLayerHeightReporter renderObject,
-  ) =>
-      renderObject.onHeight = onHeight;
-}
-
-/// The render box of [SeatLayerHeightReporter]. Not exported.
-class RenderSeatLayerHeightReporter extends RenderProxyBox {
-  /// Reports to [onHeight].
-  RenderSeatLayerHeightReporter(this.onHeight);
-
-  /// Called after a layout that changed the height.
-  ValueChanged<double> onHeight;
-  double? _reported;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    final height = size.height;
-    if (_reported != null && (_reported! - height).abs() < .5) return;
-    _reported = height;
-    // Layout is no place to rebuild from; the next frame is.
-    WidgetsBinding.instance.addPostFrameCallback((_) => onHeight(height));
   }
 }

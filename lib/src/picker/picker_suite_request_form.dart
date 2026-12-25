@@ -400,7 +400,6 @@ class _PickerSuiteFormState extends State<PickerSuiteForm> {
                 Flexible(
                   child: PickerCardScroll(
                     ground: theme.surface,
-                    onOverflow: (_) {},
                     child: fields,
                   ),
                 ),

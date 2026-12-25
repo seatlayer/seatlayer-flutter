@@ -121,11 +121,25 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   @internal
   SelectedSeat? get unansweredSeat {
     if (_options.readOnly || !_options.confirmSelection) return null;
+    // Several seats on one card are one question, asked of the pressed one.
+    final together = value.snapshot?.together;
+    if (together != null) {
+      final pressed = value.selection
+          .where((seat) => seat.id == together.seatId)
+          .firstOrNull;
+      if (pressed != null &&
+          !_isAnswered(pressed) &&
+          mayAskAboutSeat(pressed)) {
+        return pressed;
+      }
+    }
     // A live hold does not silence the question: the seats a hold arrived
     // with were adopted as answered when it appeared (see _applySnapshot), so
     // what is left unanswered here is what the buyer tapped since.
     for (final seat in value.selection.reversed) {
       if (_isAnswered(seat)) continue;
+      // The pressed seat was answered a moment ago, and these with it.
+      if (together?.seatIds.contains(seat.id) ?? false) continue;
       if (!mayAskAboutSeat(seat)) continue;
       return seat.suite == null
           ? seat
@@ -169,6 +183,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// of them rebuilds with the layout that reports it.
   @internal
   void setConfirmCardSeat(SelectedSeat? seat) {
+    if (_confirmCardSeat?.id != seat?.id) _askedSeats = null;
     _confirmCardSeat = seat;
     _syncSelectionFocus();
   }
@@ -181,6 +196,9 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   @internal
   void markSeatAnswered(String label) {
     var answered = _confirmedLabels.add(label);
+    for (final seat in _togetherWith(label)) {
+      answered = _confirmedLabels.add(seat.label) || answered;
+    }
     for (final seat in value.selection) {
       final suite = seat.suite;
       if (suite == null || seat.label != label) continue;
@@ -192,6 +210,60 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (retapped) _retapSeat = null;
     _syncSelectionFocus();
     notifyListeners();
+  }
+
+  /// The seats an open card asks about together, or null where it asks about
+  /// one, or where the page cannot say.
+  @internal
+  SeatLayerSeatsTogether? togetherOn(SelectedSeat seat) {
+    final together = value.snapshot?.together;
+    return together?.seatId == seat.id ? together : null;
+  }
+
+  /// The seats that one card asks about together with the seat [label], that
+  /// one too; empty where it is not the pressed one.
+  List<SelectedSeat> _togetherWith(String label) {
+    final together = value.snapshot?.together;
+    if (together == null) return const <SelectedSeat>[];
+    final seats = <SelectedSeat>[
+      for (final seat in value.selection)
+        if (together.seatIds.contains(seat.id)) seat,
+    ];
+    return seats
+            .any((seat) => seat.label == label && seat.id == together.seatId)
+        ? seats
+        : const <SelectedSeat>[];
+  }
+
+  /// How many seats the buyer has asked for on the open card, until the page
+  /// has said which they are.
+  int? _askedSeats;
+
+  @internal
+  int? get askedSeats => _askedSeats;
+
+  /// The last of the requests for more or fewer seats, and how many there were.
+  Future<void> _asking = Future<void>.value();
+  int _asks = 0;
+
+  /// Done once the page has answered the last request for more or fewer seats.
+  @internal
+  Future<void> get seatsAsked => _asking;
+
+  /// Ask the page for [count] seats together, [seat] among them.
+  @internal
+  void askSeatsTogether(SelectedSeat seat, int count) {
+    if (_disposed || togetherOn(seat) == null) return;
+    _askedSeats = count;
+    final ask = ++_asks;
+    notifyListeners();
+    final asked = _controller.setSelectionFocus(seat.id, count: count);
+    _asking = asked.catchError((Object _) {}).whenComplete(() {
+      // A later request is still on its way: its number stands.
+      if (_disposed || _asks != ask) return;
+      _askedSeats = null;
+      notifyListeners();
+    });
   }
 
   /// The page has taken [label] out of the selection, by [revision].
@@ -247,10 +319,11 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     );
   }
 
-  static bool _isPending(
+  bool _isPending(
     SeatLayerCheckoutLineItem line,
     SelectedSeat pending,
   ) =>
+      (togetherOn(pending)?.seatIds.contains(line.seatId) ?? false) ||
       (pending.suite != null && line.suiteId == pending.suite?.id) ||
       (line.seatId == null
           ? line.label == pending.label
@@ -455,7 +528,14 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
       // A later change has already claimed the paint, or the picker is gone.
       if (_disposed || _focusedSeatId != next) return;
       if (value.phase == SeatLayerPickerPhase.closed) return;
-      unawaited(_controller.setSelectionFocus(next));
+      // A card that asks to add a seat also asks how many there can be.
+      final adds = next != null && next == _confirmCardSeat?.id;
+      unawaited(
+        _controller.setSelectionFocus(
+          next,
+          count: adds && _options.seatCard.showSeatsTogether ? 1 : null,
+        ),
+      );
     });
   }
 

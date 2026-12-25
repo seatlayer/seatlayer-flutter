@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeEt(String time) =>
 
 String _accessNeedWithCountEt(String need, int count) => '$need · $count';
 
+String _rowSeatEt(String row, String seat) => 'Rida $row, koht $seat';
+
+String _rowSeatsEt(String row, String seats) => 'Rida $row, kohad $seats';
+
+String _placeSeatEt(String place, String seat) => '$place, koht $seat';
+
+String _placeSeatsEt(String place, String seats) => '$place, kohad $seats';
+
+String _seatAloneEt(String seat) => 'Koht $seat';
+
+String _seatsAloneEt(String seats) => 'Kohad $seats';
+
+String _seatRangeEt(String from, String to) => '$from kuni $to';
+
+String _listPairEt(String first, String second) => '$first ja $second';
+
+String _listMiddleEt(String first, String second) => '$first, $second';
+
+String _listLastEt(String first, String second) => '$first ja $second';
+
+String _priceEachEt(String price) => '$price koht';
+
 String _ticketCountEt(int count) => switch (pickerPluralCategory('et', count)) {
   PickerPluralCategory.one => '$count pilet',
   _ => '$count piletit',
@@ -183,6 +205,11 @@ String _maintenancePausedEt(int count) => switch (pickerPluralCategory(
     'Broneerimine on hoolduse ajaks peatatud. Proovi uuesti umbes $count minuti pärast.',
 };
 
+String _addSeatsEt(int count) => switch (pickerPluralCategory('et', count)) {
+  PickerPluralCategory.one => 'Lisa $count koht',
+  _ => 'Lisa $count kohta',
+};
+
 String _continueWithTotalEt(String money) => 'Jätka \u00b7 $money';
 
 /// The `et` defaults for the native picker chrome.
@@ -275,7 +302,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   flat2dMap: 'Lame 2D-plaan',
   interactive3dVenueView: 'Interaktiivne 3D-vaade kohast',
   venueView: 'Koha vaade',
-  holdLapsedTitle: 'Teie kohad vabastati',
+  holdLapsedTitle: 'Sinu kohad vabastati',
   salesClosed: 'Müük on suletud',
   salesClosedCopy: 'Selle sündmuse piletimüük on lõppenud.',
   salesClosedToast: 'Selle sündmuse müük on suletud.',
@@ -299,13 +326,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   guestsOnly: 'See üritus on kutsutud külalistele.',
   guestChoiceClosed: 'Kohtade valik ei ole praegu avatud.',
   maxOneTicketForOrder: 'Selle tellimuse jaoks saad valida kuni 1 pileti.',
-  tooManyAttempts: 'Liiga palju katseid. Oodake hetk ja proovige uuesti.',
+  tooManyAttempts: 'Liiga palju katseid. Oota hetk ja proovi uuesti.',
   seatHeldForRenewal:
       'Üks neist kohtadest on hoitud hooajapileti omanikule, kes saab selle veel pikendada. Vali muu koht.',
   seatUnavailable: 'See koht pole saadaval.',
   eventUnavailable: 'Pileteid ei saa siin praegu broneerida.',
   savedSeatsNotRestored:
-      'Teie varasemaid kohti ei õnnestunud taastada. Palun valige uuesti.',
+      'Sinu varasemaid kohti ei õnnestunud taastada. Palun vali uuesti.',
   allSetTitle: 'Kõik on valmis',
   confirmedAndOnWay: 'kinnitatud. Kinnitus on teel.',
   backToMap: 'Tagasi plaanile',
@@ -379,6 +406,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   testModeLong: 'Testrežiim · midagi ei broneerita',
   seatRemoved: 'Pilet eemaldatud',
   reloadSeatMap: 'Laadi istekohtade plaan uuesti',
+  seatsTogether: 'Kohad kõrvuti',
+  moreSeats: 'Rohkem kohti',
+  fewerSeats: 'Vähem kohti',
+  lookAround: 'Vaata ringi',
+  aisleSeat: 'Vahekäigukoht',
+  entrance: 'Sissepääs',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratastoolikoht',
     'companion': 'Saatjakoht',
@@ -392,6 +425,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
     'sensory-friendly': 'Meelesõbralik',
     'plus-size': 'Laiem koht',
     'lift-armrest': 'Ülestõstetav käetugi',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Reastend · 1 avatud külg',
+    'corner': 'Nurgastend · 2 avatud külge',
+    'peninsula': 'Poolsaarestend · 3 avatud külge',
+    'island': 'Saarestend · 4 avatud külge',
   },
   seatsLeft: _seatsLeftEt,
   moreCount: _moreCountEt,
@@ -413,6 +452,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   chooseMore: _chooseMoreEt,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeEt,
   accessNeedWithCount: _accessNeedWithCountEt,
+  rowSeat: _rowSeatEt,
+  rowSeats: _rowSeatsEt,
+  placeSeat: _placeSeatEt,
+  placeSeats: _placeSeatsEt,
+  seatAlone: _seatAloneEt,
+  seatsAlone: _seatsAloneEt,
+  seatRange: _seatRangeEt,
+  listPair: _listPairEt,
+  listMiddle: _listMiddleEt,
+  listLast: _listLastEt,
+  priceEach: _priceEachEt,
   ticketCount: _ticketCountEt,
   findBestSeats: _findBestSeatsEt,
   reselectSeats: _reselectSeatsEt,
@@ -432,5 +482,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveEt,
   onlyLeft: _onlyLeftEt,
   maintenancePaused: _maintenancePausedEt,
+  addSeats: _addSeatsEt,
   continueWithTotal: _continueWithTotalEt,
 );

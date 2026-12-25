@@ -185,8 +185,7 @@ void main() {
     expect(find.text('1 filters'), findsNothing);
   });
 
-  testWidgets('the seat card says a booth\'s place word in normal case',
-      (tester) async {
+  testWidgets('the seat card calls a booth by its name', (tester) async {
     final semantics = tester.ensureSemantics();
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -207,9 +206,10 @@ void main() {
     map.emit(<String, Object?>{...snapshot, 'selection': selection});
     await pumpToRest(tester);
     expect(_strings('en').placeWord, 'PLACE');
-    // The word for a heading, but drawn and spoken in a sentence's own case.
-    expect(find.text('Gallery · Row A · Place 1'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'\bPlace 1\b')), findsWidgets);
+    // A booth has a name and no row to count in. The word for a heading is
+    // neither drawn nor spoken.
+    expect(find.text('Row A, Seat 1'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Row A, Seat 1')), findsWidgets);
     expect(find.bySemanticsLabel(RegExp('PLACE')), findsNothing);
     semantics.dispose();
   });

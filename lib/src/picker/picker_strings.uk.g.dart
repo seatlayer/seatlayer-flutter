@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeUk(String time) =>
 
 String _accessNeedWithCountUk(String need, int count) => '$need · $count';
 
+String _rowSeatUk(String row, String seat) => 'Ряд $row, місце $seat';
+
+String _rowSeatsUk(String row, String seats) => 'Ряд $row, місця $seats';
+
+String _placeSeatUk(String place, String seat) => '$place, місце $seat';
+
+String _placeSeatsUk(String place, String seats) => '$place, місця $seats';
+
+String _seatAloneUk(String seat) => 'Місце $seat';
+
+String _seatsAloneUk(String seats) => 'Місця $seats';
+
+String _seatRangeUk(String from, String to) => 'з $from по $to';
+
+String _listPairUk(String first, String second) => '$first і $second';
+
+String _listMiddleUk(String first, String second) => '$first, $second';
+
+String _listLastUk(String first, String second) => '$first і $second';
+
+String _priceEachUk(String price) => '$price за місце';
+
 String _ticketCountUk(int count) => switch (pickerPluralCategory('uk', count)) {
   PickerPluralCategory.one => '$count квиток',
   PickerPluralCategory.few => '$count квитки',
@@ -227,6 +249,13 @@ String _maintenancePausedUk(int count) => switch (pickerPluralCategory(
     'Бронювання призупинено на час технічних робіт. Спробуйте ще раз приблизно через $count хвилин.',
   _ =>
     'Бронювання призупинено на час технічних робіт. Спробуйте ще раз приблизно через $count хвилини.',
+};
+
+String _addSeatsUk(int count) => switch (pickerPluralCategory('uk', count)) {
+  PickerPluralCategory.one => 'Додати $count місце',
+  PickerPluralCategory.few => 'Додати $count місця',
+  PickerPluralCategory.many => 'Додати $count місць',
+  _ => 'Додати $count місця',
 };
 
 String _continueWithTotalUk(String money) => 'Продовжити \u00b7 $money';
@@ -425,6 +454,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   testModeLong: 'Тестовий режим · нічого не бронюється',
   seatRemoved: 'Квиток прибрано',
   reloadSeatMap: 'Оновити схему місць',
+  seatsTogether: 'Місця поруч',
+  moreSeats: 'Більше місць',
+  fewerSeats: 'Менше місць',
+  lookAround: 'Озирнутися',
+  aisleSeat: 'Місце біля проходу',
+  entrance: 'Вхід',
   accessNeeds: <String, String>{
     'wheelchair': 'Місце для візка',
     'companion': 'Місце для супроводу',
@@ -438,6 +473,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
     'sensory-friendly': 'Сенсорно комфортне',
     'plus-size': 'Розширене місце',
     'lift-armrest': 'Підйомний підлокітник',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Лінійний стенд · 1 відкрита сторона',
+    'corner': 'Кутовий стенд · 2 відкриті сторони',
+    'peninsula': 'Півострівний стенд · 3 відкриті сторони',
+    'island': 'Острівний стенд · 4 відкриті сторони',
   },
   seatsLeft: _seatsLeftUk,
   moreCount: _moreCountUk,
@@ -459,6 +500,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   chooseMore: _chooseMoreUk,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeUk,
   accessNeedWithCount: _accessNeedWithCountUk,
+  rowSeat: _rowSeatUk,
+  rowSeats: _rowSeatsUk,
+  placeSeat: _placeSeatUk,
+  placeSeats: _placeSeatsUk,
+  seatAlone: _seatAloneUk,
+  seatsAlone: _seatsAloneUk,
+  seatRange: _seatRangeUk,
+  listPair: _listPairUk,
+  listMiddle: _listMiddleUk,
+  listLast: _listLastUk,
+  priceEach: _priceEachUk,
   ticketCount: _ticketCountUk,
   findBestSeats: _findBestSeatsUk,
   reselectSeats: _reselectSeatsUk,
@@ -478,5 +530,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveUk,
   onlyLeft: _onlyLeftUk,
   maintenancePaused: _maintenancePausedUk,
+  addSeats: _addSeatsUk,
   continueWithTotal: _continueWithTotalUk,
 );
