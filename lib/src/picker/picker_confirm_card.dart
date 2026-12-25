@@ -336,7 +336,10 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
             .merge(widget.style);
 
     final categoryColor = pickerColor(category?.color) ?? theme.accent;
-    final invite = !_touched && !SeatLayerPickerMotion.reduced(context);
+    // Nothing invites a buyer to remove a seat.
+    final invite = widget.mode != SeatLayerConfirmCardMode.remove &&
+        !_touched &&
+        !SeatLayerPickerMotion.reduced(context);
 
     // Everything the organizer has said about this particular seat, in the one
     // order every SeatLayer surface says it: what the seat provides, then what

@@ -2,24 +2,22 @@
 //
 // Split out of `picker_confirm_card.dart`. `Add seat` ends the card's answer
 // row; the rest of this file is the moment after `Add seat` is
-// pressed — the invite halo that draws the thumb to it, the finish that
+// pressed — the ring that draws the thumb to it, the finish that
 // sweeps across the button, the tick it settles into, and the chip that flies
 // from the card down to the cart.
 part of 'picker_confirm_card.dart';
 
-/// How far the breath's halo reaches, and how deep its colour goes.
-const double _inviteHalo = 6;
-const double _inviteHaloInk = .35;
-
-/// How much the button swells at the top of each breath.
-const double _inviteSwell = .02;
+/// How wide the ring around the button is, and how deep its colour goes at the
+/// top of a breath.
+const double _inviteRing = 6;
+const double _inviteRingInk = .35;
 
 /// The card's recommended answer, and the small theatre around it.
 ///
 /// Three things happen here, and each says something the still button cannot.
 /// On arrival one highlight crosses it: this is the thing to press. While it
-/// waits it breathes, slowly, for as long as it waits: the offer is still
-/// open, and it is the buyer's own hesitation that keeps it open. On the
+/// waits a ring around it breathes, slowly, for as long as it waits: the offer
+/// is still open, and it is the buyer's own hesitation that keeps it open. On the
 /// press its own ink fills from the left under a drawn check and the word
 /// turns to "Added": the ticket is in the cart. Only the last of the three is
 /// about the buyer's own action, and the ticket was counted before the sweep
@@ -131,13 +129,14 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
 
   /// End the invitation, and end it at rest.
   ///
-  /// [_inviting] is cleared before the controller is stopped so the frame that
-  /// draws the answer already draws no halo: a breath frozen half-way out is a
-  /// button that looks permanently swollen.
+  /// Its clock goes back to the start, where neither the light nor the ring is
+  /// drawn: a breath frozen half-way out is a ring that never leaves.
   void _stopInvite() {
     if (!_inviting) return;
     _inviting = false;
-    _invite.stop();
+    _invite
+      ..stop()
+      ..value = 0;
   }
 
   @override
@@ -165,12 +164,13 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
     super.dispose();
   }
 
-  /// How far into the invitation the button is, in milliseconds.
-  double get _elapsed => _invite.value * _inviteSpan.inMilliseconds;
-
   /// How much of the arrival highlight has crossed the button.
-  double get _sweep =>
-      ((_elapsed - _inviteDelayMs) / _inviteSweepMs).clamp(0.0, 1.0).toDouble();
+  late final Animation<double> _light =
+      _invite.drive(const Animatable<double>.fromCallback(_inviteLightAt));
+
+  /// Where in the current breath the ring is: 0 at rest, 1 at the top.
+  late final Animation<double> _breath =
+      _invite.drive(const Animatable<double>.fromCallback(_inviteBreathAt));
 
   @override
   Widget build(BuildContext context) {
@@ -197,125 +197,104 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SeatLayerRadiusTokens.button),
         );
-    return AnimatedBuilder(
-      animation: Listenable.merge(<Listenable>[_invite, _press]),
-      builder: (context, _) {
-        final breath = _breath;
-        // An ink well alone does not say that it is a button.
-        return Semantics(
-          container: true,
-          button: true,
-          enabled: !disabled,
-          child: Transform.scale(
-            scale: 1 + (_inviteSwell * breath),
-            child: CustomPaint(
-              // The halo is drawn outside the button's own box, so it has to
-              // live on a painter above it rather than inside its Material.
-              painter: _InviteHalo(color: theme.accent, breath: breath),
-              child: Material(
-                color: ground,
-                shape: shape,
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    IgnorePointer(
-                      child: CustomPaint(
-                        painter: _AddSeatFinish(
-                          ink: ink,
-                          sweep: _sweep,
-                          press: _press.value,
-                        ),
-                      ),
+    // Every frame of the light, the ring and the press is painted and nothing
+    // more: the button is built once, and nothing around it is painted again.
+    return RepaintBoundary(
+      // An ink well alone does not say that it is a button.
+      child: Semantics(
+        container: true,
+        button: true,
+        enabled: !disabled,
+        child: CustomPaint(
+          // The ring is drawn outside the button's own box, so it has to live
+          // on a painter above it rather than inside its Material.
+          painter: PickerInviteRing(color: theme.accent, breath: _breath),
+          child: Material(
+            color: ground,
+            shape: shape,
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                IgnorePointer(
+                  child: CustomPaint(
+                    painter: _AddSeatFinish(
+                      ink: ink,
+                      light: _light,
+                      press: _press,
                     ),
-                    InkWell(
-                      onTap: widget.onPressed,
-                      onFocusChange: (focused) {
-                        if (focused) widget.onInviteEnd?.call();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        child: Center(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // The check is drawn rather than swapped in: it
-                              // grows out of the press it is answering.
-                              if (widget.destructive)
-                                Icon(
-                                  Icons.delete_outline_rounded,
-                                  size: 17,
+                  ),
+                ),
+                InkWell(
+                  onTap: widget.onPressed,
+                  onFocusChange: (focused) {
+                    if (focused) widget.onInviteEnd?.call();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // The check is drawn rather than swapped in: it
+                          // grows out of the press it is answering.
+                          if (widget.destructive)
+                            Icon(
+                              Icons.delete_outline_rounded,
+                              size: 17,
+                              color: ink,
+                            )
+                          else if (widget.tick)
+                            SizedBox.square(
+                              dimension: 16,
+                              child: CustomPaint(
+                                painter: _TickPainter(
                                   color: ink,
-                                )
-                              else if (widget.tick)
-                                SizedBox.square(
-                                  dimension: 16,
-                                  child: CustomPaint(
-                                    painter: _TickPainter(
-                                      color: ink,
-                                      drawn: widget.added ? _press.value : 1,
-                                    ),
-                                  ),
+                                  drawn: widget.added
+                                      ? _press
+                                      : kAlwaysCompleteAnimation,
                                 ),
-                              if (widget.destructive || widget.tick)
-                                const SizedBox(width: 7),
-                              // Shrinks only when it must: `Remove seat` beside
-                              // the 3D square and a 34% Cancel does not fit at
-                              // full size on a 390 pt phone, and an answer the
-                              // buyer cannot read ("Remove s…") is worse than
-                              // one a point smaller.
-                              Flexible(
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  child: Text(
-                                    widget.label,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                    style: TextStyle(color: ink).merge(
-                                      pickerCardActionStyle(
-                                        context,
-                                        widget.style,
-                                        fontSize: SeatLayerSizeTokens
-                                            .confirmPrimaryFontSize,
-                                      ),
-                                    ),
+                              ),
+                            ),
+                          if (widget.destructive || widget.tick)
+                            const SizedBox(width: 7),
+                          // Shrinks only when it must: `Remove seat` beside
+                          // the 3D square and a 34% Cancel does not fit at
+                          // full size on a 390 pt phone, and an answer the
+                          // buyer cannot read ("Remove s…") is worse than
+                          // one a point smaller.
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                widget.label,
+                                maxLines: 1,
+                                softWrap: false,
+                                style: TextStyle(color: ink).merge(
+                                  pickerCardActionStyle(
+                                    context,
+                                    widget.style,
+                                    fontSize: SeatLayerSizeTokens
+                                        .confirmPrimaryFontSize,
                                   ),
                                 ),
                               ),
-                            ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
-  }
-
-  /// Where in the current breath the button is: 0 at rest, 1 at the top.
-  ///
-  /// Zero before the breathing starts and zero the instant the invitation is
-  /// answered, so the button leaves the invitation at exactly its resting
-  /// size. In between it is the web's own two-keyframe breath: out to the top
-  /// by the halfway mark and back down again, each half eased in and out
-  /// rather than one cosine across the whole cycle — a cosine is symmetric but
-  /// not the same curve, and the peak is where the eye reads the amplitude.
-  double get _breath {
-    if (!_inviting) return 0;
-    final since = _elapsed - _inviteBreatheDelayMs;
-    if (since <= 0) return 0;
-    final phase = (since / _inviteBreatheMs).clamp(0.0, 1.0).toDouble();
-    return phase < .5
-        ? _inviteEase.transform(phase * 2)
-        : 1 - _inviteEase.transform((phase - .5) * 2);
   }
 }
 
@@ -348,63 +327,88 @@ final double _inviteBreatheDelayMs =
 final double _inviteBreatheMs =
     SeatLayerPickerMotion.inviteBreathe.inMilliseconds.toDouble();
 
-/// The breath's halo, drawn outside the button it belongs to.
-class _InviteHalo extends CustomPainter {
-  const _InviteHalo({required this.color, required this.breath});
+/// How much of the light has crossed the button at [t] of the whole invitation.
+double _inviteLightAt(double t) {
+  final since = t * _inviteSpan.inMilliseconds - _inviteDelayMs;
+  return SeatLayerPickerMotion.easeEnter
+      .transform((since / _inviteSweepMs).clamp(0.0, 1.0).toDouble());
+}
 
+/// How deep the ring stands at [t] of the whole invitation.
+///
+/// Zero before the breathing starts. In between it is the web's own two-keyframe
+/// breath: up to the top by the halfway mark and back down again, each half
+/// eased in and out rather than one cosine across the whole cycle — a cosine is
+/// symmetric but not the same curve, and the peak is where the eye reads the
+/// amplitude.
+double _inviteBreathAt(double t) {
+  final since = t * _inviteSpan.inMilliseconds - _inviteBreatheDelayMs;
+  if (since <= 0) return 0;
+  final phase = (since / _inviteBreatheMs).clamp(0.0, 1.0).toDouble();
+  return phase < .5
+      ? _inviteEase.transform(phase * 2)
+      : 1 - _inviteEase.transform((phase - .5) * 2);
+}
+
+/// The breathing ring around the button. It keeps its size and fades in and
+/// out, so the button inside it stands still.
+class PickerInviteRing extends CustomPainter {
+  /// A ring in [color], as deep as [breath] says.
+  const PickerInviteRing({required this.color, required this.breath})
+      : super(repaint: breath);
+
+  /// The button's own colour.
   final Color color;
-  final double breath;
+
+  /// 0 at rest, 1 at the top of a breath.
+  final Animation<double> breath;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (breath <= 0) return;
-    final spread = _inviteHalo * breath;
+    if (breath.value <= 0) return;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width, size.height).inflate(spread / 2),
-        Radius.circular(SeatLayerRadiusTokens.button + (spread / 2)),
+        (Offset.zero & size).inflate(_inviteRing / 2),
+        const Radius.circular(SeatLayerRadiusTokens.button + _inviteRing / 2),
       ),
       Paint()
-        // The colour holds and only the reach grows, as a box-shadow's spread
-        // does: a halo that fades as it widens reads as a ripple leaving the
-        // button, and this one is the button itself swelling.
-        ..color = pickerAlpha(color, _inviteHaloInk)
+        ..color = pickerAlpha(color, _inviteRingInk * breath.value)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = spread,
+        ..strokeWidth = _inviteRing,
     );
   }
 
   @override
-  bool shouldRepaint(_InviteHalo oldDelegate) =>
+  bool shouldRepaint(PickerInviteRing oldDelegate) =>
       oldDelegate.color != color || oldDelegate.breath != breath;
 }
 
 /// Everything painted over `Add seat`: the arrival highlight, and the press
 /// filling the button with its own ink from the left.
 class _AddSeatFinish extends CustomPainter {
-  const _AddSeatFinish({
+  _AddSeatFinish({
     required this.ink,
-    required this.sweep,
+    required this.light,
     required this.press,
-  });
+  }) : super(repaint: Listenable.merge(<Listenable>[light, press]));
 
   final Color ink;
-  final double sweep;
-  final double press;
+  final Animation<double> light;
+  final Animation<double> press;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    if (press > 0) {
+    if (press.value > 0) {
       canvas.drawRect(
-        Rect.fromLTWH(0, 0, size.width * press, size.height),
+        Rect.fromLTWH(0, 0, size.width * press.value, size.height),
         Paint()..color = pickerAlpha(ink, .20),
       );
     }
-    if (sweep > 0 && sweep < 1) {
+    if (light.value > 0 && light.value < 1) {
       // A band two button-widths wide crossing from wholly left to wholly
       // right, so the highlight enters and leaves rather than fading in place.
-      final centre = (sweep * 4) - 2;
+      final centre = (light.value * 4) - 2;
       canvas.drawRect(
         rect,
         Paint()
@@ -426,7 +430,7 @@ class _AddSeatFinish extends CustomPainter {
   @override
   bool shouldRepaint(_AddSeatFinish oldDelegate) =>
       oldDelegate.ink != ink ||
-      oldDelegate.sweep != sweep ||
+      oldDelegate.light != light ||
       oldDelegate.press != press;
 }
 
@@ -435,15 +439,16 @@ class _TickPainter extends CustomPainter {
   const _TickPainter({
     required this.color,
     required this.drawn,
-  });
+  }) : super(repaint: drawn);
 
   final Color color;
 
   /// How much of the stroke is on the canvas, 0 to 1.
-  final double drawn;
+  final Animation<double> drawn;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final drawn = this.drawn.value;
     if (drawn <= 0) return;
     final scale = size.width / 24;
     final path = Path()

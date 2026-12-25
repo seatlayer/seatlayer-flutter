@@ -7,6 +7,14 @@
 - **What the seat sees, on its card in 3D.** A press on a seat in the 3D venue opens a card that now starts with the view from that seat: the venue's own photograph, or else the picture the 3D view draws, with a page that names `seat-still-3d-v1`. A press on it goes there. Before, a buyer had to fly to a seat to know what it sees, and fly back for the next one. Beside ticket types and on a short map the picture is lower. A seat without a view keeps the card it had.
 - **For your own card in 3D:** `SeatLayerPickerController.seatStill()` answers that picture as a JPEG, and `supportsSeatStill` says whether the page draws one.
 
+**Improved**
+
+- **An open seat card works less.** The light that crosses "Add seat" and the breath after it are only painted. Before, the button was built and laid out again for every frame, for as long as the card was open. As on the web, a ring now fades in and out around the button, and the button stands still.
+
+**Fixed**
+
+- **Nothing points at "Remove seat" any more.** The card that takes a seat out of the cart asked for the press the same way.
+
 ## 0.18.0
 
 **Map 1.7.14** (was 1.7.9)
