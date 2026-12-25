@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.19.0
 
-**Map 1.7.15** (was 1.7.14)
+**Map 1.7.16** (was 1.7.14)
 
 **Added**
 
@@ -18,6 +18,11 @@
 - **3D opens sooner.** With a page that names `prepare-3d-v1` the venue is built while the buyer looks at the map, and a press on 3D only draws it. `SeatLayerPickerOptions(prepare3D: false)` waits for the press.
 - **The whole venue stands clear of the map's buttons** where there is room above them, as on the web, and is as large as before. Your own layout can say what its buttons cover with `SeatLayerViewportInsets.corner`.
 - **An open seat card stands still.** The light that crossed "Add seat" and the breath after it are gone, so a card that waits for an answer costs no drawing. `SeatLayerPickerMotion.invite…` went with them.
+
+**Fixed**
+
+- **The ticket types on the seat card cost what the cart says.** While an offer ran, the card listed each type at its price before the offer, and the cart had the price to pay. With map 1.7.16 both say the price to pay, and so does a standing area.
+- **Colour-blind-safe colours in 3D.** The venue in 3D takes the ticket colours of the map when the setting is on.
 
 ## 0.18.0
 
