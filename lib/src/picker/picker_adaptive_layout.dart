@@ -17,6 +17,7 @@ import 'picker_buyer_prompt.dart';
 import 'picker_cart_list.dart';
 import 'seat_layer_picker.dart';
 import 'picker_seat_lift.dart';
+import 'picker_spotlight_reach.dart';
 import 'picker_states.dart';
 import 'picker_status_views.dart';
 import 'picker_still_size.dart';
@@ -186,6 +187,21 @@ class _SeatLayerPickerAdaptiveLayoutState
     if (point == null) return null;
     final dy = _seatLift.anchorDy;
     return dy == 0 ? point : point.translate(0, dy);
+  }
+
+  /// How far that clear part reaches past the seat, over the others the card
+  /// asks about.
+  PickerSpotlightReach _spotlightReach(
+    SeatLayerPickerController controller,
+    SelectedSeat? seat, {
+    required bool removing,
+  }) {
+    if (seat == null) return pickerSpotlightOneSeat;
+    final asked = controller.askedAbout(seat, removing: removing);
+    return pickerSpotlightReach(
+      pressed: asked.first.screenPoint,
+      asked: asked.map((one) => one.screenPoint),
+    );
   }
 
   /// The map surface's box once it has been laid out.
@@ -1086,6 +1102,11 @@ class _SeatLayerPickerAdaptiveLayoutState
                                   : _spotlightAnchor(
                                       controller.screenPointOf(cardSeat),
                                     ),
+                              reach: _spotlightReach(
+                                controller,
+                                cardSeat,
+                                removing: removing,
+                              ),
                               follow: seatFollow,
                               topInset: topBand,
                               onDismiss: dismissSeatCard,

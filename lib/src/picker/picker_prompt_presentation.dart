@@ -17,6 +17,7 @@ import 'picker_motion.dart';
 import 'picker_seat_card_placement.dart';
 import 'picker_selection_focus.dart';
 import 'picker_spotlight_glass.dart';
+import 'picker_spotlight_reach.dart';
 
 export 'picker_spotlight_glass.dart';
 
@@ -56,6 +57,7 @@ class PickerPromptTransition extends StatelessWidget {
     this.docked = false,
     this.anchor,
     this.beside,
+    this.reach = pickerSpotlightOneSeat,
     this.follow,
     this.topInset = 0,
     this.bottomInset = 0,
@@ -88,6 +90,10 @@ class PickerPromptTransition extends StatelessWidget {
   /// phone's: it stands beside this point, and the map keeps its picture,
   /// because the card then never covers the seat.
   final Offset? beside;
+
+  /// How far the hole reaches past the seat at [anchor], over the others the
+  /// card asks about.
+  final PickerSpotlightReach reach;
 
   /// Where the runtime reports the card's seat, every camera frame.
   ///
@@ -197,6 +203,7 @@ class PickerPromptTransition extends StatelessWidget {
                       // around, and in the immersive scene the seat IS the
                       // picture.
                       spotlight: seatCard ? anchor : null,
+                      reach: reach,
                       follow: follow,
                       onDismiss: onDismiss,
                       // Each prompt owns its own insets: a shared outer padding
@@ -234,6 +241,7 @@ class PickerPromptTransition extends StatelessWidget {
         children: <Widget>[
           PickerSpotlightBlur(
             at: child != null && seatCard ? anchor : null,
+            reach: reach,
             follow: follow,
           ),
           prompt,
@@ -279,6 +287,7 @@ class _PromptBackdrop extends StatelessWidget {
     required this.onDismiss,
     required this.child,
     this.spotlight,
+    this.reach = pickerSpotlightOneSeat,
     this.follow,
   });
 
@@ -287,9 +296,12 @@ class _PromptBackdrop extends StatelessWidget {
   /// Where the seat under discussion is, in this backdrop's own coordinates.
   ///
   /// When given, the glass has a hole in it there: the buyer is being asked
-  /// about ONE seat and can still see it. Absent — the immersive scene, or a
+  /// about a seat and can still see it. Absent — the immersive scene, or a
   /// prompt about no seat in particular — the backdrop is flat.
   final Offset? spotlight;
+
+  /// See [PickerPromptTransition.reach].
+  final PickerSpotlightReach reach;
 
   /// See [PickerPromptTransition.follow].
   final PickerSpotlightFollow? follow;
@@ -301,7 +313,7 @@ class _PromptBackdrop extends StatelessWidget {
   Widget build(BuildContext context) {
     final backdrop = spotlight == null
         ? ColoredBox(color: scrimColor)
-        : PickerSpotlightGlass(at: spotlight!, follow: follow);
+        : PickerSpotlightGlass(at: spotlight!, reach: reach, follow: follow);
     return Stack(
       children: [
         // The dismissing tap belongs to the backdrop, not to the whole area:

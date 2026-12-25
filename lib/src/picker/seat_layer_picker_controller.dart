@@ -20,6 +20,7 @@ import 'picker_chart_load.dart';
 import 'picker_connection.dart';
 import 'picker_error_words.dart';
 import 'picker_haptics.dart';
+import 'picker_internal.dart' show pickerSeatNow;
 import 'picker_models.dart';
 import 'picker_options.dart';
 import 'picker_reload_hold.dart';

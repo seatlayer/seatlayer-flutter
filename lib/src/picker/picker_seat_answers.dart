@@ -238,6 +238,22 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
         : const <SelectedSeat>[];
   }
 
+  /// Every seat the card about [seat] asks about, that one first.
+  ///
+  /// A card that is [removing] asks about a seat in the cart, and about those
+  /// that are sold only with it.
+  @internal
+  List<SelectedSeat> askedAbout(SelectedSeat seat, {bool removing = false}) {
+    final selection = value.selection;
+    final together = removing ? null : togetherOn(seat);
+    if (together == null) return seatLayerSoldTogether(selection, seat);
+    return <SelectedSeat>[
+      pickerSeatNow(selection, seat),
+      for (final one in selection)
+        if (one.id != seat.id && together.seatIds.contains(one.id)) one,
+    ];
+  }
+
   /// How many seats the buyer has asked for on the open card, until the page
   /// has said which they are.
   int? _askedSeats;
@@ -252,6 +268,21 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// Done once the page has answered the last request for more or fewer seats.
   @internal
   Future<void> get seatsAsked => _asking;
+
+  /// Ask the page for one seat more, or for one fewer with [by] at -1, than the
+  /// card about [seat] asks about now.
+  ///
+  /// Counted from the newest number asked for, not from the one on the screen:
+  /// presses that come faster than the card is drawn all count. A press past
+  /// the last seat there is, or below one, asks for nothing.
+  @internal
+  void stepSeatsTogether(SelectedSeat seat, int by) {
+    final most = togetherOn(seat)?.most ?? 0;
+    if (most < 1) return;
+    final now = _askedSeats ?? askedAbout(seat).length;
+    final next = (now + by).clamp(1, most);
+    if ((next - now) * by > 0) askSeatsTogether(seat, next);
+  }
 
   /// Ask the page for [count] seats together, [seat] among them.
   @internal
