@@ -12,7 +12,7 @@ Flutter widgets for live availability, best-available seats, and temporary
 holds, then confirm bookings on your trusted backend. SeatLayer is seating chart
 and reserved-seat ticketing software built for venues up to stadium scale.
 
-![Seat map picker running in a Flutter app: the whole venue, a section, the seat card, the cart and the 3D venue](https://raw.githubusercontent.com/seatlayer/seatlayer-flutter/main/doc/media/picker-flow.gif)
+![The seat map picker of the Flutter SDK: the whole venue, a section, a seat card with its price, the view from the next seat in 3D, both seats in the cart, and the 3D venue](https://raw.githubusercontent.com/seatlayer/seatlayer-flutter/main/doc/media/picker-flow.gif)
 
 ## What SeatLayer is
 
