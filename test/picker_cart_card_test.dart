@@ -215,6 +215,32 @@ void main() {
     expect(map.callsTo('picker.openSeatView'), hasLength(1));
   });
 
+  testWidgets('a seat without a photograph has no eye', (tester) async {
+    final map = FakePickerMap(
+      bundle: nativeChromeBundle(
+        capabilities: <String>[
+          'native-chrome-contract-v1',
+          seatLayerSeatViewThumbnailCapability,
+        ],
+      ),
+    );
+    addTearDown(map.dispose);
+    usePhoneSurface(tester);
+
+    await tester.pumpWidget(
+      pickerHarness(
+          map, const SingleChildScrollView(child: SeatLayerCartList())),
+    );
+    map.emit(pickerSnapshot(seatViewThumb: null));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SeatLayerCartCard), findsOneWidget);
+    expect(
+      find.widgetWithIcon(IconButton, Icons.visibility_outlined),
+      findsNothing,
+    );
+  });
+
   testWidgets('a runtime that reports no photographs offers no eye',
       (tester) async {
     final map = FakePickerMap();

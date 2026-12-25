@@ -178,11 +178,7 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
                 removable: removable,
                 removing: removals.isRemoving(lines[index].item.label),
                 onRemove: () => _remove(controller, lines[index]),
-                onLocate: locate == null ||
-                        lines[index].seat == null ||
-                        lines[index].suite != null
-                    ? null
-                    : () => locate(lines[index].seat!),
+                onLocate: locate(lines[index]),
                 onTap: lines[index].seat == null
                     ? null
                     : () => _showSeat(controller, lines[index].seat!),
@@ -260,27 +256,31 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
   }
 }
 
-/// Who opens the view from a seat, or null where there is no view to open.
+/// What a line's eye does, or null for a line that has no eye.
 ///
 /// The same gate the confirm card's strip uses: the host has to allow it, the
 /// runtime has to advertise `seatView`, and — because a stand-in the runtime
 /// could draw for any seat is never offered — the seat has to carry an
-/// authored photograph.
-ValueChanged<SelectedSeat>? _seatViewOpener(
+/// authored photograph. A whole suite has no seat to look from.
+VoidCallback? Function(SeatLayerTicketLine line) _seatViewOpener(
   BuildContext context,
   SeatLayerPickerController controller,
 ) {
   final options = SeatLayerPickerScope.optionsOf(context);
   final capabilities =
       controller.state.snapshot?.capabilities ?? const <String>{};
-  if (!options.enableSeatView || !capabilities.contains('seatView')) {
-    return null;
-  }
-  if (!controller.supportsSeatViewThumbnails) return null;
-  return (seat) {
-    if (seat.seatViewThumb == null) return;
-    ignorePickerAction(controller.openSeatView(seat));
-    SeatLayerPickerScope.callbacksOf(context).onSeatViewOpened?.call(seat);
+  final offered = options.enableSeatView &&
+      capabilities.contains('seatView') &&
+      controller.supportsSeatViewThumbnails;
+  return (line) {
+    final seat = line.seat;
+    if (!offered || line.suite != null || seat?.seatViewThumb == null) {
+      return null;
+    }
+    return () {
+      ignorePickerAction(controller.openSeatView(seat!));
+      SeatLayerPickerScope.callbacksOf(context).onSeatViewOpened?.call(seat);
+    };
   };
 }
 
