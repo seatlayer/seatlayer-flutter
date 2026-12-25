@@ -9,6 +9,7 @@
 
 **Improved**
 
+- **The whole venue stands clear of the map's buttons** where there is room above them, as on the web, and is as large as before. Your own layout can say what its buttons cover with `SeatLayerViewportInsets.corner`.
 - **An open seat card works less.** The light that crosses "Add seat" and the breath after it are only painted. Before, the button was built and laid out again for every frame, for as long as the card was open. As on the web, a ring now fades in and out around the button, and the button stands still.
 
 **Fixed**

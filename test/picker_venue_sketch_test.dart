@@ -82,19 +82,28 @@ List<double> _strengths(WidgetTester tester) => <double>[
 
 void main() {
   group('what the app asks for', () {
-    testWidgets('its colours, and the place of the Map/3D control on a phone',
+    testWidgets('its colours, and the places of its controls on a phone',
         (tester) async {
       useFakeWebViewPlatform();
       usePhoneSurface(tester);
       await tester.pumpWidget(pickerHarness(_page(), _layout()));
+      const corner = <String, Object?>{'width': 60.0, 'height': 152.0};
       expect(_asked(tester), <String, Object?>{
         'ground': '#e9edf4',
         'ink': '#172033',
+        'insets': <String, Object?>{
+          'top': 0.0,
+          'right': 0.0,
+          'bottom': 0.0,
+          'left': 0.0,
+          'corner': corner,
+        },
         'insets3D': <String, Object?>{
           'top': 8 + SeatLayerPickerViewModeControl.height,
           'right': 0.0,
           'bottom': 0.0,
           'left': 0.0,
+          'corner': corner,
         },
       });
     });

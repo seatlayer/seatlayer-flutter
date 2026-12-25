@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:ui' show Size;
 
 import 'package:flutter/foundation.dart';
 
@@ -589,6 +590,7 @@ class SeatLayerViewportInsets {
     this.right = 0,
     this.bottom = 0,
     this.left = 0,
+    this.corner,
   });
 
   /// No chrome over the map.
@@ -606,8 +608,18 @@ class SeatLayerViewportInsets {
   /// Width of the chrome covering the left of the map.
   final double left;
 
-  /// Whether every side is zero.
-  bool get isEmpty => top == 0 && right == 0 && bottom == 0 && left == 0;
+  /// What the buttons in the map's bottom right corner cover, measured from
+  /// that corner and with the air around them.
+  ///
+  /// Not a strip the map keeps clear: a venue short enough to fit above the
+  /// buttons stands there, and a taller one keeps the whole map. Only in a
+  /// venue with levels may they never cover seats, so it stands above them or
+  /// beside them. An older map ignores it.
+  final Size? corner;
+
+  /// Whether nothing covers the map.
+  bool get isEmpty =>
+      top == 0 && right == 0 && bottom == 0 && left == 0 && corner == null;
 
   /// The payload `picker.setViewportInsets` accepts.
   ///
@@ -619,6 +631,11 @@ class SeatLayerViewportInsets {
         'right': _wire(right),
         'bottom': _wire(bottom),
         'left': _wire(left),
+        if (corner case final corner?)
+          'corner': <String, Object?>{
+            'width': _wire(corner.width),
+            'height': _wire(corner.height),
+          },
       };
 
   static double _wire(double value) =>
@@ -641,15 +658,16 @@ class SeatLayerViewportInsets {
       other.top == top &&
       other.right == right &&
       other.bottom == bottom &&
-      other.left == left;
+      other.left == left &&
+      other.corner == corner;
 
   @override
-  int get hashCode => Object.hash(top, right, bottom, left);
+  int get hashCode => Object.hash(top, right, bottom, left, corner);
 
   @override
   String toString() =>
       'SeatLayerViewportInsets(top: $top, right: $right, bottom: $bottom, '
-      'left: $left)';
+      'left: $left, corner: $corner)';
 }
 
 /// One access need this event's chart actually offers, and how many free seats

@@ -247,14 +247,17 @@ class SeatLayerPickerMap extends StatefulWidget {
     super.key,
     this.backgroundColor,
     this.showVenueWhileLoading = false,
-  }) : venueInsets3D = null;
+  })  : venueInsets = null,
+        venueInsets3D = null;
 
   /// The map of the ready-made layout, whose loading picture gives way to the
-  /// venue. [venueInsets3D] is what its Map/3D control covers of the map.
+  /// venue. [venueInsets] is what its buttons cover of the map, and
+  /// [venueInsets3D] the same with the Map/3D control.
   @internal
   const SeatLayerPickerMap.readyMade({
     super.key,
     required this.showVenueWhileLoading,
+    this.venueInsets,
     this.venueInsets3D,
   }) : backgroundColor = null;
 
@@ -269,6 +272,9 @@ class SeatLayerPickerMap extends StatefulWidget {
   /// sees them. It is read when the page loads. A see-through
   /// [backgroundColor] shows no blocks.
   final bool showVenueWhileLoading;
+
+  @internal
+  final SeatLayerViewportInsets? venueInsets;
 
   @internal
   final SeatLayerViewportInsets? venueInsets3D;
@@ -385,6 +391,7 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
                 theme.mapBackground ??
                 theme.background,
             ink: theme.text,
+            insets: widget.venueInsets,
             insets3D: widget.venueInsets3D,
           )
         : null;

@@ -1,11 +1,13 @@
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:meta/meta.dart';
 
 import '../open_enums.dart';
 import 'picker_camera_actions.dart';
 import 'picker_internal.dart';
 import 'picker_motion.dart';
+import 'picker_options.dart';
 import 'picker_accessibility.dart';
 import 'picker_blocked_regions.dart';
 import 'picker_map_disc.dart';
@@ -136,6 +138,32 @@ class SeatLayerPickerMapControls extends StatelessWidget {
   /// so a host that replaces the filter control still has it placed here
   /// rather than having to rebuild the column around it.
   final Widget? accessibilityControl;
+
+  /// What the phone's column covers, from the map's bottom right corner, with
+  /// the air a venue keeps from it. Null when the host has turned all its discs
+  /// off. Read from right to left the column stands in the other corner, so
+  /// only its height counts.
+  @internal
+  static Size? phoneCorner(
+    SeatLayerPickerChromeOptions chrome,
+    TextDirection direction,
+  ) {
+    final discs = <bool>[
+      chrome.showAccessibilityControl,
+      chrome.zoomControlsFor(phone: true),
+      chrome.zoomToFitControlFor(phone: true),
+    ].where((shown) => shown).length;
+    if (!chrome.showMapControls || discs == 0) return null;
+    const disc = SeatLayerSizeTokens.mapControlSize;
+    const edge = SeatLayerSizeTokens.mapAnchorInset + _venueAir;
+    return Size(
+      direction == TextDirection.ltr ? edge + disc : 0,
+      edge + discs * disc + (discs - 1) * SeatLayerSizeTokens.zoomColumnGap,
+    );
+  }
+
+  /// The least room between a venue and the column, as on the web.
+  static const double _venueAir = 8;
 
   @override
   Widget build(BuildContext context) =>
