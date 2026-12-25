@@ -57,6 +57,28 @@ String _seatsHeldForNeedMoreTimeId(String time) =>
 
 String _accessNeedWithCountId(String need, int count) => '$need · $count';
 
+String _rowSeatId(String row, String seat) => 'Baris $row, kursi $seat';
+
+String _rowSeatsId(String row, String seats) => 'Baris $row, kursi $seats';
+
+String _placeSeatId(String place, String seat) => '$place, kursi $seat';
+
+String _placeSeatsId(String place, String seats) => '$place, kursi $seats';
+
+String _seatAloneId(String seat) => 'Kursi $seat';
+
+String _seatsAloneId(String seats) => 'Kursi $seats';
+
+String _seatRangeId(String from, String to) => '$from sampai $to';
+
+String _listPairId(String first, String second) => '$first dan $second';
+
+String _listMiddleId(String first, String second) => '$first, $second';
+
+String _listLastId(String first, String second) => '$first, dan $second';
+
+String _priceEachId(String price) => '$price per kursi';
+
 String _ticketCountId(int count) => '$count tiket';
 
 String _findBestSeatsId(int count) => 'Cari $count kursi terbaik';
@@ -101,6 +123,8 @@ String _onlyLeftId(int count) => 'Sisa $count kursi';
 
 String _maintenancePausedId(int count) =>
     'Pemesanan dihentikan sementara untuk pemeliharaan. Silakan coba lagi dalam sekitar $count menit.';
+
+String _addSeatsId(int count) => 'Tambah $count kursi';
 
 String _continueWithTotalId(String money) => 'Lanjut \u00b7 $money';
 
@@ -303,6 +327,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   testModeLong: 'Mode uji · tidak memesan apa pun',
   seatRemoved: 'Tiket dihapus',
   reloadSeatMap: 'Muat ulang denah kursi',
+  seatsTogether: 'Kursi berdampingan',
+  moreSeats: 'Tambah kursi',
+  fewerSeats: 'Kurangi kursi',
+  lookAround: 'Lihat sekeliling',
+  aisleSeat: 'Kursi lorong',
+  entrance: 'Pintu masuk',
   accessNeeds: <String, String>{
     'wheelchair': 'Tempat kursi roda',
     'companion': 'Kursi pendamping',
@@ -316,6 +346,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
     'sensory-friendly': 'Ramah sensorik',
     'plus-size': 'Ukuran besar',
     'lift-armrest': 'Sandaran tangan angkat',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Booth berderet · 1 sisi terbuka',
+    'corner': 'Booth sudut · 2 sisi terbuka',
+    'peninsula': 'Booth semenanjung · 3 sisi terbuka',
+    'island': 'Booth pulau · 4 sisi terbuka',
   },
   seatsLeft: _seatsLeftId,
   moreCount: _moreCountId,
@@ -337,6 +373,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   chooseMore: _chooseMoreId,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeId,
   accessNeedWithCount: _accessNeedWithCountId,
+  rowSeat: _rowSeatId,
+  rowSeats: _rowSeatsId,
+  placeSeat: _placeSeatId,
+  placeSeats: _placeSeatsId,
+  seatAlone: _seatAloneId,
+  seatsAlone: _seatsAloneId,
+  seatRange: _seatRangeId,
+  listPair: _listPairId,
+  listMiddle: _listMiddleId,
+  listLast: _listLastId,
+  priceEach: _priceEachId,
   ticketCount: _ticketCountId,
   findBestSeats: _findBestSeatsId,
   reselectSeats: _reselectSeatsId,
@@ -356,5 +403,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveId,
   onlyLeft: _onlyLeftId,
   maintenancePaused: _maintenancePausedId,
+  addSeats: _addSeatsId,
   continueWithTotal: _continueWithTotalId,
 );

@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeTr(String time) =>
 
 String _accessNeedWithCountTr(String need, int count) => '$need · $count';
 
+String _rowSeatTr(String row, String seat) => 'Sıra $row, koltuk $seat';
+
+String _rowSeatsTr(String row, String seats) => 'Sıra $row, koltuk $seats';
+
+String _placeSeatTr(String place, String seat) => '$place, koltuk $seat';
+
+String _placeSeatsTr(String place, String seats) => '$place, koltuk $seats';
+
+String _seatAloneTr(String seat) => 'Koltuk $seat';
+
+String _seatsAloneTr(String seats) => 'Koltuk $seats';
+
+String _seatRangeTr(String from, String to) => '$from–$to';
+
+String _listPairTr(String first, String second) => '$first ve $second';
+
+String _listMiddleTr(String first, String second) => '$first, $second';
+
+String _listLastTr(String first, String second) => '$first ve $second';
+
+String _priceEachTr(String price) => 'Koltuk başı $price';
+
 String _ticketCountTr(int count) => switch (pickerPluralCategory('tr', count)) {
   PickerPluralCategory.one => '$count bilet',
   _ => '$count bilet',
@@ -177,6 +199,11 @@ String _maintenancePausedTr(int count) => switch (pickerPluralCategory(
     'Rezervasyon bakım nedeniyle duraklatıldı. Lütfen yaklaşık $count dakika sonra tekrar deneyin.',
   _ =>
     'Rezervasyon bakım nedeniyle duraklatıldı. Lütfen yaklaşık $count dakika sonra tekrar deneyin.',
+};
+
+String _addSeatsTr(int count) => switch (pickerPluralCategory('tr', count)) {
+  PickerPluralCategory.one => '$count koltuk ekle',
+  _ => '$count koltuk ekle',
 };
 
 String _continueWithTotalTr(String money) => 'Devam \u00b7 $money';
@@ -378,6 +405,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   testModeLong: 'Test modu · hiçbir şey rezerve edilmez',
   seatRemoved: 'Bilet kaldırıldı',
   reloadSeatMap: 'Koltuk planını yeniden yükle',
+  seatsTogether: 'Yan yana koltuklar',
+  moreSeats: 'Daha çok koltuk',
+  fewerSeats: 'Daha az koltuk',
+  lookAround: 'Etrafa bak',
+  aisleSeat: 'Koridor koltuğu',
+  entrance: 'Giriş',
   accessNeeds: <String, String>{
     'wheelchair': 'Tekerlekli sandalye yeri',
     'companion': 'Refakatçi koltuğu',
@@ -391,6 +424,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
     'sensory-friendly': 'Duyusal dostu',
     'plus-size': 'Geniş koltuk',
     'lift-armrest': 'Kaldırılabilir kolçak',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Sıra stant · 1 açık kenar',
+    'corner': 'Köşe stant · 2 açık kenar',
+    'peninsula': 'Yarımada stant · 3 açık kenar',
+    'island': 'Ada stant · 4 açık kenar',
   },
   seatsLeft: _seatsLeftTr,
   moreCount: _moreCountTr,
@@ -412,6 +451,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   chooseMore: _chooseMoreTr,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeTr,
   accessNeedWithCount: _accessNeedWithCountTr,
+  rowSeat: _rowSeatTr,
+  rowSeats: _rowSeatsTr,
+  placeSeat: _placeSeatTr,
+  placeSeats: _placeSeatsTr,
+  seatAlone: _seatAloneTr,
+  seatsAlone: _seatsAloneTr,
+  seatRange: _seatRangeTr,
+  listPair: _listPairTr,
+  listMiddle: _listMiddleTr,
+  listLast: _listLastTr,
+  priceEach: _priceEachTr,
   ticketCount: _ticketCountTr,
   findBestSeats: _findBestSeatsTr,
   reselectSeats: _reselectSeatsTr,
@@ -431,5 +481,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveTr,
   onlyLeft: _onlyLeftTr,
   maintenancePaused: _maintenancePausedTr,
+  addSeats: _addSeatsTr,
   continueWithTotal: _continueWithTotalTr,
 );

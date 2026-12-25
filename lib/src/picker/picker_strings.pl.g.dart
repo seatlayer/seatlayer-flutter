@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimePl(String time) =>
 
 String _accessNeedWithCountPl(String need, int count) => '$need · $count';
 
+String _rowSeatPl(String row, String seat) => 'Rząd $row, miejsce $seat';
+
+String _rowSeatsPl(String row, String seats) => 'Rząd $row, miejsca $seats';
+
+String _placeSeatPl(String place, String seat) => '$place, miejsce $seat';
+
+String _placeSeatsPl(String place, String seats) => '$place, miejsca $seats';
+
+String _seatAlonePl(String seat) => 'Miejsce $seat';
+
+String _seatsAlonePl(String seats) => 'Miejsca $seats';
+
+String _seatRangePl(String from, String to) => 'od $from do $to';
+
+String _listPairPl(String first, String second) => '$first i $second';
+
+String _listMiddlePl(String first, String second) => '$first, $second';
+
+String _listLastPl(String first, String second) => '$first i $second';
+
+String _priceEachPl(String price) => '$price za miejsce';
+
 String _ticketCountPl(int count) => switch (pickerPluralCategory('pl', count)) {
   PickerPluralCategory.one => '$count bilet',
   PickerPluralCategory.few => '$count bilety',
@@ -230,6 +252,13 @@ String _maintenancePausedPl(int count) => switch (pickerPluralCategory(
     'Rezerwacja jest wstrzymana z powodu konserwacji. Spróbuj ponownie za około $count minut.',
   _ =>
     'Rezerwacja jest wstrzymana z powodu konserwacji. Spróbuj ponownie za około $count minuty.',
+};
+
+String _addSeatsPl(int count) => switch (pickerPluralCategory('pl', count)) {
+  PickerPluralCategory.one => 'Dodaj $count miejsce',
+  PickerPluralCategory.few => 'Dodaj $count miejsca',
+  PickerPluralCategory.many => 'Dodaj $count miejsc',
+  _ => 'Dodaj $count miejsca',
 };
 
 String _continueWithTotalPl(String money) => 'Dalej \u00b7 $money';
@@ -433,6 +462,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   testModeLong: 'Tryb testowy · nic nie zostanie zarezerwowane',
   seatRemoved: 'Usunięto bilet',
   reloadSeatMap: 'Odśwież plan miejsc',
+  seatsTogether: 'Miejsca obok siebie',
+  moreSeats: 'Więcej miejsc',
+  fewerSeats: 'Mniej miejsc',
+  lookAround: 'Rozejrzyj się',
+  aisleSeat: 'Miejsce przy przejściu',
+  entrance: 'Wejście',
   accessNeeds: <String, String>{
     'wheelchair': 'Miejsce dla wózka',
     'companion': 'Miejsce dla opiekuna',
@@ -446,6 +481,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
     'sensory-friendly': 'Przyjazne sensorycznie',
     'plus-size': 'Szersze miejsce',
     'lift-armrest': 'Podnoszony podłokietnik',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Stoisko rzędowe · 1 otwarta strona',
+    'corner': 'Stoisko narożne · 2 otwarte strony',
+    'peninsula': 'Stoisko półwyspowe · 3 otwarte strony',
+    'island': 'Stoisko wyspowe · 4 otwarte strony',
   },
   seatsLeft: _seatsLeftPl,
   moreCount: _moreCountPl,
@@ -467,6 +508,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   chooseMore: _chooseMorePl,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimePl,
   accessNeedWithCount: _accessNeedWithCountPl,
+  rowSeat: _rowSeatPl,
+  rowSeats: _rowSeatsPl,
+  placeSeat: _placeSeatPl,
+  placeSeats: _placeSeatsPl,
+  seatAlone: _seatAlonePl,
+  seatsAlone: _seatsAlonePl,
+  seatRange: _seatRangePl,
+  listPair: _listPairPl,
+  listMiddle: _listMiddlePl,
+  listLast: _listLastPl,
+  priceEach: _priceEachPl,
   ticketCount: _ticketCountPl,
   findBestSeats: _findBestSeatsPl,
   reselectSeats: _reselectSeatsPl,
@@ -486,5 +538,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActivePl,
   onlyLeft: _onlyLeftPl,
   maintenancePaused: _maintenancePausedPl,
+  addSeats: _addSeatsPl,
   continueWithTotal: _continueWithTotalPl,
 );

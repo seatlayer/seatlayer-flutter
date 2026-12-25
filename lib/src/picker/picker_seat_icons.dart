@@ -172,6 +172,24 @@ const Map<String, SeatLayerSeatGlyph> seatLayerSeatGlyphs =
     ],
     paths: <String>['M10 9.2v4.6M10 6.3h.01'],
   ),
+  // Where the seat is, not what it provides. A chair beside the two edges of a
+  // walkway; the arrow of `designated-aisle` is a transfer out of a wheelchair.
+  'aisle': SeatLayerSeatGlyph(
+    paths: <String>[
+      'M2.5 6v7h6.5v-2.5H4.5M3.5 13v3.5M8 13v3.5',
+      'M12.5 3v14M17 3v14',
+    ],
+  ),
+  // A door frame with an arrow going in.
+  'entrance': SeatLayerSeatGlyph(
+    paths: <String>['M10 3.5h6.5v13H10', 'M3 10h8.5M8.5 7l3 3-3 3'],
+  ),
+  // A stand under its fascia.
+  'booth': SeatLayerSeatGlyph(
+    paths: <String>[
+      'M3.5 8.5h13v8h-13ZM2.5 8.5 4 4h12l1.5 4.5M8 16.5v-4h4v4',
+    ],
+  ),
   // NOT a seat attribute, and deliberately not in the shared set: the
   // accessibility sheet's colour row recolours the map rather than picking
   // seats, so it wears a contrast disc rather than an eye or a seat mark.
@@ -518,7 +536,7 @@ class SeatLayerSeatIcon extends StatelessWidget {
     super.key,
     required this.iconKey,
     required this.color,
-    this.size = SeatLayerSizeTokens.noteIconSize,
+    this.size = SeatLayerSizeTokens.confirmNoteIconSize,
   });
 
   /// The runtime's own key for this attribute.

@@ -131,6 +131,12 @@ the seat under the question is ringed and its neighbours paled instead of being
 drawn like every other selected seat. It is paint only: no busy action, no
 snapshot, safe on a read-only picker, sent only to a bundle advertising
 `picker.setSelectionFocus`, and an `unsupported_command` reply is swallowed.
+With a page that names `seats-together-v1` a new seat's card can ask for the
+seats beside it too: `setSelectionFocus(seatId, count: 1)` when it opens, then
+the number the buyer chose. `snapshot.together` (`SeatLayerSeatsTogether`)
+names the seats in row order and the most the card can offer. None of them is in
+the cart until the answer: `null` takes them all, and giving the pressed seat
+back gives them all back.
 A seat being asked about for removal stays in `confirmedCartLines`,
 `confirmedTicketCount` and `confirmedCartTotal` — it is still in the cart until
 the buyer says otherwise.

@@ -5,7 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
-import 'package:seatlayer/src/picker/picker_seat_card_face.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_parts.dart';
 import 'package:seatlayer/src/picker/picker_still_size.dart';
 
 import 'fake_webview_platform.dart';
@@ -225,11 +225,9 @@ void main() {
       final map = _page();
       final picker = await _open(tester, map);
       expect(picker.suiteRequest?.name, 'Suite 4');
-      expect(find.text('Suite 4 · 12 guests'), findsOneWidget);
-      expect(
-        find.textContaining('Whole suite · Price on request'),
-        findsOneWidget,
-      );
+      expect(find.text('Suite 4'), findsOneWidget);
+      expect(find.text('Whole suite · 12 guests'), findsOneWidget);
+      expect(find.text('Price on request'), findsOneWidget);
       expect(find.text('Rows A–B, seats 1–6'), findsOneWidget);
       expect(find.text('Private bar and parking'), findsOneWidget);
       expect(find.text(_askText), findsOneWidget);
@@ -307,8 +305,8 @@ void main() {
       await _open(tester, map);
       map.emitEvent('suite.ask', _ask(id: 'sec5', name: 'Suite 5'));
       await _settle(tester);
-      expect(find.text('Suite 5 · 12 guests'), findsOneWidget);
-      expect(find.text('Suite 4 · 12 guests'), findsNothing);
+      expect(find.text('Suite 5'), findsOneWidget);
+      expect(find.text('Suite 4'), findsNothing);
       expect(_givenBack(map), isEmpty);
     });
 

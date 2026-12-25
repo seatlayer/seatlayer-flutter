@@ -15,15 +15,11 @@ class PickerCardScroll extends StatefulWidget {
   const PickerCardScroll({
     super.key,
     required this.ground,
-    required this.onOverflow,
     required this.child,
   });
 
   /// The card's own colour, which the foot fades into.
   final Color ground;
-
-  /// Told whether [child] is taller than its room, each time that changes.
-  final ValueChanged<bool> onOverflow;
 
   /// The notes and the ticket types.
   final Widget child;
@@ -33,18 +29,12 @@ class PickerCardScroll extends StatefulWidget {
 }
 
 class _PickerCardScrollState extends State<PickerCardScroll> {
-  bool _overflows = false;
   bool _more = false;
 
   bool _measured(ScrollMetrics metrics) {
     if (!mounted || metrics.axis != Axis.vertical) return false;
     // Half a point is a rounding of the layout, not a hidden row.
-    final overflows = metrics.maxScrollExtent > .5;
     final more = metrics.extentAfter > .5;
-    if (overflows != _overflows) {
-      _overflows = overflows;
-      widget.onOverflow(overflows);
-    }
     if (more != _more) setState(() => _more = more);
     return false;
   }

@@ -1,4 +1,5 @@
-// Over the 3D venue a seat's card opens with what that seat sees.
+// A seat's card opens with what that seat sees: over the 3D venue, and over the
+// map where the page can draw it there.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -15,7 +16,7 @@ final Finder _picture = find.byKey(
 );
 final Finder _inPicture = find.descendant(
   of: _picture,
-  matching: find.text('View from here'),
+  matching: find.text('Look around'),
 );
 
 /// The buyer over the 3D venue, at [target]'s own place when it is given.
@@ -51,12 +52,30 @@ Map<String, Object?> _in3D({
   };
 }
 
-BundleInfo _page({bool still = true, bool photos = false}) =>
+/// The buyer over the flat map; [draws] is whether a view is on offer there.
+Map<String, Object?> _onMap({bool draws = true, bool photo = false}) {
+  final snapshot =
+      photo ? pickerSnapshot() : pickerSnapshot(seatViewThumb: null);
+  return <String, Object?>{
+    ...snapshot,
+    'features': <String, Object?>{
+      ...snapshot['features']! as Map<String, Object?>,
+      'seatStillOnMap': draws,
+    },
+  };
+}
+
+BundleInfo _page({
+  bool still = true,
+  bool photos = false,
+  bool onMap = false,
+}) =>
     nativeChromeBundle(
       capabilities: <String>[
         'native-chrome-contract-v1',
         'viewport-insets-v1',
         if (still) 'seat-still-3d-v1',
+        if (onMap) 'seat-still-map-v1',
         if (photos) 'seat-view-thumbnail-v1',
       ],
     );
@@ -72,10 +91,11 @@ void main() {
     Future<void>? ready,
     bool still = true,
     bool photos = false,
+    bool onMap = false,
   }) {
     late final FakePickerMap map;
     map = FakePickerMap(
-      bundle: _page(still: still, photos: photos),
+      bundle: _page(still: still, photos: photos, onMap: onMap),
       handler: (command, payload) async {
         if (command == 'picker.seatStill') {
           await ready;
@@ -124,13 +144,14 @@ void main() {
     final picture = tester.getRect(_picture);
     expect(picture.top, card.top);
     expect(picture.width, card.width);
-    expect(picture.height, closeTo(844 * .22, .5));
+    expect(picture.height, 168);
     expect(
       picture.bottom,
-      lessThan(tester.getRect(find.text('Gallery · Row A · Seat 1')).top),
+      lessThan(tester.getRect(find.text('Row A, seat 1')).top),
     );
     // One way to look: the picture's.
-    expect(find.text('View from here'), findsOneWidget);
+    expect(find.text('View from here'), findsNothing);
+    expect(find.text('Look around'), findsOneWidget);
     expect(_inPicture, findsOneWidget);
   });
 
@@ -179,9 +200,11 @@ void main() {
       (tester) async {
     final map = page(tester, image: () => null);
     await show(tester, map, _in3D());
+    // It folds away; the card does not jump.
+    await pumpToRest(tester);
 
     expect(_picture, findsNothing);
-    expect(find.text('View from here'), findsOneWidget);
+    expect(find.text('Look around'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -191,7 +214,61 @@ void main() {
 
     expect(map.callsTo('picker.seatStill'), isEmpty);
     expect(_picture, findsNothing);
-    expect(find.text('View from here'), findsOneWidget);
+    expect(find.text('Look around'), findsOneWidget);
+  });
+
+  testWidgets('on the map the page draws the view too', (tester) async {
+    final ready = Completer<void>();
+    final map = page(tester, image: url, onMap: true, ready: ready.future);
+    await show(tester, map, _onMap());
+
+    // It has its place before it has its picture.
+    final frame = tester.getRect(_picture);
+    expect(frame.height, 168);
+    expect(find.text('Add seat'), findsOneWidget);
+    ready.complete();
+    await pumpToRest(tester);
+    expect(tester.getRect(_picture), frame);
+    expect(find.descendant(of: _picture, matching: find.byType(Image)),
+        findsOneWidget);
+
+    await tester.tap(_picture);
+    await tester.pump();
+    expect(
+      map.callsTo('picker.setBuyerView').single.$2,
+      <String, Object?>{'view': 'venue3d', 'flyToSeatId': 'seat-a-1'},
+    );
+  });
+
+  testWidgets('on the map a photograph is not drawn again', (tester) async {
+    final map = page(tester, image: url, onMap: true, photos: true);
+    await show(
+      tester,
+      map,
+      _onMap(photo: true),
+      assets: photoAssetLoader(drawn),
+    );
+
+    expect(_picture, findsOneWidget);
+    expect(map.callsTo('picker.seatStill'), isEmpty);
+  });
+
+  testWidgets('a map that draws no view is not waited for', (tester) async {
+    final map = page(tester, image: url, onMap: true);
+    await show(tester, map, _onMap(draws: false));
+
+    expect(map.callsTo('picker.seatStill'), isEmpty);
+    expect(_picture, findsNothing);
+    expect(find.text('Look around'), findsOneWidget);
+  });
+
+  testWidgets('a page that draws it in 3D alone is not asked on the map',
+      (tester) async {
+    final map = page(tester, image: url);
+    await show(tester, map, _onMap());
+
+    expect(map.callsTo('picker.seatStill'), isEmpty);
+    expect(_picture, findsNothing);
   });
 
   testWidgets("the venue's own photograph comes first", (tester) async {
@@ -219,7 +296,7 @@ void main() {
     expect(_picture, findsOneWidget);
   });
 
-  testWidgets('it is lower beside ticket types and on a short map',
+  testWidgets('it gives way to the words where the card is short of room',
       (tester) async {
     final map = page(tester, image: url);
     await show(
@@ -232,10 +309,14 @@ void main() {
         ],
       ),
     );
-    expect(tester.getSize(_picture).height, 84);
+    expect(tester.getSize(_picture).height, 168);
 
-    await show(tester, map, _in3D(revision: 8), room: 240);
-    expect(tester.getSize(_picture).height, 84);
+    // Lower first, and then none at all: half a picture says nothing.
+    await show(tester, map, _in3D(revision: 8), room: 300);
+    expect(tester.getSize(_picture).height, inExclusiveRange(107, 168));
+    await show(tester, map, _in3D(revision: 9), room: 220);
+    expect(_picture, findsNothing);
+    expect(find.text('Look around'), findsOneWidget);
   });
 
   testWidgets('a screen reader hears one button for it', (tester) async {
@@ -244,9 +325,9 @@ void main() {
     await show(tester, map, _in3D());
 
     expect(
-      tester.getSemantics(find.bySemanticsLabel('View from this seat')),
+      tester.getSemantics(find.bySemanticsLabel('Look around')),
       matchesSemantics(
-        label: 'View from this seat',
+        label: 'Look around',
         isButton: true,
         hasEnabledState: true,
         isEnabled: true,
@@ -282,7 +363,7 @@ void main() {
         );
         map.emit(_in3D());
         // The answer, then its picture. No time passes until the one rest
-        // below, which ends where the card's button has not begun to breathe.
+        // below.
         await tester.pump();
         await tester.pump();
         await tester.pump();

@@ -287,6 +287,21 @@ It resolves by language, and by script for Chinese; an untranslated locale (and
 any entry with no runtime wording yet) keeps its English default, and the
 result is an ordinary `SeatLayerPickerStrings` you can still override on top of.
 
+**The seat card** opens with the view from the seat, names it, and offers the
+free seats beside it with one count, so three seats together are one press on
+"Add 3 seats". Say what it shows, and add a line of your own:
+
+```dart
+options: SeatLayerPickerOptions(
+  seatCard: SeatLayerSeatCardOptions(
+    showSeatsTogether: true, // needs a page that names seats-together-v1
+    text: (seat, mode) => seat.sectionLabel == 'Floor'
+        ? ['Standing room in front of you']
+        : null,
+  ),
+),
+```
+
 **Your own prices.** Show the prices your backend charges on the price rail, the
 seat card and the cart, by category and by single seat:
 
@@ -424,7 +439,7 @@ await picker.focusSection('section-a');
 await picker.setFloor('mezzanine');     // or picker.showAllFloors()
 await picker.showSeatIn3D(seat);        // enter or retarget without remounting
 await picker.openSeatView(seat);        // authored 360° or drawn preview
-await picker.seatStill(seat.id);        // that view as a JPEG, inside 3D
+await picker.seatStill(seat.id);        // that view as a JPEG, on the map and in 3D
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```
 

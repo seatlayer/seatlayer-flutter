@@ -57,6 +57,30 @@ String _seatsHeldForNeedMoreTimeMs(String time) =>
 
 String _accessNeedWithCountMs(String need, int count) => '$need · $count';
 
+String _rowSeatMs(String row, String seat) => 'Baris $row, tempat duduk $seat';
+
+String _rowSeatsMs(String row, String seats) =>
+    'Baris $row, tempat duduk $seats';
+
+String _placeSeatMs(String place, String seat) => '$place, tempat duduk $seat';
+
+String _placeSeatsMs(String place, String seats) =>
+    '$place, tempat duduk $seats';
+
+String _seatAloneMs(String seat) => 'Tempat duduk $seat';
+
+String _seatsAloneMs(String seats) => 'Tempat duduk $seats';
+
+String _seatRangeMs(String from, String to) => '$from hingga $to';
+
+String _listPairMs(String first, String second) => '$first dan $second';
+
+String _listMiddleMs(String first, String second) => '$first, $second';
+
+String _listLastMs(String first, String second) => '$first dan $second';
+
+String _priceEachMs(String price) => '$price setiap tempat duduk';
+
 String _ticketCountMs(int count) => '$count tiket';
 
 String _findBestSeatsMs(int count) => 'Cari $count tempat duduk terbaik';
@@ -101,6 +125,8 @@ String _onlyLeftMs(int count) => 'Tinggal $count tempat duduk';
 
 String _maintenancePausedMs(int count) =>
     'Tempahan dihentikan sementara untuk penyelenggaraan. Sila cuba lagi dalam kira-kira $count minit.';
+
+String _addSeatsMs(int count) => 'Tambah $count tempat duduk';
 
 String _continueWithTotalMs(String money) => 'Teruskan \u00b7 $money';
 
@@ -308,6 +334,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   testModeLong: 'Mod ujian · tiada tempahan dibuat',
   seatRemoved: 'Tiket dibuang',
   reloadSeatMap: 'Muat semula pelan tempat duduk',
+  seatsTogether: 'Tempat duduk bersebelahan',
+  moreSeats: 'Tambah tempat duduk',
+  fewerSeats: 'Kurangkan tempat duduk',
+  lookAround: 'Lihat sekeliling',
+  aisleSeat: 'Tempat duduk lorong',
+  entrance: 'Pintu masuk',
   accessNeeds: <String, String>{
     'wheelchair': 'Ruang kerusi roda',
     'companion': 'Tempat duduk peneman',
@@ -321,6 +353,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
     'sensory-friendly': 'Mesra deria',
     'plus-size': 'Saiz besar',
     'lift-armrest': 'Letak tangan angkat',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Gerai sebaris · 1 sisi terbuka',
+    'corner': 'Gerai sudut · 2 sisi terbuka',
+    'peninsula': 'Gerai semenanjung · 3 sisi terbuka',
+    'island': 'Gerai pulau · 4 sisi terbuka',
   },
   seatsLeft: _seatsLeftMs,
   moreCount: _moreCountMs,
@@ -342,6 +380,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   chooseMore: _chooseMoreMs,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeMs,
   accessNeedWithCount: _accessNeedWithCountMs,
+  rowSeat: _rowSeatMs,
+  rowSeats: _rowSeatsMs,
+  placeSeat: _placeSeatMs,
+  placeSeats: _placeSeatsMs,
+  seatAlone: _seatAloneMs,
+  seatsAlone: _seatsAloneMs,
+  seatRange: _seatRangeMs,
+  listPair: _listPairMs,
+  listMiddle: _listMiddleMs,
+  listLast: _listLastMs,
+  priceEach: _priceEachMs,
   ticketCount: _ticketCountMs,
   findBestSeats: _findBestSeatsMs,
   reselectSeats: _reselectSeatsMs,
@@ -361,5 +410,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveMs,
   onlyLeft: _onlyLeftMs,
   maintenancePaused: _maintenancePausedMs,
+  addSeats: _addSeatsMs,
   continueWithTotal: _continueWithTotalMs,
 );

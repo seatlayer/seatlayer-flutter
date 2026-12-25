@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_header.dart';
 
+import 'support/golden_comparator.dart';
+
 /// Makes every test in this package draw the same pixels on every host.
 ///
 /// The goldens were recorded on macOS and failed on the Linux CI runner by a
@@ -44,6 +46,12 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
   await _loadRoboto();
   await _loadMaterialIcons();
+
+  final comparator = goldenFileComparator;
+  if (comparator is LocalFileComparator) {
+    goldenFileComparator =
+        GoldenComparator(comparator.basedir.resolve('goldens.dart'));
+  }
 
   return testMain();
 }

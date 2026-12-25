@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeHe(String time) =>
 
 String _accessNeedWithCountHe(String need, int count) => '$need · $count';
 
+String _rowSeatHe(String row, String seat) => 'שורה $row, מושב $seat';
+
+String _rowSeatsHe(String row, String seats) => 'שורה $row, מושבים $seats';
+
+String _placeSeatHe(String place, String seat) => '$place, מושב $seat';
+
+String _placeSeatsHe(String place, String seats) => '$place, מושבים $seats';
+
+String _seatAloneHe(String seat) => 'מושב $seat';
+
+String _seatsAloneHe(String seats) => 'מושבים $seats';
+
+String _seatRangeHe(String from, String to) => '$from עד $to';
+
+String _listPairHe(String first, String second) => '$first ו-$second';
+
+String _listMiddleHe(String first, String second) => '$first, $second';
+
+String _listLastHe(String first, String second) => '$first ו-$second';
+
+String _priceEachHe(String price) => '$price למושב';
+
 String _ticketCountHe(int count) => switch (pickerPluralCategory('he', count)) {
   PickerPluralCategory.one => '$count כרטיס',
   PickerPluralCategory.two => '$count כרטיסים',
@@ -198,6 +220,12 @@ String _maintenancePausedHe(int count) =>
         'ההזמנה מושהית לצורך תחזוקה. נסו שוב בעוד כ-$count דקות.',
       _ => 'ההזמנה מושהית לצורך תחזוקה. נסו שוב בעוד כ-$count דקות.',
     };
+
+String _addSeatsHe(int count) => switch (pickerPluralCategory('he', count)) {
+  PickerPluralCategory.one => 'הוספת $count מושב',
+  PickerPluralCategory.two => 'הוספת $count מושבים',
+  _ => 'הוספת $count מושבים',
+};
 
 String _continueWithTotalHe(String money) => 'המשך \u00b7 $money';
 
@@ -391,6 +419,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   testModeLong: 'מצב בדיקה · שום דבר לא מוזמן',
   seatRemoved: 'הכרטיס הוסר',
   reloadSeatMap: 'טעינה מחדש של מפת המושבים',
+  seatsTogether: 'מושבים צמודים',
+  moreSeats: 'יותר מושבים',
+  fewerSeats: 'פחות מושבים',
+  lookAround: 'להביט סביב',
+  aisleSeat: 'מושב ליד המעבר',
+  entrance: 'כניסה',
   accessNeeds: <String, String>{
     'wheelchair': 'מקום לכיסא גלגלים',
     'companion': 'מושב מלווה',
@@ -404,6 +438,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
     'sensory-friendly': 'ידידותי לחושים',
     'plus-size': 'מושב רחב',
     'lift-armrest': 'משענת יד מתרוממת',
+  },
+  boothTypes: <String, String>{
+    'inline': 'דוכן בשורה · צד פתוח אחד',
+    'corner': 'דוכן פינתי · שני צדדים פתוחים',
+    'peninsula': 'דוכן חצי־אי · שלושה צדדים פתוחים',
+    'island': 'דוכן אי · ארבעה צדדים פתוחים',
   },
   seatsLeft: _seatsLeftHe,
   moreCount: _moreCountHe,
@@ -425,6 +465,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   chooseMore: _chooseMoreHe,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeHe,
   accessNeedWithCount: _accessNeedWithCountHe,
+  rowSeat: _rowSeatHe,
+  rowSeats: _rowSeatsHe,
+  placeSeat: _placeSeatHe,
+  placeSeats: _placeSeatsHe,
+  seatAlone: _seatAloneHe,
+  seatsAlone: _seatsAloneHe,
+  seatRange: _seatRangeHe,
+  listPair: _listPairHe,
+  listMiddle: _listMiddleHe,
+  listLast: _listLastHe,
+  priceEach: _priceEachHe,
   ticketCount: _ticketCountHe,
   findBestSeats: _findBestSeatsHe,
   reselectSeats: _reselectSeatsHe,
@@ -444,5 +495,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveHe,
   onlyLeft: _onlyLeftHe,
   maintenancePaused: _maintenancePausedHe,
+  addSeats: _addSeatsHe,
   continueWithTotal: _continueWithTotalHe,
 );

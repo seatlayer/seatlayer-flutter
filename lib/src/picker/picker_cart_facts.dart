@@ -8,7 +8,7 @@ import '../open_enums.dart';
 import 'picker_a11y.dart';
 import 'picker_cart_list.dart';
 import 'picker_motion.dart';
-import 'picker_seat_card_face.dart';
+import 'picker_seat_card_words.dart' show pickerFactSeparator;
 import 'picker_seat_identity.dart';
 import 'picker_strings.dart';
 import 'picker_tokens.g.dart';

@@ -57,6 +57,28 @@ String _seatsHeldForNeedMoreTimeVi(String time) =>
 
 String _accessNeedWithCountVi(String need, int count) => '$need · $count';
 
+String _rowSeatVi(String row, String seat) => 'Hàng $row, ghế $seat';
+
+String _rowSeatsVi(String row, String seats) => 'Hàng $row, ghế $seats';
+
+String _placeSeatVi(String place, String seat) => '$place, ghế $seat';
+
+String _placeSeatsVi(String place, String seats) => '$place, ghế $seats';
+
+String _seatAloneVi(String seat) => 'Ghế $seat';
+
+String _seatsAloneVi(String seats) => 'Ghế $seats';
+
+String _seatRangeVi(String from, String to) => '$from đến $to';
+
+String _listPairVi(String first, String second) => '$first và $second';
+
+String _listMiddleVi(String first, String second) => '$first, $second';
+
+String _listLastVi(String first, String second) => '$first và $second';
+
+String _priceEachVi(String price) => '$price mỗi ghế';
+
 String _ticketCountVi(int count) => '$count vé';
 
 String _findBestSeatsVi(int count) => 'Tìm $count ghế tốt nhất';
@@ -99,6 +121,8 @@ String _onlyLeftVi(int count) => 'Còn $count ghế';
 
 String _maintenancePausedVi(int count) =>
     'Hệ thống đang tạm dừng đặt vé để bảo trì. Vui lòng thử lại sau khoảng $count phút.';
+
+String _addSeatsVi(int count) => 'Thêm $count ghế';
 
 String _continueWithTotalVi(String money) => 'Tiếp tục \u00b7 $money';
 
@@ -298,6 +322,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   testModeLong: 'Chế độ thử · không đặt vé thật',
   seatRemoved: 'Đã bỏ vé',
   reloadSeatMap: 'Tải lại sơ đồ ghế',
+  seatsTogether: 'Ghế cạnh nhau',
+  moreSeats: 'Thêm ghế',
+  fewerSeats: 'Bớt ghế',
+  lookAround: 'Nhìn xung quanh',
+  aisleSeat: 'Ghế sát lối đi',
+  entrance: 'Lối vào',
   accessNeeds: <String, String>{
     'wheelchair': 'Chỗ xe lăn',
     'companion': 'Ghế người đi kèm',
@@ -311,6 +341,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
     'sensory-friendly': 'Khu yên tĩnh',
     'plus-size': 'Cỡ lớn',
     'lift-armrest': 'Tay vịn gập',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Gian hàng thẳng hàng · 1 mặt mở',
+    'corner': 'Gian hàng góc · 2 mặt mở',
+    'peninsula': 'Gian hàng bán đảo · 3 mặt mở',
+    'island': 'Gian hàng đảo · 4 mặt mở',
   },
   seatsLeft: _seatsLeftVi,
   moreCount: _moreCountVi,
@@ -332,6 +368,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   chooseMore: _chooseMoreVi,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeVi,
   accessNeedWithCount: _accessNeedWithCountVi,
+  rowSeat: _rowSeatVi,
+  rowSeats: _rowSeatsVi,
+  placeSeat: _placeSeatVi,
+  placeSeats: _placeSeatsVi,
+  seatAlone: _seatAloneVi,
+  seatsAlone: _seatsAloneVi,
+  seatRange: _seatRangeVi,
+  listPair: _listPairVi,
+  listMiddle: _listMiddleVi,
+  listLast: _listLastVi,
+  priceEach: _priceEachVi,
   ticketCount: _ticketCountVi,
   findBestSeats: _findBestSeatsVi,
   reselectSeats: _reselectSeatsVi,
@@ -351,5 +398,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveVi,
   onlyLeft: _onlyLeftVi,
   maintenancePaused: _maintenancePausedVi,
+  addSeats: _addSeatsVi,
   continueWithTotal: _continueWithTotalVi,
 );

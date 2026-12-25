@@ -7,7 +7,10 @@ import '../payloads.dart';
 import '../seat_layer_error.dart';
 import 'picker_chart_load.dart';
 import 'picker_models.dart';
+import 'picker_seat_card_options.dart';
 import 'picker_strings.dart';
+
+export 'picker_seat_card_options.dart';
 
 /// Receives the hold the buyer is handing to the host's checkout.
 typedef SeatLayerCheckoutCallback = FutureOr<void> Function(
@@ -351,6 +354,7 @@ class SeatLayerPickerOptions {
     this.initialHoldId,
     this.readOnly = false,
     this.confirmSelection = true,
+    this.seatCard = const SeatLayerSeatCardOptions(),
     this.enableBestAvailable = true,
     this.enable3D = true,
     this.initialBuyerView = SeatLayerInitialBuyerView.chart,
@@ -395,6 +399,9 @@ class SeatLayerPickerOptions {
 
   /// Whether a seat tap opens a confirmation step before it joins the cart.
   final bool confirmSelection;
+
+  /// What the card of a pressed seat shows, and your own words on it.
+  final SeatLayerSeatCardOptions seatCard;
 
   /// Whether the best-available finder is offered.
   final bool enableBestAvailable;
@@ -645,8 +652,9 @@ class SeatLayerPickerCallbacks {
   /// The buyer moved the map into a section, by id.
   final ValueChanged<String>? onSectionFocused;
 
-  /// The buyer accepted a seat on the confirm card. Called once for a whole
-  /// suite, with the seat its card stood on; see [SelectedSeat.suite].
+  /// The buyer accepted a seat on the confirm card. Called for each seat where
+  /// one card adds several, the pressed one first, and once for a whole suite,
+  /// with the seat its card stood on; see [SelectedSeat.suite].
   final ValueChanged<SelectedSeat>? onSeatSelected;
 
   /// The buyer removed a ticket from the cart, by its inventory label. Called

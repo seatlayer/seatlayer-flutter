@@ -32,8 +32,7 @@ Widget _layout() => SeatLayerPickerAdaptiveLayout(onCheckout: (_) async {});
 /// the payload the runtime sends is one `selection[]` entry, and a test that
 /// hand-rolled a second shape would stop testing the one that arrives.
 Map<String, Object?> _retapPayload() {
-  final selection =
-      pickerSnapshot()['selection']! as Map<String, Object?>;
+  final selection = pickerSnapshot()['selection']! as Map<String, Object?>;
   final seat = (selection['seats']! as List<Object?>).first!;
   return <String, Object?>{'seat': seat};
 }
@@ -190,8 +189,7 @@ void main() {
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
   });
 
-  testWidgets('a read-only picker is never asked the question',
-      (tester) async {
+  testWidgets('a read-only picker is never asked the question', (tester) async {
     final map = FakePickerMap(bundle: nativeChromeBundle());
     addTearDown(map.dispose);
     final picker = SeatLayerPickerController(mapController: map);

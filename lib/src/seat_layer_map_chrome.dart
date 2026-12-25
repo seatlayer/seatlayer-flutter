@@ -68,6 +68,10 @@ import 'package:flutter/widgets.dart';
 class SeatLayerMapChromeLatch {
   /// Whether the last hit test over the map band was claimed by chrome.
   bool claimed = false;
+
+  /// Whether something over the whole map band has taken the touch that is
+  /// being hit-tested now: the stack then answers for the map alone.
+  bool covered = false;
 }
 
 /// Hands the latch owned by the layout down to the map surface.
@@ -219,8 +223,8 @@ class _RenderMapChromeStack extends RenderStack {
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
     final RenderBox? map = firstChild;
     // Chrome, topmost first and first hit wins, exactly as `Stack` resolves it.
-    var chromeHit = false;
-    RenderBox? child = lastChild;
+    var chromeHit = latch.covered;
+    RenderBox? child = chromeHit ? null : lastChild;
     while (child != null && child != map) {
       if (_hitChild(child, result, position)) {
         chromeHit = true;

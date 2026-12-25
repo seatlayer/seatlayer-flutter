@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeEl(String time) =>
 
 String _accessNeedWithCountEl(String need, int count) => '$need · $count';
 
+String _rowSeatEl(String row, String seat) => 'Σειρά $row, θέση $seat';
+
+String _rowSeatsEl(String row, String seats) => 'Σειρά $row, θέσεις $seats';
+
+String _placeSeatEl(String place, String seat) => '$place, θέση $seat';
+
+String _placeSeatsEl(String place, String seats) => '$place, θέσεις $seats';
+
+String _seatAloneEl(String seat) => 'Θέση $seat';
+
+String _seatsAloneEl(String seats) => 'Θέσεις $seats';
+
+String _seatRangeEl(String from, String to) => '$from έως $to';
+
+String _listPairEl(String first, String second) => '$first και $second';
+
+String _listMiddleEl(String first, String second) => '$first, $second';
+
+String _listLastEl(String first, String second) => '$first και $second';
+
+String _priceEachEl(String price) => '$price ανά θέση';
+
 String _ticketCountEl(int count) => switch (pickerPluralCategory('el', count)) {
   PickerPluralCategory.one => '$count εισιτήριο',
   _ => '$count εισιτήρια',
@@ -184,6 +206,11 @@ String _maintenancePausedEl(int count) => switch (pickerPluralCategory(
     'Οι κρατήσεις έχουν διακοπεί προσωρινά για συντήρηση. Δοκιμάστε ξανά σε περίπου $count λεπτό.',
   _ =>
     'Οι κρατήσεις έχουν διακοπεί προσωρινά για συντήρηση. Δοκιμάστε ξανά σε περίπου $count λεπτά.',
+};
+
+String _addSeatsEl(int count) => switch (pickerPluralCategory('el', count)) {
+  PickerPluralCategory.one => 'Προσθήκη $count θέσης',
+  _ => 'Προσθήκη $count θέσεων',
 };
 
 String _continueWithTotalEl(String money) => 'Συνέχεια \u00b7 $money';
@@ -389,6 +416,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   testModeLong: 'Δοκιμαστική λειτουργία · καμία πραγματική κράτηση',
   seatRemoved: 'Το εισιτήριο αφαιρέθηκε',
   reloadSeatMap: 'Επαναφόρτωση χάρτη θέσεων',
+  seatsTogether: 'Θέσεις δίπλα-δίπλα',
+  moreSeats: 'Περισσότερες θέσεις',
+  fewerSeats: 'Λιγότερες θέσεις',
+  lookAround: 'Κοιτάξτε γύρω',
+  aisleSeat: 'Θέση στον διάδρομο',
+  entrance: 'Είσοδος',
   accessNeeds: <String, String>{
     'wheelchair': 'Θέση αμαξιδίου',
     'companion': 'Θέση συνοδού',
@@ -402,6 +435,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
     'sensory-friendly': 'Αισθητηριακά φιλική',
     'plus-size': 'Μεγαλύτερο μέγεθος',
     'lift-armrest': 'Ανασηκούμενο μπράτσο',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Γραμμικό περίπτερο · 1 ανοιχτή πλευρά',
+    'corner': 'Γωνιακό περίπτερο · 2 ανοιχτές πλευρές',
+    'peninsula': 'Χερσονησιακό περίπτερο · 3 ανοιχτές πλευρές',
+    'island': 'Νησιωτικό περίπτερο · 4 ανοιχτές πλευρές',
   },
   seatsLeft: _seatsLeftEl,
   moreCount: _moreCountEl,
@@ -423,6 +462,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   chooseMore: _chooseMoreEl,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeEl,
   accessNeedWithCount: _accessNeedWithCountEl,
+  rowSeat: _rowSeatEl,
+  rowSeats: _rowSeatsEl,
+  placeSeat: _placeSeatEl,
+  placeSeats: _placeSeatsEl,
+  seatAlone: _seatAloneEl,
+  seatsAlone: _seatsAloneEl,
+  seatRange: _seatRangeEl,
+  listPair: _listPairEl,
+  listMiddle: _listMiddleEl,
+  listLast: _listLastEl,
+  priceEach: _priceEachEl,
   ticketCount: _ticketCountEl,
   findBestSeats: _findBestSeatsEl,
   reselectSeats: _reselectSeatsEl,
@@ -442,5 +492,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveEl,
   onlyLeft: _onlyLeftEl,
   maintenancePaused: _maintenancePausedEl,
+  addSeats: _addSeatsEl,
   continueWithTotal: _continueWithTotalEl,
 );
