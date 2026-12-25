@@ -1,160 +1,126 @@
-// The compact seat card: one line that names the seat and its price, the
-// category under it, and one row of answers.
+// What the seat card says first: where the seat is, what it is called and what
+// it costs, and what stands around those lines.
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seatlayer/src/picker/picker_confirm_card.dart';
-import 'package:seatlayer/src/picker/picker_seat_card_face.dart';
+import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_parts.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_words.dart';
 
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
 
-/// The card's own surface.
-Finder get _surface =>
-    find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface'));
-
-/// The square that closes the card: a glyph whose name is Cancel.
-Finder get _close => find.byTooltip('Cancel');
-
-Finder _button(String label) =>
-    find.ancestor(of: find.text(label), matching: find.byType(Material)).first;
+/// The card about a seat whose fields are [seat].
+Map<String, Object?> _seat(Map<String, Object?> seat) {
+  final snapshot = pickerSnapshot(seatViewThumb: null);
+  final selection = snapshot['selection']! as Map<String, Object?>;
+  ((selection['seats']! as List<Object?>).first! as Map<String, Object?>)
+      .addAll(seat);
+  return snapshot;
+}
 
 void main() {
-  testWidgets('the first line names the seat and ends with its price',
-      (tester) async {
+  Future<void> show(
+    WidgetTester tester, {
+    Map<String, Object?> seat = const <String, Object?>{},
+    SeatLayerSeatCardOptions card = const SeatLayerSeatCardOptions(),
+    SeatLayerConfirmCardMode mode = SeatLayerConfirmCardMode.add,
+  }) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    final name = find.text('Gallery · Row A · Seat 1');
-    expect(name, findsOneWidget);
-    expect(find.bySemanticsLabel('Gallery · Row A · Seat 1'), findsOneWidget);
-    // One line: the category's dot, the seat, and the price at the end.
-    final line = tester.getRect(name);
-    final dot = tester.getRect(find.byType(PickerCategoryDot));
-    final price = tester.getRect(find.text('€25'));
-    expect(dot.right, lessThan(line.left));
-    expect(dot.center.dy, closeTo(line.center.dy, .5));
-    expect(price.left, greaterThan(line.right));
-    expect(price.center.dy, closeTo(line.center.dy, .5));
-    // The category stands under the name, small.
-    final category = tester.getRect(find.text('Standard'));
-    expect(category.top, greaterThanOrEqualTo(line.bottom));
-    expect(category.left, line.left);
-    expect(tester.widget<Text>(name).style!.fontSize, 15);
-    expect(tester.widget<Text>(find.text('€25')).style!.fontSize, 15);
-    expect(tester.widget<Text>(find.text('Standard')).style!.fontSize, 11.5);
-  }, semanticsEnabled: true);
-
-  testWidgets('a long section keeps the row and the seat together, uncut',
-      (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    final snapshot = pickerSnapshot();
-    final selection = snapshot['selection']! as Map<String, Object?>;
-    ((selection['seats']! as List<Object?>).first!
-            as Map<String, Object?>)['sectionLabel'] =
-        'Upper Grand Circle Balcony Left Wing';
-    map.emit(snapshot);
-    await pumpToRest(tester);
-
-    final section = find.text('Upper Grand Circle Balcony Left Wing');
-    final place = find.text('Row A · Seat 1');
-    expect(section, findsOneWidget);
-    expect(place, findsOneWidget);
-    expect(
-      tester.getRect(place).top,
-      greaterThanOrEqualTo(tester.getRect(section).bottom),
+    await tester.pumpWidget(
+      pickerHarness(
+        map,
+        SeatLayerConfirmCard(mode: mode),
+        options: SeatLayerPickerOptions(seatCard: card),
+      ),
     );
-    for (final text in <Finder>[section, place]) {
+    map.emit(_seat(seat));
+    await pumpToRest(tester);
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('the seat is the headline, and its place a small line over it',
+      (tester) async {
+    await show(tester);
+
+    final place = tester.getRect(find.text('Gallery · Standard'));
+    final dot = tester.getRect(find.byType(PickerCategoryDot));
+    final name = tester.getRect(find.text('Row A, seat 1'));
+    expect(dot.right, lessThan(place.left));
+    expect(dot.center.dy, closeTo(place.center.dy, 1));
+    expect(place.bottom, lessThanOrEqualTo(name.top));
+    expect(name.left, dot.left);
+    double size(String words) =>
+        tester.widget<Text>(find.text(words)).style!.fontSize!;
+    expect(size('Row A, seat 1'), greaterThan(size('Gallery · Standard')));
+    expect(size('€25'), lessThanOrEqualTo(size('Row A, seat 1')));
+  });
+
+  testWidgets('a name too long for its line is smaller, and never cut',
+      (tester) async {
+    await show(tester, seat: <String, Object?>{
+      'sectionLabel': 'Upper Grand Circle Balcony Left Wing, Stage Side',
+      'rowLabel': 'Grand Circle Extension',
+      'seatNumber': '114',
+    });
+
+    final name = find.text('Row Grand Circle Extension, seat 114');
+    expect(tester.widget<Text>(name).style!.fontSize, 18);
+    for (final words in <Finder>[name, find.textContaining('Upper Grand')]) {
       expect(
-        tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
+        tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
         isFalse,
       );
     }
-    expect(tester.takeException(), isNull);
+    // It breaks under itself, beside the price and not under it.
+    expect(
+      tester.getRect(name).right,
+      lessThan(tester.getRect(find.text('€25')).left),
+    );
   });
 
-  testWidgets('a place too long for one line breaks between two facts',
+  testWidgets('without a place over it the name leaves the corner free',
       (tester) async {
-    const place = 'Row Upper AA · Seat 114';
-    const style = TextStyle(fontSize: 16, height: 1);
-    Future<List<TextBox>> seat(double width) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Center(
-            child: SizedBox(
-              width: width,
-              child: const PickerPlaceText(
-                section: 'Balcony',
-                place: place,
-                style: style,
-              ),
-            ),
-          ),
-        ),
-      );
-      final text = tester.renderObject<RenderParagraph>(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Text && widget.data!.replaceAll('\u00A0', ' ') == place,
-        ),
-      );
-      final from = place.indexOf('Seat');
-      return text.getBoxesForSelection(
-        TextSelection(baseOffset: from, extentOffset: place.length),
-      );
-    }
+    await show(
+      tester,
+      seat: <String, Object?>{
+        'sectionLabel': null,
+        'displayLabel': 'Seat 1',
+        'rowLabel': 'Grand Circle Extension',
+      },
+      card: const SeatLayerSeatCardOptions(showCategory: false),
+    );
 
-    // The test font draws every letter 16 wide: "Row Upper AA · Seat" fits
-    // the first line, and its number alone does not.
-    final boxes = await seat(16 * 20);
-    expect(boxes.map((box) => box.top).toSet(), hasLength(1));
-    expect(boxes.first.top, 16);
+    expect(
+      tester.getRect(find.text('€25')).right,
+      lessThanOrEqualTo(tester.getRect(find.byType(PickerCardClose)).left),
+    );
   });
 
-  testWidgets('one row: a square to close, the way into 3D, and Add seat',
+  testWidgets('a ticket in the cart says its type, and offers no other',
       (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+    await show(
+      tester,
+      mode: SeatLayerConfirmCardMode.remove,
+      seat: <String, Object?>{
+        'tierId': 'adult',
+        'tiers': <Object?>[
+          <String, Object?>{'id': 'adult', 'name': 'Adult', 'price': 25},
+          <String, Object?>{'id': 'child', 'name': 'Child', 'price': 12},
+        ],
+      },
+    );
 
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    final card = tester.getRect(_surface);
-    final close = tester.getRect(_close);
-    final venue = tester.getRect(_button('See it in 3D'));
-    final add = tester.getRect(_button('Add seat'));
-    // The close button has a glyph and no word; its name is still Cancel.
-    expect(find.text('Cancel'), findsNothing);
-    expect(close.size, const Size(44, 44));
-    expect(close.left - card.left, 10);
-    expect(venue.left - close.right, 8);
-    expect(add.left - venue.right, 8);
-    // The primary answer takes what the others leave, to the card's gutter.
-    expect(card.right - add.right, 10);
-    expect(add.width, greaterThan(venue.width));
-    expect(venue.height, 44);
-    expect(add.height, 44);
+    expect(find.text('Gallery · Standard · Adult'), findsOneWidget);
+    expect(find.text('€25'), findsOneWidget);
+    expect(find.text('Child'), findsNothing);
+    expect(find.text('Remove seat'), findsOneWidget);
   });
 
   testWidgets('the close button is spoken as Cancel', (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
+    await show(tester);
 
     expect(
       tester.getSemantics(find.bySemanticsLabel('Cancel')),
@@ -167,4 +133,90 @@ void main() {
       ),
     );
   }, semanticsEnabled: true);
+
+  group('an app chooses what the card says', () {
+    testWidgets('without the price', (tester) async {
+      await show(tester,
+          card: const SeatLayerSeatCardOptions(showPrice: false));
+      expect(find.textContaining('€'), findsNothing);
+      expect(find.text('Row A, seat 1'), findsOneWidget);
+    });
+
+    testWidgets('without the category', (tester) async {
+      await show(
+        tester,
+        card: const SeatLayerSeatCardOptions(showCategory: false),
+      );
+      expect(find.text('Gallery'), findsOneWidget);
+      expect(find.textContaining('Standard'), findsNothing);
+      expect(find.byType(PickerCategoryDot), findsNothing);
+    });
+
+    testWidgets('without the entrance', (tester) async {
+      const seat = <String, Object?>{'entrance': 'Gate B'};
+      await show(tester, seat: seat);
+      expect(find.text('Entrance: Gate B'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+
+      await show(
+        tester,
+        seat: seat,
+        card: const SeatLayerSeatCardOptions(showEntrance: false),
+      );
+      expect(find.text('Entrance: Gate B'), findsNothing);
+    });
+
+    testWidgets('with two lines of its own', (tester) async {
+      await show(
+        tester,
+        card: SeatLayerSeatCardOptions(
+          text: (seat, mode) => <String>[
+            'Free drink with ${seat.buyerFacingLabel}',
+            '  ',
+            'Show your ticket at the bar.',
+            'A third line has no room.',
+          ],
+        ),
+      );
+      final first = tester.getRect(find.textContaining('Free drink with'));
+      final second = tester.getRect(find.text('Show your ticket at the bar.'));
+      expect(first.bottom, lessThan(second.bottom));
+      expect(find.textContaining('A third line'), findsNothing);
+    });
+
+    testWidgets('and words that fail leave the card as it is', (tester) async {
+      await show(
+        tester,
+        card: SeatLayerSeatCardOptions(
+          text: (seat, mode) => throw StateError('no words today'),
+        ),
+      );
+      expect(find.text('Row A, seat 1'), findsOneWidget);
+      expect(find.text('Add seat'), findsOneWidget);
+    });
+
+    test('a line longer than the card has room for is cut', () {
+      final lines = pickerOwnWords(<String>['a' * 300]);
+      expect(lines.single.length, lessThanOrEqualTo(160));
+      expect(lines.single, endsWith('…'));
+    });
+  });
+
+  group('the numbers of several seats', () {
+    String said(List<String> numbers) =>
+        pickerSeatNumbers(numbers, const SeatLayerPickerStrings());
+
+    test('are a range where the row counts in ones', () {
+      expect(said(<String>['3']), '3');
+      expect(said(<String>['4', '3']), '3 and 4');
+      expect(said(<String>['9', '10', '11']), '9 to 11');
+      expect(said(<String>['C', 'A', 'B']), 'A to C');
+    });
+
+    test('are a list where it does not', () {
+      expect(said(<String>['1', '3', '5']), '1, 3, and 5');
+      expect(said(<String>['2', '4', '6', '8']), '2, 4, 6, and 8');
+      expect(said(<String>['12A', '12B', '14']), '12A, 12B, and 14');
+    });
+  });
 }

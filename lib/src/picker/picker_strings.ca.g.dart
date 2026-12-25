@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeCa(String time) =>
 
 String _accessNeedWithCountCa(String need, int count) => '$need · $count';
 
+String _rowSeatCa(String row, String seat) => 'Fila $row, seient $seat';
+
+String _rowSeatsCa(String row, String seats) => 'Fila $row, seients $seats';
+
+String _placeSeatCa(String place, String seat) => '$place, seient $seat';
+
+String _placeSeatsCa(String place, String seats) => '$place, seients $seats';
+
+String _seatAloneCa(String seat) => 'Seient $seat';
+
+String _seatsAloneCa(String seats) => 'Seients $seats';
+
+String _seatRangeCa(String from, String to) => 'del $from al $to';
+
+String _listPairCa(String first, String second) => '$first i $second';
+
+String _listMiddleCa(String first, String second) => '$first, $second';
+
+String _listLastCa(String first, String second) => '$first i $second';
+
+String _priceEachCa(String price) => '$price per seient';
+
 String _ticketCountCa(int count) => switch (pickerPluralCategory('ca', count)) {
   PickerPluralCategory.one => '$count entrada',
   PickerPluralCategory.many => '$count entrades',
@@ -208,6 +230,12 @@ String _maintenancePausedCa(int count) => switch (pickerPluralCategory(
     'La reserva està en pausa per manteniment. Torna-ho a provar d’aquí a $count minuts aproximadament.',
   _ =>
     'La reserva està en pausa per manteniment. Torna-ho a provar d’aquí a $count minuts aproximadament.',
+};
+
+String _addSeatsCa(int count) => switch (pickerPluralCategory('ca', count)) {
+  PickerPluralCategory.one => 'Afegeix $count seient',
+  PickerPluralCategory.many => 'Afegeix $count seients',
+  _ => 'Afegeix $count seients',
 };
 
 String _continueWithTotalCa(String money) => 'Continua \u00b7 $money';
@@ -414,6 +442,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   testModeLong: 'Mode de prova · no reserva res',
   seatRemoved: 'S’ha tret l’entrada',
   reloadSeatMap: 'Torna a carregar el mapa de seients',
+  seatsTogether: 'Seients junts',
+  moreSeats: 'Més seients',
+  fewerSeats: 'Menys seients',
+  lookAround: 'Mira al voltant',
+  aisleSeat: 'Seient de passadís',
+  entrance: 'Entrada',
   accessNeeds: <String, String>{
     'wheelchair': 'Espai per a cadira de rodes',
     'companion': 'Seient d’acompanyant',
@@ -427,6 +461,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
     'sensory-friendly': 'Sensorialment amable',
     'plus-size': 'Talla gran',
     'lift-armrest': 'Reposabraços abatible',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Estand en línia · 1 costat obert',
+    'corner': 'Estand en cantonada · 2 costats oberts',
+    'peninsula': 'Estand en península · 3 costats oberts',
+    'island': 'Estand illa · 4 costats oberts',
   },
   seatsLeft: _seatsLeftCa,
   moreCount: _moreCountCa,
@@ -448,6 +488,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   chooseMore: _chooseMoreCa,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeCa,
   accessNeedWithCount: _accessNeedWithCountCa,
+  rowSeat: _rowSeatCa,
+  rowSeats: _rowSeatsCa,
+  placeSeat: _placeSeatCa,
+  placeSeats: _placeSeatsCa,
+  seatAlone: _seatAloneCa,
+  seatsAlone: _seatsAloneCa,
+  seatRange: _seatRangeCa,
+  listPair: _listPairCa,
+  listMiddle: _listMiddleCa,
+  listLast: _listLastCa,
+  priceEach: _priceEachCa,
   ticketCount: _ticketCountCa,
   findBestSeats: _findBestSeatsCa,
   reselectSeats: _reselectSeatsCa,
@@ -467,5 +518,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveCa,
   onlyLeft: _onlyLeftCa,
   maintenancePaused: _maintenancePausedCa,
+  addSeats: _addSeatsCa,
   continueWithTotal: _continueWithTotalCa,
 );

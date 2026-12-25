@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeHu(String time) =>
 
 String _accessNeedWithCountHu(String need, int count) => '$need · $count';
 
+String _rowSeatHu(String row, String seat) => '$row. sor, $seat. hely';
+
+String _rowSeatsHu(String row, String seats) => '$row. sor, $seats. hely';
+
+String _placeSeatHu(String place, String seat) => '$place, $seat. hely';
+
+String _placeSeatsHu(String place, String seats) => '$place, $seats. hely';
+
+String _seatAloneHu(String seat) => '$seat. hely';
+
+String _seatsAloneHu(String seats) => '$seats. hely';
+
+String _seatRangeHu(String from, String to) => '$from–$to';
+
+String _listPairHu(String first, String second) => '$first és $second';
+
+String _listMiddleHu(String first, String second) => '$first, $second';
+
+String _listLastHu(String first, String second) => '$first és $second';
+
+String _priceEachHu(String price) => '$price / hely';
+
 String _ticketCountHu(int count) => switch (pickerPluralCategory('hu', count)) {
   PickerPluralCategory.one => '$count jegy',
   _ => '$count jegy',
@@ -179,6 +201,11 @@ String _maintenancePausedHu(int count) => switch (pickerPluralCategory(
     'A foglalás karbantartás miatt szünetel. Próbálja újra körülbelül $count perc múlva.',
   _ =>
     'A foglalás karbantartás miatt szünetel. Próbálja újra körülbelül $count perc múlva.',
+};
+
+String _addSeatsHu(int count) => switch (pickerPluralCategory('hu', count)) {
+  PickerPluralCategory.one => '$count hely hozzáadása',
+  _ => '$count hely hozzáadása',
 };
 
 String _continueWithTotalHu(String money) => 'Tovább \u00b7 $money';
@@ -381,6 +408,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   testModeLong: 'Tesztüzemmód · nem foglal semmit',
   seatRemoved: 'Jegy eltávolítva',
   reloadSeatMap: 'Ülésterv újratöltése',
+  seatsTogether: 'Egymás melletti helyek',
+  moreSeats: 'Több hely',
+  fewerSeats: 'Kevesebb hely',
+  lookAround: 'Körülnézés',
+  aisleSeat: 'Sorszéli hely',
+  entrance: 'Bejárat',
   accessNeeds: <String, String>{
     'wheelchair': 'Kerekesszékes hely',
     'companion': 'Kísérőhely',
@@ -394,6 +427,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
     'sensory-friendly': 'Ingerszegény',
     'plus-size': 'Szélesebb hely',
     'lift-armrest': 'Felhajtható kartámasz',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Soros stand · 1 nyitott oldal',
+    'corner': 'Sarokstand · 2 nyitott oldal',
+    'peninsula': 'Félszigetstand · 3 nyitott oldal',
+    'island': 'Szigetstand · 4 nyitott oldal',
   },
   seatsLeft: _seatsLeftHu,
   moreCount: _moreCountHu,
@@ -415,6 +454,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   chooseMore: _chooseMoreHu,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeHu,
   accessNeedWithCount: _accessNeedWithCountHu,
+  rowSeat: _rowSeatHu,
+  rowSeats: _rowSeatsHu,
+  placeSeat: _placeSeatHu,
+  placeSeats: _placeSeatsHu,
+  seatAlone: _seatAloneHu,
+  seatsAlone: _seatsAloneHu,
+  seatRange: _seatRangeHu,
+  listPair: _listPairHu,
+  listMiddle: _listMiddleHu,
+  listLast: _listLastHu,
+  priceEach: _priceEachHu,
   ticketCount: _ticketCountHu,
   findBestSeats: _findBestSeatsHu,
   reselectSeats: _reselectSeatsHu,
@@ -434,5 +484,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveHu,
   onlyLeft: _onlyLeftHu,
   maintenancePaused: _maintenancePausedHu,
+  addSeats: _addSeatsHu,
   continueWithTotal: _continueWithTotalHu,
 );

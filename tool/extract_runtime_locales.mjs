@@ -139,6 +139,22 @@ const KEYS = {
   sectionWord: 'picker.section',
   rowWord: 'picker.row',
   seatWord: 'picker.seat',
+  // The seat card: the seats beside a seat, the way to look round from it,
+  // and where a seat is.
+  seatsTogether: 'picker.card.together',
+  lookAround: 'picker.card.lookAround',
+  priceEach: 'picker.card.each',
+  seatRange: 'picker.card.range',
+  'addSeats.one': 'picker.card.add.one',
+  'addSeats.other': 'picker.card.add.other',
+  moreSeats: 'picker.moreSeats',
+  fewerSeats: 'picker.fewerSeats',
+  aisleSeat: 'picker.aisleSeat',
+  entrance: 'picker.entrance',
+  'boothTypes.inline': 'picker.boothType.inline',
+  'boothTypes.corner': 'picker.boothType.corner',
+  'boothTypes.peninsula': 'picker.boothType.peninsula',
+  'boothTypes.island': 'picker.boothType.island',
   guestsWord: 'picker.guests',
   tableWord: 'picker.table',
   seeItIn3D: 'picker.seeItIn3d',
@@ -349,6 +365,58 @@ async function readDictionary(file) {
   }
 }
 
+/** Languages whose sentence for several seats is also the one for a single seat. */
+const ONE_FORM = new Set(['hu', 'ja', 'ko', 'zh-Hans', 'zh-Hant']);
+
+/**
+ * A seat's name in one line, "Row F, seat 7" and "Row F, seats 7 to 9", as
+ * whole sentences: with its row, with a place that is no row ("Box B"), and
+ * alone. The dictionary has the sentence for several seats in a row; the
+ * others are put together from its parts, as the web's seat card does it.
+ */
+function seatNames(dictionary, locale) {
+  const many = dictionary['picker.rowSeats'];
+  const row = dictionary['picker.row'];
+  const lower = dictionary['picker.seatNumberLower'];
+  const label = dictionary['picker.seatLabel'];
+  if ([many, row, lower, label].some((words) => typeof words !== 'string')) return {};
+  const comma = /\{row\}[^{,،、，]*([,،、，]\s*)/.exec(many)?.[1] ?? ', ';
+  // The words for the seats alone are what follows the row in the sentence.
+  const seats = (many.includes(comma)
+    ? many.slice(many.indexOf(comma) + comma.length)
+    : many.slice(many.indexOf('{row}') + '{row}'.length)).trim();
+  const oneForm = ONE_FORM.has(locale);
+  const seat = oneForm ? seats.replace('{seats}', '{seat}') : lower.replace('{label}', '{seat}');
+  const alone = oneForm ? seat : label.replace('{label}', '{seat}');
+  const capital = (words) => words.charAt(0).toLocaleUpperCase(locale) + words.slice(1);
+  return {
+    rowSeat: oneForm ? many.replace('{seats}', '{seat}') : `${row} {row}${comma}${seat}`,
+    rowSeats: many,
+    placeSeat: `{place}${comma}${seat}`,
+    placeSeats: `{place}${comma}${seats}`,
+    seatAlone: capital(alone),
+    seatsAlone: capital(seats),
+  };
+}
+
+/**
+ * How the language lists names, "3 and 4" and "1, 3 and 5": the words of a
+ * pair, between two names further on, and before the last. Written out here
+ * because no app platform says it for all of the package's languages.
+ */
+function lists(locale) {
+  const parts = (names) =>
+    new Intl.ListFormat(locale, { type: 'conjunction', style: 'long' })
+      .formatToParts(names)
+      .filter((part) => part.type === 'literal')
+      .map((part) => part.value);
+  const known = Intl.ListFormat.supportedLocalesOf(locale).length > 0;
+  const [pair] = known ? parts(['1', '2']) : [', '];
+  const [middle, , last] = known ? parts(['1', '2', '3', '4']) : [', ', ', ', ', '];
+  const joined = (words) => `{first}${words}{second}`;
+  return { listPair: joined(pair), listMiddle: joined(middle), listLast: joined(last) };
+}
+
 const PLURAL_FORMS = ['zero', 'one', 'two', 'few', 'many', 'other'];
 
 /** The counts the plural fixture records: every case the rules distinguish. */
@@ -465,6 +533,7 @@ if (process.argv[2] === '--plural-categories') {
       }
     }
     const locale = file.replace(/\.ts$/, '');
+    Object.assign(entry, seatNames(dictionary, locale), lists(locale));
     const app = appFiles[locale];
     {
       for (const [key, source] of Object.entries(APP_KEYS)) {

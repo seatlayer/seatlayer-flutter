@@ -2,8 +2,10 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 import '../payloads.dart';
 import '../seat_layer_map_chrome.dart';
@@ -24,7 +26,6 @@ import 'picker_blocked_regions.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_map_over_sheet.dart';
 import 'picker_map_region.dart';
-import 'picker_confirm_card.dart';
 import 'picker_connection_status.dart';
 import 'picker_header.dart';
 import 'picker_hold_lapse.dart';
@@ -41,6 +42,7 @@ import 'picker_wide_scene.dart';
 import 'picker_dock_bar.dart';
 import 'picker_floor_strip.dart';
 import 'picker_floor_strip_touch.dart';
+import 'picker_phone_notices.dart';
 import 'picker_phone_top.dart';
 import 'picker_haptics.dart';
 import 'picker_camera_actions.dart';
@@ -53,6 +55,7 @@ import 'picker_a11y.dart';
 import 'picker_accessibility.dart';
 import 'picker_errors.dart';
 import 'picker_prompt_presentation.dart';
+import 'picker_seat_card_placement.dart';
 import 'picker_seat_view_chrome.dart';
 import 'picker_section_navigator.dart';
 import 'seat_layer_picker_scope.dart';
@@ -61,10 +64,6 @@ import 'seat_layer_picker_theme.dart';
 const double _badgeGap = PickerPhoneTop.gap;
 const double _mapInset = PickerPhoneTop.inset;
 const double _railTop = PickerPhoneTop.railTop;
-
-/// How much closer to the foot the card rests in 3D: ten, not fourteen.
-const double _cardLift3D = seatLayerConfirmCardRestInset -
-    SeatLayerSizeTokens.confirmCardImmersiveRestInset;
 
 /// How long the map may be held back waiting to be framed.
 ///
@@ -120,14 +119,9 @@ class _SeatLayerPickerAdaptiveLayoutState
   String? _previousRung;
   SeatLayerViewportInsets? _reportedInsets;
 
-  /// What the raised seat card covers, as a bottom viewport inset.
-  ///
-  /// Zero until a card has been laid out and measured. The card is built from
-  /// the seat's own facts — a photo strip or the rail that stands in for it,
-  /// tiers, notices — so its height is not a constant this layout can know in
-  /// advance, and the runtime cannot frame the map above a sheet whose size
-  /// nobody has reported. See [_reportSheetBand].
-  double _sheetBand = 0;
+  /// Where the top edge of the card at the foot was when it was last measured,
+  /// from the top of the map: how tall a card is only its layout can say.
+  double? _cardTop;
 
   /// Whether the wide layout's map stands lifted for a suite's card.
   bool _wideLift = false;
@@ -694,8 +688,8 @@ class _SeatLayerPickerAdaptiveLayoutState
                                         : null,
                                     follow: seatFollow,
                                     onDismiss: dismissSeatCard,
-                                    onSheetBand: asked != null && !venue3DUp
-                                        ? _reportSheetBand
+                                    onCardTop: asked != null && !venue3DUp
+                                        ? _measuredCardTop
                                         : null,
                                     child: buyerPrompt,
                                   ),
@@ -829,27 +823,19 @@ class _SeatLayerPickerAdaptiveLayoutState
           venue3D: venue3DUp,
           sceneControls: sceneControls,
         );
-        // Where the seat card and the message over it rest. In the scene the
-        // seat deck has left, so the card takes its place.
-        final cardFoot = seatCard3D ? dockLift - _cardLift3D : bottomBand;
-        // The seat card is a fixed sheet, and the MAP is what moves out from
-        // under it. The runtime frames every fit and every focus glide inside
-        // the insets the host reports, so the sheet's own band is reported
-        // along with the rest of the chrome for exactly as long as it is up:
-        // a sheet the runtime has not been told about is a sheet the venue
-        // goes on being framed underneath, which is how a tapped seat came to
-        // sit hundreds of points above the card asking about it. The band is
-        // measured from the foot of the map surface and already contains
-        // [bottomBand], so the larger of the two is the whole story. In 3D the
-        // scene frames itself and the card rests over the picture.
+        // The card stands at the foot, and the MAP is what moves out from under
+        // it. In 3D the scene frames itself and the card rests over the
+        // picture.
         //
-        // Where the runtime can PAN a seat into place (`picker.frameSeat`),
-        // the sheet is deliberately NOT reported: an inset re-frames the
-        // section and changes the zoom, where the web sheet lifts the seat at
-        // unchanged zoom and puts the map back when the card leaves. The lift
-        // folds the sheet into its own fraction instead — see
-        // `picker_seat_lift.dart`. An older runtime keeps the inset.
-        final sheetBand = seatCardUp && !seatCard3D ? _sheetBand : 0.0;
+        // Where the runtime can PAN a seat into place (`picker.frameSeat`), the
+        // card is deliberately NOT reported as an inset: an inset re-frames the
+        // section and changes the zoom, where the pan keeps it and puts the map
+        // back when the card leaves. The lift folds the card into its own
+        // fraction instead, see `picker_seat_lift.dart`. An older runtime keeps
+        // the inset.
+        final mapHeight = _mapBox()?.size.height ?? 0;
+        final cardBand = seatCardUp ? _cardBand(mapHeight, topBand) : 0.0;
+        final sheetBand = seatCard3D ? 0.0 : cardBand;
         final liftsSeat = controller.supportsSeatFraming;
         _reportViewportInsets(
           SeatLayerViewportInsets(
@@ -864,7 +850,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         // fighting. The controller rebuilds this layout when the landing ends.
         final landing = sheetBand == 0 && controller.cartLanding;
         if (liftsSeat && !landing) {
-          final mapHeight = _mapBox()?.size.height ?? 0;
           _seatLift.sync(
             seatId: sheetBand > 0 ? asked?.seatId ?? cardSeat?.id : null,
             mapHeight: mapHeight,
@@ -873,17 +858,17 @@ class _SeatLayerPickerAdaptiveLayoutState
             sheet: sheetBand,
             revision: state.revision,
           );
-          // Keep building while the map is still changing size under the
-          // card, or while the lift is waiting for it to hold still: the
-          // sheet collapsing to peek is an animation, and each frame of it
-          // changes the height the lift is folded against.
-          if (_seatLift.pending || (seatCardUp && !seatCard3D)) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!mounted) return;
-              final now = _mapBox()?.size.height ?? 0;
-              if (now != mapHeight || _seatLift.pending) setState(() {});
-            });
-          }
+        }
+        // Keep building while the map is still changing size under the card, or
+        // while the lift is waiting for it to hold still: the cart collapsing to
+        // peek is an animation, and each frame of it changes the height the card
+        // is measured against.
+        if (seatCardUp || (liftsSeat && !landing && _seatLift.pending)) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            final now = _mapBox()?.size.height ?? 0;
+            if (now != mapHeight || _seatLift.pending) setState(() {});
+          });
         }
         // Chrome that moved without rebuilding — a column riding up as the
         // dock arrives — reports where it is now.
@@ -913,251 +898,225 @@ class _SeatLayerPickerAdaptiveLayoutState
                   SeatLayerTypeScale.rail(child: topRail),
                 ),
               Expanded(
-                // The whole map band takes its own place in the order, so the
-                // Column's four rows are all keyed: a group with some keys and
-                // some without falls back to geometry for the unkeyed ones,
-                // which is how the map came to be read before the prices.
-                child: PickerMapOverSheet(
-                  map: seatLayerReadingOrder(
+                // The map, the cart and what stands over them are one place in
+                // the order, so the Column's rows are all keyed. It is a group
+                // of its own, so that a card which hides what is under it from
+                // a screen reader leaves the header and the prices readable.
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  sortKey: const OrdinalSortKey(
                     SeatLayerPickerReadingOrder.map,
-                    SeatLayerMapChromeStack(
-                      latch: _mapChromeLatch,
-                      children: [
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.map,
-                            mapSurface,
+                    name: 'seatlayer-picker',
+                  ),
+                  child: PickerMapOverSheet(
+                    latch: _mapChromeLatch,
+                    map: seatLayerReadingOrder(
+                      SeatLayerPickerReadingOrder.map,
+                      SeatLayerMapChromeStack(
+                        latch: _mapChromeLatch,
+                        children: [
+                          Positioned.fill(
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.map,
+                              mapSurface,
+                            ),
                           ),
-                        ),
-                        // The floors are the one piece of "which seats am I looking
-                        // at" chrome that stays on the map, so they start at the
-                        // map's own edge.
-                        if (floorStripUp && !venue3DUp)
+                          // The floors are the one piece of "which seats am I looking
+                          // at" chrome that stays on the map, so they start at the
+                          // map's own edge.
+                          if (floorStripUp && !venue3DUp)
+                            PositionedDirectional(
+                              top: (floorOneLine
+                                      ? _railTop +
+                                          (SeatLayerPickerViewModeControl
+                                                      .height -
+                                                  floorStripHeight) /
+                                              2
+                                      : PickerPhoneTop.floorStripTop(
+                                          viewModeControl: viewModeControlUp)) -
+                                  stripRoom,
+                              // The map's own margin on both sides; on the top
+                              // line, the room between the badge and the control.
+                              start: _mapInset +
+                                  (floorOneLine && state.isTestEvent
+                                      ? _badgeWidth + _badgeGap
+                                      : 0),
+                              end: _mapInset +
+                                  (floorOneLine && viewModeControlUp
+                                      ? _controlWidth + _badgeGap
+                                      : 0),
+                              child: SeatLayerMapChromeRegion(
+                                child: seatLayerReadingOrder(
+                                  SeatLayerPickerReadingOrder.mapChrome,
+                                  floorStrip,
+                                ),
+                              ),
+                            ),
+                          // The immersive scene puts `‹ Back to venue` in this
+                          // corner; the badge steps below that pill rather than under
+                          // it, and only while the pill is actually drawn.
                           PositionedDirectional(
-                            top: (floorOneLine
-                                    ? _railTop +
-                                        (SeatLayerPickerViewModeControl.height -
-                                                floorStripHeight) /
-                                            2
-                                    : PickerPhoneTop.floorStripTop(
-                                        viewModeControl: viewModeControlUp)) -
-                                stripRoom,
-                            // The map's own margin on both sides; on the top
-                            // line, the room between the badge and the control.
-                            start: _mapInset +
-                                (floorOneLine && state.isTestEvent
-                                    ? _badgeWidth + _badgeGap
-                                    : 0),
-                            end: _mapInset +
-                                (floorOneLine && viewModeControlUp
-                                    ? _controlWidth + _badgeGap
-                                    : 0),
+                            top: badgeTop,
+                            start: _mapInset,
                             child: SeatLayerMapChromeRegion(
                               child: seatLayerReadingOrder(
                                 SeatLayerPickerReadingOrder.mapChrome,
-                                floorStrip,
-                              ),
-                            ),
-                          ),
-                        // The immersive scene puts `‹ Back to venue` in this
-                        // corner; the badge steps below that pill rather than under
-                        // it, and only while the pill is actually drawn.
-                        PositionedDirectional(
-                          top: badgeTop,
-                          start: _mapInset,
-                          child: SeatLayerMapChromeRegion(
-                            child: seatLayerReadingOrder(
-                              SeatLayerPickerReadingOrder.mapChrome,
-                              PickerMeasuredWidth(
-                                onWidth: (width) => _measuredTop(badge: width),
-                                child: testBadge,
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (!panoramaUp)
-                          Positioned.fill(
-                            child: seatLayerReadingOrder(
-                              SeatLayerPickerReadingOrder.mapChrome,
-                              SeatLayerPickerConnectionStatus(
-                                place: PickerPhoneTop.connectionPlace(
-                                  top: badgeTop,
-                                  badgeWidth:
-                                      state.isTestEvent ? _badgeWidth : 0,
-                                  controlWidth:
-                                      viewModeControlUp ? _controlWidth : 0,
-                                  levelsOnLine: floorOneLine,
+                                PickerMeasuredWidth(
+                                  onWidth: (width) =>
+                                      _measuredTop(badge: width),
+                                  child: testBadge,
                                 ),
                               ),
                             ),
                           ),
-                        if (viewModeControlUp)
-                          PositionedDirectional(
-                            top: _railTop,
-                            end: _mapInset,
-                            child: seatLayerReadingOrder(
-                              // It shares the rail's band, so it is read with the
-                              // prices rather than with the map's own corners.
-                              SeatLayerPickerReadingOrder.rail,
-                              SeatLayerMapChromeRegion(
-                                child: PickerMeasuredWidth(
-                                  onWidth: (width) =>
-                                      _measuredTop(control: width),
-                                  child: const SizedBox(
-                                    height:
-                                        SeatLayerPickerViewModeControl.height,
-                                    child: SeatLayerPickerViewModeControl(),
+                          if (!panoramaUp)
+                            Positioned.fill(
+                              child: seatLayerReadingOrder(
+                                SeatLayerPickerReadingOrder.mapChrome,
+                                SeatLayerPickerConnectionStatus(
+                                  place: PickerPhoneTop.connectionPlace(
+                                    top: badgeTop,
+                                    badgeWidth:
+                                        state.isTestEvent ? _badgeWidth : 0,
+                                    controlWidth:
+                                        viewModeControlUp ? _controlWidth : 0,
+                                    levelsOnLine: floorOneLine,
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        if (!panoramaUp &&
-                            floorListUp(chrome, widget.builders,
-                                phone: true, map: state.snapshot?.map))
-                          Positioned.fill(
-                            child: seatLayerReadingOrder(
-                              SeatLayerPickerReadingOrder.mapChrome,
-                              PickerPhoneLevels(
-                                  lift: bottomBand, asking: seatCardUp),
-                            ),
-                          ),
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.mapChrome,
-                            PickerControlsWhileAsking(
-                              asking: seatCardUp,
-                              child: controls,
-                            ),
-                          ),
-                        ),
-                        if (chrome.showVenue3DChrome)
-                          Positioned.fill(
-                            child: seatLayerReadingOrder(
-                              SeatLayerPickerReadingOrder.mapChrome,
-                              venue3D,
-                            ),
-                          ),
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.mapChrome,
-                            seatViewChrome,
-                          ),
-                        ),
-                        if (dockUp)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            child: seatLayerReadingOrder(
-                              SeatLayerPickerReadingOrder.dock,
-                              SeatLayerMapChromeRegion(
-                                child: SeatLayerTypeScale.dock(child: dock),
-                              ),
-                            ),
-                          ),
-                        if (!panoramaUp)
-                          Positioned.fill(
-                            key: const ValueKey<String>(
-                              'seatlayer-picker-prompt-transition',
-                            ),
-                            child: SeatLayerMapChromeRegion(
-                              enabled: buyerPrompt != null,
-                              child: PickerPromptTransition(
-                                readingOrder:
-                                    SeatLayerPickerReadingOrder.prompt,
-                                // No wash by default: the runtime itself pales the
-                                // venue outside the focused seat's section while a
-                                // card asks, and the neighbours keep their ink and
-                                // numbers, as on the web. A host that wants a wash
-                                // over the whole map sets the slot.
-                                // The 3D scene never gets one.
-                                scrimColor: venue3DUp
-                                    ? const Color(0x00000000)
-                                    : resolved.styles.scrimColor ??
-                                        const Color(0x00000000),
-                                // The card is the phone's fixed sheet, and the seat
-                                // it asks about is what the glass behind it leaves
-                                // clear. In the scene the seat IS the picture, so
-                                // there is nothing to spotlight and the card simply
-                                // rests over it.
-                                seatCard: seatCardUp,
-                                anchor: seatCard3D ||
-                                        !chrome.seatCardGlass ||
-                                        cardSeat == null
-                                    ? null
-                                    : _spotlightAnchor(
-                                        controller.screenPointOf(cardSeat),
-                                      ),
-                                follow: seatFollow,
-                                topInset: topBand,
-                                // With no anchor in 3D this band only sets where the
-                                // card rests: at the foot of the scene, whose own
-                                // controls have left.
-                                bottomInset: cardFoot,
-                                onDismiss: dismissSeatCard,
-                                onSheetBand:
-                                    seatCardUp ? _reportSheetBand : null,
-                                child: buyerPrompt,
-                              ),
-                            ),
-                          ),
-                        // --- toasts and buyer-facing states (P4) ---
-                        // Above the card, never over it: the message is the reply to
-                        // the tap that opened the card, and a reply printed across
-                        // Cancel / Add seat is a reply the buyer has to move to read.
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.notice,
-                            SeatLayerTypeScale.state(
-                              child: pickerPart(
-                                context,
-                                widget.builders.toast,
-                                SeatLayerPickerToastLayer(
-                                  bottomInset: cardFoot,
-                                  lifted: seatCardUp,
-                                  onCheckout: _checkoutAndAnnounce,
+                          if (viewModeControlUp)
+                            PositionedDirectional(
+                              top: _railTop,
+                              end: _mapInset,
+                              child: seatLayerReadingOrder(
+                                // It shares the rail's band, so it is read with the
+                                // prices rather than with the map's own corners.
+                                SeatLayerPickerReadingOrder.rail,
+                                SeatLayerMapChromeRegion(
+                                  child: PickerMeasuredWidth(
+                                    onWidth: (width) =>
+                                        _measuredTop(control: width),
+                                    child: const SizedBox(
+                                      height:
+                                          SeatLayerPickerViewModeControl.height,
+                                      child: SeatLayerPickerViewModeControl(),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.notice,
-                            SeatLayerTypeScale.state(
-                              child: SeatLayerPickerStateLayer(
-                                bottomInset: bottomBand,
-                                showExtendHoldPrompt:
-                                    chrome.extendHoldPromptFor(phone: !wide),
+                          if (!panoramaUp &&
+                              floorListUp(chrome, widget.builders,
+                                  phone: true, map: state.snapshot?.map))
+                            Positioned.fill(
+                              child: seatLayerReadingOrder(
+                                SeatLayerPickerReadingOrder.mapChrome,
+                                PickerPhoneLevels(
+                                    lift: bottomBand, asking: seatCardUp),
+                              ),
+                            ),
+                          Positioned.fill(
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.mapChrome,
+                              PickerControlsWhileAsking(
+                                asking: seatCardUp,
+                                child: controls,
                               ),
                             ),
                           ),
-                        ),
-                        // --- end toasts and buyer-facing states ---
-                        Positioned.fill(
-                          child: seatLayerReadingOrder(
-                            SeatLayerPickerReadingOrder.notice,
-                            SeatLayerTypeScale.state(
-                              child:
-                                  PickerStatusOverlay(overlay: statusOverlay),
+                          if (chrome.showVenue3DChrome)
+                            Positioned.fill(
+                              child: seatLayerReadingOrder(
+                                SeatLayerPickerReadingOrder.mapChrome,
+                                venue3D,
+                              ),
+                            ),
+                          Positioned.fill(
+                            child: seatLayerReadingOrder(
+                              SeatLayerPickerReadingOrder.mapChrome,
+                              seatViewChrome,
                             ),
                           ),
-                        ),
-                      ],
+                          if (dockUp)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              child: seatLayerReadingOrder(
+                                SeatLayerPickerReadingOrder.dock,
+                                SeatLayerMapChromeRegion(
+                                  child: SeatLayerTypeScale.dock(child: dock),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  sheet: !chrome.showTicketPanel
-                      ? null
-                      : seatLayerReadingOrder(
-                          SeatLayerPickerReadingOrder.sheet,
-                          PickerPausedWhileConfirming(
+                    // The question has the whole foot of the screen: a card stands
+                    // on it, over the cart, which waits until it is answered.
+                    over: panoramaUp
+                        ? null
+                        : SeatLayerMapChromeRegion(
                             key: const ValueKey<String>(
-                                'seatlayer-picker-sheet-pause'),
-                            confirming: seatCardUp,
-                            child: sheet,
+                              'seatlayer-picker-prompt-transition',
+                            ),
+                            enabled: buyerPrompt != null,
+                            child: PickerPromptTransition(
+                              readingOrder: SeatLayerPickerReadingOrder.prompt,
+                              // No wash by default: the runtime itself pales the
+                              // venue outside the focused seat's section while a
+                              // card asks, and the neighbours keep their ink and
+                              // numbers, as on the web. A host that wants a wash
+                              // sets the slot. The 3D scene never gets one.
+                              scrimColor: venue3DUp
+                                  ? const Color(0x00000000)
+                                  : resolved.styles.scrimColor ??
+                                      const Color(0x00000000),
+                              // The seat it asks about is what the glass behind the
+                              // card leaves clear. In the scene the seat IS the
+                              // picture, so there is nothing to spotlight.
+                              seatCard: seatCardUp,
+                              docked: true,
+                              anchor: seatCard3D ||
+                                      !chrome.seatCardGlass ||
+                                      cardSeat == null
+                                  ? null
+                                  : _spotlightAnchor(
+                                      controller.screenPointOf(cardSeat),
+                                    ),
+                              follow: seatFollow,
+                              topInset: topBand,
+                              onDismiss: dismissSeatCard,
+                              onCardTop: seatCardUp ? _measuredCardTop : null,
+                              // A page that has failed has nothing to ask about.
+                              child: statusOverlay == null ? buyerPrompt : null,
+                            ),
                           ),
-                        ),
+                    // Above the card, never under it: a message is the reply to
+                    // the press that opened the card.
+                    notices: PickerPhoneNotices(
+                      toastInset: math.max(bottomBand, cardBand),
+                      stateInset: bottomBand,
+                      showExtendHoldPrompt:
+                          chrome.extendHoldPromptFor(phone: true),
+                      toast: widget.builders.toast,
+                      onCheckout: _checkoutAndAnnounce,
+                      status: statusOverlay,
+                    ),
+                    sheet: !chrome.showTicketPanel
+                        ? null
+                        : seatLayerReadingOrder(
+                            SeatLayerPickerReadingOrder.sheet,
+                            PickerPausedWhileConfirming(
+                              key: const ValueKey<String>(
+                                  'seatlayer-picker-sheet-pause'),
+                              confirming: seatCardUp,
+                              child: sheet,
+                            ),
+                          ),
+                  ),
                 ),
               ),
             ],
@@ -1367,16 +1326,22 @@ class _SeatLayerPickerAdaptiveLayoutState
     });
   }
 
-  /// The measured band of a raised seat card, from the card's own layout.
-  ///
-  /// One frame behind the card's arrival on purpose: the height is a fact
-  /// about a laid-out card, and the card is still animating in for another
-  /// 320 ms. Dropping repeats here keeps a card whose size never changes from
-  /// rebuilding the whole picker on every frame of its entrance.
-  void _reportSheetBand(double band) {
-    if (!mounted || _sheetBand == band) return;
-    setState(() => _sheetBand = band);
+  /// The card's own layout says where its top edge is, one frame after it
+  /// arrived. A card that stays as it is builds nothing again.
+  void _measuredCardTop(double top) {
+    if (!mounted || _cardTop == top) return;
+    setState(() => _cardTop = top);
   }
+
+  /// What the card at the foot covers of a map [mapHeight] tall.
+  double _cardBand(double mapHeight, double topInset) => switch (_cardTop) {
+        null => 0,
+        final top => seatLayerConfirmSheetBand(
+            cardTop: top,
+            mapHeight: mapHeight,
+            topInset: topInset,
+          ),
+      };
 
   /// Hand the runtime the current chrome bands.
   ///
@@ -1461,7 +1426,7 @@ class _SeatLayerPickerAdaptiveLayoutState
       mapHeight: mapHeight,
       top: 0,
       bottom: 0,
-      sheet: _sheetBand,
+      sheet: _cardBand(mapHeight, 0),
       revision: revision,
     );
     if (!_seatLift.pending) return;

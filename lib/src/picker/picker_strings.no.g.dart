@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeNo(String time) =>
 
 String _accessNeedWithCountNo(String need, int count) => '$need · $count';
 
+String _rowSeatNo(String row, String seat) => 'Rad $row, plass $seat';
+
+String _rowSeatsNo(String row, String seats) => 'Rad $row, sete $seats';
+
+String _placeSeatNo(String place, String seat) => '$place, plass $seat';
+
+String _placeSeatsNo(String place, String seats) => '$place, sete $seats';
+
+String _seatAloneNo(String seat) => 'Plass $seat';
+
+String _seatsAloneNo(String seats) => 'Sete $seats';
+
+String _seatRangeNo(String from, String to) => '$from til $to';
+
+String _listPairNo(String first, String second) => '$first og $second';
+
+String _listMiddleNo(String first, String second) => '$first, $second';
+
+String _listLastNo(String first, String second) => '$first og $second';
+
+String _priceEachNo(String price) => '$price per plass';
+
 String _ticketCountNo(int count) => switch (pickerPluralCategory('no', count)) {
   PickerPluralCategory.one => '$count billett',
   _ => '$count billetter',
@@ -182,6 +204,11 @@ String _maintenancePausedNo(int count) => switch (pickerPluralCategory(
     'Bestilling er satt på pause på grunn av vedlikehold. Prøv igjen om cirka $count minutt.',
   _ =>
     'Bestilling er satt på pause på grunn av vedlikehold. Prøv igjen om cirka $count minutter.',
+};
+
+String _addSeatsNo(int count) => switch (pickerPluralCategory('no', count)) {
+  PickerPluralCategory.one => 'Legg til $count plass',
+  _ => 'Legg til $count plasser',
 };
 
 String _continueWithTotalNo(String money) => 'Fortsett \u00b7 $money';
@@ -382,6 +409,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   testModeLong: 'Testmodus · ingenting bestilles',
   seatRemoved: 'Billett fjernet',
   reloadSeatMap: 'Last inn setekartet på nytt',
+  seatsTogether: 'Plasser ved siden av hverandre',
+  moreSeats: 'Flere plasser',
+  fewerSeats: 'Færre plasser',
+  lookAround: 'Se deg rundt',
+  aisleSeat: 'Gangplass',
+  entrance: 'Inngang',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullestolplass',
     'companion': 'Ledsagerplass',
@@ -395,6 +428,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
     'sensory-friendly': 'Sansevennlig',
     'plus-size': 'Ekstra bred',
     'lift-armrest': 'Oppfellbart armlene',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Rekkestand · 1 åpen side',
+    'corner': 'Hjørnestand · 2 åpne sider',
+    'peninsula': 'Halvøystand · 3 åpne sider',
+    'island': 'Øystand · 4 åpne sider',
   },
   seatsLeft: _seatsLeftNo,
   moreCount: _moreCountNo,
@@ -416,6 +455,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   chooseMore: _chooseMoreNo,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeNo,
   accessNeedWithCount: _accessNeedWithCountNo,
+  rowSeat: _rowSeatNo,
+  rowSeats: _rowSeatsNo,
+  placeSeat: _placeSeatNo,
+  placeSeats: _placeSeatsNo,
+  seatAlone: _seatAloneNo,
+  seatsAlone: _seatsAloneNo,
+  seatRange: _seatRangeNo,
+  listPair: _listPairNo,
+  listMiddle: _listMiddleNo,
+  listLast: _listLastNo,
+  priceEach: _priceEachNo,
   ticketCount: _ticketCountNo,
   findBestSeats: _findBestSeatsNo,
   reselectSeats: _reselectSeatsNo,
@@ -435,5 +485,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveNo,
   onlyLeft: _onlyLeftNo,
   maintenancePaused: _maintenancePausedNo,
+  addSeats: _addSeatsNo,
   continueWithTotal: _continueWithTotalNo,
 );

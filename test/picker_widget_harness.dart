@@ -357,23 +357,20 @@ void usePhoneSurface(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-/// Wait for everything on screen except an animation that never ends.
+/// Wait until everything that arrives has arrived.
 ///
-/// `pumpAndSettle` cannot be used while the confirm card is up. The card
-/// breathes under `Add seat` for as long as the buyer leaves it unanswered, so
-/// a settle pumps frames until the harness gives up rather than until the
-/// interface is still. This pumps a bounded sequence instead, and lands on the
-/// frame the breathing starts from: the arrival highlight has finished
-/// crossing the button, and the button is at exactly its resting size.
+/// `pumpAndSettle` cannot be used while something turns for as long as it is up,
+/// as a loading mark does: it pumps until the harness gives up. This pumps a
+/// bounded sequence instead. The second frame is for what waits for the first,
+/// as a card does for the map to be told what covers it.
 Future<void> pumpToRest(WidgetTester tester) async {
+  await tester.pump();
   await tester.pump();
   await tester.pump(pickerRestDelay);
 }
 
-/// How long past the first frame [pumpToRest] lands.
-///
-/// The confirm card's own `inviteBreatheDelay`: long enough for every arrival
-/// in the picker, and the one instant after it at which the breath is at zero.
+/// How long past its first frames [pumpToRest] lands: longer than every arrival
+/// in the picker.
 const Duration pickerRestDelay = Duration(milliseconds: 1000);
 
 /// Identifies the subtree a golden is taken of.

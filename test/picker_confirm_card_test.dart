@@ -1,12 +1,13 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seatlayer/src/picker/picker_buyer_asset_loader.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_haptics.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_placement.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_controller.dart';
 
 import 'picker_test_fixture.dart';
@@ -30,12 +31,12 @@ Map<String, Object?> _almostSoldOut(int available) {
 Finder get _surface =>
     find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface'));
 
-/// The square that closes the card: a glyph whose name is Cancel.
+/// The round button that closes the card: a glyph whose name is Cancel.
 Finder get _close => find.byTooltip('Cancel');
 
-/// The card's first two lines: 11 above them, the seat's name, 3, the
-/// category's name.
-const double _headHeight = 11 + 15 * 1.25 + 3 + 11.5 * 1.3;
+/// The view on top of the card.
+Finder get _view =>
+    find.byKey(const ValueKey<String>('seatlayer.confirm-card.view'));
 
 Map<String, Object?> _withoutImmersiveFeatures() {
   final snapshot = pickerSnapshot();
@@ -104,24 +105,6 @@ Map<String, Object?> _booth() {
   return <String, Object?>{...snapshot, 'selection': selection};
 }
 
-/// The same event with a different seat under the card.
-Map<String, Object?> _secondSeat() {
-  final snapshot = pickerSnapshot(revision: 2);
-  final selection = Map<String, Object?>.from(
-    snapshot['selection']! as Map<String, Object?>,
-  );
-  final seats = (selection['seats']! as List<Object?>)
-      .map((item) => Map<String, Object?>.from(item! as Map<String, Object?>))
-      .toList();
-  for (final seat in seats) {
-    seat['id'] = 'seat-a-2';
-    seat['label'] = 'A-2';
-    seat['seatNumber'] = '2';
-  }
-  selection['seats'] = seats;
-  return <String, Object?>{...snapshot, 'selection': selection};
-}
-
 /// A snapshot whose catalogue never mentions the selected seat's category.
 Map<String, Object?> _withoutCategory() {
   final snapshot = pickerSnapshot();
@@ -143,6 +126,26 @@ Widget _reducedMotion(Widget child) => Builder(
 Finder _button(String label) =>
     find.ancestor(of: find.text(label), matching: find.byType(Material)).first;
 
+/// What the card is, on a map that is up already.
+Future<FakePickerMap> _card(
+  WidgetTester tester,
+  Map<String, Object?> snapshot, {
+  BundleInfo? bundle,
+  SeatLayerBuyerAssetLoader? assetLoader,
+  SeatLayerPickerOptions options = const SeatLayerPickerOptions(),
+  SeatLayerConfirmCard card = const SeatLayerConfirmCard(),
+}) async {
+  final map = bundle == null ? FakePickerMap() : FakePickerMap(bundle: bundle);
+  addTearDown(map.dispose);
+  usePhoneSurface(tester);
+  await tester.pumpWidget(
+    pickerHarness(map, card, assetLoader: assetLoader, options: options),
+  );
+  map.emit(snapshot);
+  await pumpToRest(tester);
+  return map;
+}
+
 /// The photograph the fake loader answers with.
 ///
 /// Painted once, OUTSIDE a widget test: `toImage` needs the real event loop,
@@ -152,58 +155,38 @@ late final Uint8List photoBytes;
 void main() {
   setUpAll(() async => photoBytes = await tinyPng());
 
-  testWidgets('the price stands above the answers, and there is no count',
+  testWidgets('the seat and its price are one line, over the answer',
       (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+    await _card(tester, pickerSnapshot());
 
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    expect(find.text('Standard'), findsOneWidget);
-    expect(find.text('€25'), findsOneWidget);
-    // NO REMAINING COUNT. It said nothing a buyer choosing one seat could act
-    // on and it pushed the price into the card's edge; the legend keeps it.
-    expect(find.text('42 left'), findsNothing);
-    expect(find.textContaining('left'), findsNothing);
-    // The money lives above the actions, never on them: the cart is about to
-    // say the same number, and one screen says a total once.
+    // Where the seat is, in small, and under it what it is called.
+    expect(find.text('Gallery · Standard'), findsOneWidget);
+    final name = tester.getRect(find.text('Row A, seat 1'));
+    final price = tester.getRect(find.text('€25'));
+    expect(price.bottom, name.bottom);
+    expect(tester.getRect(_surface).right - price.right, 16);
     expect(
-      tester.getCenter(find.text('€25')).dy,
-      lessThan(tester.getCenter(find.text('Add seat')).dy),
+      name.top,
+      greaterThan(tester.getRect(find.text('Gallery · Standard')).bottom),
     );
+
+    // The price is said once, and never on the button.
+    expect(name.bottom, lessThan(tester.getRect(_button('Add seat')).top));
     expect(
       find.descendant(of: _button('Add seat'), matching: find.text('€25')),
       findsNothing,
     );
-    // The price keeps off the card's trailing edge.
-    final card = tester.getRect(_surface);
-    final money = tester.getRect(find.text('€25'));
-    expect(card.right - money.right, 12);
+    // How many are left is no help in choosing this one.
+    expect(find.textContaining('left'), findsNothing);
   });
 
-  testWidgets('an uncatalogued category leaves its line out', (tester) async {
-    final map = FakePickerMap(bundle: thumbnailBundle());
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+  testWidgets('an uncatalogued category leaves only the section',
+      (tester) async {
+    await _card(tester, _withoutCategory());
 
-    await tester.pumpWidget(
-      pickerHarness(
-        map,
-        const SeatLayerConfirmCard(),
-        assetLoader: pendingAssetLoader(),
-      ),
-    );
-    map.emit(_withoutCategory());
-    await pumpToRest(tester);
-
-    expect(find.text('Standard'), findsNothing);
-    expect(find.text('42 left'), findsNothing);
-    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
-    // 42 name + 10 + 64 photo strip + 10 + 44 answers + 10.
-    expect(tester.getSize(find.byType(SeatLayerConfirmCard)).height, 180);
+    expect(find.text('Gallery'), findsOneWidget);
+    expect(find.text('Row A, seat 1'), findsOneWidget);
+    expect(find.textContaining('Standard'), findsNothing);
   });
 
   testWidgets('a booth is selected, never "added" as a seat', (tester) async {
@@ -221,38 +204,28 @@ void main() {
 
   testWidgets('the card asks the same question inside the 3D venue',
       (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(_inVenue3D());
-    await pumpToRest(tester);
+    await _card(tester, _inVenue3D());
 
     // The name, the price and the two answers are the card's own, whatever is
     // behind it.
-    expect(find.text('Gallery · Row A · Seat 1'), findsOneWidget);
-    expect(find.text('Standard'), findsOneWidget);
+    expect(find.text('Gallery · Standard'), findsOneWidget);
+    expect(find.text('Row A, seat 1'), findsOneWidget);
     expect(find.text('€25'), findsOneWidget);
     expect(_close, findsOneWidget);
     expect(find.text('Add seat'), findsOneWidget);
-    // The scene is already the picture, so the way into it gives its place to
-    // the one view the buyer has not had: short words on the button, and the
-    // whole sentence for a screen reader.
-    expect(find.text('See it in 3D'), findsNothing);
+    // The buyer is at the seat already, so there is no way left to go there,
+    // and the one view they have not had takes its place: short words on the
+    // button, and the whole sentence for a screen reader.
+    expect(find.text('Look around'), findsNothing);
     expect(find.text('View from here'), findsOneWidget);
     expect(find.bySemanticsLabel('View from this seat'), findsOneWidget);
     expect(
       tester.getCenter(find.text('View from here')).dy,
       closeTo(tester.getCenter(find.text('Add seat')).dy, .5),
     );
-    // Nothing is claimed about a seat the snapshot says nothing about: the
-    // web card's compare button and confidence teaser have no data behind
-    // them in `seatlayer.picker.snapshot/1`.
+    // Nothing is claimed about a seat the snapshot says nothing about.
     expect(find.textContaining('compare'), findsNothing);
     expect(find.textContaining('unverified'), findsNothing);
-    // The card is its own width in the scene.
-    expect(tester.getSize(_surface).width, 342);
   }, semanticsEnabled: true);
 
   testWidgets(
@@ -312,7 +285,8 @@ void main() {
     expect(find.text('Add seat'), findsOneWidget);
   });
 
-  testWidgets('each ticket type says its own price, and the first line none',
+  testWidgets(
+      "each ticket type says its price, and the first line the chosen one's",
       (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
@@ -325,15 +299,14 @@ void main() {
     expect(find.text('Adult'), findsOneWidget);
     expect(find.text('Child'), findsOneWidget);
     expect(find.text('For children aged 12 and under.'), findsOneWidget);
-    expect(find.text('€100'), findsOneWidget);
+    expect(find.text('€100'), findsNWidgets(2));
     expect(find.text('€60'), findsOneWidget);
 
     await tester.tap(find.text('Child'));
     await tester.pump();
 
-    // Still one price each: the rows are the only place that says one.
     expect(find.text('€100'), findsOneWidget);
-    expect(find.text('€60'), findsOneWidget);
+    expect(find.text('€60'), findsNWidgets(2));
 
     await tester.tap(find.text('Add seat'));
     await pumpToRest(tester);
@@ -344,155 +317,115 @@ void main() {
     );
   });
 
-  testWidgets('the strip carries the photo pill and 3D its own action',
+  testWidgets('the photograph opens the view, and the button on it goes to 3D',
       (tester) async {
-    final map = FakePickerMap(bundle: thumbnailBundle());
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(
-      pickerHarness(
-        map,
-        const SeatLayerConfirmCard(),
-        assetLoader: pendingAssetLoader(),
-      ),
+    final map = await _card(
+      tester,
+      pickerSnapshot(),
+      bundle: thumbnailBundle(),
+      assetLoader: pendingAssetLoader(),
     );
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
 
-    // Both ways into the seat ride the photograph itself, one per corner.
-    expect(find.text('View from here'), findsOneWidget);
-    expect(find.text('3D'), findsOneWidget);
-    // With the photograph's own 3D pill, the answer row has no second one.
-    expect(find.text('See it in 3D'), findsNothing);
-    final photo = tester.getRect(find.text('View from here'));
-    final venue = tester.getRect(find.text('3D'));
-    expect(photo.left, lessThan(venue.left));
-    // A screen reader still hears the sentence the pill has no room for.
-    expect(find.bySemanticsLabel('See it in 3D'), findsOneWidget);
-    // The name's two lines + 10 + 64 photo strip + 10 + 44 answers + 10.
+    // One button stands on the photograph, and none is left for the row under
+    // it.
+    final frame = tester.getRect(_view);
+    expect(find.text('Look around'), findsOneWidget);
     expect(
-      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
-      closeTo(_headHeight + 138, 1),
+      frame.contains(tester.getCenter(find.text('Look around'))),
+      isTrue,
+    );
+    expect(find.text('View from here'), findsNothing);
+    final answer = tester.getRect(_button('Add seat'));
+    expect(answer.width, tester.getSize(_surface).width - 32);
+
+    await tester.tapAt(frame.topLeft + const Offset(40, 40));
+    await pumpToRest(tester);
+    expect(map.callsTo('picker.openSeatView').single.$2, <String, Object?>{
+      'seatId': 'seat-a-1',
+    });
+
+    await tester.tap(find.text('Look around'));
+    await pumpToRest(tester);
+    expect(
+      map.calls.map((call) => call.$1),
+      contains(startsWith('picker.')),
     );
   }, semanticsEnabled: true);
 
   testWidgets('a seat without a real photograph is not offered a view from it',
       (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    final snapshot = pickerSnapshot();
+    final snapshot = pickerSnapshot(seatViewThumb: null);
     final seat = (snapshot['selection']! as Map<String, Object?>)['seats'];
     ((seat! as List<Object?>).first as Map<String, Object?>)['seatViewKind'] =
         'generated';
-    map.emit(snapshot);
-    await pumpToRest(tester);
+    await _card(tester, snapshot);
 
-    // The stand-in the runtime can draw for any seat is never offered from
-    // the card; only the way into 3D stays, in the answer row.
+    // The stand-in the page can draw for any seat is never offered from the
+    // card; only the way into 3D stays, beside the answer.
     expect(find.text('View from here'), findsNothing);
-    expect(find.text('See it in 3D'), findsOneWidget);
-  }, semanticsEnabled: true);
+    expect(find.text('Look around'), findsOneWidget);
+  });
 
-  testWidgets('the photo strip is full-bleed inside the card', (tester) async {
-    final map = FakePickerMap(bundle: thumbnailBundle());
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+  testWidgets('the photograph goes from edge to edge', (tester) async {
+    await _card(
+      tester,
+      pickerSnapshot(),
+      bundle: thumbnailBundle(),
+      assetLoader: pendingAssetLoader(),
+    );
 
-    await tester.pumpWidget(
-      pickerHarness(
-        map,
-        const SeatLayerConfirmCard(),
-        assetLoader: pendingAssetLoader(),
-      ),
-    );
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    final card = tester.getRect(
-      find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
-    );
-    final strip = tester.getRect(
-      find
-          .ancestor(
-            of: find.text('View from here'),
-            matching: find.byType(Stack),
-          )
-          .first,
-    );
-    // Nothing between it and the card's own edge on either side.
-    expect(strip.left - card.left, closeTo(0, .01));
-    expect(card.right - strip.right, closeTo(0, .01));
-    expect(strip.height, 64);
+    final card = tester.getRect(_surface);
+    final view = tester.getRect(_view);
+    expect(view.left, card.left);
+    expect(view.right, card.right);
+    expect(view.top, card.top);
+    expect(view.height, 168);
+    // The way out stands on it, in its corner.
+    expect(view.contains(tester.getCenter(_close)), isTrue);
   });
 
   testWidgets('3D costs the card no row of its own', (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+    await _card(tester, _withoutImmersiveFeatures());
+    expect(find.text('Look around'), findsNothing);
+    final height = tester.getSize(_surface).height;
+    await tester.pumpWidget(const SizedBox());
 
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(_only3D());
-    await pumpToRest(tester);
-
+    await _card(tester, _only3D());
     expect(find.text('View from here'), findsNothing);
-    final venue = tester.getRect(_button('See it in 3D'));
+    final look = tester.getRect(_button('Look around'));
+    final add = tester.getRect(_button('Add seat'));
+    expect(look.center.dy, add.center.dy);
+    expect(look.right, lessThan(add.left));
+    expect(tester.getSize(_surface).height, height);
+  });
+
+  testWidgets('the way out keeps its room beside the first line',
+      (tester) async {
+    await _card(tester, _withoutImmersiveFeatures());
+
+    final card = tester.getRect(_surface);
     final close = tester.getRect(_close);
-    expect(venue.center.dy, closeTo(close.center.dy, .5));
-    expect(close.right, lessThan(venue.left));
-    // The same height as a card with no 3D at all.
+    expect(close.size, const Size(44, 44));
+    // The circle the buyer sees is smaller than what they press.
+    expect(card.right - close.right, 4);
+    expect(close.top - card.top, 4);
     expect(
-      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
-      closeTo(_headHeight + 64, 1),
+      tester.getRect(find.text('Gallery · Standard')).right,
+      lessThanOrEqualTo(close.left),
     );
   });
 
-  testWidgets('an event with neither drops the strip entirely', (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(_withoutImmersiveFeatures());
-    await pumpToRest(tester);
-
-    expect(find.text('View from here'), findsNothing);
-    expect(find.text('3D'), findsNothing);
-    expect(find.text('See it in 3D'), findsNothing);
-    // The name's two lines + 10 + 44 answers + 10.
-    expect(
-      tester.getSize(find.byType(SeatLayerConfirmCard)).height,
-      closeTo(_headHeight + 64, 1),
-    );
-  });
-
-  testWidgets('the card is the screen less a gutter, capped at 330',
+  testWidgets("in a layout of the app's own the card is no wider than 330",
       (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
+    await _card(tester, pickerSnapshot());
+    expect(tester.getSize(_surface).width, 330);
 
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
-
-    expect(
-      tester
-          .getSize(
-            find.byKey(
-              const ValueKey<String>('seatlayer.confirm-card.surface'),
-            ),
-          )
-          .width,
-      330,
-    );
+    tester.view.physicalSize = const Size(320, 700);
+    await tester.pump();
+    expect(tester.getSize(_surface).width, 296);
   });
 
-  testWidgets('Cancel removes the seat and Add seat tells the host',
-      (tester) async {
+  testWidgets('Add seat tells the host of the seat', (tester) async {
     final map = FakePickerMap();
     addTearDown(map.dispose);
     usePhoneSurface(tester);
@@ -573,13 +506,7 @@ void main() {
   });
 
   testWidgets('Cancel gives the seat back', (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(pickerSnapshot());
-    await pumpToRest(tester);
+    final map = await _card(tester, pickerSnapshot());
 
     await tester.tap(_close);
     await pumpToRest(tester);
@@ -608,39 +535,13 @@ void main() {
   });
 
   testWidgets('the card never prints a remaining count', (tester) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(_almostSoldOut(8));
-    await pumpToRest(tester);
-
-    // The card never counts, however few are left. A scarcity line on the
-    // one card a buyer reads to confirm one seat is selling, not informing —
-    // and the number belongs to the legend, where categories are compared.
-    expect(find.text('8 left'), findsNothing);
-    expect(find.text('Only 8 left'), findsNothing);
-    expect(find.textContaining('left'), findsNothing);
-    expect(find.text('Standard'), findsOneWidget);
-  });
-
-  testWidgets('a count that has not arrived is not guessed at either', (
-    tester,
-  ) async {
-    final map = FakePickerMap();
-    addTearDown(map.dispose);
-    usePhoneSurface(tester);
-
-    await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-    map.emit(_almostSoldOut(0));
-    await pumpToRest(tester);
-
-    // Nor when the runtime has not said yet — the card has nowhere to print
-    // a count at all, which is the same answer for every arrival order.
-    expect(find.text('0 left'), findsNothing);
-    expect(find.textContaining('left'), findsNothing);
-    expect(find.text('Standard'), findsOneWidget);
+    // However few are left, and also while the page has not said yet.
+    for (final left in <int>[8, 0]) {
+      await _card(tester, _almostSoldOut(left));
+      expect(find.textContaining('left'), findsNothing);
+      expect(find.text('Gallery · Standard'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('pushing the card down gives the seat back, once', (
@@ -782,193 +683,23 @@ void main() {
     expect(tester.hasRunningAnimations, isFalse);
   });
 
-  group('the invitation', () {
-    /// How deep the ring around the primary answer stands: 0 at rest, 1 at the
-    /// top of a breath.
-    double ring(WidgetTester tester, [String label = 'Add seat']) => tester
-        .widgetList<CustomPaint>(
-          find.ancestor(
-            of: find.text(label),
-            matching: find.byType(CustomPaint),
-          ),
-        )
-        .map((paint) => paint.painter)
-        .whereType<PickerInviteRing>()
-        .single
-        .breath
-        .value;
-
-    /// Put a card on screen and leave it at the instant the breath starts.
-    Future<void> card(WidgetTester tester, {bool reduced = false}) async {
-      final map = FakePickerMap();
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-      await tester.pumpWidget(
-        pickerHarness(
-          map,
-          reduced
-              ? _reducedMotion(const SeatLayerConfirmCard())
-              : const SeatLayerConfirmCard(),
-        ),
-      );
-      map.emit(pickerSnapshot());
-      await pumpToRest(tester);
-    }
-
-    testWidgets('breathes for as long as the buyer hesitates', (tester) async {
-      await card(tester);
-      expect(ring(tester), 0);
-
-      // Ten seconds of nothing — four breaths past where a bounded invitation
-      // would have given up.
-      for (var i = 0; i < 100; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      // One more breath, sampled: it has to reach the top of it and come back.
-      var peak = 0.0;
-      var trough = 1.0;
-      for (var i = 0; i < 24; i++) {
-        peak = math.max(peak, ring(tester));
-        trough = math.min(trough, ring(tester));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(peak, closeTo(1, .001));
-      expect(trough, closeTo(0, .02));
-    });
-
-    testWidgets('stops on the first touch anywhere on the card, in one frame',
+  group('the receipt', () {
+    testWidgets(
+        'the seat is in the cart on the press, and then the button says so',
         (tester) async {
-      await card(tester);
-      // 1200 ms into the breath is the top of it, and so the frame a stop is
-      // most visible on.
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(ring(tester), closeTo(1, .001));
-
-      final gesture = await tester.startGesture(tester.getCenter(_surface));
-      addTearDown(gesture.removePointer);
-      await tester.pump();
-
-      // Not eased back down: the card is being touched, and the invitation is
-      // over as of this frame.
-      expect(ring(tester), 0);
-      await gesture.up();
-      await tester.pump();
-      expect(ring(tester), 0);
-    });
-
-    testWidgets('stops when the button takes focus', (tester) async {
-      await card(tester);
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(ring(tester), closeTo(1, .001));
-
-      // A buyer who reached `Add seat` by keyboard has found it as surely as
-      // one who put a thumb on it.
-      final button = tester.widget<InkWell>(
-        find.ancestor(
-            of: find.text('Add seat'), matching: find.byType(InkWell)),
-      );
-      button.onFocusChange!(true);
-      await tester.pump();
-
-      expect(ring(tester), 0);
-    });
-
-    testWidgets('a card asking about a second seat invites again',
-        (tester) async {
-      final map = FakePickerMap();
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-
-      await tester.pumpWidget(pickerHarness(map, const SeatLayerConfirmCard()));
-      map.emit(pickerSnapshot());
-      await pumpToRest(tester);
-
-      // Answered by touching it: this card's invitation is over.
-      final gesture = await tester.startGesture(tester.getCenter(_surface));
-      await gesture.up();
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(ring(tester), 0);
-
-      // A different seat is now being asked about, on the same button.
-      map.emit(_secondSeat());
-      await pumpToRest(tester);
-      await tester.pump(const Duration(milliseconds: 1200));
-
-      expect(ring(tester), closeTo(1, .001));
-    });
-
-    testWidgets('builds nothing while it runs', (tester) async {
-      await card(tester);
-      final built = <String>[];
-      debugOnRebuildDirtyWidget =
-          (element, _) => built.add('${element.widget.runtimeType}');
-      addTearDown(() => debugOnRebuildDirtyWidget = null);
-
-      for (var i = 0; i < 24; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      debugOnRebuildDirtyWidget = null;
-      expect(built, isEmpty);
-    });
-
-    testWidgets('never points at Remove seat', (tester) async {
-      final map = FakePickerMap();
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-      await tester.pumpWidget(
-        pickerHarness(
-          map,
-          const SeatLayerConfirmCard(mode: SeatLayerConfirmCardMode.remove),
-        ),
-      );
-      map.emit(pickerSnapshot());
-      await pumpToRest(tester);
-
-      for (var i = 0; i < 24; i++) {
-        expect(ring(tester, 'Remove seat'), 0);
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('never starts under reduced motion', (tester) async {
-      await card(tester, reduced: true);
-
-      for (var i = 0; i < 40; i++) {
-        expect(ring(tester), 0);
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(tester.hasRunningAnimations, isFalse);
-    });
-
-    testWidgets('a press at the top of a breath still commits on the press',
-        (tester) async {
-      final map = FakePickerMap();
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
       final order = <String>[];
-
-      await tester.pumpWidget(
-        pickerHarness(
-          map,
-          SeatLayerConfirmCard(onConfirm: (_) async => order.add('committed')),
+      await _card(
+        tester,
+        pickerSnapshot(),
+        card: SeatLayerConfirmCard(
+          onConfirm: (_) async => order.add('committed'),
         ),
       );
-      map.emit(pickerSnapshot());
-      await pumpToRest(tester);
-      await tester.pump(const Duration(milliseconds: 1200));
-      expect(ring(tester), closeTo(1, .001));
 
       await tester.tap(find.text('Add seat'));
       await tester.pump();
       await tester.pump();
-
-      // The seat is in the cart on the press, the ring is gone, and the button
-      // says so.
       expect(order, <String>['committed']);
-      expect(ring(tester, 'Added'), 0);
       expect(find.text('Added'), findsOneWidget);
 
       // The receipt is played out over the sweep, and only then does the card
@@ -978,6 +709,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pump();
       expect(_surface, findsNothing);
+    });
+
+    testWidgets('a card that waits for an answer keeps nothing moving',
+        (tester) async {
+      await _card(tester, pickerSnapshot());
+      expect(tester.hasRunningAnimations, isFalse);
     });
 
     testWidgets('a plain tap on Add seat is not stolen by the card swipe',
@@ -1017,12 +754,15 @@ void main() {
 
   group('placement', () {
     const area = Size(390, 600);
-    const card = Size(310, 140);
+    const card = Size(366, 140);
 
     test('the card rests at the foot of the map, whatever was tapped', () {
-      // 600 less the 14 pt rest inset less the card, and nothing about the
-      // seat is read: the sheet has one home and the map is framed above it.
-      expect(seatLayerConfirmCardTop(card: card, area: area), 446);
+      // The card has one home, and the map is framed above it.
+      expect(seatLayerConfirmCardTop(card: card, area: area), 600 - 14 - 140);
+      expect(
+        seatLayerConfirmCardTop(card: card, area: area, restInset: 0),
+        600 - 140,
+      );
     });
 
     test('the chrome under the card is not somewhere it may rest', () {
@@ -1032,84 +772,55 @@ void main() {
       );
     });
 
-    test('a card taller than the band it lives in keeps its top edge', () {
-      expect(
-        seatLayerConfirmCardTop(
-          card: const Size(310, 700),
-          area: area,
-          topInset: 40,
-          bottomInset: 80,
-        ),
-        // 40 of chrome plus the 12 pt the card keeps clear of the map's top.
-        52,
-      );
+    test('a tall card rises over the chrome at the top, and not off the map',
+        () {
+      double top(double height) => seatLayerConfirmCardTop(
+            card: Size(366, height),
+            area: area,
+            topInset: 40,
+            bottomInset: 80,
+          );
+      expect(top(480), 600 - 80 - 14 - 480);
+      expect(top(700), 12);
     });
 
-    test('the band reported to the runtime clears the card and its daylight',
-        () {
-      // The runtime frames inside the insets the host reports, so the sheet
-      // has to be one of them: from the foot of the map to 12 pt above the
-      // card's top edge.
+    test('the map is told of the card and the daylight over it', () {
       expect(
-        seatLayerConfirmSheetBand(cardTop: 446, area: area),
+        seatLayerConfirmSheetBand(cardTop: 446, mapHeight: 600),
         600 - 446 + 12,
       );
+      // A card that stands on a cart under the map covers less of the map.
+      expect(
+        seatLayerConfirmSheetBand(cardTop: 446, mapHeight: 500),
+        500 - 446 + 12,
+      );
+      // One that stands below the map covers none of it.
+      expect(seatLayerConfirmSheetBand(cardTop: 460, mapHeight: 400), 0);
+      // The card stands on the cart alone, a little under the map's foot.
+      expect(seatLayerConfirmSheetBand(cardTop: 402, mapHeight: 400), 0);
     });
 
-    test("the card's room leaves the seat strip free", () {
-      // A 661 pt map with 90 pt of top chrome and a 56 pt dock: the room is
-      // what is left once the 88 pt seat strip and the rest inset are kept.
+    test('a map with no band left to frame into is left alone', () {
       expect(
-        seatLayerConfirmCardRoom(mapHeight: 661, topInset: 90, bottomInset: 56),
-        661 - 90 - 56 - seatLayerConfirmCardSeatStrip - 14,
-      );
-      expect(seatLayerConfirmCardSeatStrip, 88);
-      // A map too short for the strip leaves no room; one not measured yet
-      // gives none, and the card keeps its screen bound.
-      expect(seatLayerConfirmCardRoom(mapHeight: 120, topInset: 90), 0);
-      expect(seatLayerConfirmCardRoom(mapHeight: 0), isNull);
-    });
-
-    test('the card takes its room, and one note row on a tiny map', () {
-      expect(
-        seatLayerConfirmCardMaxHeight(
-          room: 400,
-          fixed: 220,
-          firstNoteRow: 50,
-          hasNotes: true,
-        ),
-        400,
-      );
-      // 150 pt of room under 220 pt that never scroll: the card grows to show
-      // the first note whole rather than none of it.
-      expect(
-        seatLayerConfirmCardMaxHeight(
-          room: 150,
-          fixed: 220,
-          firstNoteRow: 50,
-          hasNotes: true,
-        ),
-        270,
-      );
-      // Price choices alone keep one hit target.
-      expect(
-        seatLayerConfirmCardMaxHeight(
-          room: 150,
-          fixed: 220,
-          firstNoteRow: null,
-          hasNotes: false,
-        ),
-        264,
-      );
-    });
-
-    test('a host with no band left to frame into is left alone', () {
-      // A compact embed whose card fills it has nowhere to put the seat, and
-      // an inset taller than the viewport would ask the runtime to frame into
-      // nothing. Same guard the web widget keeps on the same number.
-      expect(
-        seatLayerConfirmSheetBand(cardTop: 52, area: area, topInset: 560),
+        seatLayerConfirmSheetBand(cardTop: 52, mapHeight: 600, topInset: 560),
         0,
+      );
+    });
+
+    test('words may stand over the idle chrome, a view may not', () {
+      final room = seatLayerConfirmCardRoom(
+        height: 661,
+        topInset: 90,
+        bottomInset: 56,
+      )!;
+      expect(room.words, 661 - 56 - 14 - 72);
+      expect(room.withView, 661 - 56 - 14 - 90 - 88);
+      // A map not measured yet gives no room, and the card keeps its share of
+      // the screen.
+      expect(seatLayerConfirmCardRoom(height: 0), isNull);
+      expect(
+        seatLayerConfirmCardRoom(height: 60, topInset: 90),
+        (words: 0.0, withView: 0.0),
       );
     });
   });
@@ -1137,11 +848,11 @@ void main() {
       map.emit(pickerSnapshot(sightlineMetres: 7));
       await pumpToRest(tester);
 
-      expect(find.text('View from here'), findsNothing);
+      expect(_view, findsNothing);
       expect(find.textContaining('to stage'), findsNothing);
       expect(asked, isEmpty);
-      // The way into 3D is still offered, in the answer row.
-      expect(find.text('See it in 3D'), findsOneWidget);
+      // The way into 3D is still offered, beside the answer.
+      expect(find.text('Look around'), findsOneWidget);
     });
 
     testWidgets('the photograph is fetched once and drawn', (tester) async {
@@ -1166,119 +877,92 @@ void main() {
         '/pub/events/ev_test/assets/seat-a-1.jpg',
       );
       expect(find.byType(Image), findsOneWidget);
-      expect(find.text('View from here'), findsOneWidget);
     });
 
-    testWidgets('a photograph that never arrives takes the strip with it',
+    testWidgets('a photograph that never arrives takes its frame with it',
         (tester) async {
-      final map = FakePickerMap(bundle: thumbnailBundle());
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-
-      await tester.pumpWidget(
-        pickerHarness(
-          map,
-          const SeatLayerConfirmCard(),
-          assetLoader: missingAssetLoader(),
-        ),
+      await _card(
+        tester,
+        pickerSnapshot(),
+        bundle: thumbnailBundle(),
+        assetLoader: missingAssetLoader(),
       );
-      map.emit(pickerSnapshot());
       await pumpToRest(tester);
 
-      expect(find.byType(Image), findsNothing);
-      expect(find.text('View from here'), findsNothing);
-      // The strip collapses and the 3D action lands in the decision row, one
-      // row further down, without the card jumping under a reaching thumb.
-      final venue = tester.getRect(_button('See it in 3D'));
-      expect(venue.center.dy, closeTo(tester.getRect(_close).center.dy, .5));
+      expect(_view, findsNothing);
+      // The way into 3D lands beside the answer.
+      expect(
+        tester.getRect(_button('Look around')).center.dy,
+        tester.getRect(_button('Add seat')).center.dy,
+      );
     });
 
-    testWidgets('the sight line rides the photograph as a pill',
-        (tester) async {
-      final map = FakePickerMap(bundle: thumbnailBundle());
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-
-      await tester.pumpWidget(
-        pickerHarness(
-          map,
-          const SeatLayerConfirmCard(),
-          assetLoader: pendingAssetLoader(),
-        ),
+    testWidgets('the sight line stands on the photograph', (tester) async {
+      await _card(
+        tester,
+        pickerSnapshot(sightlineMetres: 7),
+        bundle: thumbnailBundle(),
+        assetLoader: photoAssetLoader(photoBytes),
       );
-      map.emit(pickerSnapshot(sightlineMetres: 7));
-      await pumpToRest(tester);
 
-      expect(find.text('≈ 7 m to stage'), findsOneWidget);
-      final caption = tester.widget<Text>(find.text('≈ 7 m to stage'));
-      expect(caption.style!.fontSize, 10);
-      expect(caption.style!.color, const Color(0xFFFFFFFF));
-      // Top-right of the strip, above the pills.
-      final pill = tester.getRect(find.text('≈ 7 m to stage'));
-      final view = tester.getRect(find.text('View from here'));
-      expect(pill.top, lessThan(view.top));
-      expect(pill.left, greaterThan(view.left));
+      final words = find.text('≈ 7 m to stage');
+      expect(words, findsOneWidget);
+      expect(tester.widget<Text>(words).style!.color, const Color(0xFFFFFFFF));
+      expect(
+        tester.getRect(_view).contains(tester.getCenter(words)),
+        isTrue,
+      );
     });
 
-    testWidgets('with no photograph the sight line has no strip to ride',
+    testWidgets('with no photograph the sight line has nothing to stand on',
         (tester) async {
-      final map = FakePickerMap(bundle: thumbnailBundle());
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-
-      await tester.pumpWidget(
-        pickerHarness(map, const SeatLayerConfirmCard()),
-      );
-      map.emit(
+      await _card(
+        tester,
         pickerSnapshot(seatViewThumb: null, sightlineMetres: 7.4),
+        bundle: thumbnailBundle(),
       );
-      await pumpToRest(tester);
 
-      // The figure rides the photograph, and with no photograph the whole
-      // strip leaves the phone card rather than becoming a bar of its own.
       expect(find.text('≈ 7.4 m to stage'), findsNothing);
-      expect(find.text('View from here'), findsNothing);
-      // The way into 3D is still one tap away, in the decision row.
-      expect(find.text('See it in 3D'), findsOneWidget);
+      expect(_view, findsNothing);
+      expect(find.text('Look around'), findsOneWidget);
     });
 
-    testWidgets('the confidence teaser is 3D only, and static without a host',
+    testWidgets('the passport is a sentence where no host can open it',
         (tester) async {
-      final map = FakePickerMap(bundle: thumbnailBundle());
-      addTearDown(map.dispose);
-      usePhoneSurface(tester);
-
-      await tester.pumpWidget(
-        pickerHarness(map, const SeatLayerConfirmCard()),
+      await _card(
+        tester,
+        _inVenue3DWithConfidence(),
+        bundle: thumbnailBundle(),
       );
-      // On the map there is no model on screen to be honest about.
-      map.emit(
-        pickerSnapshot(
-          seatViewConfidence: const <String, Object?>{
-            'headline': 'Modelled from a survey',
-            'reality': 'Matched to the room',
-          },
-        ),
-      );
-      await pumpToRest(tester);
-      expect(find.text('Passport'), findsNothing);
 
-      map.emit(_inVenue3DWithConfidence(revision: 2));
-      await pumpToRest(tester);
-      // With nowhere to open, the disclosure stays the teaser it has always
-      // been: the headline and the detail ARE the information, and a chip
-      // saying only `Passport` would say nothing and do nothing.
-      expect(find.text('Passport'), findsOneWidget);
       expect(find.text('Modelled from a survey'), findsOneWidget);
       expect(find.text('Matched to the room'), findsOneWidget);
-      // Nothing behind it, so it is not a button.
+      expect(find.text('Passport'), findsNothing);
       expect(
         find.ancestor(
-          of: find.text('Passport'),
+          of: find.text('Modelled from a survey'),
           matching: find.byType(InkWell),
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('over the flat map there is no model to say it about',
+        (tester) async {
+      final inScene = _inVenue3DWithConfidence();
+      final map = Map<String, Object?>.from(
+        inScene['map']! as Map<String, Object?>,
+      )
+        ..['buyerView'] = 'map'
+        ..['view3dTargetSeatId'] = null;
+      await _card(
+        tester,
+        <String, Object?>{...inScene, 'map': map},
+        bundle: thumbnailBundle(),
+      );
+
+      expect(find.text('Add seat'), findsOneWidget);
+      expect(find.text('Modelled from a survey'), findsNothing);
     });
 
     testWidgets('a host that can open the passport gets a button',
@@ -1304,14 +988,7 @@ void main() {
       map.emit(_inVenue3DWithConfidence());
       await pumpToRest(tester);
 
-      // A host that can open it gets the chip, on one row with the view from
-      // the seat rather than a full-width bar of its own above it.
-      expect(find.text('Modelled from a survey'), findsNothing);
-      final passport = tester.getRect(find.text('Passport'));
-      final view = tester.getRect(find.text('View from here'));
-      expect(passport.center.dy, closeTo(view.center.dy, 2));
-      expect(passport.left, lessThan(view.left));
-
+      expect(find.text('Modelled from a survey'), findsOneWidget);
       await tester.tap(find.text('Passport'));
       await pumpToRest(tester);
       expect(seat!.label, 'A-1');

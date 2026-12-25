@@ -537,8 +537,16 @@ void expectPhoneLayout(
   expect(tester.takeException(), isNull);
   final problems = <String>[];
   final safe = phone.safe.inflate(.5);
+  // The seat card stands on the foot of the screen, and a press beside it gives
+  // the seat back: that way out is the whole room behind the card. What is
+  // pressed on the card keeps to the safe area.
+  final question = find.byKey(
+    const ValueKey<String>('seatlayer-picker-prompt-transition'),
+  );
+  final around = question.evaluate().isEmpty ? null : tester.getRect(question);
   for (final control in tappables(tester)) {
     final rect = control.rect;
+    if (rect == around) continue;
     if (!safe.contains(rect.topLeft) || !safe.contains(rect.bottomRight)) {
       problems.add('${control.name} at $rect leaves the safe area $safe');
     }

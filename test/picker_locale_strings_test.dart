@@ -82,6 +82,12 @@ void main() {
         final need = key.substring('accessNeeds.'.length);
         return 'access${need.split('-').map((part) => part[0].toUpperCase() + part.substring(1)).join()}';
       }
+      // The booths' fields say what they are of; the runtime's keys have it
+      // from the block they stand in.
+      if (key.startsWith('boothTypes.')) {
+        final type = key.substring('boothTypes.'.length);
+        return 'boothType${type[0].toUpperCase()}${type.substring(1)}';
+      }
       final parts = key.split('.');
       return parts.length == 1
           ? key

@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeDe(String time) =>
 
 String _accessNeedWithCountDe(String need, int count) => '$need · $count';
 
+String _rowSeatDe(String row, String seat) => 'Reihe $row, Platz $seat';
+
+String _rowSeatsDe(String row, String seats) => 'Reihe $row, Plätze $seats';
+
+String _placeSeatDe(String place, String seat) => '$place, Platz $seat';
+
+String _placeSeatsDe(String place, String seats) => '$place, Plätze $seats';
+
+String _seatAloneDe(String seat) => 'Platz $seat';
+
+String _seatsAloneDe(String seats) => 'Plätze $seats';
+
+String _seatRangeDe(String from, String to) => '$from bis $to';
+
+String _listPairDe(String first, String second) => '$first und $second';
+
+String _listMiddleDe(String first, String second) => '$first, $second';
+
+String _listLastDe(String first, String second) => '$first und $second';
+
+String _priceEachDe(String price) => '$price pro Platz';
+
 String _ticketCountDe(int count) => switch (pickerPluralCategory('de', count)) {
   PickerPluralCategory.one => '$count Ticket',
   _ => '$count Tickets',
@@ -187,6 +209,11 @@ String _maintenancePausedDe(int count) => switch (pickerPluralCategory(
     'Die Buchung ist wegen Wartungsarbeiten pausiert. Bitte versuchen Sie es in etwa $count Minute erneut.',
   _ =>
     'Die Buchung ist wegen Wartungsarbeiten pausiert. Bitte versuchen Sie es in etwa $count Minuten erneut.',
+};
+
+String _addSeatsDe(int count) => switch (pickerPluralCategory('de', count)) {
+  PickerPluralCategory.one => '$count Platz hinzufügen',
+  _ => '$count Plätze hinzufügen',
 };
 
 String _continueWithTotalDe(String money) => 'Weiter \u00b7 $money';
@@ -396,6 +423,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   testModeLong: 'Testmodus · keine Buchung',
   seatRemoved: 'Ticket entfernt',
   reloadSeatMap: 'Sitzplan neu laden',
+  seatsTogether: 'Plätze nebeneinander',
+  moreSeats: 'Mehr Plätze',
+  fewerSeats: 'Weniger Plätze',
+  lookAround: 'Umsehen',
+  aisleSeat: 'Gangplatz',
+  entrance: 'Eingang',
   accessNeeds: <String, String>{
     'wheelchair': 'Rollstuhlplatz',
     'companion': 'Begleitplatz',
@@ -409,6 +442,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
     'sensory-friendly': 'Reizarm',
     'plus-size': 'Extrabreit',
     'lift-armrest': 'Hochklappbare Armlehne',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Reihenstand · 1 offene Seite',
+    'corner': 'Eckstand · 2 offene Seiten',
+    'peninsula': 'Kopfstand · 3 offene Seiten',
+    'island': 'Inselstand · 4 offene Seiten',
   },
   seatsLeft: _seatsLeftDe,
   moreCount: _moreCountDe,
@@ -430,6 +469,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   chooseMore: _chooseMoreDe,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeDe,
   accessNeedWithCount: _accessNeedWithCountDe,
+  rowSeat: _rowSeatDe,
+  rowSeats: _rowSeatsDe,
+  placeSeat: _placeSeatDe,
+  placeSeats: _placeSeatsDe,
+  seatAlone: _seatAloneDe,
+  seatsAlone: _seatsAloneDe,
+  seatRange: _seatRangeDe,
+  listPair: _listPairDe,
+  listMiddle: _listMiddleDe,
+  listLast: _listLastDe,
+  priceEach: _priceEachDe,
   ticketCount: _ticketCountDe,
   findBestSeats: _findBestSeatsDe,
   reselectSeats: _reselectSeatsDe,
@@ -449,5 +499,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveDe,
   onlyLeft: _onlyLeftDe,
   maintenancePaused: _maintenancePausedDe,
+  addSeats: _addSeatsDe,
   continueWithTotal: _continueWithTotalDe,
 );

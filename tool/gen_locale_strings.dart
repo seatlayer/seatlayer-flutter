@@ -202,6 +202,13 @@ const List<String> _plainFields = <String>[
   'testModeLong',
   'seatRemoved',
   'reloadSeatMap',
+  // The seat card.
+  'seatsTogether',
+  'moreSeats',
+  'fewerSeats',
+  'lookAround',
+  'aisleSeat',
+  'entrance',
 ];
 
 /// The wire keys of the twelve accommodations, whose translated names are
@@ -223,6 +230,14 @@ const List<String> _accessNeedKeys = <String>[
   'sensory-friendly',
   'plus-size',
   'lift-armrest',
+];
+
+/// The kinds of booth, whose translated names are rebuilt into `boothTypes`.
+const List<String> _boothTypeKeys = <String>[
+  'inline',
+  'corner',
+  'peninsula',
+  'island',
 ];
 
 /// One placeholder in a runtime sentence, and the Dart parameter that fills it.
@@ -296,6 +311,47 @@ const Map<String, List<_Slot>> _interpolated = <String, List<_Slot>>{
     (parameter: 'need', type: 'String', placeholder: '{first}'),
     (parameter: 'count', type: 'int', placeholder: '{second}'),
   ],
+  'rowSeat': <_Slot>[
+    (parameter: 'row', type: 'String', placeholder: '{row}'),
+    (parameter: 'seat', type: 'String', placeholder: '{seat}'),
+  ],
+  'rowSeats': <_Slot>[
+    (parameter: 'row', type: 'String', placeholder: '{row}'),
+    (parameter: 'seats', type: 'String', placeholder: '{seats}'),
+  ],
+  'placeSeat': <_Slot>[
+    (parameter: 'place', type: 'String', placeholder: '{place}'),
+    (parameter: 'seat', type: 'String', placeholder: '{seat}'),
+  ],
+  'placeSeats': <_Slot>[
+    (parameter: 'place', type: 'String', placeholder: '{place}'),
+    (parameter: 'seats', type: 'String', placeholder: '{seats}'),
+  ],
+  'seatAlone': <_Slot>[
+    (parameter: 'seat', type: 'String', placeholder: '{seat}'),
+  ],
+  'seatsAlone': <_Slot>[
+    (parameter: 'seats', type: 'String', placeholder: '{seats}'),
+  ],
+  'seatRange': <_Slot>[
+    (parameter: 'from', type: 'String', placeholder: '{from}'),
+    (parameter: 'to', type: 'String', placeholder: '{to}'),
+  ],
+  'listPair': <_Slot>[
+    (parameter: 'first', type: 'String', placeholder: '{first}'),
+    (parameter: 'second', type: 'String', placeholder: '{second}'),
+  ],
+  'listMiddle': <_Slot>[
+    (parameter: 'first', type: 'String', placeholder: '{first}'),
+    (parameter: 'second', type: 'String', placeholder: '{second}'),
+  ],
+  'listLast': <_Slot>[
+    (parameter: 'first', type: 'String', placeholder: '{first}'),
+    (parameter: 'second', type: 'String', placeholder: '{second}'),
+  ],
+  'priceEach': <_Slot>[
+    (parameter: 'price', type: 'String', placeholder: '{price}'),
+  ],
 };
 
 /// The slot every counted string fills.
@@ -328,6 +384,7 @@ const List<String> _plurals = <String>[
   'accessibilityFiltersActive',
   'onlyLeft',
   'maintenancePaused',
+  'addSeats',
 ];
 
 void main(List<String> args) {
@@ -498,6 +555,18 @@ String renderLocale(String locale, Map<String, Object?> values) {
   if (needs.isNotEmpty) {
     buffer.writeln('  accessNeeds: <String, String>{');
     needs.forEach((key, value) {
+      buffer.writeln("    '$key': '${escapeDartString(value)}',");
+    });
+    buffer.writeln('  },');
+  }
+  final booths = <String, String>{
+    for (final key in _boothTypeKeys)
+      if (values['boothTypes.$key'] != null)
+        key: values['boothTypes.$key']! as String,
+  };
+  if (booths.isNotEmpty) {
+    buffer.writeln('  boothTypes: <String, String>{');
+    booths.forEach((key, value) {
       buffer.writeln("    '$key': '${escapeDartString(value)}',");
     });
     buffer.writeln('  },');

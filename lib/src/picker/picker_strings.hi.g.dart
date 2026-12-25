@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeHi(String time) =>
 
 String _accessNeedWithCountHi(String need, int count) => '$need · $count';
 
+String _rowSeatHi(String row, String seat) => 'पंक्ति $row, सीट $seat';
+
+String _rowSeatsHi(String row, String seats) => 'पंक्ति $row, सीटें $seats';
+
+String _placeSeatHi(String place, String seat) => '$place, सीट $seat';
+
+String _placeSeatsHi(String place, String seats) => '$place, सीटें $seats';
+
+String _seatAloneHi(String seat) => 'सीट $seat';
+
+String _seatsAloneHi(String seats) => 'सीटें $seats';
+
+String _seatRangeHi(String from, String to) => '$from से $to';
+
+String _listPairHi(String first, String second) => '$first और $second';
+
+String _listMiddleHi(String first, String second) => '$first, $second';
+
+String _listLastHi(String first, String second) => '$first, और $second';
+
+String _priceEachHi(String price) => 'प्रति सीट $price';
+
 String _ticketCountHi(int count) => switch (pickerPluralCategory('hi', count)) {
   PickerPluralCategory.one => '$count टिकट',
   _ => '$count टिकट',
@@ -177,6 +199,11 @@ String _maintenancePausedHi(int count) => switch (pickerPluralCategory(
     'मेंटेनेंस के कारण बुकिंग रुकी हुई है। कृपया लगभग $count मिनट बाद फिर कोशिश करें।',
   _ =>
     'मेंटेनेंस के कारण बुकिंग रुकी हुई है। कृपया लगभग $count मिनट बाद फिर कोशिश करें।',
+};
+
+String _addSeatsHi(int count) => switch (pickerPluralCategory('hi', count)) {
+  PickerPluralCategory.one => '$count सीट जोड़ें',
+  _ => '$count सीटें जोड़ें',
 };
 
 String _continueWithTotalHi(String money) => 'आगे बढ़ें \u00b7 $money';
@@ -378,6 +405,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   testModeLong: 'टेस्ट मोड · कुछ भी बुक नहीं होगा',
   seatRemoved: 'टिकट हटाया गया',
   reloadSeatMap: 'सीट मैप दोबारा लोड करें',
+  seatsTogether: 'साथ-साथ सीटें',
+  moreSeats: 'ज़्यादा सीटें',
+  fewerSeats: 'कम सीटें',
+  lookAround: 'चारों ओर देखें',
+  aisleSeat: 'आइल सीट',
+  entrance: 'प्रवेश द्वार',
   accessNeeds: <String, String>{
     'wheelchair': 'व्हीलचेयर स्थान',
     'companion': 'साथी सीट',
@@ -391,6 +424,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
     'sensory-friendly': 'सेंसरी-फ़्रेंडली',
     'plus-size': 'प्लस-साइज़',
     'lift-armrest': 'उठने वाला आर्मरेस्ट',
+  },
+  boothTypes: <String, String>{
+    'inline': 'इनलाइन बूथ · 1 खुली साइड',
+    'corner': 'कॉर्नर बूथ · 2 खुली साइड',
+    'peninsula': 'पेनिनसुला बूथ · 3 खुली साइड',
+    'island': 'आइलैंड बूथ · 4 खुली साइड',
   },
   seatsLeft: _seatsLeftHi,
   moreCount: _moreCountHi,
@@ -412,6 +451,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   chooseMore: _chooseMoreHi,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeHi,
   accessNeedWithCount: _accessNeedWithCountHi,
+  rowSeat: _rowSeatHi,
+  rowSeats: _rowSeatsHi,
+  placeSeat: _placeSeatHi,
+  placeSeats: _placeSeatsHi,
+  seatAlone: _seatAloneHi,
+  seatsAlone: _seatsAloneHi,
+  seatRange: _seatRangeHi,
+  listPair: _listPairHi,
+  listMiddle: _listMiddleHi,
+  listLast: _listLastHi,
+  priceEach: _priceEachHi,
   ticketCount: _ticketCountHi,
   findBestSeats: _findBestSeatsHi,
   reselectSeats: _reselectSeatsHi,
@@ -431,5 +481,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveHi,
   onlyLeft: _onlyLeftHi,
   maintenancePaused: _maintenancePausedHi,
+  addSeats: _addSeatsHi,
   continueWithTotal: _continueWithTotalHi,
 );

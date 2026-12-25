@@ -1,0 +1,590 @@
+/// The seat card: what it says about a seat, or about several beside each
+/// other, and what happens to the buyer's answer. Not exported.
+library;
+
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../payloads.dart';
+import 'picker_buyer_asset_loader.dart';
+import 'picker_haptics.dart';
+import 'picker_internal.dart';
+import 'picker_money.dart';
+import 'picker_motion.dart';
+import 'picker_seat_card_options.dart';
+import 'picker_seat_card_parts.dart';
+import 'picker_seat_card_placement.dart';
+import 'picker_seat_card_primary.dart';
+import 'picker_seat_card_shell.dart';
+import 'picker_seat_card_view.dart';
+import 'picker_seat_card_words.dart';
+import 'picker_seat_identity.dart';
+import 'picker_seat_notes.dart';
+import 'picker_seat_still.dart';
+import 'picker_strings.dart';
+import 'picker_styles.dart';
+import 'picker_suites.dart';
+import 'picker_ticket_tiers.dart';
+import 'seat_layer_picker_controller.dart';
+import 'seat_layer_picker_scope.dart';
+import 'seat_layer_picker_theme.dart';
+
+/// What a host or the picker does with the seat of a card.
+typedef PickerSeatAction = FutureOr<void> Function(SelectedSeat seat);
+
+/// How far above the foot of the screen the flying chip lands: on the
+/// collapsed cart's line, which is what the ticket has just changed.
+const double _peekAim = 24;
+
+/// The card about [seat]. A card about another seat, or another question about
+/// this one, has another key: see [PickerSeatCard.keyFor].
+class PickerSeatCard extends StatefulWidget {
+  /// Asks about [seat].
+  const PickerSeatCard({
+    super.key,
+    required this.seat,
+    this.mode = SeatLayerConfirmCardMode.add,
+    this.wide = false,
+    this.hidden = false,
+    this.onConfirm,
+    this.onCancel,
+    this.onViewFromSeat,
+    this.onShow3D,
+    this.style,
+    this.maxHeight,
+  });
+
+  /// The seat that was pressed.
+  final SelectedSeat seat;
+
+  /// Which question the card asks.
+  final SeatLayerConfirmCardMode mode;
+
+  /// Whether it is the wide layout's card: no touch of the phone's own, and no
+  /// chip that flies to a cart at the foot.
+  final bool wide;
+
+  /// Whether the card stands down for the view from the seat, and is back with
+  /// everything the buyer chose on it afterwards.
+  final bool hidden;
+
+  /// Called after the buyer accepts, once for each seat.
+  final PickerSeatAction? onConfirm;
+
+  /// Takes the place of giving the seat back.
+  final PickerSeatAction? onCancel;
+
+  /// Opens the view from the seat; null where there is none.
+  final PickerSeatAction? onViewFromSeat;
+
+  /// Goes to the seat in 3D; null where there is none.
+  final PickerSeatAction? onShow3D;
+
+  /// The host's own surface for this card.
+  final SeatLayerSurfaceStyle? style;
+
+  /// The room a layout of the host's own gives the card.
+  final double? maxHeight;
+
+  /// Names the question a card about [seat] asks now.
+  static Key keyFor(
+    SeatLayerPickerController controller,
+    SelectedSeat seat,
+    SeatLayerConfirmCardMode mode,
+  ) =>
+      ValueKey<(String, String, int, SeatLayerConfirmCardMode)>((
+        seat.id,
+        seat.label,
+        controller.seatQuestion(seat.label),
+        mode,
+      ));
+
+  @override
+  State<PickerSeatCard> createState() => _PickerSeatCardState();
+}
+
+class _PickerSeatCardState extends State<PickerSeatCard> {
+  /// The ticket type the buyer chose on this card.
+  String? _chosenTier;
+
+  /// The pictures this card has had, and those it could not have, by where
+  /// they come from.
+  final Map<String, Uint8List> _pictures = <String, Uint8List>{};
+  final Set<String> _missing = <String>{};
+
+  /// Whether the press has been committed and the button says "Added".
+  bool _added = false;
+
+  /// Whether an answer is on its way, so that a second one is ignored: a push
+  /// and a press can land in the same frame.
+  bool _answering = false;
+
+  /// Whether the card has been answered, and what it said then.
+  bool _done = false;
+  Widget? _last;
+
+  bool get _removing => widget.mode == SeatLayerConfirmCardMode.remove;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.wide) return;
+    // After the frame that shows the card: a phone that buzzes before it
+    // answers a tap whose result nobody can see yet.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _controller.emitHaptic(PickerHapticCue.cardArrived);
+    });
+  }
+
+  SeatLayerPickerController get _controller =>
+      SeatLayerPickerScope.controllerOf(context);
+
+  /// Every seat the card asks about, the pressed one first.
+  List<SelectedSeat> _seats(SeatLayerPickerController controller) {
+    final seat = widget.seat;
+    final together = _removing ? null : controller.togetherOn(seat);
+    return <SelectedSeat>[
+      if (together == null)
+        seat
+      else ...<SelectedSeat>[
+        pickerSeatNow(controller.value.selection, seat),
+        for (final one in controller.value.selection)
+          if (one.id != seat.id && together.seatIds.contains(one.id)) one,
+      ],
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The layout takes an answered card away in its own time, as it was. In a
+    // host's own layout nobody does.
+    if (_done) {
+      return SeatLayerConfirmCardRoomScope.maybeOf(context) == null
+          ? const SizedBox.shrink()
+          : _last ?? const SizedBox.shrink();
+    }
+    if (widget.hidden) return const SizedBox.shrink();
+    return _last = _card(context);
+  }
+
+  Widget _card(BuildContext context) {
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    final theme = seatLayerPickerThemeOf(context);
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final shows = SeatLayerPickerScope.optionsOf(context).seatCard;
+    final state = controller.state;
+    final map = state.snapshot?.map;
+    final immersive = map?.isVenue3D ?? false;
+    final busy = state.isBusy;
+    final seat = widget.seat;
+    final seats = _seats(controller);
+    // A seat of a whole suite stands for all of it: the card names the suite
+    // and says its price, and has no ticket type to choose. Neither has a
+    // ticket in the cart: its type is said with where it is.
+    final suite = state.suiteBehind(seat.suite);
+    final tiers = suite == null && !_removing
+        ? seat.tiers ?? const <CategoryTier>[]
+        : const <CategoryTier>[];
+    final tierId = _chosenTier ?? seat.tierId ?? tiers.firstOrNull?.id;
+    final category = state.categories
+        .where((item) => item.key == seat.categoryKey)
+        .firstOrNull;
+    final names = pickerSeatCardNames(
+      context,
+      seats,
+      suite: suite,
+      category:
+          shows.showCategory ? pickerBandName(suite, category?.label) : null,
+      inCart: _removing,
+    );
+
+    final prices = <double?>[
+      if (suite != null)
+        suite.price
+      else
+        for (final one in seats) seatLayerPickerSelectedPrice(one, tierId),
+    ];
+    final currency =
+        suite?.currency ?? seatLayerPickerSelectedCurrency(seat, tierId);
+    final priced = shows.showPrice && !prices.contains(null);
+    final price = !priced
+        ? null
+        : pickerMoney(
+            context,
+            prices.fold<double>(0, (sum, price) => sum + price!),
+            currency,
+          );
+    final each = priced &&
+            prices.length > 1 &&
+            prices.every((price) => price == prices.first)
+        ? strings.priceEach(pickerMoney(context, prices.first!, currency))
+        : null;
+
+    final notes = suite == null
+        ? seatLayerSeatNotesFor(
+            seat,
+            strings,
+            showEntrance: shows.showEntrance,
+          )
+        : seatLayerSuiteNotes(suite);
+    final hasTiers =
+        tiers.length > 1 || PickerCardTiers.loneNote(tiers, strings) != null;
+    final together = _removing || !shows.showSeatsTogether
+        ? null
+        : controller.togetherOn(seat);
+    final own = _ownWords(shows);
+    final thumbnails = controller.supportsSeatViewThumbnails;
+    // It says how the 3D model was made, so it is said where the model is.
+    final confidence = thumbnails && immersive ? seat.seatViewConfidence : null;
+    final onConfidence =
+        SeatLayerPickerScope.callbacksOf(context).onSeatConfidence;
+
+    final look = _look(
+      strings,
+      immersive: immersive,
+      seated: immersive && map?.view3DTargetSeatId == seat.id,
+      busy: busy,
+    );
+    final view = _view(
+      controller,
+      immersive: immersive,
+      seated: immersive && map?.view3DTargetSeatId == seat.id,
+      whole: suite != null,
+      shown: shows.showView,
+      look: look,
+      busy: busy,
+    );
+
+    final label = seats.length > 1
+        ? strings.addSeats(seats.length)
+        : pickerConfirmLabel(seat, suite, strings, removing: _removing);
+    return PickerCardShell(
+      wide: widget.wide,
+      overMap: !immersive,
+      maxHeight: widget.maxHeight,
+      style: (theme.styles.confirmCardStyle ?? const SeatLayerSurfaceStyle())
+          .merge(widget.style),
+      // One sentence instead of a name, a colour, a word and an amount: this
+      // seat, there, at this price.
+      spoken: strings.seatIdentity(<String>[
+        names.title,
+        if (names.place.isNotEmpty) names.place,
+        if (price != null) price,
+      ]),
+      acts: <PickerCardAct>[
+        (
+          label: label,
+          act: () {
+            if (!busy) unawaited(_answer(controller));
+          },
+        ),
+        (
+          label: strings.cancel,
+          act: () {
+            if (!busy) unawaited(_close(controller));
+          },
+        ),
+      ],
+      onClose: busy ? null : () => _close(controller),
+      head: (besideClose) => PickerSeatCardHead(
+        names: names,
+        color: !shows.showCategory
+            ? null
+            : pickerColor(category?.color) ?? theme.accent,
+        price: price,
+        each: each,
+        besideClose: besideClose,
+      ),
+      parts: <Widget>[
+        if (notes.isNotEmpty) SeatLayerSeatNotes(rows: notes),
+        if (hasTiers)
+          PickerCardTiers(
+            categoryKey: seat.categoryKey,
+            tiers: tiers,
+            currency: seat.currency ?? 'USD',
+            selectedId: tierId,
+            showPrice: shows.showPrice,
+            onSelected: busy ? null : (id) => setState(() => _chosenTier = id),
+          ),
+        if (confidence != null)
+          PickerCardBox(
+            title: confidence.headline,
+            detail: confidence.modeledTarget ?? confidence.reality,
+            // Without a host to open it the passport is a sentence, and no
+            // button.
+            trailing: onConfidence == null ? null : strings.passport,
+            onPressed: onConfidence == null
+                ? null
+                : () => onConfidence(seat, confidence),
+          ),
+        if (own.isNotEmpty)
+          PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
+        if (together != null && together.most > 1)
+          PickerSeatsTogetherRow(
+            count: controller.askedSeats ?? seats.length,
+            most: together.most,
+            onChanged: _answering
+                ? null
+                : (count) => controller.askSeatsTogether(seat, count),
+          ),
+      ],
+      look: look,
+      view: view,
+      answerLabels: <String>[label, strings.added],
+      answer: PickerSeatCardPrimary(
+        label: _added ? strings.added : label,
+        added: _added,
+        quiet: _removing,
+        style: theme.styles.primaryButtonStyle,
+        // The answer itself keeps the picker busy, and the button its look.
+        onPressed:
+            busy && !_answering ? null : () => unawaited(_answer(controller)),
+      ),
+    );
+  }
+
+  /// The host's own words for the card. One that fails is a card without them.
+  List<String> _ownWords(SeatLayerSeatCardOptions shows) {
+    try {
+      return pickerOwnWords(shows.text?.call(widget.seat, widget.mode));
+    } catch (error) {
+      debugPrint(
+        '[SeatLayer] `seatCard.text` failed; the seat card goes without it. '
+        '$error',
+      );
+      return const <String>[];
+    }
+  }
+
+  /// The one way to look first: around the seat in 3D, or the view from it.
+  PickerCardLook? _look(
+    SeatLayerPickerStrings strings, {
+    required bool immersive,
+    required bool seated,
+    required bool busy,
+  }) {
+    final around = widget.onShow3D;
+    if (around != null && !seated) {
+      return (
+        icon: Icons.view_in_ar_outlined,
+        label: strings.lookAround,
+        name: strings.lookAround,
+        onPressed: busy ? null : () => unawaited(_inspect(around)),
+      );
+    }
+    final view = widget.onViewFromSeat;
+    // On the phone's map the view is offered only where the venue has a
+    // photograph of it.
+    if (view == null ||
+        !(immersive || widget.wide || widget.seat.seatViewThumb != null)) {
+      return null;
+    }
+    return (
+      icon: Icons.visibility_outlined,
+      label: strings.viewFromHere,
+      name: strings.viewFromThisSeat,
+      onPressed: busy ? null : () => unawaited(_inspect(view)),
+    );
+  }
+
+  /// The view on top: the venue's own photograph of it, or else the picture
+  /// the map draws. A buyer who already looks from the seat has the view
+  /// itself.
+  Widget? _view(
+    SeatLayerPickerController controller, {
+    required bool immersive,
+    required bool seated,
+    required bool whole,
+    required bool shown,
+    required PickerCardLook? look,
+    required bool busy,
+  }) {
+    final seatView = widget.onViewFromSeat;
+    if (!shown || seated || seatView == null) return null;
+    final seat = widget.seat;
+    final thumb = controller.supportsSeatViewThumbnails && !(whole && immersive)
+        ? seat.seatViewThumb
+        : null;
+    if (thumb != null && !_missing.contains(thumb.reference)) {
+      return _frame(
+        source: thumb.reference,
+        load: () => controller.assetLoader.load(thumb.reference),
+        look: look,
+        sightline: seat.sightlineMetres,
+        onPressed: busy ? null : () => unawaited(_inspect(seatView)),
+      );
+    }
+    const drawn = 'drawn';
+    final draws = immersive
+        ? controller.supportsSeatStill
+        : controller.supportsSeatStillOnMap;
+    if (whole ||
+        widget.onShow3D == null ||
+        !draws ||
+        _missing.contains(drawn)) {
+      return null;
+    }
+    return _frame(
+      source: drawn,
+      load: () => controller.seatStill(seat.id),
+      look: look,
+      onPressed: look?.onPressed,
+    );
+  }
+
+  Widget _frame({
+    required String source,
+    required Future<Uint8List?> Function() load,
+    required PickerCardLook? look,
+    required VoidCallback? onPressed,
+    double? sightline,
+  }) =>
+      PickerSeatCardView(
+        key: ValueKey<String>(source),
+        known: _pictures[source],
+        load: load,
+        onLoaded: (bytes) => setState(() => _pictures[source] = bytes),
+        onMissed: () => setState(() => _missing.add(source)),
+        onPressed: onPressed,
+        look: look,
+        sightline: sightline,
+      );
+
+  void _finish() {
+    if (mounted) setState(() => _done = true);
+  }
+
+  Future<void> _answer(SeatLayerPickerController controller) =>
+      _removing ? _remove(controller) : _add(controller);
+
+  Future<void> _remove(SeatLayerPickerController controller) async {
+    if (_answering) return;
+    _answering = true;
+    if (!widget.wide) controller.emitHaptic(PickerHapticCue.ticketRemoved);
+    try {
+      if (widget.onConfirm case final confirm?) {
+        await confirm(widget.seat);
+      } else {
+        await controller.removeObject(widget.seat.label);
+      }
+      _finish();
+    } catch (_) {
+      // The controller has told the buyer why. The card stays to be answered.
+      _answering = false;
+    }
+  }
+
+  Future<void> _add(SeatLayerPickerController controller) async {
+    if (_answering) return;
+    _answering = true;
+    if (!widget.wide) controller.emitHaptic(PickerHapticCue.seatConfirmed);
+    final box = context.findRenderObject();
+    final from = box is RenderBox && box.hasSize
+        ? box.localToGlobal(box.size.center(Offset.zero))
+        : null;
+    final callbacks = SeatLayerPickerScope.callbacksOf(context);
+    final still = widget.wide || SeatLayerPickerMotion.reduced(context);
+    final seat = widget.seat;
+    final tierId = _chosenTier;
+    try {
+      // A press on "+" and one on the button right after it: these are the
+      // seats the page has answered with, not the ones from before.
+      await controller.seatsAsked;
+      if (tierId != null && tierId != seat.tierId) {
+        await controller.setSeatTier(seat.id, tierId);
+      }
+      // The host hears of the seats with the type just chosen, and its price.
+      final taken = <SelectedSeat>[
+        for (final one in _seats(controller))
+          pickerSeatNow(controller.value.selection, one),
+      ];
+      for (final one in taken) {
+        await widget.onConfirm?.call(one);
+        callbacks.onSeatSelected?.call(one);
+      }
+      if (!mounted) return;
+      // The cart has the tickets already. The rest is the picture of it.
+      if (!still) {
+        setState(() => _added = true);
+        await Future<void>.delayed(SeatLayerPickerMotion.pressSweep);
+        if (!mounted) return;
+        if (from != null) _flyToCart(controller, from, taken);
+      }
+      _finish();
+    } catch (_) {
+      _answering = false;
+    }
+  }
+
+  /// Leaves the seat as it was before the card: one that was pressed goes back
+  /// with those beside it, one that is in the cart stays.
+  Future<bool> _close(SeatLayerPickerController controller) async {
+    if (_answering) return true;
+    _answering = true;
+    if (!widget.wide) controller.emitHaptic(PickerHapticCue.cardCancelled);
+    try {
+      if (widget.onCancel case final cancel?) {
+        await cancel(widget.seat);
+      } else if (_removing) {
+        controller.dismissSeatRemoval();
+      } else {
+        await controller.removeObject(widget.seat.label);
+      }
+      _finish();
+      return true;
+    } catch (_) {
+      _answering = false;
+      return false;
+    }
+  }
+
+  Future<void> _inspect(PickerSeatAction action) async {
+    final callbacks = SeatLayerPickerScope.callbacksOf(context);
+    try {
+      // The card stays until the page has the view up. Taken away first, the
+      // tail of the same tap would reach the map and choose a seat there.
+      await action(widget.seat);
+      callbacks.onSeatViewOpened?.call(widget.seat);
+    } catch (_) {
+      // The controller has told the buyer why.
+    }
+  }
+
+  /// Sends the ticket itself from the card to the cart: which one went where
+  /// is what a card that closes cannot say.
+  void _flyToCart(
+    SeatLayerPickerController controller,
+    Offset from,
+    List<SelectedSeat> taken,
+  ) {
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    final screen = MediaQuery.sizeOf(context);
+    final theme = seatLayerPickerThemeOf(context);
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final category = controller.state.categories
+        .where((item) => item.key == widget.seat.categoryKey)
+        .firstOrNull;
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => PickerFlyingSeat(
+        from: from,
+        to: Offset(screen.width / 2, screen.height - _peekAim),
+        color: pickerColor(category?.color) ?? theme.accent,
+        label: taken.length > 1
+            ? strings.ticketCount(taken.length)
+            : widget.seat.suite?.name ?? widget.seat.buyerFacingLabel,
+        fontFamily: theme.fontFamily,
+        onDone: () {
+          entry.remove();
+          // The count swells and the map pulls back when the chip has landed.
+          controller.endCartLanding();
+        },
+      ),
+    );
+    controller.beginCartLanding();
+    overlay.insert(entry);
+  }
+}

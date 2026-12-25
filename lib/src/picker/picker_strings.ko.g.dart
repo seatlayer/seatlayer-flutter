@@ -56,6 +56,28 @@ String _seatsHeldForNeedMoreTimeKo(String time) =>
 
 String _accessNeedWithCountKo(String need, int count) => '$need · $count';
 
+String _rowSeatKo(String row, String seat) => '$row열, $seat번';
+
+String _rowSeatsKo(String row, String seats) => '$row열, $seats번';
+
+String _placeSeatKo(String place, String seat) => '$place, $seat번';
+
+String _placeSeatsKo(String place, String seats) => '$place, $seats번';
+
+String _seatAloneKo(String seat) => '$seat번';
+
+String _seatsAloneKo(String seats) => '$seats번';
+
+String _seatRangeKo(String from, String to) => '$from~$to';
+
+String _listPairKo(String first, String second) => '$first 및 $second';
+
+String _listMiddleKo(String first, String second) => '$first, $second';
+
+String _listLastKo(String first, String second) => '$first 및 $second';
+
+String _priceEachKo(String price) => '좌석당 $price';
+
 String _ticketCountKo(int count) => '티켓 $count매';
 
 String _findBestSeatsKo(int count) => '추천 좌석 $count석 찾기';
@@ -97,6 +119,8 @@ String _onlyLeftKo(int count) => '잔여 $count석';
 
 String _maintenancePausedKo(int count) =>
     '점검으로 예매가 일시 중지됐어요. 약 $count분 후 다시 시도해 주세요.';
+
+String _addSeatsKo(int count) => '좌석 $count개 추가';
 
 String _continueWithTotalKo(String money) => '계속 \u00b7 $money';
 
@@ -285,6 +309,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   testModeLong: '테스트 모드 · 실제 예매 없음',
   seatRemoved: '티켓 삭제됨',
   reloadSeatMap: '좌석 배치도 새로고침',
+  seatsTogether: '연석',
+  moreSeats: '좌석 늘리기',
+  fewerSeats: '좌석 줄이기',
+  lookAround: '둘러보기',
+  aisleSeat: '통로석',
+  entrance: '입구',
   accessNeeds: <String, String>{
     'wheelchair': '휠체어석',
     'companion': '동반자석',
@@ -298,6 +328,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
     'sensory-friendly': '감각 친화',
     'plus-size': '넓은 좌석',
     'lift-armrest': '팔걸이 올림',
+  },
+  boothTypes: <String, String>{
+    'inline': '일렬 부스 · 1면 개방',
+    'corner': '코너 부스 · 2면 개방',
+    'peninsula': '반도형 부스 · 3면 개방',
+    'island': '독립형 부스 · 4면 개방',
   },
   seatsLeft: _seatsLeftKo,
   moreCount: _moreCountKo,
@@ -319,6 +355,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   chooseMore: _chooseMoreKo,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeKo,
   accessNeedWithCount: _accessNeedWithCountKo,
+  rowSeat: _rowSeatKo,
+  rowSeats: _rowSeatsKo,
+  placeSeat: _placeSeatKo,
+  placeSeats: _placeSeatsKo,
+  seatAlone: _seatAloneKo,
+  seatsAlone: _seatsAloneKo,
+  seatRange: _seatRangeKo,
+  listPair: _listPairKo,
+  listMiddle: _listMiddleKo,
+  listLast: _listLastKo,
+  priceEach: _priceEachKo,
   ticketCount: _ticketCountKo,
   findBestSeats: _findBestSeatsKo,
   reselectSeats: _reselectSeatsKo,
@@ -338,5 +385,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveKo,
   onlyLeft: _onlyLeftKo,
   maintenancePaused: _maintenancePausedKo,
+  addSeats: _addSeatsKo,
   continueWithTotal: _continueWithTotalKo,
 );

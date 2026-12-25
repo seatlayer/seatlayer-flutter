@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeBg(String time) =>
 
 String _accessNeedWithCountBg(String need, int count) => '$need · $count';
 
+String _rowSeatBg(String row, String seat) => 'Ред $row, място $seat';
+
+String _rowSeatsBg(String row, String seats) => 'Ред $row, места $seats';
+
+String _placeSeatBg(String place, String seat) => '$place, място $seat';
+
+String _placeSeatsBg(String place, String seats) => '$place, места $seats';
+
+String _seatAloneBg(String seat) => 'Място $seat';
+
+String _seatsAloneBg(String seats) => 'Места $seats';
+
+String _seatRangeBg(String from, String to) => 'от $from до $to';
+
+String _listPairBg(String first, String second) => '$first и $second';
+
+String _listMiddleBg(String first, String second) => '$first, $second';
+
+String _listLastBg(String first, String second) => '$first и $second';
+
+String _priceEachBg(String price) => '$price на място';
+
 String _ticketCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
   PickerPluralCategory.one => '$count билет',
   _ => '$count билета',
@@ -182,6 +204,11 @@ String _maintenancePausedBg(int count) => switch (pickerPluralCategory(
     'Резервациите са временно спрени за поддръжка. Опитайте отново след около $count минута.',
   _ =>
     'Резервациите са временно спрени за поддръжка. Опитайте отново след около $count минути.',
+};
+
+String _addSeatsBg(int count) => switch (pickerPluralCategory('bg', count)) {
+  PickerPluralCategory.one => 'Добави $count място',
+  _ => 'Добави $count места',
 };
 
 String _continueWithTotalBg(String money) => 'Продължи \u00b7 $money';
@@ -382,6 +409,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   testModeLong: 'Тестов режим · нищо не се резервира',
   seatRemoved: 'Билетът е премахнат',
   reloadSeatMap: 'Презареди плана на местата',
+  seatsTogether: 'Места едно до друго',
+  moreSeats: 'Повече места',
+  fewerSeats: 'По-малко места',
+  lookAround: 'Огледайте се',
+  aisleSeat: 'Място до пътеката',
+  entrance: 'Вход',
   accessNeeds: <String, String>{
     'wheelchair': 'Място за количка',
     'companion': 'Място за придружител',
@@ -395,6 +428,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
     'sensory-friendly': 'Сензорно щадящи',
     'plus-size': 'По-широко място',
     'lift-armrest': 'Повдигаща се подлакътница',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Редови щанд · 1 отворена страна',
+    'corner': 'Ъглов щанд · 2 отворени страни',
+    'peninsula': 'Полуостровен щанд · 3 отворени страни',
+    'island': 'Островен щанд · 4 отворени страни',
   },
   seatsLeft: _seatsLeftBg,
   moreCount: _moreCountBg,
@@ -416,6 +455,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   chooseMore: _chooseMoreBg,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeBg,
   accessNeedWithCount: _accessNeedWithCountBg,
+  rowSeat: _rowSeatBg,
+  rowSeats: _rowSeatsBg,
+  placeSeat: _placeSeatBg,
+  placeSeats: _placeSeatsBg,
+  seatAlone: _seatAloneBg,
+  seatsAlone: _seatsAloneBg,
+  seatRange: _seatRangeBg,
+  listPair: _listPairBg,
+  listMiddle: _listMiddleBg,
+  listLast: _listLastBg,
+  priceEach: _priceEachBg,
   ticketCount: _ticketCountBg,
   findBestSeats: _findBestSeatsBg,
   reselectSeats: _reselectSeatsBg,
@@ -435,5 +485,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveBg,
   onlyLeft: _onlyLeftBg,
   maintenancePaused: _maintenancePausedBg,
+  addSeats: _addSeatsBg,
   continueWithTotal: _continueWithTotalBg,
 );

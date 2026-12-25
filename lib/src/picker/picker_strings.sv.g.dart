@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeSv(String time) =>
 
 String _accessNeedWithCountSv(String need, int count) => '$need · $count';
 
+String _rowSeatSv(String row, String seat) => 'Rad $row, plats $seat';
+
+String _rowSeatsSv(String row, String seats) => 'Rad $row, plats $seats';
+
+String _placeSeatSv(String place, String seat) => '$place, plats $seat';
+
+String _placeSeatsSv(String place, String seats) => '$place, plats $seats';
+
+String _seatAloneSv(String seat) => 'Plats $seat';
+
+String _seatsAloneSv(String seats) => 'Plats $seats';
+
+String _seatRangeSv(String from, String to) => '$from till $to';
+
+String _listPairSv(String first, String second) => '$first och $second';
+
+String _listMiddleSv(String first, String second) => '$first, $second';
+
+String _listLastSv(String first, String second) => '$first och $second';
+
+String _priceEachSv(String price) => '$price per plats';
+
 String _ticketCountSv(int count) => switch (pickerPluralCategory('sv', count)) {
   PickerPluralCategory.one => '$count biljett',
   _ => '$count biljetter',
@@ -182,6 +204,11 @@ String _maintenancePausedSv(int count) => switch (pickerPluralCategory(
     'Bokningen är pausad för underhåll. Försök igen om cirka $count minut.',
   _ =>
     'Bokningen är pausad för underhåll. Försök igen om cirka $count minuter.',
+};
+
+String _addSeatsSv(int count) => switch (pickerPluralCategory('sv', count)) {
+  PickerPluralCategory.one => 'Lägg till $count plats',
+  _ => 'Lägg till $count platser',
 };
 
 String _continueWithTotalSv(String money) => 'Fortsätt \u00b7 $money';
@@ -382,6 +409,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   testModeLong: 'Testläge · inget bokas',
   seatRemoved: 'Biljett borttagen',
   reloadSeatMap: 'Ladda om platskartan',
+  seatsTogether: 'Platser bredvid varandra',
+  moreSeats: 'Fler platser',
+  fewerSeats: 'Färre platser',
+  lookAround: 'Se dig omkring',
+  aisleSeat: 'Gångplats',
+  entrance: 'Entré',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullstolsplats',
     'companion': 'Ledsagarplats',
@@ -395,6 +428,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
     'sensory-friendly': 'Sinnesvänlig',
     'plus-size': 'Extra bred',
     'lift-armrest': 'Uppfällbart armstöd',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Radmonter · 1 öppen sida',
+    'corner': 'Hörnmonter · 2 öppna sidor',
+    'peninsula': 'Halvömonter · 3 öppna sidor',
+    'island': 'Ömonter · 4 öppna sidor',
   },
   seatsLeft: _seatsLeftSv,
   moreCount: _moreCountSv,
@@ -416,6 +455,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   chooseMore: _chooseMoreSv,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeSv,
   accessNeedWithCount: _accessNeedWithCountSv,
+  rowSeat: _rowSeatSv,
+  rowSeats: _rowSeatsSv,
+  placeSeat: _placeSeatSv,
+  placeSeats: _placeSeatsSv,
+  seatAlone: _seatAloneSv,
+  seatsAlone: _seatsAloneSv,
+  seatRange: _seatRangeSv,
+  listPair: _listPairSv,
+  listMiddle: _listMiddleSv,
+  listLast: _listLastSv,
+  priceEach: _priceEachSv,
   ticketCount: _ticketCountSv,
   findBestSeats: _findBestSeatsSv,
   reselectSeats: _reselectSeatsSv,
@@ -435,5 +485,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveSv,
   onlyLeft: _onlyLeftSv,
   maintenancePaused: _maintenancePausedSv,
+  addSeats: _addSeatsSv,
   continueWithTotal: _continueWithTotalSv,
 );

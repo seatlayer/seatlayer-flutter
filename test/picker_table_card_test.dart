@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/picker_seat_identity.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 
 import 'picker_test_fixture.dart';
@@ -54,6 +55,7 @@ Future<void> _pumpTable(
             },
             if (sectionLabel != null) 'sectionLabel': sectionLabel,
             if (quantity != null) 'quantity': quantity,
+            if (bookingMode.isEmpty) 'seatNumber': '3',
           })
       .toList();
   map.emit(<String, Object?>{...snapshot, 'selection': selection});
@@ -65,11 +67,13 @@ void main() {
       (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole');
-    expect(find.text('Gallery · Guests 4 · Table T2'), findsOneWidget);
+    expect(find.text('Table T2'), findsOneWidget);
+    expect(find.textContaining('Gallery'), findsOneWidget);
+    expect(find.textContaining('· Guests 4'), findsOneWidget);
     expect(find.textContaining('Row'), findsNothing);
     expect(find.textContaining('Seat'), findsNothing);
     expect(
-      find.bySemanticsLabel(RegExp(r'Gallery · Guests 4 · Table T2\b')),
+      find.bySemanticsLabel(RegExp(r'Table T2 · Gallery\b.*· Guests 4\b')),
       findsWidgets,
     );
     expect(find.bySemanticsLabel(RegExp(r'Seat T2')), findsNothing);
@@ -80,7 +84,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'variable');
     expect(find.textContaining('Guests 2–6'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'Guests 2–6 · Table T2\b')),
+    expect(find.bySemanticsLabel(RegExp(r'Table T2 · .*Guests 2–6\b')),
         findsWidgets);
     semantics.dispose();
   });
@@ -96,8 +100,8 @@ void main() {
     );
     expect(find.textContaining('Guests 3'), findsOneWidget);
     expect(find.textContaining('2–6'), findsNothing);
-    expect(
-        find.bySemanticsLabel(RegExp(r'Guests 3 · Table T2\b')), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp(r'Table T2 · .*Guests 3\b')),
+        findsWidgets);
     semantics.dispose();
   });
 
@@ -137,19 +141,21 @@ void main() {
   testWidgets('the table is named without a section too', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole', sectionLabel: null);
-    expect(find.text('Guests 4 · Table T2'), findsOneWidget);
+    expect(find.text('Table T2'), findsOneWidget);
+    expect(find.textContaining('Guests 4'), findsOneWidget);
     semantics.dispose();
   });
 
   testWidgets('the words are the buyer\'s language', (tester) async {
     await _pumpTable(tester, bookingMode: 'whole', locale: 'de');
-    expect(find.text('Gallery · Gäste 4 · Tisch T2'), findsOneWidget);
+    expect(find.text('Tisch T2'), findsOneWidget);
+    expect(find.textContaining('· Gäste 4'), findsOneWidget);
   });
 
   testWidgets('a seat at a table booked by the seat keeps row and seat',
       (tester) async {
     await _pumpTable(tester, bookingMode: '');
     expect(find.textContaining('Guests'), findsNothing);
-    expect(find.text('Gallery · Row T2 · Seat T2'), findsOneWidget);
+    expect(find.text('Row T2, seat 3'), findsOneWidget);
   });
 }

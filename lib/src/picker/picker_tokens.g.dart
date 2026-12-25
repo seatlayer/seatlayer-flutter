@@ -407,8 +407,11 @@ abstract final class SeatLayerSizeTokens {
   /// `330`
   static const double confirmCardMaxWidth = 330;
 
-  /// `372`
-  static const double confirmCardWideMaxWidth = 372;
+  /// `440`
+  static const double confirmSheetMaxWidth = 440;
+
+  /// `330`
+  static const double confirmCardWideMaxWidth = 330;
 
   /// `56`
   static const double confirmCardWideSeatGap = 56;
@@ -434,146 +437,164 @@ abstract final class SeatLayerSizeTokens {
   /// `30`
   static const double confirmBandHeight = 30;
 
-  /// `12`
-  static const double confirmHeadPadX = 12;
+  /// `168`
+  static const double confirmPhotoHeight = 168;
 
-  /// `11`
-  static const double confirmHeadPadTop = 11;
+  /// `150`
+  static const double confirmViewWideHeight = 150;
 
-  /// `8`
-  static const double confirmHeadGap = 8;
-
-  /// `10`
-  static const double confirmHeadGapBelow = 10;
-
-  /// `10`
-  static const double confirmDot = 10;
-
-  /// `15`
-  static const double confirmNameFontSize = 15;
-
-  /// `15`
-  static const double confirmPriceFontSize = 15;
-
-  /// `11.5`
-  static const double confirmMetaFontSize = 11.5;
-
-  /// `3`
-  static const double confirmMetaGap = 3;
-
-  /// `64`
-  static const double confirmPhotoHeight = 64;
+  /// `108`
+  static const double confirmViewMinHeight = 108;
 
   /// `44`
   static const double confirmRailHeight = 44;
 
-  /// `28`
-  static const double confirmPillHeight = 28;
-
-  /// `10`
-  static const double confirmSightFont = 10;
-
-  /// `8`
-  static const double confirmSightPadX = 8;
-
-  /// `3`
-  static const double confirmSightPadY = 3;
+  /// `44`
+  static const double confirmPillHeight = 44;
 
   /// `14`
-  static const double notePadX = 14;
-
-  /// `9`
-  static const double notePadY = 9;
-
-  /// `9`
-  static const double noteIconGap = 9;
-
-  /// `17`
-  static const double noteIconSize = 17;
+  static const double confirmLookFontSize = 14;
 
   /// `15`
-  static const double noteCompactPadLeading = 15;
-
-  /// `12`
-  static const double noteCompactPadX = 12;
+  static const double confirmLookIconSize = 15;
 
   /// `7`
-  static const double noteCompactPadY = 7;
+  static const double confirmLookGap = 7;
 
-  /// `15`
-  static const double noteCompactIconSize = 15;
+  /// `14`
+  static const double confirmLookPadX = 14;
 
-  /// `44`
-  static const double confirmTierHeight = 44;
-
-  /// `4`
-  static const double confirmTierGap = 4;
+  /// `8`
+  static const double confirmViewInset = 8;
 
   /// `44`
-  static const double confirmActionHeight = 44;
+  static const double confirmCloseSize = 44;
 
-  /// `15`
-  static const double confirmActionIconSize = 15;
-
-  /// `13`
-  static const double confirmPrimaryFontSize = 13;
+  /// `18`
+  static const double confirmCloseIconSize = 18;
 
   /// `12`
-  static const double confirm3dFontSize = 12;
+  static const double confirmSightFont = 12;
 
-  /// `11`
-  static const double confirm3dPadX = 11;
+  /// `10`
+  static const double confirmSightPadX = 10;
+
+  /// `5`
+  static const double confirmSightPadY = 5;
+
+  /// `16`
+  static const double confirmBodyPadX = 16;
+
+  /// `16`
+  static const double confirmBodyPadTop = 16;
+
+  /// `24`
+  static const double confirmBodyPadTopBare = 24;
 
   /// `6`
-  static const double confirm3dGap = 6;
+  static const double confirmBodyPadBottom = 6;
 
-  /// `40`
-  static const double confirmInspectChipHeight = 40;
-
-  /// `11.5`
-  static const double confirmInspectChipFontSize = 11.5;
-
-  /// `342`
-  static const double confirmCardImmersiveMaxWidth = 342;
-
-  /// `10`
-  static const double confirmCardImmersiveRestInset = 10;
-
-  /// `8`
-  static const double confirmImmersiveBodyTop = 8;
+  /// `14`
+  static const double confirmBodyGap = 14;
 
   /// `9`
-  static const double confirmImmersiveBodyBottom = 9;
-
-  /// `9`
-  static const double confirmImmersiveInspectGap = 9;
+  static const double confirmDot = 9;
 
   /// `7`
-  static const double confirmImmersiveActionGap = 7;
+  static const double confirmHeadGap = 7;
 
-  /// `44`
-  static const double confidenceTeaserMinHeight = 44;
+  /// `14`
+  static const double confirmMetaFontSize = 14;
 
-  /// `8`
-  static const double confidenceTeaserTop = 8;
+  /// `3`
+  static const double confirmMetaGap = 3;
+
+  /// `21`
+  static const double confirmNameFontSize = 21;
+
+  /// `18`
+  static const double confirmNameLongFontSize = 18;
+
+  /// `21`
+  static const double confirmPriceFontSize = 21;
+
+  /// `12`
+  static const double confirmPriceGap = 12;
+
+  /// `14`
+  static const double confirmNoteFontSize = 14;
+
+  /// `13`
+  static const double confirmNotePadX = 13;
+
+  /// `11`
+  static const double confirmNotePadY = 11;
 
   /// `10`
-  static const double confidenceTeaserPadX = 10;
+  static const double confirmNoteGap = 10;
+
+  /// `18`
+  static const double confirmNoteIconSize = 18;
+
+  /// `48`
+  static const double confirmTierHeight = 48;
 
   /// `8`
-  static const double confidenceTeaserPadY = 8;
+  static const double confirmTierGap = 8;
 
-  /// `9`
-  static const double confidenceTeaserRadius = 9;
+  /// `13`
+  static const double confirmTierPadX = 13;
+
+  /// `6`
+  static const double confirmTierPadY = 6;
+
+  /// `15`
+  static const double confirmTierFontSize = 15;
+
+  /// `13`
+  static const double confirmTierNoteFontSize = 13;
+
+  /// `18`
+  static const double confirmTierMark = 18;
 
   /// `11`
-  static const double confidenceTeaserHeadFont = 11;
+  static const double confirmTierMarkGap = 11;
 
-  /// `9.5`
-  static const double confidenceTeaserDetailFont = 9.5;
+  /// `44`
+  static const double confirmStepSize = 44;
 
-  /// `11`
-  static const double confidenceTeaserBadgeFont = 11;
+  /// `22`
+  static const double confirmStepFontSize = 22;
+
+  /// `4`
+  static const double confirmStepGap = 4;
+
+  /// `15`
+  static const double confirmTogetherFontSize = 15;
+
+  /// `40`
+  static const double confirmTogetherCountWidth = 40;
+
+  /// `17`
+  static const double confirmTogetherCountFontSize = 17;
+
+  /// `50`
+  static const double confirmActionHeight = 50;
+
+  /// `8`
+  static const double confirmActionGap = 8;
+
+  /// `8`
+  static const double confirmActionPadTop = 8;
+
+  /// `16`
+  static const double confirmActionPadBottom = 16;
+
+  /// `16`
+  static const double confirmPrimaryFontSize = 16;
+
+  /// `15`
+  static const double confirmQuietFontSize = 15;
 
   /// `44`
   static const double selectorHeight = 44;
@@ -842,8 +863,8 @@ abstract final class SeatLayerSizeTokens {
   /// `0.1`
   static const double accessGroupHeadingTracking = 0.1;
 
-  /// `232`
-  static const double toastCardLift = 232;
+  /// `320`
+  static const double toastCardLift = 320;
 
   /// `13.5`
   static const double explainerToastFontSize = 13.5;
@@ -915,8 +936,20 @@ abstract final class SeatLayerRadiusTokens {
   /// `9`
   static const double control = 9;
 
-  /// `15`
-  static const double confirmCard = 15;
+  /// `20`
+  static const double confirmCard = 20;
+
+  /// `24`
+  static const double confirmSheet = 24;
+
+  /// `13`
+  static const double confirmPrimary = 13;
+
+  /// `12`
+  static const double confirmTier = 12;
+
+  /// `10`
+  static const double confirmNote = 10;
 
   /// `12`
   static const double peekButton = 12;
@@ -966,17 +999,11 @@ abstract final class SeatLayerOpacityTokens {
   /// `0.42`
   static const double mapControlDisabled = 0.42;
 
-  /// `0.1`
-  static const double noteToneWash = 0.1;
+  /// `0.08`
+  static const double confirmQuiet = 0.08;
 
-  /// `0.06`
-  static const double noteNeutralWash = 0.06;
-
-  /// `0.6`
-  static const double noteHairline = 0.6;
-
-  /// `0.75`
-  static const double noteBodyInk = 0.75;
+  /// `0.72`
+  static const double confirmPlate = 0.72;
 
   /// `0.18`
   static const double warnPillWash = 0.18;
@@ -1049,18 +1076,6 @@ abstract final class SeatLayerMotionTokens {
 
   /// `4000` ms — deliberately outside the budget.
   static const int undoWindow = 4000;
-
-  /// `300` ms — deliberately outside the budget.
-  static const int inviteDelay = 300;
-
-  /// `700` ms — deliberately outside the budget.
-  static const int inviteSweep = 700;
-
-  /// `1000` ms — deliberately outside the budget.
-  static const int inviteBreatheDelay = 1000;
-
-  /// `2400` ms — deliberately outside the budget.
-  static const int inviteBreathe = 2400;
 
   /// `500` ms — deliberately outside the budget.
   static const int confirmFlight = 500;
