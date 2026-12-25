@@ -19,6 +19,7 @@ import 'picker_offer.dart';
 import 'picker_seat_card_face.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
+import 'picker_seat_still.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
 import 'picker_motion.dart';
@@ -39,6 +40,7 @@ export 'picker_seat_identity.dart';
 part 'picker_confirm_card_parts.dart';
 part 'picker_confirm_card_actions.dart';
 part 'picker_confirm_card_placement.dart';
+part 'picker_confirm_card_view.dart';
 
 /// The phone's one-seat decision surface.
 ///
@@ -169,6 +171,11 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
   /// square has to appear in its place, one row further down.
   bool _photoMissed = false;
 
+  /// What the seat sees, on its card in 3D, and whether nobody could draw it.
+  /// Kept here, so a buyer back from the seat finds the picture on the card.
+  Uint8List? _view;
+  bool _viewMissed = false;
+
   /// The card and its body as last laid out, and the first note row: the
   /// parts that never scroll are the card less its body, and the body never
   /// shows less than one note.
@@ -191,19 +198,25 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     if (mounted) setState(change);
   }
 
+  /// The room the map, or a layout of the app's own, gives the card.
+  double _cardRoom(BuildContext context) =>
+      widget.maxHeight ??
+      SeatLayerConfirmCardRoomScope.maybeOf(context) ??
+      MediaQuery.sizeOf(context).height * seatLayerConfirmCardMaxHeightShare;
+
   /// How tall the card may be: its room, or the parts that never scroll and
   /// one note row where the room is less. Until the card has been laid out
   /// once, 72% of the screen, as before.
   double _maxHeight(BuildContext context, bool bodyContent, bool hasNotes) {
-    final screen =
-        MediaQuery.sizeOf(context).height * seatLayerConfirmCardMaxHeightShare;
+    final room = _cardRoom(context);
     final card = _cardHeight;
     final body = _bodyHeight;
-    if (!bodyContent || card == null || body == null) return screen;
+    if (!bodyContent || card == null || body == null) {
+      return MediaQuery.sizeOf(context).height *
+          seatLayerConfirmCardMaxHeightShare;
+    }
     return seatLayerConfirmCardMaxHeight(
-      room: widget.maxHeight ??
-          SeatLayerConfirmCardRoomScope.maybeOf(context) ??
-          screen,
+      room: room,
       fixed: card - body,
       firstNoteRow: _firstNoteRow,
       hasNotes: hasNotes,
@@ -228,6 +241,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       _drag = 0;
       _answering = false;
       _photoMissed = false;
+      _view = null;
+      _viewMissed = false;
     }
   }
 
@@ -269,6 +284,8 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
       _drag = 0;
       _answering = false;
       _photoMissed = false;
+      _view = null;
+      _viewMissed = false;
       _announceArrival(controller);
     }
     if (seatKey == _answered) return const SizedBox.shrink();
@@ -340,19 +357,29 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
     final removing = widget.mode == SeatLayerConfirmCardMode.remove;
     final primaryLabel =
         pickerConfirmLabel(seat, suite, strings, removing: removing);
-    // In the scene the venue is already the picture, so a photo strip has
-    // nothing left to stand in for: the one place the buyer has not looked
-    // from is the seat itself.
     final busy = controller.state.isBusy;
+    // In 3D the card opens with what the seat sees: the venue's own photograph
+    // of it, or else the picture the scene draws. The buyer who already looks
+    // from the seat has the view itself.
+    final sceneView = immersive &&
+        suite == null &&
+        seatView != null &&
+        map?.view3DTargetSeatId != seat.id;
+    final scenePhoto = sceneView && realPhoto && !_photoMissed;
+    final sceneStill = sceneView &&
+        !scenePhoto &&
+        venue3D != null &&
+        controller.supportsSeatStill;
+    final viewUp = scenePhoto || (sceneStill && !_viewMissed);
     // The passport is a CHIP only where a host can open something; see the
     // teaser below. With it the view from the seat is the chip beside it.
     final passportUp = immersive && confidence != null && onConfidence != null;
     // The way to look first, in the answer row: the venue in 3D, or inside
     // the venue the view from the seat. A photograph carries the 3D action on
-    // itself.
+    // itself, and the picture in 3D is itself the way to the seat.
     final PickerCardLook? look;
     if (immersive) {
-      look = seatView == null || passportUp
+      look = seatView == null || passportUp || viewUp
           ? null
           : (
               icon: Icons.visibility_outlined,
@@ -465,6 +492,45 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
+                              if (immersive)
+                                AnimatedSize(
+                                  duration: SeatLayerPickerMotion.of(
+                                    context,
+                                    SeatLayerPickerMotion.thumbOut,
+                                  ),
+                                  alignment: Alignment.topCenter,
+                                  child: !viewUp
+                                      ? const SizedBox(width: double.infinity)
+                                      : _SeatViewLead(
+                                          key: ValueKey<String>(
+                                            '$seatKey:$scenePhoto',
+                                          ),
+                                          known: _view,
+                                          load: () => scenePhoto
+                                              ? controller.assetLoader.load(
+                                                  thumb.reference,
+                                                )
+                                              : controller.seatStill(seat.id),
+                                          onLoaded: (bytes) =>
+                                              _remember(() => _view = bytes),
+                                          onMissed: () => _remember(
+                                            () => scenePhoto
+                                                ? _photoMissed = true
+                                                : _viewMissed = true,
+                                          ),
+                                          short: tiers.length > 1 ||
+                                              _cardRoom(context) <
+                                                  _viewFullRoom,
+                                          onPressed: busy
+                                              ? null
+                                              : () => _inspect(
+                                                    seat,
+                                                    scenePhoto
+                                                        ? seatView
+                                                        : venue3D!,
+                                                  ),
+                                        ),
+                                ),
                               // The seat, what it costs and its category.
                               // Where the ticket types carry a price each,
                               // the first line leaves the price to them,
@@ -600,9 +666,10 @@ class _SeatLayerConfirmCardState extends State<SeatLayerConfirmCard> {
                                   child: _InspectionRow(
                                     onPassport: () =>
                                         onConfidence(seat, confidence),
-                                    onViewFromSeat: seatView == null || busy
-                                        ? null
-                                        : () => _inspect(seat, seatView),
+                                    onViewFromSeat:
+                                        seatView == null || viewUp || busy
+                                            ? null
+                                            : () => _inspect(seat, seatView),
                                   ),
                                 ),
                               // The two answers are boxes of their own inside the

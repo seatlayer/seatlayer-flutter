@@ -101,26 +101,7 @@ class _PhotoStripState extends State<_PhotoStrip> {
       height: layout.confirmPhotoHeight,
       child: Stack(
         children: [
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: <Color>[
-                    Color.alphaBlend(
-                      pickerAlpha(theme.accent, .22),
-                      theme.surface,
-                    ),
-                    Color.alphaBlend(
-                      pickerAlpha(theme.text, .12),
-                      theme.surface,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          const Positioned.fill(child: _ViewGround()),
           if (bytes != null)
             Positioned.fill(
               child: AnimatedOpacity(
@@ -633,8 +614,7 @@ class _TierPicker extends StatelessWidget {
               ),
               child: SeatLayerPickerSeatTierChoice(
                 tier: tiers[index],
-                offer:
-                    state.priceOfferOf(categoryKey, tierId: tiers[index].id),
+                offer: state.priceOfferOf(categoryKey, tierId: tiers[index].id),
                 currency: currency,
                 selected: selectedId == tiers[index].id,
                 enabled: enabled,
