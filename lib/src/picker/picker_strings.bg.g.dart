@@ -211,6 +211,17 @@ String _addSeatsBg(int count) => switch (pickerPluralCategory('bg', count)) {
   _ => 'Добави $count места',
 };
 
+String _removeSeatsBg(int count) => switch (pickerPluralCategory('bg', count)) {
+  PickerPluralCategory.one => 'Премахни $count място',
+  _ => 'Премахни $count места',
+};
+
+String _soldTogetherBg(int count) =>
+    switch (pickerPluralCategory('bg', count)) {
+      PickerPluralCategory.one => 'Това $count място се продава заедно.',
+      _ => 'Тези $count места се продават заедно.',
+    };
+
 String _continueWithTotalBg(String money) => 'Продължи \u00b7 $money';
 
 /// The `bg` defaults for the native picker chrome.
@@ -415,6 +426,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   lookAround: 'Огледайте се',
   aisleSeat: 'Място до пътеката',
   entrance: 'Вход',
+  resale: 'Препродажба',
+  resaleHolder: 'Притежателят на това място го продава.',
   accessNeeds: <String, String>{
     'wheelchair': 'Място за количка',
     'companion': 'Място за придружител',
@@ -486,5 +499,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftBg,
   maintenancePaused: _maintenancePausedBg,
   addSeats: _addSeatsBg,
+  removeSeats: _removeSeatsBg,
+  soldTogether: _soldTogetherBg,
   continueWithTotal: _continueWithTotalBg,
 );

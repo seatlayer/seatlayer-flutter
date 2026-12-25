@@ -216,6 +216,17 @@ String _addSeatsNl(int count) => switch (pickerPluralCategory('nl', count)) {
   _ => '$count plaatsen toevoegen',
 };
 
+String _removeSeatsNl(int count) => switch (pickerPluralCategory('nl', count)) {
+  PickerPluralCategory.one => '$count plaats verwijderen',
+  _ => '$count plaatsen verwijderen',
+};
+
+String _soldTogetherNl(int count) =>
+    switch (pickerPluralCategory('nl', count)) {
+      PickerPluralCategory.one => 'Deze $count plaats wordt samen verkocht.',
+      _ => 'Deze $count plaatsen worden samen verkocht.',
+    };
+
 String _continueWithTotalNl(String money) => 'Doorgaan \u00b7 $money';
 
 /// The `nl` defaults for the native picker chrome.
@@ -426,6 +437,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   lookAround: 'Rondkijken',
   aisleSeat: 'Gangpadplaats',
   entrance: 'Ingang',
+  resale: 'Doorverkoop',
+  resaleHolder: 'De houder van deze plaats verkoopt haar.',
   accessNeeds: <String, String>{
     'wheelchair': 'Rolstoelplaats',
     'companion': 'Begeleidersplaats',
@@ -497,5 +510,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftNl,
   maintenancePaused: _maintenancePausedNl,
   addSeats: _addSeatsNl,
+  removeSeats: _removeSeatsNl,
+  soldTogether: _soldTogetherNl,
   continueWithTotal: _continueWithTotalNl,
 );

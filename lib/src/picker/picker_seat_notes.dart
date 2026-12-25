@@ -240,6 +240,24 @@ List<SeatLayerSeatNote> seatLayerSeatNotesFor(
       entrance: showEntrance ? seat.entrance : null,
     );
 
+/// What a card says of a seat that its holder sells on, [count] of them with
+/// it on the card; null for any other seat.
+SeatLayerSeatNote? seatLayerResaleNote(
+  SelectedSeat seat,
+  int count,
+  SeatLayerPickerStrings strings,
+) =>
+    seat.resale == null
+        ? null
+        : SeatLayerSeatNote(
+            key: 'resale',
+            iconKey: 'resale',
+            title: strings.resale,
+            tone: SeatLayerSeatNoteTone.access,
+            note:
+                count > 1 ? strings.soldTogether(count) : strings.resaleHolder,
+          );
+
 /// What stands under a whole suite's band: where its seats are, then what
 /// comes with it. The page's words, without an icon.
 List<SeatLayerSeatNote> seatLayerSuiteNotes(SeatLayerPickerSuite suite) =>

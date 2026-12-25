@@ -211,6 +211,17 @@ String _addSeatsNo(int count) => switch (pickerPluralCategory('no', count)) {
   _ => 'Legg til $count plasser',
 };
 
+String _removeSeatsNo(int count) => switch (pickerPluralCategory('no', count)) {
+  PickerPluralCategory.one => 'Fjern $count plass',
+  _ => 'Fjern $count plasser',
+};
+
+String _soldTogetherNo(int count) =>
+    switch (pickerPluralCategory('no', count)) {
+      PickerPluralCategory.one => 'Denne $count plassen selges samlet.',
+      _ => 'Disse $count plassene selges samlet.',
+    };
+
 String _continueWithTotalNo(String money) => 'Fortsett \u00b7 $money';
 
 /// The `no` defaults for the native picker chrome.
@@ -415,6 +426,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   lookAround: 'Se deg rundt',
   aisleSeat: 'Gangplass',
   entrance: 'Inngang',
+  resale: 'Videresalg',
+  resaleHolder: 'Innehaveren av denne plassen selger den.',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullestolplass',
     'companion': 'Ledsagerplass',
@@ -486,5 +499,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftNo,
   maintenancePaused: _maintenancePausedNo,
   addSeats: _addSeatsNo,
+  removeSeats: _removeSeatsNo,
+  soldTogether: _soldTogetherNo,
   continueWithTotal: _continueWithTotalNo,
 );

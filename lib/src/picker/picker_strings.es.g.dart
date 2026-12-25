@@ -237,6 +237,19 @@ String _addSeatsEs(int count) => switch (pickerPluralCategory('es', count)) {
   _ => 'Añadir $count asientos',
 };
 
+String _removeSeatsEs(int count) => switch (pickerPluralCategory('es', count)) {
+  PickerPluralCategory.one => 'Quitar $count asiento',
+  PickerPluralCategory.many => 'Quitar $count asientos',
+  _ => 'Quitar $count asientos',
+};
+
+String _soldTogetherEs(int count) =>
+    switch (pickerPluralCategory('es', count)) {
+      PickerPluralCategory.one => 'Este $count asiento se vende junto.',
+      PickerPluralCategory.many => 'Estos $count asientos se venden juntos.',
+      _ => 'Estos $count asientos se venden juntos.',
+    };
+
 String _continueWithTotalEs(String money) => 'Continuar \u00b7 $money';
 
 /// The `es` defaults for the native picker chrome.
@@ -447,6 +460,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEs = SeatLayerPickerStrings(
   lookAround: 'Mirar alrededor',
   aisleSeat: 'Asiento de pasillo',
   entrance: 'Entrada',
+  resale: 'Reventa',
+  resaleHolder: 'El titular de este asiento lo vende.',
   accessNeeds: <String, String>{
     'wheelchair': 'Espacio para silla de ruedas',
     'companion': 'Asiento de acompañante',
@@ -518,5 +533,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEs = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftEs,
   maintenancePaused: _maintenancePausedEs,
   addSeats: _addSeatsEs,
+  removeSeats: _removeSeatsEs,
+  soldTogether: _soldTogetherEs,
   continueWithTotal: _continueWithTotalEs,
 );

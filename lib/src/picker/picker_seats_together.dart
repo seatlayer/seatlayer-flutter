@@ -18,6 +18,7 @@ class SeatLayerSeatsTogether {
     required this.seatId,
     required this.seatIds,
     required this.most,
+    this.whole = false,
   });
 
   /// The seat the buyer has pressed.
@@ -30,6 +31,10 @@ class SeatLayerSeatsTogether {
   /// what the buyer's limit leaves.
   final int most;
 
+  /// Whether these seats are sold together and in no other number, as the
+  /// seats that one holder sells on are.
+  final bool whole;
+
   /// Reads the page's own report, or null where it reports none.
   static SeatLayerSeatsTogether? fromJson(Object? value) {
     final seatId = jStr(jGet(value, 'seatId'));
@@ -40,6 +45,7 @@ class SeatLayerSeatsTogether {
       seatId: seatId,
       seatIds: List<String>.unmodifiable(seatIds),
       most: jInt(jGet(value, 'most')) ?? seatIds.length,
+      whole: jBool(jGet(value, 'whole')) ?? false,
     );
   }
 
@@ -48,8 +54,9 @@ class SeatLayerSeatsTogether {
       other is SeatLayerSeatsTogether &&
       other.seatId == seatId &&
       other.most == most &&
+      other.whole == whole &&
       listEquals(other.seatIds, seatIds);
 
   @override
-  int get hashCode => Object.hash(seatId, most, Object.hashAll(seatIds));
+  int get hashCode => Object.hash(seatId, most, whole, Object.hashAll(seatIds));
 }

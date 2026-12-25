@@ -208,6 +208,17 @@ String _addSeatsHu(int count) => switch (pickerPluralCategory('hu', count)) {
   _ => '$count hely hozzáadása',
 };
 
+String _removeSeatsHu(int count) => switch (pickerPluralCategory('hu', count)) {
+  PickerPluralCategory.one => '$count hely eltávolítása',
+  _ => '$count hely eltávolítása',
+};
+
+String _soldTogetherHu(int count) =>
+    switch (pickerPluralCategory('hu', count)) {
+      PickerPluralCategory.one => 'Ez a $count hely együtt eladó.',
+      _ => 'Ez a $count hely együtt eladó.',
+    };
+
 String _continueWithTotalHu(String money) => 'Tovább \u00b7 $money';
 
 /// The `hu` defaults for the native picker chrome.
@@ -414,6 +425,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   lookAround: 'Körülnézés',
   aisleSeat: 'Sorszéli hely',
   entrance: 'Bejárat',
+  resale: 'Viszonteladás',
+  resaleHolder: 'Ezt a helyet a tulajdonosa árulja.',
   accessNeeds: <String, String>{
     'wheelchair': 'Kerekesszékes hely',
     'companion': 'Kísérőhely',
@@ -485,5 +498,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftHu,
   maintenancePaused: _maintenancePausedHu,
   addSeats: _addSeatsHu,
+  removeSeats: _removeSeatsHu,
+  soldTogether: _soldTogetherHu,
   continueWithTotal: _continueWithTotalHu,
 );

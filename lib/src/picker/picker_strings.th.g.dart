@@ -124,6 +124,10 @@ String _maintenancePausedTh(int count) =>
 
 String _addSeatsTh(int count) => 'เพิ่ม $count ที่นั่ง';
 
+String _removeSeatsTh(int count) => 'นำ $count ที่นั่งออก';
+
+String _soldTogetherTh(int count) => 'ขายรวมกัน $count ที่นั่ง';
+
 String _continueWithTotalTh(String money) => 'ดำเนินการต่อ \u00b7 $money';
 
 /// The `th` defaults for the native picker chrome.
@@ -323,6 +327,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   lookAround: 'มองรอบๆ',
   aisleSeat: 'ที่นั่งริมทางเดิน',
   entrance: 'ทางเข้า',
+  resale: 'ขายต่อ',
+  resaleHolder: 'ผู้ถือที่นั่งนี้กำลังขายต่อ',
   accessNeeds: <String, String>{
     'wheelchair': 'ที่สำหรับรถเข็น',
     'companion': 'ที่นั่งผู้ติดตาม',
@@ -394,5 +400,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftTh,
   maintenancePaused: _maintenancePausedTh,
   addSeats: _addSeatsTh,
+  removeSeats: _removeSeatsTh,
+  soldTogether: _soldTogetherTh,
   continueWithTotal: _continueWithTotalTh,
 );

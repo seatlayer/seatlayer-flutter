@@ -211,6 +211,17 @@ String _addSeatsKu(int count) => switch (pickerPluralCategory('ku', count)) {
   _ => '$count cihan zêde bike',
 };
 
+String _removeSeatsKu(int count) => switch (pickerPluralCategory('ku', count)) {
+  PickerPluralCategory.one => '$count cihî rake',
+  _ => '$count cihan rake',
+};
+
+String _soldTogetherKu(int count) =>
+    switch (pickerPluralCategory('ku', count)) {
+      PickerPluralCategory.one => 'Ev $count cih bi hev re tê firotin.',
+      _ => 'Ev $count cih bi hev re tên firotin.',
+    };
+
 String _continueWithTotalKu(String money) => 'Berdewam bike \u00b7 $money';
 
 /// The `ku` defaults for the native picker chrome.
@@ -419,6 +430,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   lookAround: 'Li dora xwe binêre',
   aisleSeat: 'Cihê li kêleka rê',
   entrance: 'Deriyê ketinê',
+  resale: 'Firotina ji nû ve',
+  resaleHolder: 'Xwediyê vî cihî wî difiroşe.',
   accessNeeds: <String, String>{
     'wheelchair': 'Cihê kursiya teker',
     'companion': 'Cihê hevaltiyê',
@@ -490,5 +503,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftKu,
   maintenancePaused: _maintenancePausedKu,
   addSeats: _addSeatsKu,
+  removeSeats: _removeSeatsKu,
+  soldTogether: _soldTogetherKu,
   continueWithTotal: _continueWithTotalKu,
 );

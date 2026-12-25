@@ -235,6 +235,19 @@ String _addSeatsRo(int count) => switch (pickerPluralCategory('ro', count)) {
   _ => 'Adaugă $count de locuri',
 };
 
+String _removeSeatsRo(int count) => switch (pickerPluralCategory('ro', count)) {
+  PickerPluralCategory.one => 'Elimină $count loc',
+  PickerPluralCategory.few => 'Elimină $count locuri',
+  _ => 'Elimină $count de locuri',
+};
+
+String _soldTogetherRo(int count) =>
+    switch (pickerPluralCategory('ro', count)) {
+      PickerPluralCategory.one => 'Acest $count loc se vinde împreună.',
+      PickerPluralCategory.few => 'Aceste $count locuri se vând împreună.',
+      _ => 'Aceste $count de locuri se vând împreună.',
+    };
+
 String _continueWithTotalRo(String money) => 'Continuă \u00b7 $money';
 
 /// The `ro` defaults for the native picker chrome.
@@ -444,6 +457,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   lookAround: 'Privește în jur',
   aisleSeat: 'Loc la culoar',
   entrance: 'Intrare',
+  resale: 'Revânzare',
+  resaleHolder: 'Deținătorul acestui loc îl vinde.',
   accessNeeds: <String, String>{
     'wheelchair': 'Spațiu pentru scaun cu rotile',
     'companion': 'Loc pentru însoțitor',
@@ -515,5 +530,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftRo,
   maintenancePaused: _maintenancePausedRo,
   addSeats: _addSeatsRo,
+  removeSeats: _removeSeatsRo,
+  soldTogether: _soldTogetherRo,
   continueWithTotal: _continueWithTotalRo,
 );

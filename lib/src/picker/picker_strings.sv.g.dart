@@ -211,6 +211,17 @@ String _addSeatsSv(int count) => switch (pickerPluralCategory('sv', count)) {
   _ => 'Lägg till $count platser',
 };
 
+String _removeSeatsSv(int count) => switch (pickerPluralCategory('sv', count)) {
+  PickerPluralCategory.one => 'Ta bort $count plats',
+  _ => 'Ta bort $count platser',
+};
+
+String _soldTogetherSv(int count) =>
+    switch (pickerPluralCategory('sv', count)) {
+      PickerPluralCategory.one => 'Den här $count platsen säljs tillsammans.',
+      _ => 'De här $count platserna säljs tillsammans.',
+    };
+
 String _continueWithTotalSv(String money) => 'Fortsätt \u00b7 $money';
 
 /// The `sv` defaults for the native picker chrome.
@@ -415,6 +426,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   lookAround: 'Se dig omkring',
   aisleSeat: 'Gångplats',
   entrance: 'Entré',
+  resale: 'Vidareförsäljning',
+  resaleHolder: 'Innehavaren av den här platsen säljer den.',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullstolsplats',
     'companion': 'Ledsagarplats',
@@ -486,5 +499,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftSv,
   maintenancePaused: _maintenancePausedSv,
   addSeats: _addSeatsSv,
+  removeSeats: _removeSeatsSv,
+  soldTogether: _soldTogetherSv,
   continueWithTotal: _continueWithTotalSv,
 );

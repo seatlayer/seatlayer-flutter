@@ -108,6 +108,25 @@ abstract final class SeatLayerStringTokens {
   /// Add {count} seats
   static const String addSeatsOther = 'Add {count} seats';
 
+  /// Remove {count} seat
+  static const String removeSeatsOne = 'Remove {count} seat';
+
+  /// Remove {count} seats
+  static const String removeSeatsOther = 'Remove {count} seats';
+
+  /// Resale
+  static const String resale = 'Resale';
+
+  /// The holder of this seat is selling it.
+  static const String resaleHolder = 'The holder of this seat is selling it.';
+
+  /// This {count} seat is sold together.
+  static const String soldTogetherOne = 'This {count} seat is sold together.';
+
+  /// These {count} seats are sold together.
+  static const String soldTogetherOther =
+      'These {count} seats are sold together.';
+
   /// Look around
   static const String lookAround = 'Look around';
 

@@ -128,6 +128,10 @@ String _maintenancePausedMs(int count) =>
 
 String _addSeatsMs(int count) => 'Tambah $count tempat duduk';
 
+String _removeSeatsMs(int count) => 'Buang $count tempat duduk';
+
+String _soldTogetherMs(int count) => '$count tempat duduk ini dijual bersama.';
+
 String _continueWithTotalMs(String money) => 'Teruskan \u00b7 $money';
 
 /// The `ms` defaults for the native picker chrome.
@@ -340,6 +344,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   lookAround: 'Lihat sekeliling',
   aisleSeat: 'Tempat duduk lorong',
   entrance: 'Pintu masuk',
+  resale: 'Jualan semula',
+  resaleHolder: 'Pemegang tempat duduk ini menjualnya.',
   accessNeeds: <String, String>{
     'wheelchair': 'Ruang kerusi roda',
     'companion': 'Tempat duduk peneman',
@@ -411,5 +417,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftMs,
   maintenancePaused: _maintenancePausedMs,
   addSeats: _addSeatsMs,
+  removeSeats: _removeSeatsMs,
+  soldTogether: _soldTogetherMs,
   continueWithTotal: _continueWithTotalMs,
 );

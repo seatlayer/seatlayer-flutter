@@ -113,6 +113,10 @@ String _maintenancePausedZhHans(int count) => '预订因维护暂时停止。请
 
 String _addSeatsZhHans(int count) => '添加 $count 个座位';
 
+String _removeSeatsZhHans(int count) => '移除 $count 个座位';
+
+String _soldTogetherZhHans(int count) => '这 $count 个座位一起出售。';
+
 String _continueWithTotalZhHans(String money) => '继续 \u00b7 $money';
 
 /// The `zh-Hans` defaults for the native picker chrome.
@@ -301,6 +305,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       lookAround: '环顾四周',
       aisleSeat: '靠过道座位',
       entrance: '入口',
+      resale: '转售',
+      resaleHolder: '此座位由其持有人转售。',
       accessNeeds: <String, String>{
         'wheelchair': '轮椅席位',
         'companion': '陪同席位',
@@ -372,5 +378,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       onlyLeft: _onlyLeftZhHans,
       maintenancePaused: _maintenancePausedZhHans,
       addSeats: _addSeatsZhHans,
+      removeSeats: _removeSeatsZhHans,
+      soldTogether: _soldTogetherZhHans,
       continueWithTotal: _continueWithTotalZhHans,
     );

@@ -260,6 +260,21 @@ String _addSeatsSk(int count) => switch (pickerPluralCategory('sk', count)) {
   _ => 'Pridať $count miest',
 };
 
+String _removeSeatsSk(int count) => switch (pickerPluralCategory('sk', count)) {
+  PickerPluralCategory.one => 'Odobrať $count miesto',
+  PickerPluralCategory.few => 'Odobrať $count miesta',
+  PickerPluralCategory.many => 'Odobrať $count miesta',
+  _ => 'Odobrať $count miest',
+};
+
+String _soldTogetherSk(int count) =>
+    switch (pickerPluralCategory('sk', count)) {
+      PickerPluralCategory.one => 'Toto $count miesto sa predáva spolu.',
+      PickerPluralCategory.few => 'Tieto $count miesta sa predávajú spolu.',
+      PickerPluralCategory.many => 'Týchto $count miesta sa predáva spolu.',
+      _ => 'Týchto $count miest sa predáva spolu.',
+    };
+
 String _continueWithTotalSk(String money) => 'Pokračovať \u00b7 $money';
 
 /// The `sk` defaults for the native picker chrome.
@@ -466,6 +481,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   lookAround: 'Poobzerať sa',
   aisleSeat: 'Miesto pri uličke',
   entrance: 'Vchod',
+  resale: 'Opätovný predaj',
+  resaleHolder: 'Držiteľ tohto miesta ho predáva.',
   accessNeeds: <String, String>{
     'wheelchair': 'Miesto pre vozík',
     'companion': 'Miesto pre sprievod',
@@ -537,5 +554,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftSk,
   maintenancePaused: _maintenancePausedSk,
   addSeats: _addSeatsSk,
+  removeSeats: _removeSeatsSk,
+  soldTogether: _soldTogetherSk,
   continueWithTotal: _continueWithTotalSk,
 );

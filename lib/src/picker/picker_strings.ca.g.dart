@@ -238,6 +238,19 @@ String _addSeatsCa(int count) => switch (pickerPluralCategory('ca', count)) {
   _ => 'Afegeix $count seients',
 };
 
+String _removeSeatsCa(int count) => switch (pickerPluralCategory('ca', count)) {
+  PickerPluralCategory.one => 'Elimina $count seient',
+  PickerPluralCategory.many => 'Elimina $count seients',
+  _ => 'Elimina $count seients',
+};
+
+String _soldTogetherCa(int count) =>
+    switch (pickerPluralCategory('ca', count)) {
+      PickerPluralCategory.one => 'Aquest $count seient es ven junt.',
+      PickerPluralCategory.many => 'Aquests $count seients es venen junts.',
+      _ => 'Aquests $count seients es venen junts.',
+    };
+
 String _continueWithTotalCa(String money) => 'Continua \u00b7 $money';
 
 /// The `ca` defaults for the native picker chrome.
@@ -448,6 +461,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   lookAround: 'Mira al voltant',
   aisleSeat: 'Seient de passadís',
   entrance: 'Entrada',
+  resale: 'Revenda',
+  resaleHolder: 'El titular d’aquest seient el ven.',
   accessNeeds: <String, String>{
     'wheelchair': 'Espai per a cadira de rodes',
     'companion': 'Seient d’acompanyant',
@@ -519,5 +534,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftCa,
   maintenancePaused: _maintenancePausedCa,
   addSeats: _addSeatsCa,
+  removeSeats: _removeSeatsCa,
+  soldTogether: _soldTogetherCa,
   continueWithTotal: _continueWithTotalCa,
 );

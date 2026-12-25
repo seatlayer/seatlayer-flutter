@@ -308,6 +308,25 @@ String _addSeatsCy(int count) => switch (pickerPluralCategory('cy', count)) {
   _ => 'Ychwanegu $count sedd',
 };
 
+String _removeSeatsCy(int count) => switch (pickerPluralCategory('cy', count)) {
+  PickerPluralCategory.zero => 'Tynnu $count sedd',
+  PickerPluralCategory.one => 'Tynnu $count sedd',
+  PickerPluralCategory.two => 'Tynnu $count sedd',
+  PickerPluralCategory.few => 'Tynnu $count sedd',
+  PickerPluralCategory.many => 'Tynnu $count sedd',
+  _ => 'Tynnu $count sedd',
+};
+
+String _soldTogetherCy(int count) =>
+    switch (pickerPluralCategory('cy', count)) {
+      PickerPluralCategory.zero => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+      PickerPluralCategory.one => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+      PickerPluralCategory.two => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+      PickerPluralCategory.few => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+      PickerPluralCategory.many => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+      _ => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
+    };
+
 String _continueWithTotalCy(String money) => 'Parhau \u00b7 $money';
 
 /// The `cy` defaults for the native picker chrome.
@@ -520,6 +539,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   lookAround: 'Edrych o gwmpas',
   aisleSeat: 'Sedd eil',
   entrance: 'Mynedfa',
+  resale: 'Ailwerthu',
+  resaleHolder: 'Mae deiliad y sedd hon yn ei gwerthu.',
   accessNeeds: <String, String>{
     'wheelchair': 'Lle cadair olwyn',
     'companion': 'Sedd cydymaith',
@@ -591,5 +612,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftCy,
   maintenancePaused: _maintenancePausedCy,
   addSeats: _addSeatsCy,
+  removeSeats: _removeSeatsCy,
+  soldTogether: _soldTogetherCy,
   continueWithTotal: _continueWithTotalCy,
 );

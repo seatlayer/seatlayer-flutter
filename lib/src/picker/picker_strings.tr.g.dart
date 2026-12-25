@@ -206,6 +206,17 @@ String _addSeatsTr(int count) => switch (pickerPluralCategory('tr', count)) {
   _ => '$count koltuk ekle',
 };
 
+String _removeSeatsTr(int count) => switch (pickerPluralCategory('tr', count)) {
+  PickerPluralCategory.one => '$count koltuk kaldır',
+  _ => '$count koltuk kaldır',
+};
+
+String _soldTogetherTr(int count) =>
+    switch (pickerPluralCategory('tr', count)) {
+      PickerPluralCategory.one => 'Bu $count koltuk birlikte satılıyor.',
+      _ => 'Bu $count koltuk birlikte satılıyor.',
+    };
+
 String _continueWithTotalTr(String money) => 'Devam \u00b7 $money';
 
 /// The `tr` defaults for the native picker chrome.
@@ -411,6 +422,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   lookAround: 'Etrafa bak',
   aisleSeat: 'Koridor koltuğu',
   entrance: 'Giriş',
+  resale: 'Yeniden satış',
+  resaleHolder: 'Bu koltuğun sahibi onu satıyor.',
   accessNeeds: <String, String>{
     'wheelchair': 'Tekerlekli sandalye yeri',
     'companion': 'Refakatçi koltuğu',
@@ -482,5 +495,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftTr,
   maintenancePaused: _maintenancePausedTr,
   addSeats: _addSeatsTr,
+  removeSeats: _removeSeatsTr,
+  soldTogether: _soldTogetherTr,
   continueWithTotal: _continueWithTotalTr,
 );

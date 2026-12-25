@@ -299,6 +299,25 @@ String _addSeatsAr(int count) => switch (pickerPluralCategory('ar', count)) {
   _ => 'إضافة $count مقعد',
 };
 
+String _removeSeatsAr(int count) => switch (pickerPluralCategory('ar', count)) {
+  PickerPluralCategory.zero => 'إزالة $count مقعد',
+  PickerPluralCategory.one => 'إزالة $count مقعد',
+  PickerPluralCategory.two => 'إزالة $count مقعد',
+  PickerPluralCategory.few => 'إزالة $count مقاعد',
+  PickerPluralCategory.many => 'إزالة $count مقعدًا',
+  _ => 'إزالة $count مقعد',
+};
+
+String _soldTogetherAr(int count) =>
+    switch (pickerPluralCategory('ar', count)) {
+      PickerPluralCategory.zero => 'تُباع هذه المقاعد معًا ($count).',
+      PickerPluralCategory.one => 'تُباع هذه المقاعد معًا ($count).',
+      PickerPluralCategory.two => 'تُباع هذه المقاعد معًا ($count).',
+      PickerPluralCategory.few => 'تُباع هذه المقاعد معًا ($count).',
+      PickerPluralCategory.many => 'تُباع هذه المقاعد معًا ($count).',
+      _ => 'تُباع هذه المقاعد معًا ($count).',
+    };
+
 String _continueWithTotalAr(String money) => 'متابعة \u00b7 $money';
 
 /// The `ar` defaults for the native picker chrome.
@@ -499,6 +518,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   lookAround: 'انظر حولك',
   aisleSeat: 'مقعد على الممر',
   entrance: 'المدخل',
+  resale: 'إعادة بيع',
+  resaleHolder: 'صاحب هذا المقعد يعرضه للبيع.',
   accessNeeds: <String, String>{
     'wheelchair': 'مكان لكرسي متحرك',
     'companion': 'مقعد مرافق',
@@ -570,5 +591,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftAr,
   maintenancePaused: _maintenancePausedAr,
   addSeats: _addSeatsAr,
+  removeSeats: _removeSeatsAr,
+  soldTogether: _soldTogetherAr,
   continueWithTotal: _continueWithTotalAr,
 );

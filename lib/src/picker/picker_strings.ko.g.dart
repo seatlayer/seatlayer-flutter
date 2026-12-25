@@ -122,6 +122,10 @@ String _maintenancePausedKo(int count) =>
 
 String _addSeatsKo(int count) => '좌석 $count개 추가';
 
+String _removeSeatsKo(int count) => '좌석 $count개 삭제';
+
+String _soldTogetherKo(int count) => '이 $count석은 함께 판매됩니다.';
+
 String _continueWithTotalKo(String money) => '계속 \u00b7 $money';
 
 /// The `ko` defaults for the native picker chrome.
@@ -315,6 +319,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   lookAround: '둘러보기',
   aisleSeat: '통로석',
   entrance: '입구',
+  resale: '재판매',
+  resaleHolder: '이 좌석의 소유자가 판매합니다.',
   accessNeeds: <String, String>{
     'wheelchair': '휠체어석',
     'companion': '동반자석',
@@ -386,5 +392,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftKo,
   maintenancePaused: _maintenancePausedKo,
   addSeats: _addSeatsKo,
+  removeSeats: _removeSeatsKo,
+  soldTogether: _soldTogetherKo,
   continueWithTotal: _continueWithTotalKo,
 );

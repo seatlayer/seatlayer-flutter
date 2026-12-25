@@ -209,6 +209,8 @@ const List<String> _plainFields = <String>[
   'lookAround',
   'aisleSeat',
   'entrance',
+  'resale',
+  'resaleHolder',
 ];
 
 /// The wire keys of the twelve accommodations, whose translated names are
@@ -385,6 +387,8 @@ const List<String> _plurals = <String>[
   'onlyLeft',
   'maintenancePaused',
   'addSeats',
+  'removeSeats',
+  'soldTogether',
 ];
 
 void main(List<String> args) {

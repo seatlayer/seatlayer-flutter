@@ -56,7 +56,10 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   int seatQuestion(String label) => _returns[label] ?? 0;
 
   bool _isAnswered(SelectedSeat seat) => switch (seat.suite) {
-        null => _confirmedLabels.contains(seat.label),
+        // One answer for all the seats that are sold only together, also for
+        // one that joins the others later.
+        null => seatLayerSoldTogether(value.selection, seat)
+            .any((one) => _confirmedLabels.contains(one.label)),
         final suite => _answeredSuites.contains(suite.id),
       };
 
@@ -253,7 +256,8 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// Ask the page for [count] seats together, [seat] among them.
   @internal
   void askSeatsTogether(SelectedSeat seat, int count) {
-    if (_disposed || togetherOn(seat) == null) return;
+    final together = togetherOn(seat);
+    if (_disposed || together == null || together.whole) return;
     _askedSeats = count;
     final ask = ++_asks;
     notifyListeners();
@@ -300,7 +304,11 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     _returns.update(label, (count) => count + 1, ifAbsent: () => 1);
     _confirmedLabels.remove(label);
     for (final seat in value.selection) {
-      if (seat.label == label) _answeredSuites.remove(seat.suite?.id);
+      if (seat.label != label) continue;
+      _answeredSuites.remove(seat.suite?.id);
+      for (final one in seatLayerSoldTogether(value.selection, seat)) {
+        _confirmedLabels.remove(one.label);
+      }
     }
   }
 
@@ -324,6 +332,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     SelectedSeat pending,
   ) =>
       (togetherOn(pending)?.seatIds.contains(line.seatId) ?? false) ||
+      (pending.resale?.seatIds.contains(line.seatId) ?? false) ||
       (pending.suite != null && line.suiteId == pending.suite?.id) ||
       (line.seatId == null
           ? line.label == pending.label

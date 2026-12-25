@@ -236,6 +236,19 @@ String _addSeatsLv(int count) => switch (pickerPluralCategory('lv', count)) {
   _ => 'Pievienot $count vietas',
 };
 
+String _removeSeatsLv(int count) => switch (pickerPluralCategory('lv', count)) {
+  PickerPluralCategory.zero => 'Noņemt $count vietu',
+  PickerPluralCategory.one => 'Noņemt $count vietu',
+  _ => 'Noņemt $count vietas',
+};
+
+String _soldTogetherLv(int count) =>
+    switch (pickerPluralCategory('lv', count)) {
+      PickerPluralCategory.zero => 'Šīs $count vietas pārdod kopā.',
+      PickerPluralCategory.one => 'Šo $count vietu pārdod kopā.',
+      _ => 'Šīs $count vietas pārdod kopā.',
+    };
+
 String _continueWithTotalLv(String money) => 'Turpināt \u00b7 $money';
 
 /// The `lv` defaults for the native picker chrome.
@@ -443,6 +456,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   lookAround: 'Paskatīties apkārt',
   aisleSeat: 'Vieta pie ejas',
   entrance: 'Ieeja',
+  resale: 'Tālākpārdošana',
+  resaleHolder: 'Šīs vietas īpašnieks to pārdod.',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratiņkrēsla vieta',
     'companion': 'Pavadoņa vieta',
@@ -514,5 +529,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftLv,
   maintenancePaused: _maintenancePausedLv,
   addSeats: _addSeatsLv,
+  removeSeats: _removeSeatsLv,
+  soldTogether: _soldTogetherLv,
   continueWithTotal: _continueWithTotalLv,
 );

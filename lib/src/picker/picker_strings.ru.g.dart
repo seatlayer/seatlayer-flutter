@@ -254,6 +254,21 @@ String _addSeatsRu(int count) => switch (pickerPluralCategory('ru', count)) {
   _ => 'Добавить $count места',
 };
 
+String _removeSeatsRu(int count) => switch (pickerPluralCategory('ru', count)) {
+  PickerPluralCategory.one => 'Удалить $count место',
+  PickerPluralCategory.few => 'Удалить $count места',
+  PickerPluralCategory.many => 'Удалить $count мест',
+  _ => 'Удалить $count места',
+};
+
+String _soldTogetherRu(int count) =>
+    switch (pickerPluralCategory('ru', count)) {
+      PickerPluralCategory.one => 'Это $count место продаётся вместе.',
+      PickerPluralCategory.few => 'Эти $count места продаются вместе.',
+      PickerPluralCategory.many => 'Эти $count мест продаются вместе.',
+      _ => 'Эти $count места продаются вместе.',
+    };
+
 String _continueWithTotalRu(String money) => 'Продолжить \u00b7 $money';
 
 /// The `ru` defaults for the native picker chrome.
@@ -459,6 +474,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   lookAround: 'Осмотреться',
   aisleSeat: 'Место у прохода',
   entrance: 'Вход',
+  resale: 'Перепродажа',
+  resaleHolder: 'Владелец этого места его продаёт.',
   accessNeeds: <String, String>{
     'wheelchair': 'Место для коляски',
     'companion': 'Место сопровождающего',
@@ -530,5 +547,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   onlyLeft: _onlyLeftRu,
   maintenancePaused: _maintenancePausedRu,
   addSeats: _addSeatsRu,
+  removeSeats: _removeSeatsRu,
+  soldTogether: _soldTogetherRu,
   continueWithTotal: _continueWithTotalRu,
 );

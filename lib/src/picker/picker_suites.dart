@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show immutable, internal, listEquals;
 
 import '../json.dart';
 import '../payloads.dart';
+import 'picker_internal.dart';
 import 'picker_models.dart';
 
 /// Advertised by a page that sells whole suites and reports them in
@@ -130,13 +131,31 @@ class SeatLayerPickerSuite {
   int get hashCode => Object.hash(id, name, guests, price, currency);
 }
 
-/// Whether two seats are one thing to the buyer: the same seat, or two seats
-/// of one suite.
+/// Whether two seats are one thing to the buyer: the same seat, two seats of
+/// one suite, or two that are sold only together.
 @internal
 bool seatLayerSameTicket(SelectedSeat? a, SelectedSeat? b) {
   if (a == null || b == null) return false;
   final suite = a.suite;
-  return a.label == b.label || (suite != null && suite.id == b.suite?.id);
+  return a.label == b.label ||
+      (suite != null && suite.id == b.suite?.id) ||
+      (a.resale?.seatIds.contains(b.id) ?? false);
+}
+
+/// [seat] as it is in [selection], and after it the others there that are sold
+/// only with it.
+@internal
+List<SelectedSeat> seatLayerSoldTogether(
+  List<SelectedSeat> selection,
+  SelectedSeat seat,
+) {
+  final now = pickerSeatNow(selection, seat);
+  final ids = now.resale?.seatIds ?? const <String>[];
+  return <SelectedSeat>[
+    now,
+    for (final one in selection)
+      if (one.id != seat.id && ids.contains(one.id)) one,
+  ];
 }
 
 /// What the picker prints for the suite a seat or a cart line names.
