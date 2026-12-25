@@ -18,7 +18,7 @@ jobs:
   record:
     # Same runner image and Flutter version as ci.yml's `goldens` job, so the
     # recorded and the compared images come from one environment.
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
       - uses: subosito/flutter-action@v2
