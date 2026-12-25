@@ -142,17 +142,8 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       SeatLayerPickerScope.controllerOf(context);
 
   /// Every seat the card asks about, the pressed one first.
-  List<SelectedSeat> _seats(SeatLayerPickerController controller) {
-    final seat = widget.seat;
-    final selection = controller.value.selection;
-    final together = _removing ? null : controller.togetherOn(seat);
-    if (together == null) return seatLayerSoldTogether(selection, seat);
-    return <SelectedSeat>[
-      pickerSeatNow(selection, seat),
-      for (final one in selection)
-        if (one.id != seat.id && together.seatIds.contains(one.id)) one,
-    ];
-  }
+  List<SelectedSeat> _seats(SeatLayerPickerController controller) =>
+      controller.askedAbout(widget.seat, removing: _removing);
 
   @override
   Widget build(BuildContext context) {
@@ -331,9 +322,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           PickerSeatsTogetherRow(
             count: controller.askedSeats ?? seats.length,
             most: together.most,
-            onChanged: _answering
+            onStep: _answering
                 ? null
-                : (count) => controller.askSeatsTogether(seat, count),
+                : (by) => controller.stepSeatsTogether(seat, by),
           ),
       ],
       look: look,

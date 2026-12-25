@@ -845,7 +845,7 @@ class PickerSeatsTogetherRow extends StatelessWidget {
     super.key,
     required this.count,
     required this.most,
-    required this.onChanged,
+    required this.onStep,
   });
 
   /// How many seats there are now.
@@ -854,8 +854,11 @@ class PickerSeatsTogetherRow extends StatelessWidget {
   /// How many there can be.
   final int most;
 
-  /// Asks for another number; null while the picker is busy.
-  final ValueChanged<int>? onChanged;
+  /// Asks for one more (1) or one fewer (-1); null while the picker is busy.
+  ///
+  /// The step and not the number it leads to: [count] is what was last drawn,
+  /// and a second press can come before the next frame.
+  final ValueChanged<int>? onStep;
 
   @override
   Widget build(BuildContext context) {
@@ -875,9 +878,9 @@ class PickerSeatsTogetherRow extends StatelessWidget {
       return _Step(
         name: by > 0 ? strings.moreSeats : strings.fewerSeats,
         icon: by > 0 ? Icons.add_rounded : Icons.remove_rounded,
-        onPressed: onChanged == null || next < 1 || next > most
+        onPressed: onStep == null || next < 1 || next > most
             ? null
-            : () => onChanged!(next),
+            : () => onStep!(by),
       );
     }
 

@@ -293,6 +293,32 @@ void main() {
     expect(_counted(tester), '2');
   }, semanticsEnabled: true);
 
+  testWidgets('presses that come faster than the card is drawn all count',
+      (tester) async {
+    final row = _Row();
+    await open(tester, row);
+
+    final more = find.bySemanticsLabel('More seats');
+    for (var press = 0; press < 3; press++) {
+      await tester.tap(more);
+    }
+    expect(row.asked, <Object?>[1, 2, 3, 4]);
+    // The row has no fifth seat.
+    await tester.tap(more);
+    expect(row.asked, <Object?>[1, 2, 3, 4]);
+    await pumpToRest(tester);
+    expect(_counted(tester), '4');
+    expect(find.text('Add 4 seats'), findsOneWidget);
+
+    final fewer = find.bySemanticsLabel('Fewer seats');
+    for (var press = 0; press < 4; press++) {
+      await tester.tap(fewer);
+    }
+    expect(row.asked, <Object?>[1, 2, 3, 4, 3, 2, 1]);
+    await pumpToRest(tester);
+    expect(_counted(tester), '1');
+  }, semanticsEnabled: true);
+
   testWidgets('seats that cost different amounts have no price for one',
       (tester) async {
     final row = _Row();
