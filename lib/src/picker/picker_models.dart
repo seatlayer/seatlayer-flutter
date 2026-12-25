@@ -9,6 +9,7 @@ import '../payloads.dart';
 import 'picker_category.dart';
 import 'picker_connection.dart';
 import 'picker_offer.dart';
+import 'picker_seats_together.dart';
 import 'picker_suites.dart';
 import 'picker_venue_places.dart';
 import 'picker_waiting_line.dart';
@@ -20,6 +21,7 @@ export 'picker_offer.dart'
         SeatLayerTicketOffer,
         seatLayerTicketOfferCapability;
 export 'picker_seat_view.dart' show SeatLayerSeatView;
+export 'picker_seats_together.dart';
 export 'picker_suites.dart'
     show SeatLayerPickerSuite, seatLayerWholeSuitesCapability;
 export 'picker_venue_places.dart'
@@ -953,6 +955,7 @@ class SeatLayerPickerSnapshot {
     this.suites = const <SeatLayerPickerSuite>[],
     this.cartCountText,
     this.offer,
+    this.together,
   });
 
   final String schema;
@@ -997,6 +1000,10 @@ class SeatLayerPickerSnapshot {
 
   /// The ticket offer that runs, or the next one, in the page's words.
   final SeatLayerTicketOffer? offer;
+
+  /// The seats an open seat card asks about together, or null where it asks
+  /// about one. They are in [selection], and in no cart yet.
+  final SeatLayerSeatsTogether? together;
 
   List<FloorInfo> get floors => map.floors;
   SeatLayerHoldOwner? get holdOwner => hold.owner;
@@ -1099,6 +1106,9 @@ class SeatLayerPickerSnapshot {
       ),
       cartCountText: completed ? null : _countText(cart),
       offer: SeatLayerTicketOffer.fromJson(jGet(value, 'offer')),
+      together: SeatLayerSeatsTogether.fromJson(
+        jGet(selectionNode, 'together'),
+      ),
     );
   }
 }

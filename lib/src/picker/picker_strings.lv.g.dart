@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeLv(String time) =>
 
 String _accessNeedWithCountLv(String need, int count) => '$need · $count';
 
+String _rowSeatLv(String row, String seat) => 'Rinda $row, vieta $seat';
+
+String _rowSeatsLv(String row, String seats) => 'Rinda $row, vietas $seats';
+
+String _placeSeatLv(String place, String seat) => '$place, vieta $seat';
+
+String _placeSeatsLv(String place, String seats) => '$place, vietas $seats';
+
+String _seatAloneLv(String seat) => 'Vieta $seat';
+
+String _seatsAloneLv(String seats) => 'Vietas $seats';
+
+String _seatRangeLv(String from, String to) => 'no $from līdz $to';
+
+String _listPairLv(String first, String second) => '$first un $second';
+
+String _listMiddleLv(String first, String second) => '$first, $second';
+
+String _listLastLv(String first, String second) => '$first un $second';
+
+String _priceEachLv(String price) => '$price par vietu';
+
 String _ticketCountLv(int count) => switch (pickerPluralCategory('lv', count)) {
   PickerPluralCategory.zero => '$count biļešu',
   PickerPluralCategory.one => '$count biļete',
@@ -96,11 +118,11 @@ String _holdLapsedStillFreeLv(int count) => switch (pickerPluralCategory(
   count,
 )) {
   PickerPluralCategory.zero =>
-    'Tavs rezervējums beidzās, kamēr biji prom. Šīs vietas joprojām ir brīvas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom. Šīs vietas joprojām ir brīvas.',
   PickerPluralCategory.one =>
-    'Tavs rezervējums beidzās, kamēr biji prom. Šī vieta joprojām ir brīva.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom. Šī vieta joprojām ir brīva.',
   _ =>
-    'Tavs rezervējums beidzās, kamēr biji prom. Šīs vietas joprojām ir brīvas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom. Šīs vietas joprojām ir brīvas.',
 };
 
 String _holdLapsedSomeTakenLv(int count) => switch (pickerPluralCategory(
@@ -108,11 +130,11 @@ String _holdLapsedSomeTakenLv(int count) => switch (pickerPluralCategory(
   count,
 )) {
   PickerPluralCategory.zero =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un $count no šīm vietām jau ir aizņemtas. Pārējās joprojām ir brīvas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un $count no šīm vietām jau ir aizņemtas. Pārējās joprojām ir brīvas.',
   PickerPluralCategory.one =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un $count no šīm vietām jau ir aizņemta. Pārējās joprojām ir brīvas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un $count no šīm vietām jau ir aizņemta. Pārējās joprojām ir brīvas.',
   _ =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un $count no šīm vietām jau ir aizņemtas. Pārējās joprojām ir brīvas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un $count no šīm vietām jau ir aizņemtas. Pārējās joprojām ir brīvas.',
 };
 
 String _holdLapsedAllTakenLv(int count) => switch (pickerPluralCategory(
@@ -120,11 +142,11 @@ String _holdLapsedAllTakenLv(int count) => switch (pickerPluralCategory(
   count,
 )) {
   PickerPluralCategory.zero =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un šīs vietas jau ir aizņemtas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un šīs vietas jau ir aizņemtas.',
   PickerPluralCategory.one =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un šī vieta jau ir aizņemta.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un šī vieta jau ir aizņemta.',
   _ =>
-    'Tavs rezervējums beidzās, kamēr biji prom, un šīs vietas jau ir aizņemtas.',
+    'Jūsu rezervējums beidzās, kamēr bijāt prom, un šīs vietas jau ir aizņemtas.',
 };
 
 String _accessibleSectionsLv(int count) =>
@@ -206,6 +228,12 @@ String _maintenancePausedLv(int count) => switch (pickerPluralCategory(
     'Rezervēšana ir apturēta apkopes dēļ. Mēģiniet vēlreiz pēc aptuveni $count minūtes.',
   _ =>
     'Rezervēšana ir apturēta apkopes dēļ. Mēģiniet vēlreiz pēc aptuveni $count minūtēm.',
+};
+
+String _addSeatsLv(int count) => switch (pickerPluralCategory('lv', count)) {
+  PickerPluralCategory.zero => 'Pievienot $count vietu',
+  PickerPluralCategory.one => 'Pievienot $count vietu',
+  _ => 'Pievienot $count vietas',
 };
 
 String _continueWithTotalLv(String money) => 'Turpināt \u00b7 $money';
@@ -409,6 +437,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   testModeLong: 'Testa režīms · nekas netiek rezervēts',
   seatRemoved: 'Biļete noņemta',
   reloadSeatMap: 'Pārlādēt vietu plānu',
+  seatsTogether: 'Vietas blakus',
+  moreSeats: 'Vairāk vietu',
+  fewerSeats: 'Mazāk vietu',
+  lookAround: 'Paskatīties apkārt',
+  aisleSeat: 'Vieta pie ejas',
+  entrance: 'Ieeja',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratiņkrēsla vieta',
     'companion': 'Pavadoņa vieta',
@@ -422,6 +456,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
     'sensory-friendly': 'Sensori draudzīga',
     'plus-size': 'Platāka vieta',
     'lift-armrest': 'Paceļams roku balsts',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Rindas stends · 1 atvērta mala',
+    'corner': 'Stūra stends · 2 atvērtas malas',
+    'peninsula': 'Pussalas stends · 3 atvērtas malas',
+    'island': 'Salas stends · 4 atvērtas malas',
   },
   seatsLeft: _seatsLeftLv,
   moreCount: _moreCountLv,
@@ -443,6 +483,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   chooseMore: _chooseMoreLv,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeLv,
   accessNeedWithCount: _accessNeedWithCountLv,
+  rowSeat: _rowSeatLv,
+  rowSeats: _rowSeatsLv,
+  placeSeat: _placeSeatLv,
+  placeSeats: _placeSeatsLv,
+  seatAlone: _seatAloneLv,
+  seatsAlone: _seatsAloneLv,
+  seatRange: _seatRangeLv,
+  listPair: _listPairLv,
+  listMiddle: _listMiddleLv,
+  listLast: _listLastLv,
+  priceEach: _priceEachLv,
   ticketCount: _ticketCountLv,
   findBestSeats: _findBestSeatsLv,
   reselectSeats: _reselectSeatsLv,
@@ -462,5 +513,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveLv,
   onlyLeft: _onlyLeftLv,
   maintenancePaused: _maintenancePausedLv,
+  addSeats: _addSeatsLv,
   continueWithTotal: _continueWithTotalLv,
 );

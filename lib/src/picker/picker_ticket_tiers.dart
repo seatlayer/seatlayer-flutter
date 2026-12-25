@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../payloads.dart';
-import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_offer_banner.dart';
+import 'picker_seat_card_parts.dart' show pickerQuietGround;
+import 'picker_strings.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
@@ -28,12 +29,21 @@ String seatLayerPickerSelectedCurrency(SelectedSeat seat, String? tierId) =>
     seat.currency ??
     'USD';
 
+/// What a ticket type has to say for itself: the organizer's own sentence, or
+/// who a companion ticket is for.
+String? seatLayerTierGuidance(
+  CategoryTier tier,
+  SeatLayerPickerStrings strings,
+) {
+  final own = tier.buyerMessage?.trim() ?? '';
+  if (own.isNotEmpty) return own;
+  return tier.restriction == 'companion' ? strings.tierCompanionGuidance : null;
+}
+
 /// One ticket type, as a row the buyer presses rather than a menu entry.
 ///
-/// The selected row is marked three ways at once — an accent border, an accent
-/// wash, and a rail on its leading edge — because on a phone the difference
-/// between two rows a few points apart has to survive a glance. An accent too
-/// close to the card's colour marks the row in its readable shade.
+/// The chosen one carries a filled mark and a ring of the accent. An accent
+/// too close to the card's colour draws both in its readable shade.
 class SeatLayerPickerSeatTierChoice extends StatelessWidget {
   /// Creates one ticket-type row.
   const SeatLayerPickerSeatTierChoice({
@@ -43,7 +53,7 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onTap,
-    this.compact = false,
+    this.showPrice = true,
     this.offer,
   });
 
@@ -62,153 +72,152 @@ class SeatLayerPickerSeatTierChoice extends StatelessWidget {
   /// Whether the row may be pressed.
   final bool enabled;
 
+  /// Whether the row says what the type costs.
+  final bool showPrice;
+
   /// Called when the buyer chooses this type.
   final VoidCallback onTap;
-
-  /// Whether this row is on the phone's confirm card rather than the wide one.
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final guidance = tier.buyerMessage ??
-        (tier.restriction == 'companion'
-            ? strings.tierCompanionGuidance
-            : null);
-    final price = pickerMoney(
-      context,
-      tier.price,
-      tier.currency ?? currency,
-    );
-    final radius = BorderRadius.circular(SeatLayerRadiusTokens.button);
-    final chosen =
-        Color.alphaBlend(pickerAlpha(theme.accent, .13), theme.surface);
+    final guidance = seatLayerTierGuidance(tier, strings);
+    final price = showPrice
+        ? pickerMoney(context, tier.price, tier.currency ?? currency)
+        : null;
+    final ground = pickerQuietGround(theme);
     final mark = seatLayerAccentTextFor(
       theme.accent,
-      chosen,
-      chosen,
+      ground,
+      ground,
       theme.text,
       floor: 3,
+    );
+    TextStyle words(double size, FontWeight weight, Color color) => TextStyle(
+          color: color,
+          fontSize: size,
+          height: 1.3,
+          letterSpacing: 0,
+          fontWeight: seatLayerBoldWeight(context, weight),
+          fontFamily: theme.fontFamily,
+        );
+    final name = words(
+      SeatLayerSizeTokens.confirmTierFontSize,
+      FontWeight.w600,
+      theme.text,
     );
     return Semantics(
       label: <String>[
         tier.name,
         if (offer?.name case final name?) name,
-        price,
+        if (price != null) price,
         if (guidance != null) guidance,
       ].join(' · '),
       checked: selected,
       inMutuallyExclusiveGroup: true,
       enabled: enabled,
       child: Material(
-        color: selected
-            ? chosen
-            // A shade off the surface, so the rows read as choices sitting on
-            // the card rather than as lines ruled across it.
-            : Color.alphaBlend(
-                pickerAlpha(theme.background, .72),
-                theme.surface,
-              ),
+        color: ground,
         shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: selected ? mark : theme.divider),
+          borderRadius:
+              BorderRadius.circular(SeatLayerRadiusTokens.confirmTier),
+          side: selected ? BorderSide(color: mark, width: 2) : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? onTap : null,
-          child: Stack(
-            children: [
-              if (selected)
-                PositionedDirectional(
-                  top: 0,
-                  bottom: 0,
-                  start: 0,
-                  child: SizedBox(
-                    width: 3,
-                    child: ColoredBox(color: mark),
-                  ),
-                ),
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: compact
-                      ? theme.layout.confirmTierHeight
-                      : theme.layout.confirmActionHeight,
-                ),
-                child: Padding(
-                  padding: compact
-                      ? const EdgeInsets.fromLTRB(9, 7, 9, 7)
-                      : const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                  // The label above says these words already.
-                  child: ExcludeSemantics(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                tier.name,
-                                style: TextStyle(
-                                  color: theme.text,
-                                  fontSize: 12.5,
-                                  fontWeight: seatLayerBoldWeight(
-                                      context, FontWeight.w800),
-                                  fontFamily: theme.fontFamily,
-                                ),
-                              ),
-                              if (offer?.name case final name?)
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: theme.layout.confirmTierHeight,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SeatLayerSizeTokens.confirmTierPadX,
+                vertical: SeatLayerSizeTokens.confirmTierPadY,
+              ),
+              // The label above says these words already.
+              child: ExcludeSemantics(
+                child: Row(
+                  children: <Widget>[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected ? mark : theme.mutedText,
+                          width: selected ? 6 : 2,
+                        ),
+                      ),
+                      child: const SizedBox.square(
+                        dimension: SeatLayerSizeTokens.confirmTierMark,
+                      ),
+                    ),
+                    const SizedBox(
+                      width: SeatLayerSizeTokens.confirmTierMarkGap,
+                    ),
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 2,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              Text(tier.name, style: name),
+                              if (offer case final offer?
+                                  when offer.name != null)
                                 SeatLayerOfferBadge(
-                                  name: name,
-                                  earlyBird: offer!.earlyBird,
-                                  color: selected
-                                      ? mark
-                                      : seatLayerAccentTextFor(
-                                          theme.accent,
-                                          theme.background,
-                                          theme.surface,
-                                          theme.text,
-                                        ),
-                                ),
-                              if (guidance != null)
-                                Text(
-                                  guidance,
-                                  style: TextStyle(
-                                    // The note is the reason the row exists once
-                                    // it is chosen, so it takes the full ink.
-                                    color:
-                                        selected ? theme.text : theme.mutedText,
-                                    fontSize: 10.5,
-                                    height: 1.3,
-                                    fontFamily: theme.fontFamily,
+                                  name: offer.name!,
+                                  earlyBird: offer.earlyBird,
+                                  color: seatLayerAccentTextFor(
+                                    theme.accent,
+                                    ground,
+                                    ground,
+                                    theme.text,
                                   ),
                                 ),
                             ],
                           ),
-                        ),
-                        const SizedBox(width: 9),
-                        Text(
-                          price,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: theme.text,
-                            fontSize: 13,
-                            fontWeight:
-                                seatLayerBoldWeight(context, FontWeight.w800),
-                            fontFamily: theme.fontFamily,
-                            fontFeatures: const <FontFeature>[
-                              FontFeature.tabularFigures(),
-                            ],
-                          ),
-                        ),
-                      ],
+                          if (guidance != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                guidance,
+                                style: words(
+                                  SeatLayerSizeTokens.confirmTierNoteFontSize,
+                                  FontWeight.w400,
+                                  seatLayerAccentTextFor(
+                                    theme.mutedText,
+                                    ground,
+                                    ground,
+                                    theme.text,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
+                    if (price != null) ...<Widget>[
+                      const SizedBox(
+                        width: SeatLayerSizeTokens.confirmTierMarkGap,
+                      ),
+                      Text(
+                        price,
+                        softWrap: false,
+                        style: name.copyWith(
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

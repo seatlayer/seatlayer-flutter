@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeRu(String time) =>
 
 String _accessNeedWithCountRu(String need, int count) => '$need · $count';
 
+String _rowSeatRu(String row, String seat) => 'Ряд $row, место $seat';
+
+String _rowSeatsRu(String row, String seats) => 'Ряд $row, места $seats';
+
+String _placeSeatRu(String place, String seat) => '$place, место $seat';
+
+String _placeSeatsRu(String place, String seats) => '$place, места $seats';
+
+String _seatAloneRu(String seat) => 'Место $seat';
+
+String _seatsAloneRu(String seats) => 'Места $seats';
+
+String _seatRangeRu(String from, String to) => 'с $from по $to';
+
+String _listPairRu(String first, String second) => '$first и $second';
+
+String _listMiddleRu(String first, String second) => '$first, $second';
+
+String _listLastRu(String first, String second) => '$first и $second';
+
+String _priceEachRu(String price) => '$price за место';
+
 String _ticketCountRu(int count) => switch (pickerPluralCategory('ru', count)) {
   PickerPluralCategory.one => '$count билет',
   PickerPluralCategory.few => '$count билета',
@@ -223,6 +245,13 @@ String _maintenancePausedRu(int count) => switch (pickerPluralCategory(
     'Бронирование приостановлено на время технических работ. Попробуйте снова примерно через $count минут.',
   _ =>
     'Бронирование приостановлено на время технических работ. Попробуйте снова примерно через $count минуты.',
+};
+
+String _addSeatsRu(int count) => switch (pickerPluralCategory('ru', count)) {
+  PickerPluralCategory.one => 'Добавить $count место',
+  PickerPluralCategory.few => 'Добавить $count места',
+  PickerPluralCategory.many => 'Добавить $count мест',
+  _ => 'Добавить $count места',
 };
 
 String _continueWithTotalRu(String money) => 'Продолжить \u00b7 $money';
@@ -424,6 +453,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   testModeLong: 'Тестовый режим · ничего не бронируется',
   seatRemoved: 'Билет убран',
   reloadSeatMap: 'Обновить схему мест',
+  seatsTogether: 'Места рядом',
+  moreSeats: 'Больше мест',
+  fewerSeats: 'Меньше мест',
+  lookAround: 'Осмотреться',
+  aisleSeat: 'Место у прохода',
+  entrance: 'Вход',
   accessNeeds: <String, String>{
     'wheelchair': 'Место для коляски',
     'companion': 'Место сопровождающего',
@@ -437,6 +472,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
     'sensory-friendly': 'Сенсорно комфортное',
     'plus-size': 'Расширенное место',
     'lift-armrest': 'Поднимающийся подлокотник',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Линейный стенд · 1 открытая сторона',
+    'corner': 'Угловой стенд · 2 открытые стороны',
+    'peninsula': 'Полуостровной стенд · 3 открытые стороны',
+    'island': 'Островной стенд · 4 открытые стороны',
   },
   seatsLeft: _seatsLeftRu,
   moreCount: _moreCountRu,
@@ -458,6 +499,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   chooseMore: _chooseMoreRu,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeRu,
   accessNeedWithCount: _accessNeedWithCountRu,
+  rowSeat: _rowSeatRu,
+  rowSeats: _rowSeatsRu,
+  placeSeat: _placeSeatRu,
+  placeSeats: _placeSeatsRu,
+  seatAlone: _seatAloneRu,
+  seatsAlone: _seatsAloneRu,
+  seatRange: _seatRangeRu,
+  listPair: _listPairRu,
+  listMiddle: _listMiddleRu,
+  listLast: _listLastRu,
+  priceEach: _priceEachRu,
   ticketCount: _ticketCountRu,
   findBestSeats: _findBestSeatsRu,
   reselectSeats: _reselectSeatsRu,
@@ -477,5 +529,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveRu,
   onlyLeft: _onlyLeftRu,
   maintenancePaused: _maintenancePausedRu,
+  addSeats: _addSeatsRu,
   continueWithTotal: _continueWithTotalRu,
 );

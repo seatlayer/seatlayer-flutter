@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
 import 'package:seatlayer/src/picker/picker_map_over_sheet.dart';
-import 'package:seatlayer/src/picker/picker_seat_card_face.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_parts.dart';
 import 'package:seatlayer/src/picker/picker_wide_panel.dart';
 
 import 'phone_matrix_harness.dart';
@@ -142,7 +142,7 @@ void main() {
             final name = tester
                 .renderObjectList<RenderParagraph>(
                   find.descendant(
-                    of: find.byType(PickerPlaceText),
+                    of: find.byType(PickerSeatCardHead),
                     matching: find.byType(RichText),
                   ),
                 )

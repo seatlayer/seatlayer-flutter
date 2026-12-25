@@ -52,6 +52,28 @@ String _seatsHeldForNeedMoreTimeJa(String time) => '座席の確保は残り$tim
 
 String _accessNeedWithCountJa(String need, int count) => '$need・$count';
 
+String _rowSeatJa(String row, String seat) => '$row列、$seat番';
+
+String _rowSeatsJa(String row, String seats) => '$row列、$seats番';
+
+String _placeSeatJa(String place, String seat) => '$place、$seat番';
+
+String _placeSeatsJa(String place, String seats) => '$place、$seats番';
+
+String _seatAloneJa(String seat) => '$seat番';
+
+String _seatsAloneJa(String seats) => '$seats番';
+
+String _seatRangeJa(String from, String to) => '$from〜$to';
+
+String _listPairJa(String first, String second) => '$first、$second';
+
+String _listMiddleJa(String first, String second) => '$first、$second';
+
+String _listLastJa(String first, String second) => '$first、$second';
+
+String _priceEachJa(String price) => '1席 $price';
+
 String _ticketCountJa(int count) => '$count枚';
 
 String _findBestSeatsJa(int count) => 'おすすめの$count席を探す';
@@ -91,6 +113,8 @@ String _onlyLeftJa(int count) => '残り$count席';
 
 String _maintenancePausedJa(int count) =>
     '予約はメンテナンスのため一時停止中です。約$count分後にもう一度お試しください。';
+
+String _addSeatsJa(int count) => '$count席を追加';
 
 String _continueWithTotalJa(String money) => '次へ \u00b7 $money';
 
@@ -276,6 +300,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   testModeLong: 'テストモード · 予約は発生しません',
   seatRemoved: 'チケットを外しました',
   reloadSeatMap: '座席図を再読み込み',
+  seatsTogether: '並び席',
+  moreSeats: '席数を増やす',
+  fewerSeats: '席数を減らす',
+  lookAround: '周りを見る',
+  aisleSeat: '通路側の席',
+  entrance: '入口',
   accessNeeds: <String, String>{
     'wheelchair': '車椅子スペース',
     'companion': '同伴者席',
@@ -289,6 +319,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
     'sensory-friendly': '感覚に優しい',
     'plus-size': 'ゆったり幅',
     'lift-armrest': '肘掛けが上がる',
+  },
+  boothTypes: <String, String>{
+    'inline': 'インラインブース · 1面開放',
+    'corner': 'コーナーブース · 2面開放',
+    'peninsula': '半島型ブース · 3面開放',
+    'island': '島型ブース · 4面開放',
   },
   seatsLeft: _seatsLeftJa,
   moreCount: _moreCountJa,
@@ -310,6 +346,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   chooseMore: _chooseMoreJa,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeJa,
   accessNeedWithCount: _accessNeedWithCountJa,
+  rowSeat: _rowSeatJa,
+  rowSeats: _rowSeatsJa,
+  placeSeat: _placeSeatJa,
+  placeSeats: _placeSeatsJa,
+  seatAlone: _seatAloneJa,
+  seatsAlone: _seatsAloneJa,
+  seatRange: _seatRangeJa,
+  listPair: _listPairJa,
+  listMiddle: _listMiddleJa,
+  listLast: _listLastJa,
+  priceEach: _priceEachJa,
   ticketCount: _ticketCountJa,
   findBestSeats: _findBestSeatsJa,
   reselectSeats: _reselectSeatsJa,
@@ -329,5 +376,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveJa,
   onlyLeft: _onlyLeftJa,
   maintenancePaused: _maintenancePausedJa,
+  addSeats: _addSeatsJa,
   continueWithTotal: _continueWithTotalJa,
 );

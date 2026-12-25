@@ -212,8 +212,8 @@ void main() {
       Finder inCard(String words) =>
           find.descendant(of: card, matching: find.text(words));
       expect(card, findsOneWidget);
-      expect(inCard('Stalls D · 8 guests'), findsOneWidget);
-      expect(inCard('Whole suite'), findsOneWidget);
+      expect(inCard('Stalls D'), findsOneWidget);
+      expect(inCard('Whole suite · 8 guests'), findsOneWidget);
       expect(inCard('€600'), findsOneWidget);
       expect(inCard('Rows D–E, seats 1–4'), findsOneWidget);
       expect(inCard('Private bar and parking'), findsOneWidget);
@@ -288,7 +288,7 @@ void main() {
       final card = find.byType(SeatLayerConfirmCard);
       expect(card, findsOneWidget);
       expect(
-        find.descendant(of: card, matching: find.text('Stalls D · Guests 8')),
+        find.descendant(of: card, matching: find.textContaining('Guests 8')),
         findsOneWidget,
       );
       expect(find.descendant(of: card, matching: find.textContaining('€')),
@@ -307,8 +307,8 @@ void main() {
       final card = find.byType(SeatLayerPickerSeatConfirmation);
       expect(card, findsOneWidget);
       for (final words in <String>[
-        'Stalls D · 8 guests',
-        'Whole suite',
+        'Stalls D',
+        'Whole suite · 8 guests',
         '€600',
         'Rows D–E, seats 1–4',
         'Private bar and parking',

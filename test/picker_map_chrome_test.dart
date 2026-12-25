@@ -19,6 +19,8 @@ import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_builders.dart';
 import 'package:seatlayer/src/picker/picker_models.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/seat_layer_picker_scope.dart';
+import 'package:seatlayer/src/picker/picker_toast.dart';
 import 'package:seatlayer/src/seat_layer_map_chrome.dart';
 
 import 'picker_test_fixture.dart';
@@ -198,6 +200,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(verdicts, <_Verdict>[_Verdict.rejected]);
     expect(map.callsTo('picker.zoomIn'), hasLength(1));
+    expect(map.callsTo('picker.selectObjects'), isEmpty);
+  });
+
+  testWidgets("a press beside the seat card is not the map's", (tester) async {
+    final map = FakePickerMap(bundle: nativeChromeBundle());
+    addTearDown(map.dispose);
+    usePhoneSurface(tester);
+    final verdicts = <_Verdict>[];
+    await tester.pumpWidget(pickerHarness(map, _picker(verdicts)));
+    map.emit(pickerSnapshot());
+    await pumpToRest(tester);
+
+    // The card stands over the map and the cart, outside the stack of the map.
+    // Beside it the press closes the card, and chooses nothing under it.
+    await tester.tapAt(const Offset(195, 120));
+    await pumpToRest(tester);
+    expect(verdicts, isNot(contains(_Verdict.accepted)));
+    expect(find.text('Add seat'), findsNothing);
+    expect(map.callsTo('picker.selectObjects'), isEmpty);
+  });
+
+  testWidgets('a press on a message over the map is not the map\'s',
+      (tester) async {
+    // Messages stand over the stack of the map, so that a card cannot cover
+    // them. The map still has to hear that the touch is not its own.
+    final map = FakePickerMap();
+    addTearDown(map.dispose);
+    usePhoneSurface(tester);
+    final verdicts = <_Verdict>[];
+    await tester.pumpWidget(pickerHarness(map, _picker(verdicts)));
+    map.emit(pickerSnapshot(withSelection: false));
+    await pumpToRest(tester);
+    var undone = 0;
+    final picker = SeatLayerPickerScope.controllerOf(
+      tester.element(find.byType(SeatLayerPickerAdaptiveLayout)),
+    );
+    seatLayerPickerToasts(picker).show(
+      SeatLayerPickerToast(
+        'Seat removed',
+        actionLabel: 'Undo',
+        onAction: () => undone++,
+      ),
+    );
+    await pumpToRest(tester);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(undone, 1);
+    expect(verdicts, <_Verdict>[_Verdict.rejected]);
     expect(map.callsTo('picker.selectObjects'), isEmpty);
   });
 

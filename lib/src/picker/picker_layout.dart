@@ -180,8 +180,10 @@ class SeatLayerPickerLayout {
   /// is framed above it instead — so there is no covered band to size.
   final double confirmCardClearance;
 
-  /// Smallest height of the confirm card's first lines, which name the seat;
-  /// they grow with a section name that needs another line.
+  /// Retained for source compatibility; nothing reads it.
+  ///
+  /// It was the smallest height of the confirm card's first lines, which are now
+  /// as tall as their words.
   final double confirmIdentityHeight;
 
   /// Has no effect: the confirm card names the category in a small line, not

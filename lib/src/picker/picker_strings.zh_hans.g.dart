@@ -50,6 +50,28 @@ String _seatsHeldForNeedMoreTimeZhHans(String time) => '您的座位将保留 $t
 
 String _accessNeedWithCountZhHans(String need, int count) => '$need · $count';
 
+String _rowSeatZhHans(String row, String seat) => '$row排，$seat号';
+
+String _rowSeatsZhHans(String row, String seats) => '$row排，$seats号';
+
+String _placeSeatZhHans(String place, String seat) => '$place，$seat号';
+
+String _placeSeatsZhHans(String place, String seats) => '$place，$seats号';
+
+String _seatAloneZhHans(String seat) => '$seat号';
+
+String _seatsAloneZhHans(String seats) => '$seats号';
+
+String _seatRangeZhHans(String from, String to) => '$from至$to';
+
+String _listPairZhHans(String first, String second) => '$first和$second';
+
+String _listMiddleZhHans(String first, String second) => '$first、$second';
+
+String _listLastZhHans(String first, String second) => '$first和$second';
+
+String _priceEachZhHans(String price) => '每个 $price';
+
 String _ticketCountZhHans(int count) => '$count 张票';
 
 String _findBestSeatsZhHans(int count) => '查找 $count 个最佳座位';
@@ -88,6 +110,8 @@ String _accessibilityFiltersActiveZhHans(int count) => '已启用 $count 项无�
 String _onlyLeftZhHans(int count) => '剩余 $count 个座位';
 
 String _maintenancePausedZhHans(int count) => '预订因维护暂时停止。请在约 $count 分钟后重试。';
+
+String _addSeatsZhHans(int count) => '添加 $count 个座位';
 
 String _continueWithTotalZhHans(String money) => '继续 \u00b7 $money';
 
@@ -271,6 +295,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       testModeLong: '测试模式 · 不会产生预订',
       seatRemoved: '已移除一张票',
       reloadSeatMap: '刷新座位图',
+      seatsTogether: '连坐座位',
+      moreSeats: '增加座位',
+      fewerSeats: '减少座位',
+      lookAround: '环顾四周',
+      aisleSeat: '靠过道座位',
+      entrance: '入口',
       accessNeeds: <String, String>{
         'wheelchair': '轮椅席位',
         'companion': '陪同席位',
@@ -284,6 +314,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
         'sensory-friendly': '感官友好',
         'plus-size': '加宽座位',
         'lift-armrest': '可掀式扶手',
+      },
+      boothTypes: <String, String>{
+        'inline': '标准展位 · 1 面开口',
+        'corner': '角位展位 · 2 面开口',
+        'peninsula': '半岛展位 · 3 面开口',
+        'island': '岛型展位 · 4 面开口',
       },
       seatsLeft: _seatsLeftZhHans,
       moreCount: _moreCountZhHans,
@@ -305,6 +341,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       chooseMore: _chooseMoreZhHans,
       seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeZhHans,
       accessNeedWithCount: _accessNeedWithCountZhHans,
+      rowSeat: _rowSeatZhHans,
+      rowSeats: _rowSeatsZhHans,
+      placeSeat: _placeSeatZhHans,
+      placeSeats: _placeSeatsZhHans,
+      seatAlone: _seatAloneZhHans,
+      seatsAlone: _seatsAloneZhHans,
+      seatRange: _seatRangeZhHans,
+      listPair: _listPairZhHans,
+      listMiddle: _listMiddleZhHans,
+      listLast: _listLastZhHans,
+      priceEach: _priceEachZhHans,
       ticketCount: _ticketCountZhHans,
       findBestSeats: _findBestSeatsZhHans,
       reselectSeats: _reselectSeatsZhHans,
@@ -324,5 +371,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       accessibilityFiltersActive: _accessibilityFiltersActiveZhHans,
       onlyLeft: _onlyLeftZhHans,
       maintenancePaused: _maintenancePausedZhHans,
+      addSeats: _addSeatsZhHans,
       continueWithTotal: _continueWithTotalZhHans,
     );

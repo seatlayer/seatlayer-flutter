@@ -11,13 +11,12 @@ import 'package:seatlayer/src/picker/picker_strings_locales.g.dart';
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
 
-/// The event with the 3D venue but no seat photograph: the 3D square stands
-/// in the answers' row.
+/// The event with the 3D venue but no seat photograph: the way there stands
+/// beside the answer.
 Map<String, Object?> _with3D(Map<String, Object?> snapshot) =>
     <String, Object?>{
       ...snapshot,
       'features': <String, Object?>{'bestAvailable': true, 'venue3d': true},
-      'seatViewThumb': null,
     };
 
 /// A selection that is a booth rather than a seat: the answer is `Select`.
@@ -37,112 +36,63 @@ Map<String, Object?> _booth() {
 
 void main() {
   group('the answers', () {
-    // 310 of row: 52 for the square that closes the card and its gap, 44 for
-    // a square of the same size, and an action 113 wide with its words.
-    ({bool stacked, bool words}) layout(double primary, {double? action}) =>
-        seatLayerAnswerLayout(
-          available: 310,
-          squares: 52,
-          square: 44,
-          action: action,
-          primary: primary,
-        );
-
-    test('the way into 3D keeps its words beside a primary at full size', () {
-      // 310 less 52 and 121 leaves 137: 47 and a word of 90.
-      expect(layout(90, action: 113), (stacked: false, words: true));
-      expect(layout(91, action: 113), (stacked: false, words: false));
-    });
-
-    test('the primary answer shrinks to 70% before the answers stack', () {
-      // Beside two squares 206 is left: 47 and 159, or 227 at 70%.
-      expect(layout(227, action: 113), (stacked: false, words: false));
-      expect(layout(228, action: 113), (stacked: true, words: true));
-      // Beside one square 258: 47 and 211, or 301 at 70%.
-      expect(layout(301), (stacked: false, words: false));
-      expect(layout(302), (stacked: true, words: false));
-    });
-
-    // Every language the picker speaks, at text 2.0, on the narrowest
-    // phones: no action beside the primary answer is cut, and the primary
-    // answer never shrinks below 70%.
-    for (final width in <double>[320, 390]) {
-      for (final threeD in <bool>[true, false]) {
-        testWidgets(
-            'no answer is cut in any language at ${width.toInt()} '
-            '${threeD ? 'with' : 'without'} the 3D square', (tester) async {
-          tester.view.devicePixelRatio = 1;
-          tester.view.physicalSize = Size(width, 760);
-          tester.platformDispatcher.textScaleFactorTestValue = 2;
-          addTearDown(tester.view.reset);
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          final cut = <String>[];
-          for (final entry in <MapEntry<String, SeatLayerPickerStrings>>[
-            const MapEntry('en', SeatLayerPickerStrings()),
-            ...seatLayerPickerStringsByLocale.entries,
-          ]) {
-            for (final question in <String>['add', 'select', 'remove']) {
-              final map = FakePickerMap();
-              await tester.pumpWidget(pickerHarness(
-                map,
-                SeatLayerConfirmCard(
-                  key: ValueKey('${entry.key} $question'),
-                  mode: question == 'remove'
-                      ? SeatLayerConfirmCardMode.remove
-                      : SeatLayerConfirmCardMode.add,
-                ),
-                options: SeatLayerPickerOptions(strings: entry.value),
-              ));
-              final snapshot =
-                  question == 'select' ? _booth() : pickerSnapshot();
-              map.emit(<String, Object?>{
-                ...snapshot,
-                'features': <String, Object?>{
-                  'bestAvailable': true,
-                  if (threeD) 'venue3d': true,
-                },
-                'seatViewThumb': null,
-              });
-              await pumpToRest(tester);
-              final name = '${entry.key} $question';
-              if (find.byTooltip(entry.value.cancel).evaluate().isEmpty) {
-                cut.add('$name: no Cancel');
-              }
-              for (final venue
-                  in find.text(entry.value.seeItIn3D).evaluate()) {
-                if ((venue.renderObject! as RenderParagraph)
-                    .didExceedMaxLines) {
-                  cut.add('$name: "${entry.value.seeItIn3D}" cut');
-                }
-              }
-              final fitted = find.descendant(
-                of: find.byType(FittedBox),
-                matching: find.byType(Text),
-              );
-              for (final element in fitted.evaluate()) {
-                final word = tester.getSize(find.byWidget(element.widget));
-                final box = tester.getSize(find.ancestor(
-                  of: find.byWidget(element.widget),
-                  matching: find.byType(FittedBox),
-                ).first);
-                if (box.width < word.width * seatLayerPrimaryMinimumScale - .5) {
-                  cut.add('$name: primary at ${box.width / word.width}');
-                }
-              }
-              map.dispose();
-            }
-          }
-          expect(cut, isEmpty);
-        });
-      }
-    }
-
-    testWidgets('long answers stack, the primary answer on top', (tester) async {
+    void narrow(WidgetTester tester, double width) {
       tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 760);
+      tester.view.physicalSize = Size(width, 760);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
+
+    // Every language the picker speaks, at text 2.0, on the narrowest phones.
+    for (final width in <double>[320, 390]) {
+      testWidgets('no word is cut in any language at ${width.toInt()}',
+          (tester) async {
+        narrow(tester, width);
+        final cut = <String>[];
+        for (final entry in <MapEntry<String, SeatLayerPickerStrings>>[
+          const MapEntry('en', SeatLayerPickerStrings()),
+          ...seatLayerPickerStringsByLocale.entries,
+        ]) {
+          for (final question in <String>['add', 'select', 'remove']) {
+            final name = '${entry.key} $question';
+            final map = FakePickerMap();
+            await tester.pumpWidget(pickerHarness(
+              map,
+              SeatLayerConfirmCard(
+                key: ValueKey(name),
+                mode: question == 'remove'
+                    ? SeatLayerConfirmCardMode.remove
+                    : SeatLayerConfirmCardMode.add,
+              ),
+              options: SeatLayerPickerOptions(strings: entry.value),
+            ));
+            map.emit(
+              _with3D(question == 'select' ? _booth() : pickerSnapshot()),
+            );
+            await pumpToRest(tester);
+            if (find.byTooltip(entry.value.cancel).evaluate().isEmpty) {
+              cut.add('$name: no way out');
+            }
+            for (final words in find.byType(RichText).evaluate()) {
+              final text = words.renderObject! as RenderParagraph;
+              if (text.didExceedMaxLines) {
+                cut.add('$name: "${text.text.toPlainText()}" cut');
+              }
+            }
+            if (tester.takeException() case final error?) {
+              cut.add('$name: $error');
+            }
+            map.dispose();
+          }
+        }
+        expect(cut, isEmpty);
+      });
+    }
+
+    testWidgets('answers that do not fit beside each other stack',
+        (tester) async {
+      narrow(tester, 320);
       final map = FakePickerMap();
       addTearDown(map.dispose);
       const long = SeatLayerPickerStrings(addSeat: 'Put this seat in my cart');
@@ -155,21 +105,16 @@ void main() {
       map.emit(_with3D(pickerSnapshot()));
       await pumpToRest(tester);
 
-      final cancel = tester.getRect(find.byTooltip(long.cancel));
+      // The answer keeps its place at the foot, under the thumb.
+      final look = tester.getRect(find.text(long.lookAround));
       final primary = tester.getRect(find.text(long.addSeat));
-      expect(primary.bottom, lessThan(cancel.top));
+      expect(look.bottom, lessThan(primary.top));
     });
 
-    testWidgets('a stacked row reads from the right in a right-to-left card',
-        (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 760);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    testWidgets('a right-to-left card reads from the right', (tester) async {
+      usePhoneSurface(tester);
       final map = FakePickerMap();
       addTearDown(map.dispose);
-      const long = SeatLayerPickerStrings(addSeat: 'Put this seat in my cart');
 
       await tester.pumpWidget(pickerHarness(
         map,
@@ -177,17 +122,20 @@ void main() {
           textDirection: TextDirection.rtl,
           child: SeatLayerConfirmCard(),
         ),
-        options: const SeatLayerPickerOptions(strings: long),
       ));
       map.emit(_with3D(pickerSnapshot()));
       await pumpToRest(tester);
 
-      final cancel = tester.getRect(find.byTooltip(long.cancel));
-      final square = tester.getRect(find.byTooltip(long.seeItIn3D));
-      final primary = tester.getRect(find.text(long.addSeat));
-      expect(primary.bottom, lessThan(cancel.top));
-      // Cancel comes first, which in a right-to-left card is on the right.
-      expect(cancel.left, greaterThan(square.right));
+      final name = tester.getRect(find.text('Row A, seat 1'));
+      expect(tester.getRect(find.text('€25')).right, lessThan(name.left + 1));
+      expect(
+        tester.getRect(find.byTooltip('Cancel')).center.dx,
+        lessThan(name.center.dx),
+      );
+      expect(
+        tester.getRect(find.text('Look around')).left,
+        greaterThan(tester.getRect(find.text('Add seat')).right),
+      );
     });
   });
 

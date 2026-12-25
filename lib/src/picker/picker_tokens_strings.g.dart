@@ -60,6 +60,75 @@ abstract final class SeatLayerStringTokens {
   /// Seat
   static const String seatWord = 'Seat';
 
+  /// Row {row}, seat {seat}
+  static const String rowSeat = 'Row {row}, seat {seat}';
+
+  /// Row {row}, seats {seats}
+  static const String rowSeats = 'Row {row}, seats {seats}';
+
+  /// {place}, seat {seat}
+  static const String placeSeat = '{place}, seat {seat}';
+
+  /// {place}, seats {seats}
+  static const String placeSeats = '{place}, seats {seats}';
+
+  /// Seat {seat}
+  static const String seatAlone = 'Seat {seat}';
+
+  /// Seats {seats}
+  static const String seatsAlone = 'Seats {seats}';
+
+  /// {from} to {to}
+  static const String seatRange = '{from} to {to}';
+
+  /// {first} and {second}
+  static const String listPair = '{first} and {second}';
+
+  /// {first}, {second}
+  static const String listMiddle = '{first}, {second}';
+
+  /// {first}, and {second}
+  static const String listLast = '{first}, and {second}';
+
+  /// Seats together
+  static const String seatsTogether = 'Seats together';
+
+  /// More seats
+  static const String moreSeats = 'More seats';
+
+  /// Fewer seats
+  static const String fewerSeats = 'Fewer seats';
+
+  /// {price} each
+  static const String priceEach = '{price} each';
+
+  /// Add {count} seat
+  static const String addSeatsOne = 'Add {count} seat';
+
+  /// Add {count} seats
+  static const String addSeatsOther = 'Add {count} seats';
+
+  /// Look around
+  static const String lookAround = 'Look around';
+
+  /// Aisle seat
+  static const String aisleSeat = 'Aisle seat';
+
+  /// Entrance
+  static const String entrance = 'Entrance';
+
+  /// Inline booth · 1 open side
+  static const String boothTypeInline = 'Inline booth · 1 open side';
+
+  /// Corner booth · 2 open sides
+  static const String boothTypeCorner = 'Corner booth · 2 open sides';
+
+  /// Peninsula booth · 3 open sides
+  static const String boothTypePeninsula = 'Peninsula booth · 3 open sides';
+
+  /// Island booth · 4 open sides
+  static const String boothTypeIsland = 'Island booth · 4 open sides';
+
   /// Place
   static const String placeWord = 'Place';
 

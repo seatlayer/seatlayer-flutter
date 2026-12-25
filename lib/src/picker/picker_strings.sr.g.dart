@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeSr(String time) =>
 
 String _accessNeedWithCountSr(String need, int count) => '$need · $count';
 
+String _rowSeatSr(String row, String seat) => 'Ред $row, место $seat';
+
+String _rowSeatsSr(String row, String seats) => 'Ред $row, седишта $seats';
+
+String _placeSeatSr(String place, String seat) => '$place, место $seat';
+
+String _placeSeatsSr(String place, String seats) => '$place, седишта $seats';
+
+String _seatAloneSr(String seat) => 'Место $seat';
+
+String _seatsAloneSr(String seats) => 'Седишта $seats';
+
+String _seatRangeSr(String from, String to) => 'од $from до $to';
+
+String _listPairSr(String first, String second) => '$first и $second';
+
+String _listMiddleSr(String first, String second) => '$first, $second';
+
+String _listLastSr(String first, String second) => '$first и $second';
+
+String _priceEachSr(String price) => '$price по месту';
+
 String _ticketCountSr(int count) => switch (pickerPluralCategory('sr', count)) {
   PickerPluralCategory.one => '$count улазница',
   PickerPluralCategory.few => '$count улазнице',
@@ -206,6 +228,12 @@ String _maintenancePausedSr(int count) => switch (pickerPluralCategory(
     'Резервација је паузирана због одржавања. Покушајте поново за отприлике $count минута.',
   _ =>
     'Резервација је паузирана због одржавања. Покушајте поново за отприлике $count минута.',
+};
+
+String _addSeatsSr(int count) => switch (pickerPluralCategory('sr', count)) {
+  PickerPluralCategory.one => 'Додај $count место',
+  PickerPluralCategory.few => 'Додај $count места',
+  _ => 'Додај $count места',
 };
 
 String _continueWithTotalSr(String money) => 'Настави \u00b7 $money';
@@ -406,6 +434,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   testModeLong: 'Тест режим · ништа се не резервише',
   seatRemoved: 'Улазница уклоњена',
   reloadSeatMap: 'Поново учитај план места',
+  seatsTogether: 'Места једно уз друго',
+  moreSeats: 'Више места',
+  fewerSeats: 'Мање места',
+  lookAround: 'Погледај око себе',
+  aisleSeat: 'Место уз пролаз',
+  entrance: 'Улаз',
   accessNeeds: <String, String>{
     'wheelchair': 'Место за колица',
     'companion': 'Место за пратњу',
@@ -419,6 +453,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
     'sensory-friendly': 'Чулно прилагођено',
     'plus-size': 'Шире место',
     'lift-armrest': 'Наслон који се подиже',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Линијски штанд · 1 отворена страна',
+    'corner': 'Угаони штанд · 2 отворене стране',
+    'peninsula': 'Полуострвски штанд · 3 отворене стране',
+    'island': 'Острвски штанд · 4 отворене стране',
   },
   seatsLeft: _seatsLeftSr,
   moreCount: _moreCountSr,
@@ -440,6 +480,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   chooseMore: _chooseMoreSr,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeSr,
   accessNeedWithCount: _accessNeedWithCountSr,
+  rowSeat: _rowSeatSr,
+  rowSeats: _rowSeatsSr,
+  placeSeat: _placeSeatSr,
+  placeSeats: _placeSeatsSr,
+  seatAlone: _seatAloneSr,
+  seatsAlone: _seatsAloneSr,
+  seatRange: _seatRangeSr,
+  listPair: _listPairSr,
+  listMiddle: _listMiddleSr,
+  listLast: _listLastSr,
+  priceEach: _priceEachSr,
   ticketCount: _ticketCountSr,
   findBestSeats: _findBestSeatsSr,
   reselectSeats: _reselectSeatsSr,
@@ -459,5 +510,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveSr,
   onlyLeft: _onlyLeftSr,
   maintenancePaused: _maintenancePausedSr,
+  addSeats: _addSeatsSr,
   continueWithTotal: _continueWithTotalSr,
 );

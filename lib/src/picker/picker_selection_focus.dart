@@ -27,6 +27,10 @@ import 'seat_layer_picker_controller.dart';
 @internal
 const String seatLayerSelectionFocusCommand = 'picker.setSelectionFocus';
 
+/// The capability under which a seat's card can take the seats beside it.
+@internal
+const String seatLayerSeatsTogetherCapability = 'seats-together-v1';
+
 /// The capability under which the runtime reports where the focused seat is.
 @internal
 const String seatLayerSeatFocusPointCapability = 'seat-focus-point-v1';
@@ -106,24 +110,38 @@ extension SeatLayerPickerSelectionFocus on SeatLayerPickerController {
       ) ==
       true;
 
+  /// Whether the card of a seat can take the free seats beside it too.
+  bool get supportsSeatsTogether =>
+      supportsSelectionFocus &&
+      mapController.bundleInfo?.supportsCapability(
+            seatLayerSeatsTogetherCapability,
+          ) ==
+          true;
+
   /// Paint [seatId] as the seat the buyer is being asked about, or clear the
   /// candidate with `null`.
   ///
-  /// Paint only. It selects nothing, holds nothing and moves no camera, so it
-  /// is safe on a read-only picker and carries no busy action — a buyer must
-  /// not watch the chrome grey out because a card opened over a seat.
+  /// Without [count] this is paint only: it selects nothing, holds nothing and
+  /// moves no camera, so it is safe on a read-only picker. With it, the page
+  /// also chooses the free seats beside [seatId], [count] in all, and reports
+  /// them as [SeatLayerPickerSnapshot.together]; a page that cannot do that
+  /// ignores it. Neither carries a busy action: a buyer must not watch the
+  /// chrome grey out because a card opened over a seat.
   ///
   /// Nothing is sent to a runtime that does not advertise the command. One
   /// that advertises it and still answers `unsupported_command` is not a
   /// failure the buyer has anything to do with either — the seat is simply
   /// painted the way it was before — so that one code is swallowed rather than
   /// published as an action error. Every other failure surfaces as usual.
-  Future<void> setSelectionFocus(String? seatId) async {
+  Future<void> setSelectionFocus(String? seatId, {int? count}) async {
     if (!supportsSelectionFocus) return;
     try {
       await runPickerMutation(
         seatLayerSelectionFocusCommand,
-        <String, Object?>{'seatId': seatId},
+        <String, Object?>{
+          'seatId': seatId,
+          if (count != null && supportsSeatsTogether) 'count': count,
+        },
         SeatLayerPickerBusyAction.none,
       );
     } on SeatLayerError catch (error) {

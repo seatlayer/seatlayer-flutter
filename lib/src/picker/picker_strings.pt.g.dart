@@ -27,22 +27,22 @@ String _seatJustTakenByAnotherPt(String label) =>
     'O lugar $label acabou de ser ocupado por outro comprador.';
 
 String _labelNoLongerAvailablePt(String label) =>
-    '$label já não está disponível. Escolhe outro lugar.';
+    '$label já não está disponível. Escolha outro lugar.';
 
 String _labelsNoLongerAvailablePt(String labels) =>
-    '$labels já não estão disponíveis. Escolhe outro grupo.';
+    '$labels já não estão disponíveis. Escolha outro grupo.';
 
 String _couldNotFindSeatsTogetherPt(int count) =>
-    'Não encontrámos $count lugares juntos. Tenta menos lugares ou outro tipo de bilhete.';
+    'Não encontrámos $count lugares juntos. Tente menos lugares ou outro tipo de bilhete.';
 
 String _maxTicketsForOrderPt(int count) =>
-    'Podes selecionar até $count bilhetes nesta encomenda.';
+    'Pode selecionar até $count bilhetes nesta encomenda.';
 
 String _couldNotRemoveLabelPt(String label) =>
-    'Não foi possível remover $label. A tua reserva mantém-se.';
+    'Não foi possível remover $label. A sua reserva mantém-se.';
 
 String _peekSecuredPt(int count, String total) =>
-    '✓ $count garantidos · $total. Ainda não vais ser cobrado';
+    '✓ $count garantidos · $total. Ainda não foi cobrado nada';
 
 String _venueMapPt(String venue) => 'Mapa de lugares de $venue';
 
@@ -57,6 +57,28 @@ String _seatsHeldForNeedMoreTimePt(String time) =>
     'Os teus lugares estão reservados durante $time. Precisas de mais tempo?';
 
 String _accessNeedWithCountPt(String need, int count) => '$need · $count';
+
+String _rowSeatPt(String row, String seat) => 'Fila $row, lugar $seat';
+
+String _rowSeatsPt(String row, String seats) => 'Fila $row, lugares $seats';
+
+String _placeSeatPt(String place, String seat) => '$place, lugar $seat';
+
+String _placeSeatsPt(String place, String seats) => '$place, lugares $seats';
+
+String _seatAlonePt(String seat) => 'Lugar $seat';
+
+String _seatsAlonePt(String seats) => 'Lugares $seats';
+
+String _seatRangePt(String from, String to) => '$from a $to';
+
+String _listPairPt(String first, String second) => '$first e $second';
+
+String _listMiddlePt(String first, String second) => '$first, $second';
+
+String _listLastPt(String first, String second) => '$first e $second';
+
+String _priceEachPt(String price) => '$price por lugar';
 
 String _ticketCountPt(int count) => switch (pickerPluralCategory('pt', count)) {
   PickerPluralCategory.one => '$count bilhete',
@@ -213,6 +235,12 @@ String _maintenancePausedPt(int count) => switch (pickerPluralCategory(
     'A reserva está em pausa para manutenção. Tente novamente em cerca de $count minutos.',
 };
 
+String _addSeatsPt(int count) => switch (pickerPluralCategory('pt', count)) {
+  PickerPluralCategory.one => 'Adicionar $count lugar',
+  PickerPluralCategory.many => 'Adicionar $count lugares',
+  _ => 'Adicionar $count lugares',
+};
+
 String _continueWithTotalPt(String money) => 'Continuar \u00b7 $money';
 
 /// The `pt` defaults for the native picker chrome.
@@ -228,7 +256,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   recentre: 'Voltar a centrar no palco',
   viewFromYourSeat: 'vista do seu lugar',
   emptyTrayHint:
-      'Toca num lugar no mapa, ou deixa-nos escolher os melhores disponíveis para ti.',
+      'Toque num lugar no mapa, ou deixe-nos escolher os melhores disponíveis para si.',
   anyTicketType: 'Qualquer tipo de bilhete',
   anyVenueZone: 'Qualquer zona do recinto',
   bestSeats: 'Melhores lugares',
@@ -279,7 +307,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   ticketPrices: 'Preços dos bilhetes',
   seatCategories: 'Categorias de lugares',
   free: 'Grátis',
-  yourSeats: 'Os teus lugares',
+  yourSeats: 'Os seus lugares',
   ticketType: 'Tipo de bilhete',
   tierCompanionGuidance: 'Requer o lugar adjacente para cadeira de rodas',
   findingBestSeats: 'A procurar os melhores lugares…',
@@ -289,11 +317,11 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   continueToCheckout: 'Continuar para o pagamento',
   secureMore: 'Garantir mais',
   selectSeats: 'Selecionar lugares',
-  pickYourSeats: 'Escolhe os teus lugares',
+  pickYourSeats: 'Escolha os seus lugares',
   salesClosedPill: 'Vendas encerradas',
   salesClosedCta: 'Vendas encerradas',
   confirmOrCancelSeat: 'Confirmar ou cancelar este lugar',
-  securingSeats: 'A garantir os teus lugares…',
+  securingSeats: 'A garantir os seus lugares…',
   openingCheckout: 'A abrir o pagamento seguro…',
   testModeExplained: 'As reservas aqui não são reais e nenhum cartão é cobrado',
   displayOptions: 'Opções de visualização',
@@ -316,30 +344,30 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   soldOutCopy:
       'Não há lugares marcados disponíveis para este evento neste momento.',
   holdExpired:
-      'A tua reserva expirou. Os lugares foram libertados. Escolhe de novo.',
+      'A sua reserva expirou. Os lugares foram libertados. Escolha de novo.',
   addingEllipsis: 'A adicionar…',
-  moreTimeAdded: 'Mais tempo adicionado. Os teus lugares continuam reservados.',
+  moreTimeAdded: 'Mais tempo adicionado. Os seus lugares continuam reservados.',
   couldNotAddMoreTime:
       'Não foi possível adicionar mais tempo. Segue já para o pagamento.',
   seatsJustTaken:
-      'Um ou mais lugares acabaram de ser ocupados. Escolhe de novo.',
+      'Um ou mais lugares acabaram de ser ocupados. Escolha de novo.',
   ticketTypeSoldOut:
-      'Esse tipo de bilhete está esgotado. Tenta outro tipo de bilhete.',
+      'Esse tipo de bilhete está esgotado. Tente outro tipo de bilhete.',
   seatsNoLongerAvailableTryAnother:
-      'Esses lugares já não estão disponíveis. Tenta outra quantidade ou tipo de bilhete.',
+      'Esses lugares já não estão disponíveis. Tente outra quantidade ou tipo de bilhete.',
   companionPairRequired:
-      'Seleciona o lugar adjacente para cadeira de rodas com cada bilhete de acompanhante.',
+      'Selecione o lugar adjacente para cadeira de rodas com cada bilhete de acompanhante.',
   ticketOptionNotApplicable:
       'Essa opção de bilhete não está disponível para o lugar selecionado.',
   maintenancePausedShortly:
       'A reserva está em pausa por alguns minutos para manutenção. Tente novamente em breve.',
   guestsOnly: 'Este evento é para convidados.',
   guestChoiceClosed: 'A escolha de lugares não está aberta agora.',
-  maxOneTicketForOrder: 'Podes selecionar até 1 bilhete nesta encomenda.',
+  maxOneTicketForOrder: 'Pode selecionar até 1 bilhete nesta encomenda.',
   tooManyAttempts:
       'Demasiadas tentativas. Aguarde um momento e tente novamente.',
   seatHeldForRenewal:
-      'Um destes lugares está guardado para um titular de bilhete de temporada que ainda o pode renovar. Escolhe outro lugar.',
+      'Um destes lugares está guardado para um titular de bilhete de temporada que ainda o pode renovar. Escolha outro lugar.',
   seatUnavailable: 'Este lugar não está disponível.',
   eventUnavailable: 'De momento, não é possível reservar bilhetes aqui.',
   savedSeatsNotRestored:
@@ -348,28 +376,28 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   confirmedAndOnWay: 'confirmado. A confirmação vai a caminho.',
   backToMap: 'Voltar ao mapa',
   mapDidNotLoad: 'O mapa de lugares não carregou',
-  checkConnection: 'Verifica a tua ligação e tenta de novo.',
-  offline: 'Estás sem ligação',
+  checkConnection: 'Verifique a sua ligação e tente de novo.',
+  offline: 'Está sem ligação',
   backOnline: 'Ligação restabelecida',
-  stillHeld: 'Os teus lugares continuam reservados.',
+  stillHeld: 'Os seus lugares continuam reservados.',
   updating: 'A atualizar…',
-  takingLonger: 'Está a demorar mais do que o habitual. Aguarda…',
+  takingLonger: 'Está a demorar mais do que o habitual. Aguarde…',
   loadingTakingLonger:
-      'O mapa de lugares está a demorar mais a carregar. Aguarda…',
+      'O mapa de lugares está a demorar mais a carregar. Aguarde…',
   couldNotReachCheckout: 'Não foi possível contactar o pagamento.',
   accessPausedTitle: 'Estes lugares estão retidos neste momento',
   accessPausedCopy:
-      'O organizador pausou esta seleção. Tenta de novo dentro de alguns minutos.',
+      'O organizador pausou esta seleção. Tente de novo dentro de alguns minutos.',
   accessRevokedTitle: 'Esta ligação de acesso já não está ativa',
   accessRevokedCopy:
-      'Pede a quem te enviou para aqui uma nova ligação para continuares a reservar estes lugares.',
-  accessUnverifiedTitle: 'Não conseguimos verificar o teu acesso',
+      'Para continuar a reservar estes lugares, peça uma nova ligação a quem lhe enviou esta.',
+  accessUnverifiedTitle: 'Não conseguimos verificar o seu acesso',
   accessUnverifiedCopy:
-      'Podes na mesma reservar tudo o que aparece como disponível. Contacta quem te enviou para aqui para teres acesso ao resto.',
+      'Pode na mesma reservar tudo o que aparece como disponível. Para ter acesso ao resto, contacte quem lhe enviou esta ligação.',
   generalAdmission: 'Entrada geral',
   numberOfGuests: 'Número de convidados',
   chooseGuestsCopy:
-      'Escolhe quantos convidados se sentam juntos. Esta mesa fica reservada em exclusivo para o teu grupo.',
+      'Escolha quantos convidados se sentam juntos. Esta mesa fica reservada em exclusivo para o seu grupo.',
   fewerGuests: 'Menos convidados',
   moreGuests: 'Mais convidados',
   selectTable: 'Selecionar mesa',
@@ -417,6 +445,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   testModeLong: 'Modo de teste · não reserva nada',
   seatRemoved: 'Bilhete removido',
   reloadSeatMap: 'Recarregar o mapa de lugares',
+  seatsTogether: 'Lugares juntos',
+  moreSeats: 'Mais lugares',
+  fewerSeats: 'Menos lugares',
+  lookAround: 'Olhar em volta',
+  aisleSeat: 'Lugar no corredor',
+  entrance: 'Entrada',
   accessNeeds: <String, String>{
     'wheelchair': 'Espaço para cadeira de rodas',
     'companion': 'Lugar de acompanhante',
@@ -430,6 +464,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
     'sensory-friendly': 'Sensorialmente adaptado',
     'plus-size': 'Tamanho grande',
     'lift-armrest': 'Apoio de braço rebatível',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Stand em linha · 1 lado aberto',
+    'corner': 'Stand de esquina · 2 lados abertos',
+    'peninsula': 'Stand península · 3 lados abertos',
+    'island': 'Stand ilha · 4 lados abertos',
   },
   seatsLeft: _seatsLeftPt,
   moreCount: _moreCountPt,
@@ -451,6 +491,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   chooseMore: _chooseMorePt,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimePt,
   accessNeedWithCount: _accessNeedWithCountPt,
+  rowSeat: _rowSeatPt,
+  rowSeats: _rowSeatsPt,
+  placeSeat: _placeSeatPt,
+  placeSeats: _placeSeatsPt,
+  seatAlone: _seatAlonePt,
+  seatsAlone: _seatsAlonePt,
+  seatRange: _seatRangePt,
+  listPair: _listPairPt,
+  listMiddle: _listMiddlePt,
+  listLast: _listLastPt,
+  priceEach: _priceEachPt,
   ticketCount: _ticketCountPt,
   findBestSeats: _findBestSeatsPt,
   reselectSeats: _reselectSeatsPt,
@@ -470,5 +521,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsPt = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActivePt,
   onlyLeft: _onlyLeftPt,
   maintenancePaused: _maintenancePausedPt,
+  addSeats: _addSeatsPt,
   continueWithTotal: _continueWithTotalPt,
 );

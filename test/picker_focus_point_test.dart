@@ -90,11 +90,22 @@ Future<SeatLayerPickerController> _cardUp(
   return picker;
 }
 
-void _point(FakePickerMap map, double x, double y, {String seatId = _seatId}) =>
-    map.emitEvent(
-      seatLayerFocusPointEvent,
-      <String, Object?>{'seatId': seatId, 'x': x, 'y': y},
-    );
+/// The page reports a point, and the picker draws it: one turn to hear it, and
+/// one frame.
+Future<void> _point(
+  WidgetTester tester,
+  FakePickerMap map,
+  double x,
+  double y, {
+  String seatId = _seatId,
+}) async {
+  map.emitEvent(
+    seatLayerFocusPointEvent,
+    <String, Object?>{'seatId': seatId, 'x': x, 'y': y},
+  );
+  await tester.pump();
+  await tester.pump();
+}
 
 /// The centre of the clear hole the glass is drawing.
 Offset _hole(WidgetTester tester) =>
@@ -123,7 +134,8 @@ void main() {
         null,
         'picker.focusPoint',
       ]) {
-        expect(seatLayerFocusPointFor(payload, 's1'), isNull, reason: '$payload');
+        expect(seatLayerFocusPointFor(payload, 's1'), isNull,
+            reason: '$payload');
       }
     });
   });
@@ -140,12 +152,10 @@ void main() {
 
     // The page re-framed on its own: the seat is 80 px higher than the lift's
     // count says. Nothing but the point reports it.
-    _point(map, 195, 300);
-    await tester.pump();
+    await _point(tester, map, 195, 300);
     expect(_hole(tester), const Offset(195, 300));
 
-    _point(map, 190, 262.5);
-    await tester.pump();
+    await _point(tester, map, 190, 262.5);
     expect(_hole(tester), const Offset(190, 262.5));
     expect(map.callsTo(seatLayerFrameSeatCommand), hasLength(frames));
   });
@@ -154,13 +164,12 @@ void main() {
     final map = _map();
     addTearDown(map.dispose);
     final picker = await _cardUp(tester, map);
-    final transition =
-        tester.widget<PickerPromptTransition>(find.byType(PickerPromptTransition));
+    final transition = tester
+        .widget<PickerPromptTransition>(find.byType(PickerPromptTransition));
     var notified = 0;
     picker.addListener(() => notified++);
 
-    _point(map, 195, 300);
-    await tester.pump();
+    await _point(tester, map, 195, 300);
 
     expect(_hole(tester), const Offset(195, 300));
     expect(notified, 0);
@@ -177,8 +186,7 @@ void main() {
     addTearDown(map.dispose);
     await _cardUp(tester, map);
 
-    _point(map, 10, 10, seatId: 'seat-b-2');
-    await tester.pump();
+    await _point(tester, map, 10, 10, seatId: 'seat-b-2');
 
     expect(_hole(tester), const Offset(195, 380));
   });
@@ -188,8 +196,7 @@ void main() {
     final map = _map();
     addTearDown(map.dispose);
     final picker = await _cardUp(tester, map);
-    _point(map, 195, 300);
-    await tester.pump();
+    await _point(tester, map, 195, 300);
     expect(_hole(tester), const Offset(195, 300));
 
     await tester.tap(find.text(_strings.addSeat));
@@ -212,8 +219,7 @@ void main() {
     expect(_hole(tester), anchor);
     expect(_hole(tester), isNot(const Offset(195, 300)));
 
-    _point(map, 195, 410);
-    await tester.pump();
+    await _point(tester, map, 195, 410);
     expect(_hole(tester), const Offset(195, 410));
   });
 
@@ -223,8 +229,7 @@ void main() {
     addTearDown(map.dispose);
     await _cardUp(tester, map);
 
-    _point(map, 195, 300);
-    await tester.pump();
+    await _point(tester, map, 195, 300);
 
     expect(_hole(tester), const Offset(195, 380));
   });
@@ -267,8 +272,7 @@ void main() {
       addTearDown(map.dispose);
       await retapped(tester, map);
 
-      _point(map, 195, 410);
-      await tester.pump();
+      await _point(tester, map, 195, 410);
 
       expect(_hole(tester), const Offset(195, 410));
     });

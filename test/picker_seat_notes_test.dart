@@ -4,6 +4,8 @@ import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_layout.dart';
 import 'package:seatlayer/src/picker/picker_seat_icons.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_parts.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_placement.dart';
 import 'package:seatlayer/src/picker/picker_seat_notes.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_theme.dart';
@@ -202,40 +204,53 @@ void main() {
     });
   });
 
-  group('the tones read in both themes', () {
+  group('every note reads in both themes', () {
     for (final brightness in Brightness.values) {
-      test('every title clears 4.5:1 on its own band — ${brightness.name}', () {
-        final theme = resolveSeatLayerPickerThemePreset(brightness);
-        for (final tone in SeatLayerSeatNoteTone.values) {
-          final colors = seatLayerSeatNoteToneColors(theme, tone);
-          expect(
-            _contrast(colors.ink, colors.ground),
-            greaterThanOrEqualTo(4.5),
-            reason: '${tone.name} title on its band',
-          );
-          expect(
-            _contrast(colors.bodyInk, colors.ground),
-            greaterThanOrEqualTo(4.5),
-            reason: '${tone.name} organizer line on its band',
-          );
-        }
-      });
+      testWidgets('its words clear 4.5:1 on their box — ${brightness.name}',
+          (tester) async {
+        final map = FakePickerMap();
+        addTearDown(map.dispose);
+        usePhoneSurface(tester);
+        await tester.pumpWidget(
+          pickerHarness(
+            map,
+            const SeatLayerConfirmCard(),
+            platformBrightness: brightness,
+          ),
+        );
+        map.emit(_everyNote());
+        await _settleCard(tester);
 
-      test(
-          'a caution band is not the surface it is mixed from — '
-          '${brightness.name}', () {
-        final theme = resolveSeatLayerPickerThemePreset(brightness);
-        final warn =
-            seatLayerSeatNoteToneColors(theme, SeatLayerSeatNoteTone.warn);
-        expect(warn.ground, isNot(theme.surface));
-        // The raw amber is the thing this replaced: it is not the ink.
-        expect(warn.ink, isNot(theme.warning));
+        final boxes = find.descendant(
+          of: find.byType(SeatLayerSeatNotes),
+          matching: find.byType(PickerCardBox),
+        );
+        expect(boxes, findsWidgets);
+        for (final box in boxes.evaluate()) {
+          final words = find.descendant(
+            of: find.byWidget(box.widget),
+            matching: find.byType(Text),
+          );
+          final ground = tester
+              .widget<Material>(find.descendant(
+                of: find.byWidget(box.widget),
+                matching: find.byType(Material),
+              ))
+              .color!;
+          for (final text in tester.widgetList<Text>(words)) {
+            expect(
+              _contrast(text.style!.color!, ground),
+              greaterThanOrEqualTo(4.5),
+              reason: text.data,
+            );
+          }
+        }
       });
     }
   });
 
-  group('the bands on the seat card', () {
-    testWidgets('draw one band per attribute, under the seat\'s name',
+  group('the notes on the seat card', () {
+    testWidgets('are one for each attribute, under the seat\'s name',
         (tester) async {
       final map = FakePickerMap();
       addTearDown(map.dispose);
@@ -259,16 +274,15 @@ void main() {
       expect(find.text('Premium seat'), findsOneWidget);
       expect(find.text('Handrail at the aisle end'), findsOneWidget);
 
-      // Under the seat's name and its category, and above everything the card asks for.
-      final category = tester.getRect(find.text('Standard'));
+      // Under the seat's name, and above everything the card asks for.
+      final name = tester.getRect(find.text('Row A, seat 1'));
       final first = tester.getRect(find.text('Companion'));
       final action = tester.getRect(find.text('Add seat'));
-      expect(first.top, greaterThan(category.bottom));
+      expect(first.top, greaterThan(name.bottom));
       expect(first.bottom, lessThan(action.top));
     });
 
-    testWidgets('are full-bleed bands, not plates inside the card',
-        (tester) async {
+    testWidgets('keep to the lines the card is set on', (tester) async {
       final map = FakePickerMap();
       addTearDown(map.dispose);
       usePhoneSurface(tester);
@@ -279,18 +293,14 @@ void main() {
       map.emit(_seatWith(accessibility: <String>['companion', 'hearing']));
       await pumpToRest(tester);
 
-      final bands = tester.widgetList<SeatLayerSeatNotes>(
-        find.byType(SeatLayerSeatNotes),
+      expect(
+        tester.widget<SeatLayerSeatNotes>(find.byType(SeatLayerSeatNotes)).rows,
+        hasLength(2),
       );
-      expect(bands.single.rows, hasLength(2));
       final block = tester.getRect(find.byType(SeatLayerSeatNotes));
-      final card = tester.getRect(find.byKey(
-        const ValueKey<String>('seatlayer.confirm-card.surface'),
-      ));
-      // Edge to edge: a band that stops short of the card's own width is a
-      // plate again.
-      expect(block.left, closeTo(card.left, 0.5));
-      expect(block.right, closeTo(card.right, 0.5));
+      final card = _cardRect(tester);
+      expect(block.left, card.left + 16);
+      expect(block.right, card.right - 16);
     });
 
     testWidgets('wear the shared drawings, never a platform icon',
@@ -353,13 +363,13 @@ void main() {
       final card = _cardRect(tester);
       expect(card.height, lessThanOrEqualTo(300.5));
       // The answers stay on the card; the first note is still in view.
-      expect(tester.getRect(find.text('Add seat')).bottom,
-          lessThan(card.bottom));
-      expect(tester.getRect(find.text('Companion')).bottom,
-          lessThan(card.bottom));
+      expect(
+          tester.getRect(find.text('Add seat')).bottom, lessThan(card.bottom));
+      expect(
+          tester.getRect(find.text('Companion')).bottom, lessThan(card.bottom));
     });
 
-    testWidgets('keep one note row on a tiny map', (tester) async {
+    testWidgets('leave a tiny map its answers', (tester) async {
       final map = FakePickerMap();
       addTearDown(map.dispose);
       usePhoneSurface(tester);
@@ -372,22 +382,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final card = _cardRect(tester);
-      final body = tester.getRect(find.descendant(
-        of: find.byKey(
-          const ValueKey<String>('seatlayer.confirm-card.surface'),
-        ),
-        matching: find.byType(SingleChildScrollView),
-      ));
-      final firstRow = tester.getRect(find.descendant(
-        of: find.byType(SeatLayerSeatNotes),
-        matching: find.byType(SeatLayerHeightReporter),
-      ));
-      // Taller than 120: the parts that never scroll and the first note row
-      // whole, and no more of the notes than that.
-      expect(card.height, greaterThan(120));
-      expect(body.height, closeTo(firstRow.height, 0.5));
-      expect(tester.getRect(find.text('Companion')).bottom,
-          lessThan(card.bottom));
+      expect(
+        tester.getRect(find.text('Add seat').hitTestable()).bottom,
+        lessThan(card.bottom),
+      );
       expect(find.text('Premium seat').hitTestable(), findsNothing);
     });
 
@@ -400,7 +398,7 @@ void main() {
         pickerHarness(
           map,
           const SeatLayerConfirmCardRoomScope(
-            room: 280,
+            room: (words: 280, withView: 200),
             child: SeatLayerConfirmCard(),
           ),
         ),

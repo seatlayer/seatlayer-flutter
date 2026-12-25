@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeSl(String time) =>
 
 String _accessNeedWithCountSl(String need, int count) => '$need · $count';
 
+String _rowSeatSl(String row, String seat) => 'Vrsta $row, sedež $seat';
+
+String _rowSeatsSl(String row, String seats) => 'Vrsta $row, sedeži $seats';
+
+String _placeSeatSl(String place, String seat) => '$place, sedež $seat';
+
+String _placeSeatsSl(String place, String seats) => '$place, sedeži $seats';
+
+String _seatAloneSl(String seat) => 'Sedež $seat';
+
+String _seatsAloneSl(String seats) => 'Sedeži $seats';
+
+String _seatRangeSl(String from, String to) => 'od $from do $to';
+
+String _listPairSl(String first, String second) => '$first in $second';
+
+String _listMiddleSl(String first, String second) => '$first, $second';
+
+String _listLastSl(String first, String second) => '$first in $second';
+
+String _priceEachSl(String price) => '$price na sedež';
+
 String _ticketCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
   PickerPluralCategory.one => '$count vstopnica',
   PickerPluralCategory.two => '$count vstopnici',
@@ -232,6 +254,13 @@ String _maintenancePausedSl(int count) => switch (pickerPluralCategory(
     'Rezervacija je začasno ustavljena zaradi vzdrževanja. Poskusite znova čez približno $count minute.',
   _ =>
     'Rezervacija je začasno ustavljena zaradi vzdrževanja. Poskusite znova čez približno $count minut.',
+};
+
+String _addSeatsSl(int count) => switch (pickerPluralCategory('sl', count)) {
+  PickerPluralCategory.one => 'Dodaj $count sedež',
+  PickerPluralCategory.two => 'Dodaj $count sedeža',
+  PickerPluralCategory.few => 'Dodaj $count sedeže',
+  _ => 'Dodaj $count sedežev',
 };
 
 String _continueWithTotalSl(String money) => 'Nadaljuj \u00b7 $money';
@@ -433,6 +462,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   testModeLong: 'Testni način · nič se ne rezervira',
   seatRemoved: 'Vstopnica odstranjena',
   reloadSeatMap: 'Znova naloži načrt sedežev',
+  seatsTogether: 'Sedeži skupaj',
+  moreSeats: 'Več sedežev',
+  fewerSeats: 'Manj sedežev',
+  lookAround: 'Razglej se',
+  aisleSeat: 'Sedež ob prehodu',
+  entrance: 'Vhod',
   accessNeeds: <String, String>{
     'wheelchair': 'Mesto za voziček',
     'companion': 'Spremljevalni sedež',
@@ -446,6 +481,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
     'sensory-friendly': 'Čutno prijazno',
     'plus-size': 'Širši sedež',
     'lift-armrest': 'Dvižni naslon za roke',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Vrstna stojnica · 1 odprta stran',
+    'corner': 'Vogalna stojnica · 2 odprti strani',
+    'peninsula': 'Polotoška stojnica · 3 odprte strani',
+    'island': 'Otoška stojnica · 4 odprte strani',
   },
   seatsLeft: _seatsLeftSl,
   moreCount: _moreCountSl,
@@ -467,6 +508,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   chooseMore: _chooseMoreSl,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeSl,
   accessNeedWithCount: _accessNeedWithCountSl,
+  rowSeat: _rowSeatSl,
+  rowSeats: _rowSeatsSl,
+  placeSeat: _placeSeatSl,
+  placeSeats: _placeSeatsSl,
+  seatAlone: _seatAloneSl,
+  seatsAlone: _seatsAloneSl,
+  seatRange: _seatRangeSl,
+  listPair: _listPairSl,
+  listMiddle: _listMiddleSl,
+  listLast: _listLastSl,
+  priceEach: _priceEachSl,
   ticketCount: _ticketCountSl,
   findBestSeats: _findBestSeatsSl,
   reselectSeats: _reselectSeatsSl,
@@ -486,5 +538,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveSl,
   onlyLeft: _onlyLeftSl,
   maintenancePaused: _maintenancePausedSl,
+  addSeats: _addSeatsSl,
   continueWithTotal: _continueWithTotalSl,
 );

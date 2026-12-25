@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeRo(String time) =>
 
 String _accessNeedWithCountRo(String need, int count) => '$need · $count';
 
+String _rowSeatRo(String row, String seat) => 'Rând $row, locul $seat';
+
+String _rowSeatsRo(String row, String seats) => 'Rândul $row, locurile $seats';
+
+String _placeSeatRo(String place, String seat) => '$place, locul $seat';
+
+String _placeSeatsRo(String place, String seats) => '$place, locurile $seats';
+
+String _seatAloneRo(String seat) => 'Locul $seat';
+
+String _seatsAloneRo(String seats) => 'Locurile $seats';
+
+String _seatRangeRo(String from, String to) => 'de la $from la $to';
+
+String _listPairRo(String first, String second) => '$first și $second';
+
+String _listMiddleRo(String first, String second) => '$first, $second';
+
+String _listLastRo(String first, String second) => '$first și $second';
+
+String _priceEachRo(String price) => '$price per loc';
+
 String _ticketCountRo(int count) => switch (pickerPluralCategory('ro', count)) {
   PickerPluralCategory.one => '$count bilet',
   PickerPluralCategory.few => '$count bilete',
@@ -200,11 +222,17 @@ String _maintenancePausedRo(int count) => switch (pickerPluralCategory(
   count,
 )) {
   PickerPluralCategory.one =>
-    'Rezervarea este întreruptă pentru mentenanță. Încercați din nou în aproximativ $count minut.',
+    'Rezervarea este întreruptă pentru mentenanță. Încearcă din nou în aproximativ $count minut.',
   PickerPluralCategory.few =>
-    'Rezervarea este întreruptă pentru mentenanță. Încercați din nou în aproximativ $count minute.',
+    'Rezervarea este întreruptă pentru mentenanță. Încearcă din nou în aproximativ $count minute.',
   _ =>
-    'Rezervarea este întreruptă pentru mentenanță. Încercați din nou în aproximativ $count de minute.',
+    'Rezervarea este întreruptă pentru mentenanță. Încearcă din nou în aproximativ $count de minute.',
+};
+
+String _addSeatsRo(int count) => switch (pickerPluralCategory('ro', count)) {
+  PickerPluralCategory.one => 'Adaugă $count loc',
+  PickerPluralCategory.few => 'Adaugă $count locuri',
+  _ => 'Adaugă $count de locuri',
 };
 
 String _continueWithTotalRo(String money) => 'Continuă \u00b7 $money';
@@ -220,7 +248,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   viewFromHere: 'Priveliștea de aici',
   openVenue360: 'Deschide locația în 360°',
   recentre: 'Recentrează pe scenă',
-  viewFromYourSeat: 'priveliștea de la locul dvs.',
+  viewFromYourSeat: 'priveliștea de la locul tău',
   emptyTrayHint:
       'Atinge un loc pe hartă sau lasă-ne să alegem cele mai bune locuri disponibile pentru tine.',
   anyTicketType: 'Orice tip de bilet',
@@ -326,7 +354,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   ticketOptionNotApplicable:
       'Această opțiune de bilet nu este disponibilă pentru locul selectat.',
   maintenancePausedShortly:
-      'Rezervarea este întreruptă câteva minute pentru mentenanță. Încercați din nou în curând.',
+      'Rezervarea este întreruptă câteva minute pentru mentenanță. Încearcă din nou în curând.',
   guestsOnly: 'Acest eveniment este pentru invitați.',
   guestChoiceClosed: 'Alegerea locurilor nu este deschisă acum.',
   maxOneTicketForOrder: 'Poți selecta cel mult 1 bilet pentru această comandă.',
@@ -336,7 +364,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   seatUnavailable: 'Acest loc nu este disponibil.',
   eventUnavailable: 'Momentan nu se pot rezerva bilete aici.',
   savedSeatsNotRestored:
-      'Locurile alese anterior nu au putut fi restaurate. Vă rugăm să alegeți din nou.',
+      'Locurile alese anterior nu au putut fi restaurate. Te rugăm să alegi din nou.',
   allSetTitle: 'Totul e pregătit',
   confirmedAndOnWay: 'confirmat. Confirmarea este pe drum.',
   backToMap: 'Înapoi la hartă',
@@ -410,6 +438,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   testModeLong: 'Mod de testare · nu se rezervă nimic',
   seatRemoved: 'Bilet eliminat',
   reloadSeatMap: 'Reîncarcă harta locurilor',
+  seatsTogether: 'Locuri alăturate',
+  moreSeats: 'Mai multe locuri',
+  fewerSeats: 'Mai puține locuri',
+  lookAround: 'Privește în jur',
+  aisleSeat: 'Loc la culoar',
+  entrance: 'Intrare',
   accessNeeds: <String, String>{
     'wheelchair': 'Spațiu pentru scaun cu rotile',
     'companion': 'Loc pentru însoțitor',
@@ -423,6 +457,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
     'sensory-friendly': 'Prietenos senzorial',
     'plus-size': 'Loc mai lat',
     'lift-armrest': 'Cotieră rabatabilă',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Stand în linie · 1 latură deschisă',
+    'corner': 'Stand de colț · 2 laturi deschise',
+    'peninsula': 'Stand peninsulă · 3 laturi deschise',
+    'island': 'Stand insulă · 4 laturi deschise',
   },
   seatsLeft: _seatsLeftRo,
   moreCount: _moreCountRo,
@@ -444,6 +484,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   chooseMore: _chooseMoreRo,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeRo,
   accessNeedWithCount: _accessNeedWithCountRo,
+  rowSeat: _rowSeatRo,
+  rowSeats: _rowSeatsRo,
+  placeSeat: _placeSeatRo,
+  placeSeats: _placeSeatsRo,
+  seatAlone: _seatAloneRo,
+  seatsAlone: _seatsAloneRo,
+  seatRange: _seatRangeRo,
+  listPair: _listPairRo,
+  listMiddle: _listMiddleRo,
+  listLast: _listLastRo,
+  priceEach: _priceEachRo,
   ticketCount: _ticketCountRo,
   findBestSeats: _findBestSeatsRo,
   reselectSeats: _reselectSeatsRo,
@@ -463,5 +514,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveRo,
   onlyLeft: _onlyLeftRo,
   maintenancePaused: _maintenancePausedRo,
+  addSeats: _addSeatsRo,
   continueWithTotal: _continueWithTotalRo,
 );

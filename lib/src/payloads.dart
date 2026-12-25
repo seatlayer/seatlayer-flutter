@@ -386,6 +386,9 @@ class SelectedSeat {
     this.maxOccupancy,
     this.accessibility,
     this.wheelchairSpaceType,
+    this.aisle = false,
+    this.boothType,
+    this.entrance,
     this.status,
     this.screenPoint,
     this.seatViewThumb,
@@ -433,6 +436,17 @@ class SelectedSeat {
   final int? maxOccupancy;
   final List<String>? accessibility;
   final String? wheelchairSpaceType;
+
+  /// Whether the seat is at an aisle: the end of its row, or beside a way
+  /// through it.
+  final bool aisle;
+
+  /// How a booth stands, by its open sides: `inline`, `corner`, `peninsula` or
+  /// `island`. Null for anything else.
+  final String? boothType;
+
+  /// The way in to this seat ("Door 4"), in the organizer's own words.
+  final String? entrance;
 
   /// What the runtime says this seat's live status is, where it says anything.
   ///
@@ -533,6 +547,9 @@ class SelectedSeat {
           ? null
           : jListOf(jGet(v, 'accessibility'), (item) => jStr(item)),
       wheelchairSpaceType: jStr(jGet(v, 'wheelchairSpaceType')),
+      aisle: jBool(jGet(v, 'aisle')) ?? false,
+      boothType: jStr(jGet(v, 'boothType')),
+      entrance: jStr(jGet(v, 'entrance')),
       status: seatStatusOrNull(jGet(v, 'status')),
       screenPoint: _screenPoint(jGet(v, 'screenPoint')),
       seatViewThumb: SeatViewThumb.fromJson(jGet(v, 'seatViewThumb')),

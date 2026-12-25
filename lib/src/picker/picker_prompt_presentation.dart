@@ -13,8 +13,8 @@ import 'package:flutter/services.dart';
 
 import 'picker_a11y.dart';
 import 'picker_beside_seat.dart';
-import 'picker_confirm_card.dart';
 import 'picker_motion.dart';
+import 'picker_seat_card_placement.dart';
 import 'picker_selection_focus.dart';
 import 'picker_spotlight_glass.dart';
 
@@ -53,26 +53,29 @@ class PickerPromptTransition extends StatelessWidget {
     required this.scrimColor,
     required this.child,
     this.seatCard = false,
+    this.docked = false,
     this.anchor,
     this.beside,
     this.follow,
     this.topInset = 0,
     this.bottomInset = 0,
     this.onDismiss,
-    this.onSheetBand,
+    this.onCardTop,
     this.readingOrder,
   });
 
   final Color scrimColor;
   final Widget? child;
 
-  /// Whether the prompt is the phone's seat card.
+  /// Whether the prompt is a card at the foot.
   ///
-  /// The card is the only prompt that behaves like a native moment rather than
-  /// a dialog: it rises from the foot of the map as a sheet, spotlights the
-  /// seat it is asking about, and the map behind it is still the way out.
-  /// Dialogs are centred instead.
+  /// It rises from there, spotlights the seat it asks about, and the map
+  /// behind it is still the way out. Dialogs are centred instead.
   final bool seatCard;
+
+  /// Whether that card stands on the foot itself, from side to side, and does
+  /// not float above it.
+  final bool docked;
 
   /// Where on the map the seat was drawn, if the runtime said.
   ///
@@ -106,12 +109,9 @@ class PickerPromptTransition extends StatelessWidget {
   /// this seat.
   final VoidCallback? onDismiss;
 
-  /// What the raised seat card covers, as a bottom viewport inset, once it
-  /// has been measured.
-  ///
-  /// The card is a fixed sheet and the MAP is what moves out from under it,
-  /// which the runtime only does for chrome it has been told about.
-  final ValueChanged<double>? onSheetBand;
+  /// Told where the top edge of the card at the foot is, in this widget's own
+  /// coordinates, once it has been measured: the map moves out from under it.
+  final ValueChanged<double>? onCardTop;
 
   /// Where the prompt sits in the picker's one reading order, if the host
   /// composition has one.
@@ -121,7 +121,6 @@ class PickerPromptTransition extends StatelessWidget {
   Widget build(BuildContext context) {
     final reducedMotion = MediaQuery.disableAnimationsOf(context);
     final prompt = child;
-    final springy = seatCard && !reducedMotion;
     return _ordered(
       // While a prompt is up it is the only thing on the map worth hearing.
       // Everything painted before it — the map, its chrome, the dock — is
@@ -154,28 +153,18 @@ class PickerPromptTransition extends StatelessWidget {
                   curve: SeatLayerPickerMotion.easeEnter,
                   reverseCurve: SeatLayerPickerMotion.easeExit,
                 );
-                if (springy) {
-                  // The sheet always rises: it has one home, at the foot of
-                  // the map, and arriving from under the screen's edge is the
-                  // entrance a phone buyer already knows. Points, not a
-                  // fraction of the card's own height — the distance is a
-                  // property of the gesture, not of how tall the card is.
-                  const dy = _cardTravel;
+                if (seatCard) {
+                  // It has one home, at the foot, and comes and goes the same
+                  // short way however tall it is.
                   return FadeTransition(
                     opacity: eased,
                     child: AnimatedBuilder(
                       animation: eased,
                       builder: (context, inner) => Transform.translate(
-                        offset: Offset(0, dy * (1 - eased.value)),
+                        offset: Offset(0, _cardTravel * (1 - eased.value)),
                         child: inner,
                       ),
-                      // Leaving is a shrink towards the peek bar the ticket just
-                      // went to, so the card exits smaller than it entered.
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: _cardArrivalScale, end: 1)
-                            .animate(eased),
-                        child: current,
-                      ),
+                      child: current,
                     ),
                   );
                 }
@@ -210,14 +199,14 @@ class PickerPromptTransition extends StatelessWidget {
                       spotlight: seatCard ? anchor : null,
                       follow: follow,
                       onDismiss: onDismiss,
-                      // Each prompt owns its own insets: the phone confirm card is
-                      // specified as the screen less one 16pt gutter, and a shared
-                      // outer padding would quietly narrow it.
+                      // Each prompt owns its own insets: a shared outer padding
+                      // would keep a card at the foot from reaching the sides.
                       child: seatCard
                           ? _SeatCardFrame(
                               topInset: topInset,
                               bottomInset: bottomInset,
-                              onSheetBand: onSheetBand,
+                              docked: docked,
+                              onCardTop: onCardTop,
                               child: prompt,
                             )
                           : beside == null
@@ -271,10 +260,7 @@ class PickerPromptTransition extends StatelessWidget {
 }
 
 /// How far the seat card travels on arrival, in logical points.
-const double _cardTravel = 10;
-
-/// How small it starts, so it grows into place rather than sliding into it.
-const double _cardArrivalScale = .97;
+const double _cardTravel = 14;
 
 /// How much of the cart sheet is left while the card is asking its question.
 ///
@@ -397,71 +383,67 @@ class PickerPausedWhileConfirming extends StatelessWidget {
       );
 }
 
-/// Holds the seat card at its one home: the fixed sheet at the foot of the
-/// map the picker's own chrome has left.
+/// Holds a card at its one home, the foot of the area it has: standing on it
+/// where it is [docked], above its chrome with some daylight where it is not.
 ///
-/// It also measures the card, because the height of a sheet built from a
-/// seat's own facts — photo strip or rail, tiers, notices — is not known
-/// until it has been laid out, and the band the sheet covers is what the
-/// runtime has to be told to frame the map above.
+/// It also measures the card, whose height is not known before it has been
+/// laid out: the map has to be told what it covers.
 class _SeatCardFrame extends StatelessWidget {
   const _SeatCardFrame({
     required this.topInset,
     required this.bottomInset,
-    required this.onSheetBand,
+    required this.docked,
+    required this.onCardTop,
     required this.child,
   });
 
   final double topInset;
   final double bottomInset;
-
-  /// The band this sheet covers, as a bottom viewport inset, once the card
-  /// has a height. Reported after the frame that measured it.
-  final ValueChanged<double>? onSheetBand;
-
+  final bool docked;
+  final ValueChanged<double>? onCardTop;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => CustomSingleChildLayout(
-          delegate: _SeatCardLayout(
-            topInset: topInset,
-            bottomInset: bottomInset,
-            onSheetBand: onSheetBand,
-          ),
-          // Measured from the map's own top edge: a card too tall for the
-          // room under the chrome on the map's top line rises over it before
-          // it is drawn any smaller (see [_SeatCardLayout]).
-          child: _FitCardHeight(
-            room: constraints.maxHeight -
-                seatLayerConfirmCardTopInset -
-                bottomInset -
-                seatLayerConfirmCardRestInset,
-            // The card's own room keeps a strip free under the top chrome
-            // for the seat it asks about; past that its notes scroll.
-            child: SeatLayerConfirmCardRoomScope(
-              room: seatLayerConfirmCardRoom(
-                mapHeight: constraints.maxHeight,
-                topInset: topInset,
-                bottomInset: bottomInset,
-              ),
-              child: child,
+  Widget build(BuildContext context) {
+    final under = docked ? 0.0 : bottomInset;
+    final rest = docked ? 0.0 : seatLayerConfirmCardRestInset;
+    return LayoutBuilder(
+      builder: (context, constraints) => CustomSingleChildLayout(
+        delegate: _SeatCardLayout(
+          topInset: topInset,
+          bottomInset: under,
+          restInset: rest,
+          onCardTop: onCardTop,
+        ),
+        // Measured from the area's own top edge: a card too tall for the room
+        // under the chrome there rises over it before it is drawn any smaller.
+        child: _FitCardHeight(
+          room: constraints.maxHeight -
+              seatLayerConfirmCardTopInset -
+              under -
+              rest,
+          child: SeatLayerConfirmCardRoomScope(
+            docked: docked,
+            room: seatLayerConfirmCardRoom(
+              height: constraints.maxHeight,
+              topInset: topInset,
+              bottomInset: under,
+              restInset: rest,
             ),
+            child: child,
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// Draws the card scaled down when the map is too short to hold it.
 ///
-/// A phone held sideways leaves the map 145 to 170 points, and a card is about
-/// 140 at ordinary text. Placed from its ceiling, a taller card ran past the
-/// foot of the map, where it was drawn but could not be pressed: a press there
-/// reaches the sheet below, not the card. Scaled to [room], the whole card,
-/// Add seat included, stays where a press reaches it. A card that fits is laid
-/// out and painted exactly as before. [room] runs from the map's own top edge,
-/// because a card first rises over the top line's chrome, so it is drawn
-/// smaller only when the whole map is too short for it.
+/// A phone held sideways has little height, and a card whose lines and button
+/// need more than all of it would run past the foot of the screen. Scaled to
+/// [room], the whole card, its button included, stays where a press reaches
+/// it. A card that fits is laid out and painted as it is.
 class _FitCardHeight extends SingleChildRenderObjectWidget {
   const _FitCardHeight({required this.room, required super.child});
 
@@ -549,18 +531,20 @@ class _RenderFitCardHeight extends RenderProxyBox {
   }
 }
 
-/// Places the sheet from [seatLayerConfirmCardTop], and reports what it
-/// covers from [seatLayerConfirmSheetBand].
+/// Places the card from [seatLayerConfirmCardTop], and says where its top edge
+/// has come to be.
 class _SeatCardLayout extends SingleChildLayoutDelegate {
   const _SeatCardLayout({
     required this.topInset,
     required this.bottomInset,
-    required this.onSheetBand,
+    required this.restInset,
+    required this.onCardTop,
   });
 
   final double topInset;
   final double bottomInset;
-  final ValueChanged<double>? onSheetBand;
+  final double restInset;
+  final ValueChanged<double>? onCardTop;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
@@ -568,39 +552,24 @@ class _SeatCardLayout extends SingleChildLayoutDelegate {
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
-    // On a short map, as on a phone held sideways at a large text size, a
-    // card taller than the room under the top line's chrome keeps its resting
-    // place and rises over that chrome, which a card that asks leaves idle,
-    // so its buttons keep their size rather than being drawn smaller.
-    final rises = childSize.height >
-        size.height -
-            topInset -
-            seatLayerConfirmCardTopInset -
-            bottomInset -
-            seatLayerConfirmCardRestInset;
     final top = seatLayerConfirmCardTop(
       card: childSize,
       area: size,
-      topInset: rises ? 0 : topInset,
+      topInset: topInset,
       bottomInset: bottomInset,
+      restInset: restInset,
     );
-    final report = onSheetBand;
-    if (report != null) {
-      // Layout is not a place to call setState from, and the caller's answer
-      // is a viewport report that only has to be right by the next frame —
-      // the card is still arriving for another 320 ms.
-      final band = seatLayerConfirmSheetBand(
-        cardTop: top,
-        area: size,
-        topInset: topInset,
-      );
-      WidgetsBinding.instance.addPostFrameCallback((_) => report(band));
+    if (onCardTop case final report?) {
+      // Not from here: whoever hears it builds again.
+      WidgetsBinding.instance.addPostFrameCallback((_) => report(top));
     }
-    return Offset(0, top);
+    // A card narrower than the area stands in its middle.
+    return Offset((size.width - childSize.width) / 2, top);
   }
 
   @override
   bool shouldRelayout(_SeatCardLayout oldDelegate) =>
       oldDelegate.topInset != topInset ||
-      oldDelegate.bottomInset != bottomInset;
+      oldDelegate.bottomInset != bottomInset ||
+      oldDelegate.restInset != restInset;
 }

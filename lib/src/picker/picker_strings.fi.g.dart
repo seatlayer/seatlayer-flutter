@@ -58,6 +58,28 @@ String _seatsHeldForNeedMoreTimeFi(String time) =>
 
 String _accessNeedWithCountFi(String need, int count) => '$need · $count';
 
+String _rowSeatFi(String row, String seat) => 'Rivi $row, paikka $seat';
+
+String _rowSeatsFi(String row, String seats) => 'Rivi $row, paikat $seats';
+
+String _placeSeatFi(String place, String seat) => '$place, paikka $seat';
+
+String _placeSeatsFi(String place, String seats) => '$place, paikat $seats';
+
+String _seatAloneFi(String seat) => 'Paikka $seat';
+
+String _seatsAloneFi(String seats) => 'Paikat $seats';
+
+String _seatRangeFi(String from, String to) => '$from–$to';
+
+String _listPairFi(String first, String second) => '$first ja $second';
+
+String _listMiddleFi(String first, String second) => '$first, $second';
+
+String _listLastFi(String first, String second) => '$first ja $second';
+
+String _priceEachFi(String price) => '$price / paikka';
+
 String _ticketCountFi(int count) => switch (pickerPluralCategory('fi', count)) {
   PickerPluralCategory.one => '$count lippu',
   _ => '$count lippua',
@@ -179,6 +201,11 @@ String _maintenancePausedFi(int count) => switch (pickerPluralCategory(
     'Varaaminen on keskeytetty huollon ajaksi. Yritä uudelleen noin $count minuutin kuluttua.',
   _ =>
     'Varaaminen on keskeytetty huollon ajaksi. Yritä uudelleen noin $count minuutin kuluttua.',
+};
+
+String _addSeatsFi(int count) => switch (pickerPluralCategory('fi', count)) {
+  PickerPluralCategory.one => 'Lisää $count paikka',
+  _ => 'Lisää $count paikkaa',
 };
 
 String _continueWithTotalFi(String money) => 'Jatka \u00b7 $money';
@@ -380,6 +407,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   testModeLong: 'Testitila · mitään ei varata',
   seatRemoved: 'Lippu poistettu',
   reloadSeatMap: 'Lataa paikkakartta uudelleen',
+  seatsTogether: 'Paikat vierekkäin',
+  moreSeats: 'Lisää paikkoja',
+  fewerSeats: 'Vähemmän paikkoja',
+  lookAround: 'Katso ympärille',
+  aisleSeat: 'Käytäväpaikka',
+  entrance: 'Sisäänkäynti',
   accessNeeds: <String, String>{
     'wheelchair': 'Pyörätuolipaikka',
     'companion': 'Avustajapaikka',
@@ -393,6 +426,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
     'sensory-friendly': 'Aistiystävällinen',
     'plus-size': 'Leveämpi paikka',
     'lift-armrest': 'Ylösnostettava käsinoja',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Riviosasto · 1 avoin sivu',
+    'corner': 'Kulmaosasto · 2 avointa sivua',
+    'peninsula': 'Niemiosasto · 3 avointa sivua',
+    'island': 'Saariosasto · 4 avointa sivua',
   },
   seatsLeft: _seatsLeftFi,
   moreCount: _moreCountFi,
@@ -414,6 +453,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   chooseMore: _chooseMoreFi,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeFi,
   accessNeedWithCount: _accessNeedWithCountFi,
+  rowSeat: _rowSeatFi,
+  rowSeats: _rowSeatsFi,
+  placeSeat: _placeSeatFi,
+  placeSeats: _placeSeatsFi,
+  seatAlone: _seatAloneFi,
+  seatsAlone: _seatsAloneFi,
+  seatRange: _seatRangeFi,
+  listPair: _listPairFi,
+  listMiddle: _listMiddleFi,
+  listLast: _listLastFi,
+  priceEach: _priceEachFi,
   ticketCount: _ticketCountFi,
   findBestSeats: _findBestSeatsFi,
   reselectSeats: _reselectSeatsFi,
@@ -433,5 +483,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveFi,
   onlyLeft: _onlyLeftFi,
   maintenancePaused: _maintenancePausedFi,
+  addSeats: _addSeatsFi,
   continueWithTotal: _continueWithTotalFi,
 );

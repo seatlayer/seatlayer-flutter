@@ -6,6 +6,8 @@ import 'picker_plural_rules.dart';
 import 'picker_strings_locales.g.dart';
 import 'picker_tokens.g.dart';
 
+part 'picker_strings_defaults.dart';
+
 /// Every buyer-facing string the native picker chrome renders.
 ///
 /// The map itself is localized by the runtime through
@@ -242,6 +244,25 @@ class SeatLayerPickerStrings {
     this.venueMapHint = SeatLayerStringTokens.venueMapHint,
     this.holdMinutesLeft = _defaultHoldMinutesLeft,
     this.holdSecondsLeft = _defaultHoldSecondsLeft,
+    this.rowSeat = _defaultRowSeat,
+    this.rowSeats = _defaultRowSeats,
+    this.placeSeat = _defaultPlaceSeat,
+    this.placeSeats = _defaultPlaceSeats,
+    this.seatAlone = _defaultSeatAlone,
+    this.seatsAlone = _defaultSeatsAlone,
+    this.seatRange = _defaultSeatRange,
+    this.listPair = _defaultListPair,
+    this.listMiddle = _defaultListMiddle,
+    this.listLast = _defaultListLast,
+    this.seatsTogether = SeatLayerStringTokens.seatsTogether,
+    this.moreSeats = SeatLayerStringTokens.moreSeats,
+    this.fewerSeats = SeatLayerStringTokens.fewerSeats,
+    this.priceEach = _defaultPriceEach,
+    this.addSeats = _defaultAddSeats,
+    this.lookAround = SeatLayerStringTokens.lookAround,
+    this.aisleSeat = SeatLayerStringTokens.aisleSeat,
+    this.entrance = SeatLayerStringTokens.entrance,
+    this.boothTypes = defaultBoothTypes,
   })  : seatsSecuredOpeningCheckout = seatsSecuredOpeningCheckout ??
             SeatLayerStringTokens.seatsSecuredOpeningCheckout,
         openingCheckout =
@@ -1202,202 +1223,75 @@ class SeatLayerPickerStrings {
   /// its English wording in every locale until one exists.
   final String Function(int count) holdSecondsLeft;
 
-  /// The sentences below take a value, so unlike every other default they
-  /// cannot be one `SeatLayerStringTokens` constant used as-is. Some
-  /// substitute a number into one sentence; the counted ones pick a form by
-  /// the English plural rule, the same `pickerPluralCategory` path every
-  /// translated locale chooses by. The wording still lives in
-  /// `design/tokens.json` — the other SDK ports read the same sentences — and
-  /// only the choosing happens here.
-  static String _english(int count, String one, String other) =>
-      (pickerPluralCategory('en', count) == PickerPluralCategory.one
-              ? one
-              : other)
-          .replaceAll('{count}', '$count')
-          .replaceAll('{n}', '$count');
+  /// "Row D, seat 3": one seat, as the seat card's title says it.
+  final String Function(String row, String seat) rowSeat;
 
-  static String _defaultAccessFreeCount(int count) =>
-      SeatLayerStringTokens.accessFreeCount.replaceAll('{count}', '$count');
+  /// "Row D, seats 3 to 5": several seats of one row, as the title of the seat
+  /// card says them.
+  final String Function(String row, String seats) rowSeats;
 
-  static String _defaultAccessibleStep(int index, int total) =>
-      SeatLayerStringTokens.accessibleStep
-          .replaceAll('{index}', '$index')
-          .replaceAll('{total}', '$total');
+  /// "Box B, seat 3": one seat of a place whose name carries its own word.
+  final String Function(String place, String seat) placeSeat;
 
-  static String _defaultAccessibleSections(int count) => _english(
-        count,
-        SeatLayerStringTokens.accessibleSectionsOne,
-        SeatLayerStringTokens.accessibleSectionsOther,
-      );
+  /// "Box B, seats 3 and 4".
+  final String Function(String place, String seats) placeSeats;
 
-  static String _defaultActiveFilters(int count) => _english(
-        count,
-        SeatLayerStringTokens.activeFiltersOne,
-        SeatLayerStringTokens.activeFiltersOther,
-      );
+  /// "Seat 3": a seat in a place without rows.
+  final String Function(String seat) seatAlone;
 
-  static String _defaultAccessibilityFiltersActive(int count) => _english(
-        count,
-        SeatLayerStringTokens.accessibilityFiltersActiveOne,
-        SeatLayerStringTokens.accessibilityFiltersActiveOther,
-      );
+  /// "Seats 3 and 4".
+  final String Function(String seats) seatsAlone;
 
-  static String _defaultAccessNeedWithCount(String need, int count) =>
-      SeatLayerStringTokens.accessNeedWithCount
-          .replaceAll('{need}', need)
-          .replaceAll('{count}', '$count');
+  /// "3 to 5": three or more seat numbers that follow each other.
+  final String Function(String from, String to) seatRange;
 
-  static String _defaultHoldLapsedBody(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdLapsedBodyOne,
-        SeatLayerStringTokens.holdLapsedBodyOther,
-      );
+  /// "3 and 4": a list of two.
+  final String Function(String first, String second) listPair;
 
-  static String _defaultSeatsNotRecovered(int count) => _english(
-        count,
-        SeatLayerStringTokens.seatsNotRecoveredOne,
-        SeatLayerStringTokens.seatsNotRecoveredOther,
-      );
+  /// "3, 5": what stands so far in a longer list, and the next entry.
+  final String Function(String first, String second) listMiddle;
 
-  static String _defaultReselectSeats(int count) => _english(
-        count,
-        SeatLayerStringTokens.reselectSeatsOne,
-        SeatLayerStringTokens.reselectSeatsOther,
-      );
+  /// "3, 5, and 7": a longer list and its last entry.
+  final String Function(String first, String second) listLast;
 
-  static String _defaultTicketCount(int count) =>
-      _english(count, '{count} ticket', '{count} tickets');
+  /// "Seats together": the line on the seat card that asks how many seats next
+  /// to each other the buyer wants.
+  final String seatsTogether;
 
-  static String _defaultChooseMore(int count) =>
-      SeatLayerStringTokens.chooseMore.replaceAll('{count}', '$count');
+  /// The button on that line which adds a seat.
+  final String moreSeats;
 
-  static String _defaultRemoveTickets(int count) => _english(
-        count,
-        SeatLayerStringTokens.removeTicketsOne,
-        SeatLayerStringTokens.removeTicketsOther,
-      );
+  /// The button on that line which takes one away.
+  final String fewerSeats;
 
-  static String _defaultSeatsLeft(int count) => '$count left';
+  /// "€60 each": what one of several seats costs.
+  final String Function(String price) priceEach;
 
-  static String _defaultSeatsLeftInSection(int count) => _english(
-        count,
-        SeatLayerStringTokens.seatsLeftInSectionOne,
-        SeatLayerStringTokens.seatsLeftInSectionOther,
-      );
+  /// "Add 3 seats": the seat card's button for several seats.
+  final String Function(int count) addSeats;
 
-  static String _defaultOnlyLeft(int count) => _english(
-        count,
-        SeatLayerStringTokens.onlyLeftOne,
-        SeatLayerStringTokens.onlyLeftOther,
-      );
+  /// "Look around": the button on the seat card that opens the 3D view from
+  /// the seat.
+  final String lookAround;
 
-  static String _defaultSeatsFree(int count) =>
-      _english(count, '{count} seat', '{count} seats');
+  /// "Aisle seat": a seat at the end of its row.
+  final String aisleSeat;
 
-  static String _defaultFromPrice(String money) => 'From $money';
+  /// "Entrance": the word before the name of the way in to a seat.
+  final String entrance;
 
-  static String _defaultContinueWithTotal(String money) => 'Continue · $money';
+  /// What each kind of booth is, by the key the runtime reports it under.
+  ///
+  /// A kind this map does not name is not mentioned.
+  final Map<String, String> boothTypes;
 
-  static String _defaultFindBestSeats(int count) => _english(
-        count,
-        SeatLayerStringTokens.findBestSeatsOne,
-        SeatLayerStringTokens.findBestSeatsOther,
-      );
-
-  static String _defaultMoreCount(int count) => '+$count more';
-
-  static String _defaultAddMinutes(int minutes) =>
-      SeatLayerStringTokens.addMinutes.replaceAll('{count}', '$minutes');
-
-  static String _defaultSecureMoreAndCheckout(int count) =>
-      SeatLayerStringTokens.secureMoreAndCheckout
-          .replaceAll('{count}', '$count');
-
-  static String _defaultPeekSecured(int count, String total) =>
-      SeatLayerStringTokens.peekSecured
-          .replaceAll('{count}', '$count')
-          .replaceAll('{total}', total);
-
-  static String _defaultHeldFor(String clock) => clock;
-
-  static String _defaultSeatIdentity(List<String> parts) => parts.join(' · ');
-
-  static String _defaultSightline(String metres) =>
-      SeatLayerStringTokens.sightline.replaceAll('{m}', metres);
-
-  static String _defaultHoldLapsedStillFree(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdLapsedStillFreeOne,
-        SeatLayerStringTokens.holdLapsedStillFreeOther,
-      );
-
-  static String _defaultHoldLapsedSomeTaken(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdLapsedSomeTakenOne,
-        SeatLayerStringTokens.holdLapsedSomeTakenOther,
-      );
-
-  static String _defaultHoldLapsedAllTaken(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdLapsedAllTakenOne,
-        SeatLayerStringTokens.holdLapsedAllTakenOther,
-      );
-
-  static String _defaultSeatsHeldForNeedMoreTime(String time) =>
-      SeatLayerStringTokens.seatsHeldForNeedMoreTime.replaceAll('{time}', time);
-
-  static String _defaultSeatJustTakenByAnother(String label) =>
-      SeatLayerStringTokens.seatJustTakenByAnother.replaceAll('{label}', label);
-
-  static String _defaultLabelNoLongerAvailable(String label) =>
-      SeatLayerStringTokens.labelNoLongerAvailable
-          .replaceAll('{labels}', label);
-
-  static String _defaultLabelsNoLongerAvailable(String labels) =>
-      SeatLayerStringTokens.labelsNoLongerAvailable
-          .replaceAll('{labels}', labels);
-
-  static String _defaultCouldNotFindSeatsTogether(int count) =>
-      SeatLayerStringTokens.couldNotFindSeatsTogether
-          .replaceAll('{count}', '$count');
-
-  static String _defaultMaxTicketsForOrder(int count) =>
-      SeatLayerStringTokens.maxTicketsForOrder.replaceAll('{count}', '$count');
-
-  static String _defaultCouldNotRemoveLabel(String label) =>
-      SeatLayerStringTokens.couldNotRemoveLabel.replaceAll('{label}', label);
-
-  static String _defaultMaintenancePaused(int minutes) => _english(
-        minutes,
-        SeatLayerStringTokens.maintenancePausedOne,
-        SeatLayerStringTokens.maintenancePausedOther,
-      );
-
-  static String _defaultChooseMinMaxGuests(int min, int max) =>
-      SeatLayerStringTokens.chooseMinMaxGuests
-          .replaceAll('{min}', '$min')
-          .replaceAll('{max}', '$max');
-
-  static String _defaultPlacesAvailable(int count) => _english(
-        count,
-        SeatLayerStringTokens.placesAvailableOne,
-        SeatLayerStringTokens.placesAvailableOther,
-      );
-
-  static String _defaultVenueMap(String venue) =>
-      SeatLayerStringTokens.venueMap.replaceAll('{venue}', venue);
-
-  static String _defaultHoldMinutesLeft(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdMinutesLeftOne,
-        SeatLayerStringTokens.holdMinutesLeftOther,
-      );
-
-  static String _defaultHoldSecondsLeft(int count) => _english(
-        count,
-        SeatLayerStringTokens.holdSecondsLeftOne,
-        SeatLayerStringTokens.holdSecondsLeftOther,
-      );
+  /// The English name of every kind of booth.
+  static const Map<String, String> defaultBoothTypes = <String, String>{
+    'inline': SeatLayerStringTokens.boothTypeInline,
+    'corner': SeatLayerStringTokens.boothTypeCorner,
+    'peninsula': SeatLayerStringTokens.boothTypePeninsula,
+    'island': SeatLayerStringTokens.boothTypeIsland,
+  };
 }
 
 /// The words on the book button while the host's checkout opens.

@@ -392,6 +392,7 @@ void main() {
         // One tick later the words move on.
         map.emitEvent('picker.line', payloadOf(page['before']));
         await tester.pump();
+        await tester.pump();
         expect(find.text('Opens in 1:59:55'), findsOneWidget);
 
         // Without a line the same event is closed, as today.

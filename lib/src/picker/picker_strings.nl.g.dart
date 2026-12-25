@@ -59,6 +59,28 @@ String _seatsHeldForNeedMoreTimeNl(String time) =>
 
 String _accessNeedWithCountNl(String need, int count) => '$need · $count';
 
+String _rowSeatNl(String row, String seat) => 'Rij $row, plaats $seat';
+
+String _rowSeatsNl(String row, String seats) => 'Rij $row, stoelen $seats';
+
+String _placeSeatNl(String place, String seat) => '$place, plaats $seat';
+
+String _placeSeatsNl(String place, String seats) => '$place, stoelen $seats';
+
+String _seatAloneNl(String seat) => 'Plaats $seat';
+
+String _seatsAloneNl(String seats) => 'Stoelen $seats';
+
+String _seatRangeNl(String from, String to) => '$from t/m $to';
+
+String _listPairNl(String first, String second) => '$first en $second';
+
+String _listMiddleNl(String first, String second) => '$first, $second';
+
+String _listLastNl(String first, String second) => '$first en $second';
+
+String _priceEachNl(String price) => '$price per plaats';
+
 String _ticketCountNl(int count) => switch (pickerPluralCategory('nl', count)) {
   PickerPluralCategory.one => '$count ticket',
   _ => '$count tickets',
@@ -187,6 +209,11 @@ String _maintenancePausedNl(int count) => switch (pickerPluralCategory(
     'Boeken is gepauzeerd voor onderhoud. Probeer het over ongeveer $count minuut opnieuw.',
   _ =>
     'Boeken is gepauzeerd voor onderhoud. Probeer het over ongeveer $count minuten opnieuw.',
+};
+
+String _addSeatsNl(int count) => switch (pickerPluralCategory('nl', count)) {
+  PickerPluralCategory.one => '$count plaats toevoegen',
+  _ => '$count plaatsen toevoegen',
 };
 
 String _continueWithTotalNl(String money) => 'Doorgaan \u00b7 $money';
@@ -393,6 +420,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   testModeLong: 'Testmodus · boekt niets',
   seatRemoved: 'Ticket verwijderd',
   reloadSeatMap: 'Zaalplattegrond opnieuw laden',
+  seatsTogether: 'Plaatsen naast elkaar',
+  moreSeats: 'Meer plaatsen',
+  fewerSeats: 'Minder plaatsen',
+  lookAround: 'Rondkijken',
+  aisleSeat: 'Gangpadplaats',
+  entrance: 'Ingang',
   accessNeeds: <String, String>{
     'wheelchair': 'Rolstoelplaats',
     'companion': 'Begeleidersplaats',
@@ -406,6 +439,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
     'sensory-friendly': 'Prikkelarm',
     'plus-size': 'Extra brede plaats',
     'lift-armrest': 'Opklapbare armleuning',
+  },
+  boothTypes: <String, String>{
+    'inline': 'Rijstand · 1 open zijde',
+    'corner': 'Hoekstand · 2 open zijden',
+    'peninsula': 'Kopstand · 3 open zijden',
+    'island': 'Eilandstand · 4 open zijden',
   },
   seatsLeft: _seatsLeftNl,
   moreCount: _moreCountNl,
@@ -427,6 +466,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   chooseMore: _chooseMoreNl,
   seatsHeldForNeedMoreTime: _seatsHeldForNeedMoreTimeNl,
   accessNeedWithCount: _accessNeedWithCountNl,
+  rowSeat: _rowSeatNl,
+  rowSeats: _rowSeatsNl,
+  placeSeat: _placeSeatNl,
+  placeSeats: _placeSeatsNl,
+  seatAlone: _seatAloneNl,
+  seatsAlone: _seatsAloneNl,
+  seatRange: _seatRangeNl,
+  listPair: _listPairNl,
+  listMiddle: _listMiddleNl,
+  listLast: _listLastNl,
+  priceEach: _priceEachNl,
   ticketCount: _ticketCountNl,
   findBestSeats: _findBestSeatsNl,
   reselectSeats: _reselectSeatsNl,
@@ -446,5 +496,6 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   accessibilityFiltersActive: _accessibilityFiltersActiveNl,
   onlyLeft: _onlyLeftNl,
   maintenancePaused: _maintenancePausedNl,
+  addSeats: _addSeatsNl,
   continueWithTotal: _continueWithTotalNl,
 );
