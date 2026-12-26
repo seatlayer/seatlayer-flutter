@@ -596,9 +596,7 @@ class _AccessOptionRowState extends State<_AccessOptionRow> {
               decoration: BoxDecoration(
                 border: widget.hairline
                     ? Border(
-                        bottom: BorderSide(
-                          color: pickerAlpha(theme.divider, .35),
-                        ),
+                        bottom: BorderSide(color: theme.divider),
                       )
                     : const Border(),
               ),
