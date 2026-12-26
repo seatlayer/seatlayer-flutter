@@ -7,6 +7,7 @@
 - **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
 - **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
 - **`leaveSlow3D: true` leaves 3D where the device draws it too slowly,** with a map page that names `leave-slow-3d-v1`. A picker that opened in 3D goes back to the map and a message says why. A buyer who pressed 3D, or chose a seat in it, stays.
+- **`SeatLayerConfiguration(unselectableAsUnavailable: true)` shows the seats left out of `selectableObjects` as unavailable,** on the map, in 3D and in the list, with a map page that names `unselectable-unavailable-v1`. They looked free, and a press on one did nothing.
 
 **Fixed**
 

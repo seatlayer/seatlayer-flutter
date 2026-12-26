@@ -345,6 +345,11 @@ opens the picker in it, with a page that names `first-view-list-v1`.
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.
 
+**Only some seats.** `SeatLayerConfiguration(selectableObjects: ['A-1', 'A-2'])`
+lets this buyer choose those seats and no others, a guest's own for example.
+`unselectableAsUnavailable: true` shows the others as unavailable, with a map page
+that names `unselectable-unavailable-v1`.
+
 **Levels.** `SelectedSeat.levelName` names a seat's level on a chart with two or
 more levels.
 

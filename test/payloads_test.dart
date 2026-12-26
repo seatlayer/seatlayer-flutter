@@ -297,6 +297,7 @@ void main() {
           BuyerAccessToken(token: 'bse_${context.reason.raw}'),
       selectedObjects: const ['A-1'],
       selectableObjects: const ['A-1', 'A-2'],
+      unselectableAsUnavailable: true,
       numberOfPlacesToSelect: 2,
       selectionValidators: const [
         MinimumSelectedPlaces(2),
@@ -312,6 +313,7 @@ void main() {
     });
     expect(config['nativeAccessProvider'], isTrue);
     expect(config['selectedObjects'], ['A-1']);
+    expect(config['unselectableAsUnavailable'], isTrue);
     expect(config['numberOfPlacesToSelect'], 2);
     expect(config['selectionValidators'], [
       {'type': 'minimumSelectedPlaces', 'minimum': 2},
