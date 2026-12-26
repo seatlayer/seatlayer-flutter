@@ -1,8 +1,6 @@
 // The page asks for a public event while its scripts are still on their way.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
-import 'package:seatlayer/src/bridge/bridge_client.dart';
-import 'package:seatlayer/src/bridge/envelope.dart';
 
 final class _Channel implements BridgeChannel {
   final sent = <Envelope>[];
