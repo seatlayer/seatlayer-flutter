@@ -358,6 +358,7 @@ class SeatLayerPickerOptions {
     this.enableBestAvailable = true,
     this.enable3D = true,
     this.initialBuyerView = SeatLayerInitialBuyerView.chart,
+    this.open3DFromSeats,
     this.enableSeatView = true,
     this.max3DSeats,
     this.enable3DCrowd = true,
@@ -414,6 +415,14 @@ class SeatLayerPickerOptions {
   /// venue in 3D, or the list of seats. The buyer can always go to the map. A
   /// runtime without `first-view-v1` opens on the map.
   final SeatLayerInitialBuyerView initialBuyerView;
+
+  /// From how many seats on a chart opens in 3D whose author left "Opens in" on
+  /// Automatic. Standing places are not counted. Null opens such a chart in the
+  /// map.
+  ///
+  /// It decides only while [initialBuyerView] is [SeatLayerInitialBuyerView.chart].
+  /// Needs a page that names `first-view-by-size-v1`; an older one opens the map.
+  final int? open3DFromSeats;
 
   /// Whether the view-from-seat surface may be opened.
   final bool enableSeatView;
@@ -566,6 +575,8 @@ class SeatLayerPickerOptions {
         'enable3D': enable3D,
         if (enable3D || initialBuyerView == SeatLayerInitialBuyerView.list)
           'initialBuyerView': initialBuyerView.raw,
+        if (enable3D && open3DFromSeats != null)
+          'open3DFromSeats': open3DFromSeats,
         'enableSeatView': enableSeatView,
         if (max3DSeats != null) 'max3DSeats': max3DSeats,
         if (!enable3DCrowd) 'enable3DCrowd': false,
