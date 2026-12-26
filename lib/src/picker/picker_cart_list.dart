@@ -1090,7 +1090,7 @@ class _ArrivalPopState extends State<_ArrivalPop> {
         opacity: value,
         child: Transform.scale(
           scale: .94 + (.06 * value),
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: inner,
         ),
       ),
