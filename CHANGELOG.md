@@ -23,6 +23,7 @@
 - **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
+- **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.
 
 ## 0.19.0

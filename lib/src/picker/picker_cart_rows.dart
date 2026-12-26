@@ -22,6 +22,7 @@ import '../open_enums.dart';
 import 'picker_cart_facts.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_parts.dart';
+import 'picker_cart_places.dart';
 import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_motion.dart';
 import 'picker_offer_banner.dart';
@@ -39,7 +40,9 @@ List<List<SeatLayerTicketLine>> pickerCartCards(
   final rows = <(String, String, bool), List<SeatLayerTicketLine>>{};
   final cards = <List<SeatLayerTicketLine>>[];
   for (final line in lines) {
-    final key = _hasRow(line) ? (line.section, line.rowLabel, line.held) : null;
+    final key = pickerCartHasRow(line)
+        ? (line.section, line.rowLabel, line.held)
+        : null;
     if (rows[key] case final row? when key != null) {
       row.add(line);
       continue;
@@ -55,7 +58,7 @@ List<List<SeatLayerTicketLine>> pickerCartCards(
 }
 
 /// Whether [line] is one numbered seat of a row or of a table.
-bool _hasRow(SeatLayerTicketLine line) =>
+bool pickerCartHasRow(SeatLayerTicketLine line) =>
     line.suite == null &&
     line.item.objectType != ObjectType.ga &&
     line.rowLabel.isNotEmpty &&
@@ -87,6 +90,8 @@ class PickerCartRowCard extends StatelessWidget {
     required this.lines,
     required this.removable,
     required this.isRemoving,
+    required this.hasGone,
+    required this.onClosed,
     required this.onRemove,
     required this.onLocate,
     required this.onTap,
@@ -102,6 +107,12 @@ class PickerCartRowCard extends StatelessWidget {
   /// Whether the buyer has asked for a seat to go and the server has not
   /// answered yet.
   final bool Function(SeatLayerTicketLine line) isRemoving;
+
+  /// Whether a seat has gone from the cart, and only its place is left.
+  final bool Function(SeatLayerTicketLine line) hasGone;
+
+  /// The place of a seat that has gone has closed.
+  final void Function(SeatLayerTicketLine line) onClosed;
 
   /// Takes one seat out of the cart.
   final void Function(SeatLayerTicketLine line) onRemove;
@@ -122,13 +133,35 @@ class PickerCartRowCard extends StatelessWidget {
     final first = lines.first;
     // What all of them share: the section and the row, or the table.
     final row = pickerCartFacts(first, strings).first;
-    final count = strings.seatsFree(lines.length);
+    final here = <SeatLayerTicketLine>[
+      for (final line in lines)
+        if (!hasGone(line)) line,
+    ];
+    final count = strings.seatsFree(here.length);
     final notes = <List<SeatLayerCartNoteLine>>[
       for (final line in lines) seatLayerCartNoteLines(line.seat, strings),
     ];
-    final listed = notes.any((some) => some.isNotEmpty) ||
-        lines.any((line) => onLocate(line) != null);
-    final sets = listed ? null : _byPrice(lines, strings);
+    final listed = here.any(
+      (line) =>
+          onLocate(line) != null ||
+          seatLayerCartNoteLines(line.seat, strings).isNotEmpty,
+    );
+    final sets = listed
+        ? null
+        : <List<SeatLayerTicketLine>>[
+            for (final set in _byPrice(lines, strings))
+              if (set.any(here.contains)) set,
+          ];
+    List<SeatLayerTicketLine> paid(List<SeatLayerTicketLine> set) =>
+        set.where(here.contains).toList(growable: false);
+    Widget placed(SeatLayerTicketLine line, Axis axis, Widget child) =>
+        PickerCartPlace(
+          key: ValueKey<String>(line.item.label),
+          axis: axis,
+          gone: hasGone(line),
+          onClosed: () => onClosed(line),
+          child: arriving(line, child),
+        );
     // "4 × €80" beside the row has counted its seats already.
     final counted = sets?.length == 1 && first.amountText.isNotEmpty;
 
@@ -151,7 +184,7 @@ class PickerCartRowCard extends StatelessWidget {
           children: <Widget>[
             ExcludeSemantics(
               child: _Ended(
-                end: counted ? _SetPrice(lines: sets!.single) : null,
+                end: counted ? _SetPrice(lines: paid(sets!.single)) : null,
                 alignment: CrossAxisAlignment.start,
                 child: PickerCartText(
                   name: first.section,
@@ -167,13 +200,14 @@ class PickerCartRowCard extends StatelessWidget {
             if (sets != null) ...<Widget>[
               for (final set in sets)
                 _Ended(
-                  end: sets.length > 1 ? _SetPrice(lines: set) : null,
+                  end: sets.length > 1 ? _SetPrice(lines: paid(set)) : null,
                   child: Wrap(
                     spacing: SeatLayerSizeTokens.cartChipGap - _overhang,
                     children: <Widget>[
                       for (final line in set)
-                        arriving(
+                        placed(
                           line,
+                          Axis.horizontal,
                           _SeatChip(
                             line: line,
                             removing: isRemoving(line),
@@ -192,8 +226,9 @@ class PickerCartRowCard extends StatelessWidget {
               ),
             ] else
               for (final (index, line) in lines.indexed)
-                arriving(
+                placed(
                   line,
+                  Axis.vertical,
                   _SeatLine(
                     line: line,
                     notes: notes[index],

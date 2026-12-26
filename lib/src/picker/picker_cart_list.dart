@@ -18,6 +18,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -27,6 +28,7 @@ import '../payloads.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_cart_facts.dart';
 import 'picker_cart_parts.dart';
+import 'picker_cart_places.dart';
 import 'picker_cart_rows.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
@@ -129,6 +131,7 @@ class SeatLayerCartList extends StatefulWidget {
 
 class _SeatLayerCartListState extends State<SeatLayerCartList> {
   final Set<String> _seenKeys = <String>{};
+  final PickerCartPlaces _places = PickerCartPlaces();
 
   @override
   Widget build(BuildContext context) {
@@ -161,7 +164,13 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final locate = _seatViewOpener(context, controller);
     VoidCallback? tap(SeatLayerTicketLine line) =>
         line.seat == null ? null : () => _showSeat(controller, line.seat!);
-    final cards = pickerCartCards(lines);
+    final still = SeatLayerPickerMotion.reduced(context);
+    final cards = _places.of(pickerCartCards(lines), still: still);
+    void closed(String key, [SeatLayerTicketLine? line]) =>
+        setState(() => _places.closed(key, line));
+    // The first card that stays has no gap over it, also while the one that
+    // stood over it goes.
+    final top = cards.indexWhere((card) => !card.isGone);
 
     // The cards are rebuilt on the removals as well as on the snapshot: the
     // press that starts a removal changes how a card is drawn a second or more
@@ -172,34 +181,53 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final (index, card) in cards.indexed) ...<Widget>[
-            if (index > 0) SizedBox(height: theme.layout.cartCardGap),
-            if (card.length > 1)
-              PickerCartRowCard(
-                lines: card,
-                removable: removable,
-                isRemoving: (line) => removals.isRemoving(line.item.label),
-                onRemove: (line) => _remove(controller, line),
-                onLocate: locate,
-                onTap: tap,
-                arriving: (line, child) => _ArrivalPop(
-                  index: arrivals.indexOf(line.item.lineKey),
-                  child: child,
+          for (final (index, card) in cards.indexed)
+            PickerCartPlace(
+              key: ValueKey<String>(card.key),
+              gone: card.isGone,
+              onClosed: () => closed(card.key),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: index > top ? theme.layout.cartCardGap : 0,
+                  bottom: index < top ? theme.layout.cartCardGap : 0,
                 ),
-              )
-            else
-              _ArrivalPop(
-                index: arrivals.indexOf(card.single.item.lineKey),
-                child: SeatLayerCartCard(
-                  line: card.single,
-                  removable: removable,
-                  removing: removals.isRemoving(card.single.item.label),
-                  onRemove: () => _remove(controller, card.single),
-                  onLocate: locate(card.single),
-                  onTap: tap(card.single),
+                child: _Resized(
+                  still: still,
+                  child: card.lines.length > 1
+                      ? PickerCartRowCard(
+                          lines: card.lines,
+                          removable: removable,
+                          isRemoving: (line) =>
+                              card.hasGone(line) ||
+                              removals.isRemoving(line.item.label),
+                          hasGone: (line) => !card.isGone && card.hasGone(line),
+                          onClosed: (line) => closed(card.key, line),
+                          onRemove: (line) => _remove(controller, line),
+                          onLocate: locate,
+                          onTap: tap,
+                          arriving: (line, child) => _ArrivalPop(
+                            index: arrivals.indexOf(line.item.lineKey),
+                            child: child,
+                          ),
+                        )
+                      : _ArrivalPop(
+                          index:
+                              arrivals.indexOf(card.lines.single.item.lineKey),
+                          child: SeatLayerCartCard(
+                            line: card.lines.single,
+                            removable: removable,
+                            removing: card.isGone ||
+                                removals
+                                    .isRemoving(card.lines.single.item.label),
+                            onRemove: () =>
+                                _remove(controller, card.lines.single),
+                            onLocate: locate(card.lines.single),
+                            onTap: tap(card.lines.single),
+                          ),
+                        ),
                 ),
               ),
-          ],
+            ),
         ],
       ),
     );
@@ -565,7 +593,8 @@ class SeatLayerCartCard extends StatelessWidget {
         for (final note in notes) note.spoken,
       ].join(', '),
       child: _SwipeToRemove(
-        enabled: removable && !line.held && !removing,
+        enabled: removable && !line.held,
+        removing: removing,
         onRemove: onRemove,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -758,13 +787,13 @@ List<SeatLayerCartNoteLine> seatLayerCartNoteLines(
 /// is the same instruction given faster. Everything the × does afterwards, a
 /// swipe does too.
 ///
-/// It is deliberately not a [Dismissible]: that widget owns the removal,
-/// animates the gap closed itself, and needs a key per row; here the cart is
-/// the source of truth and the card disappears because the snapshot no longer
-/// has it.
+/// It is deliberately not a [Dismissible]: that widget owns the removal; here
+/// the cart is the source of truth. The card stays out of sight until the
+/// snapshot no longer has it, and comes back if the ticket stays in the cart.
 class _SwipeToRemove extends StatefulWidget {
   const _SwipeToRemove({
     required this.enabled,
+    required this.removing,
     required this.onRemove,
     required this.child,
   });
@@ -772,6 +801,9 @@ class _SwipeToRemove extends StatefulWidget {
   /// Whether this card may be swiped at all. A held card never is: those seats
   /// belong to a hold the host owns, and the card says so with a lock.
   final bool enabled;
+
+  /// Whether the buyer has asked for this ticket to go, by a swipe or by its ×.
+  final bool removing;
 
   /// Called once the swipe has committed — the same callback the × uses.
   final VoidCallback onRemove;
@@ -790,7 +822,10 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 
   double _raw = 0;
   double _width = 0;
-  bool _committed = false;
+
+  /// Where the finger let go of the card it threw out, or null for a card that
+  /// is here.
+  double? _thrownFrom;
 
   @override
   void initState() {
@@ -802,6 +837,12 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
   }
 
   @override
+  void didUpdateWidget(_SwipeToRemove old) {
+    super.didUpdateWidget(old);
+    if (old.removing && !widget.removing) _comeBack();
+  }
+
+  @override
   void dispose() {
     _slide.dispose();
     super.dispose();
@@ -809,17 +850,22 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 
   bool get _reversed => Directionality.of(context) == TextDirection.rtl;
 
+  bool get _still => widget.removing || _thrownFrom != null;
+
   void _onStart(DragStartDetails details) {
+    if (_still) return;
     _slide.stop();
     _raw = _slide.value;
   }
 
   void _onUpdate(DragUpdateDetails details) {
+    if (_still) return;
     _raw += _reversed ? details.delta.dx : -details.delta.dx;
     _slide.value = pickerRubberBand(_raw, 0, _width);
   }
 
   void _onEnd(DragEndDetails details) {
+    if (_still) return;
     final velocity = _reversed
         ? details.velocity.pixelsPerSecond.dx
         : -details.velocity.pixelsPerSecond.dx;
@@ -845,28 +891,35 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
   }
 
   void _commit(double velocity) {
-    if (_committed) return;
-    _committed = true;
-    if (SeatLayerPickerMotion.reduced(context)) {
-      _finish();
-      return;
-    }
-    // Out of the plate first, then gone: a card that vanishes under the finger
+    _raw = 0;
+    // Out first, then its place closes: a card that vanishes under the finger
     // leaves the buyer unsure which ticket they removed.
-    _slide
-        .animateWith(
-          SpringSimulation(pickerSheetSpring, _slide.value, _width, velocity),
-        )
-        .whenComplete(_finish);
+    if (SeatLayerPickerMotion.reduced(context)) {
+      _slide.value = 0;
+    } else {
+      _thrownFrom = math.min(_slide.value, _width - 1);
+      _slide.animateWith(
+        SpringSimulation(pickerSheetSpring, _slide.value, _width, velocity),
+      );
+    }
+    widget.onRemove();
+    // Nobody took it out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !widget.removing) _comeBack();
+    });
   }
 
-  void _finish() {
-    if (!mounted) return;
-    _committed = false;
-    _raw = 0;
-    _slide.value = 0;
-    widget.onRemove();
+  void _comeBack() {
+    if (_thrownFrom == null) return;
+    _thrownFrom = null;
+    _returnHome(0);
   }
+
+  /// The card and the red under it fade out while the card leaves.
+  double get _seen => switch (_thrownFrom) {
+        null => 1,
+        final from => 1 - ((_slide.value - from) / (_width - from)).clamp(0, 1),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -882,48 +935,69 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
           onHorizontalDragStart: _onStart,
           onHorizontalDragUpdate: _onUpdate,
           onHorizontalDragEnd: _onEnd,
-          child: Stack(
-            children: [
-              // The plate is only drawn while there is something to see, so a
-              // list at rest is the same list it has always been.
-              if (travelled > 0)
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      SeatLayerSizeTokens.cartCardRadius,
-                    ),
-                    child: ColoredBox(
-                      // The one place in the picker that is never the accent: a
-                      // brand colour that happens to be red would make every
-                      // other swipe look like a warning, and a brand colour that
-                      // happens to be green would make this one look safe.
-                      color: theme.error,
-                      child: const Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(end: 14),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            size: 16,
-                            // The same ink the inline error bar puts on this
-                            // same red.
-                            color: Colors.white,
+          child: Opacity(
+            opacity: _seen,
+            child: Stack(
+              children: [
+                // The plate is only drawn while there is something to see, so a
+                // list at rest is the same list it has always been.
+                if (travelled > 0)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        SeatLayerSizeTokens.cartCardRadius,
+                      ),
+                      child: ColoredBox(
+                        // The one place in the picker that is never the accent: a
+                        // brand colour that happens to be red would make every
+                        // other swipe look like a warning, and a brand colour that
+                        // happens to be green would make this one look safe.
+                        color: theme.error,
+                        child: const Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(end: 14),
+                            child: Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
+                              // The same ink the inline error bar puts on this
+                              // same red.
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
+                Transform.translate(
+                  offset: Offset(_reversed ? travelled : -travelled, 0),
+                  child: widget.child,
                 ),
-              Transform.translate(
-                offset: Offset(_reversed ? travelled : -travelled, 0),
-                child: widget.child,
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
+}
+
+/// A card whose height goes with the number of its tickets.
+class _Resized extends StatelessWidget {
+  const _Resized({required this.still, required this.child});
+
+  final bool still;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => still
+      ? child
+      : AnimatedSize(
+          duration: SeatLayerPickerMotion.sheet,
+          curve: SeatLayerPickerMotion.easeEnter,
+          alignment: Alignment.topCenter,
+          child: child,
+        );
 }
 
 /// A newly arrived card settling in, one after the next.
@@ -932,20 +1006,30 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 /// together reads as a page redraw, landing them in sequence reads as seats
 /// being found. The whole set is bounded, so a large result never turns the
 /// arrival into a wait.
-class _ArrivalPop extends StatelessWidget {
+class _ArrivalPop extends StatefulWidget {
   const _ArrivalPop({required this.index, required this.child});
 
+  /// Its turn among the cards that arrive with it, or -1 for one that was here.
   final int index;
 
   final Widget child;
 
   @override
+  State<_ArrivalPop> createState() => _ArrivalPopState();
+}
+
+class _ArrivalPopState extends State<_ArrivalPop> {
+  /// Kept from the first frame: a card that has arrived stays the same card.
+  late final int _index = widget.index;
+
+  @override
   Widget build(BuildContext context) {
-    if (index < 0 || SeatLayerPickerMotion.reduced(context)) return child;
-    final delay = SeatLayerPickerMotion.stagger * index;
+    if (_index < 0 || SeatLayerPickerMotion.reduced(context)) {
+      return widget.child;
+    }
+    final delay = SeatLayerPickerMotion.stagger * _index;
     final total = SeatLayerPickerMotion.pop + delay;
     return TweenAnimationBuilder<double>(
-      key: ValueKey<int>(index),
       tween: Tween<double>(begin: 0, end: 1),
       duration:
           total > SeatLayerPickerMotion.fly ? SeatLayerPickerMotion.fly : total,
@@ -964,7 +1048,7 @@ class _ArrivalPop extends StatelessWidget {
           child: inner,
         ),
       ),
-      child: child,
+      child: widget.child,
     );
   }
 }
