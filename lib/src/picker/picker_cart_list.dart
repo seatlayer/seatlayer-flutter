@@ -201,7 +201,12 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         ? () => controller.askAgain(controller.seatNow(line.seat!))
         : null;
     final still = SeatLayerPickerMotion.reduced(context);
-    final cards = _places.of(pickerCartCards(lines), still: still);
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final cards = _places.of(
+      pickerCartCards(lines, strings),
+      strings: strings,
+      still: still,
+    );
     void closed(String key, [SeatLayerTicketLine? line]) =>
         setState(() => _places.closed(key, line));
     // The first card that stays has no gap over it, also while the one that
