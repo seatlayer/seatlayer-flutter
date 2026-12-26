@@ -294,6 +294,20 @@ String _guestCountSk(int count) => switch (pickerPluralCategory('sk', count)) {
   _ => '$count hostí',
 };
 
+String _salesCloseHeldSk(int count) => switch (pickerPluralCategory(
+  'sk',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Vaše $count miesto je pre vás stále držané. Dokončite platbu, aby ste oň neprišli.',
+  PickerPluralCategory.few =>
+    'Vaše $count miesta sú pre vás stále držané. Dokončite platbu, aby ste o ne neprišli.',
+  PickerPluralCategory.many =>
+    'Vašich $count miesta je pre vás stále držaných. Dokončite platbu, aby ste o ne neprišli.',
+  _ =>
+    'Vašich $count miest je pre vás stále držaných. Dokončite platbu, aby ste o ne neprišli.',
+};
+
 String _addTicketsForSk(int count, String price) =>
     switch (pickerPluralCategory('sk', count)) {
       PickerPluralCategory.one => 'Pridať $count vstupenku · $price',
@@ -400,6 +414,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   salesClosed: 'Predaj ukončený',
   salesClosedCopy: 'Predaj vstupeniek na toto podujatie sa skončil.',
   salesClosedToast: 'Predaj na toto podujatie je ukončený.',
+  salesNotOpenPill: 'Predaj sa ešte nezačal',
+  salesNotOpenCopy: 'Vstupenky na toto podujatie ešte nie sú v predaji.',
+  salesCloseTitle: 'Online predaj je ukončený',
+  salesCloseVenue: 'Vstupenky si stále môžete kúpiť v pokladni na mieste.',
+  salesCloseSwitch:
+      'Online predaj bol práve ukončený. Plán sály je teraz len na prezeranie.',
+  eventEndedTitle: 'Toto podujatie sa skončilo',
+  eventEndedToast: 'Toto podujatie sa skončilo.',
   soldOutEyebrow: 'Toto podujatie',
   soldOutTitle: 'Vypredané',
   soldOutCopy:
@@ -600,6 +622,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSk = SeatLayerPickerStrings(
   removeSeats: _removeSeatsSk,
   soldTogether: _soldTogetherSk,
   guestCount: _guestCountSk,
+  salesCloseHeld: _salesCloseHeldSk,
   addTicketsFor: _addTicketsForSk,
   continueWithTotal: _continueWithTotalSk,
 );

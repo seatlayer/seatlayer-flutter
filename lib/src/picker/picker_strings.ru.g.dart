@@ -289,6 +289,20 @@ String _guestCountRu(int count) => switch (pickerPluralCategory('ru', count)) {
   _ => '$count гостя',
 };
 
+String _salesCloseHeldRu(int count) => switch (pickerPluralCategory(
+  'ru',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваше $count место всё ещё удерживается за вами. Завершите оплату, чтобы сохранить его.',
+  PickerPluralCategory.few =>
+    'Ваши $count места всё ещё удерживаются за вами. Завершите оплату, чтобы сохранить их.',
+  PickerPluralCategory.many =>
+    'Ваши $count мест всё ещё удерживаются за вами. Завершите оплату, чтобы сохранить их.',
+  _ =>
+    'Ваши $count места всё ещё удерживаются за вами. Завершите оплату, чтобы сохранить их.',
+};
+
 String _addTicketsForRu(int count, String price) =>
     switch (pickerPluralCategory('ru', count)) {
       PickerPluralCategory.one => 'Добавить $count билет · $price',
@@ -396,6 +410,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   salesClosed: 'Продажи закрыты',
   salesClosedCopy: 'Продажа билетов на это мероприятие завершена.',
   salesClosedToast: 'Продажи на это мероприятие закрыты.',
+  salesNotOpenPill: 'Продажа ещё не началась',
+  salesNotOpenCopy: 'Билеты на это мероприятие ещё не поступили в продажу.',
+  salesCloseTitle: 'Онлайн-продажа закрыта',
+  salesCloseVenue: 'Билеты всё ещё можно купить в кассе на месте.',
+  salesCloseSwitch:
+      'Онлайн-продажа только что закрылась. Схема зала теперь только для просмотра.',
+  eventEndedTitle: 'Это мероприятие завершилось',
+  eventEndedToast: 'Это мероприятие завершилось.',
   soldOutEyebrow: 'Это мероприятие',
   soldOutTitle: 'Всё продано',
   soldOutCopy: 'Сейчас на это мероприятие нет свободных нумерованных мест.',
@@ -594,6 +616,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   removeSeats: _removeSeatsRu,
   soldTogether: _soldTogetherRu,
   guestCount: _guestCountRu,
+  salesCloseHeld: _salesCloseHeldRu,
   addTicketsFor: _addTicketsForRu,
   continueWithTotal: _continueWithTotalRu,
 );

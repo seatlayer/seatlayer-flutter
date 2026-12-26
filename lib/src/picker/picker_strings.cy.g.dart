@@ -349,6 +349,24 @@ String _guestCountCy(int count) => switch (pickerPluralCategory('cy', count)) {
   _ => '$count gwestai',
 };
 
+String _salesCloseHeldCy(int count) => switch (pickerPluralCategory(
+  'cy',
+  count,
+)) {
+  PickerPluralCategory.zero =>
+    'Mae eich seddi ($count) yn dal i gael eu cadw i chi. Gorffennwch dalu i’w cadw.',
+  PickerPluralCategory.one =>
+    'Mae eich sedd ($count) yn dal i gael ei chadw i chi. Gorffennwch dalu i’w chadw.',
+  PickerPluralCategory.two =>
+    'Mae eich seddi ($count) yn dal i gael eu cadw i chi. Gorffennwch dalu i’w cadw.',
+  PickerPluralCategory.few =>
+    'Mae eich seddi ($count) yn dal i gael eu cadw i chi. Gorffennwch dalu i’w cadw.',
+  PickerPluralCategory.many =>
+    'Mae eich seddi ($count) yn dal i gael eu cadw i chi. Gorffennwch dalu i’w cadw.',
+  _ =>
+    'Mae eich seddi ($count) yn dal i gael eu cadw i chi. Gorffennwch dalu i’w cadw.',
+};
+
 String _addTicketsForCy(int count, String price) =>
     switch (pickerPluralCategory('cy', count)) {
       PickerPluralCategory.zero => 'Ychwanegu $count tocyn · $price',
@@ -461,6 +479,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   salesClosedCopy:
       'Mae\'r gwerthu tocynnau ar gyfer y digwyddiad hwn wedi dod i ben.',
   salesClosedToast: 'Mae\'r gwerthiant ar gyfer y digwyddiad hwn ar gau.',
+  salesNotOpenPill: 'Nid yw\'r gwerthu wedi dechrau eto',
+  salesNotOpenCopy: 'Nid yw tocynnau ar gyfer y digwyddiad hwn ar werth eto.',
+  salesCloseTitle: 'Mae gwerthiant ar-lein wedi cau',
+  salesCloseVenue:
+      'Gallwch chi brynu tocynnau o hyd yn swyddfa docynnau’r lleoliad.',
+  salesCloseSwitch:
+      'Mae gwerthiant ar-lein newydd gau. Dim ond i edrych arno mae’r map seddi nawr.',
+  eventEndedTitle: 'Mae’r digwyddiad hwn wedi dod i ben',
+  eventEndedToast: 'Mae’r digwyddiad hwn wedi dod i ben.',
   soldOutEyebrow: 'Y digwyddiad hwn',
   soldOutTitle: 'Wedi gwerthu allan',
   soldOutCopy:
@@ -663,6 +690,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   removeSeats: _removeSeatsCy,
   soldTogether: _soldTogetherCy,
   guestCount: _guestCountCy,
+  salesCloseHeld: _salesCloseHeldCy,
   addTicketsFor: _addTicketsForCy,
   continueWithTotal: _continueWithTotalCy,
 );

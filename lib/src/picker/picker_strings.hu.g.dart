@@ -236,6 +236,16 @@ String _guestCountHu(int count) => switch (pickerPluralCategory('hu', count)) {
   _ => '$count vendég',
 };
 
+String _salesCloseHeldHu(int count) => switch (pickerPluralCategory(
+  'hu',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'A(z) $count helye továbbra is le van foglalva az Ön számára. Fejezze be a fizetést, hogy megtartsa.',
+  _ =>
+    'A(z) $count helye továbbra is le van foglalva az Ön számára. Fejezze be a fizetést, hogy megtartsa őket.',
+};
+
 String _addTicketsForHu(int count, String price) =>
     switch (pickerPluralCategory('hu', count)) {
       PickerPluralCategory.one => '$count jegy hozzáadása · $price',
@@ -342,6 +352,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   salesClosed: 'Az értékesítés lezárult',
   salesClosedCopy: 'Az eseményre a jegyértékesítés véget ért.',
   salesClosedToast: 'Az eseményre az értékesítés lezárult.',
+  salesNotOpenPill: 'Az értékesítés még nem indult el',
+  salesNotOpenCopy: 'Az eseményre a jegyek még nincsenek értékesítésben.',
+  salesCloseTitle: 'Az online jegyértékesítés lezárult',
+  salesCloseVenue: 'Jegyet továbbra is vehet a helyszíni jegypénztárban.',
+  salesCloseSwitch:
+      'Az online jegyértékesítés épp most zárult le. Az ülésrend most már csak megtekinthető.',
+  eventEndedTitle: 'Ez az esemény véget ért',
+  eventEndedToast: 'Ez az esemény véget ért.',
   soldOutEyebrow: 'Ez az esemény',
   soldOutTitle: 'Elfogyott',
   soldOutCopy: 'Jelenleg nincs szabad számozott hely erre az eseményre.',
@@ -540,6 +558,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   removeSeats: _removeSeatsHu,
   soldTogether: _soldTogetherHu,
   guestCount: _guestCountHu,
+  salesCloseHeld: _salesCloseHeldHu,
   addTicketsFor: _addTicketsForHu,
   continueWithTotal: _continueWithTotalHu,
 );

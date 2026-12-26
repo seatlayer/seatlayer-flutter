@@ -239,6 +239,16 @@ String _guestCountKu(int count) => switch (pickerPluralCategory('ku', count)) {
   _ => '$count mêvan',
 };
 
+String _salesCloseHeldKu(int count) => switch (pickerPluralCategory(
+  'ku',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    '$count cihê te hîn ji bo te tê girtin. Ji bo ku wî biparêzî dayînê temam bike.',
+  _ =>
+    '$count cihên te hîn ji bo te tên girtin. Ji bo ku wan biparêzî dayînê temam bike.',
+};
+
 String _addTicketsForKu(int count, String price) =>
     switch (pickerPluralCategory('ku', count)) {
       PickerPluralCategory.one => '$count bilêtê zêde bike · $price',
@@ -345,6 +355,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   salesClosed: 'Firotin girtî ye',
   salesClosedCopy: 'Firotina bilêtan ji bo vê çalakiyê qediya.',
   salesClosedToast: 'Firotin ji bo vê çalakiyê girtî ye.',
+  salesNotOpenPill: 'Firotin hîn dest pê nekiriye',
+  salesNotOpenCopy: 'Bilêtên vê çalakiyê hîn nehatine firotin.',
+  salesCloseTitle: 'Firotina serhêl girtî ye',
+  salesCloseVenue:
+      'Tu hîn jî dikarî bilêtan ji bilêtfiroşa cihê bûyerê bikirî.',
+  salesCloseSwitch:
+      'Firotina serhêl niha hate girtin. Nexşeya cihan êdî tenê ji bo dîtinê ye.',
+  eventEndedTitle: 'Ev bûyer bi dawî bû',
+  eventEndedToast: 'Ev bûyer bi dawî bû.',
   soldOutEyebrow: 'Ev çalakî',
   soldOutTitle: 'Tev hatin firotin',
   soldOutCopy: 'Ji bo vê çalakiyê niha tu cihên hejmarkirî berdest nînin.',
@@ -545,6 +564,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   removeSeats: _removeSeatsKu,
   soldTogether: _soldTogetherKu,
   guestCount: _guestCountKu,
+  salesCloseHeld: _salesCloseHeldKu,
   addTicketsFor: _addTicketsForKu,
   continueWithTotal: _continueWithTotalKu,
 );

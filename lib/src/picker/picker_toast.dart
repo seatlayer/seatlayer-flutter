@@ -21,6 +21,7 @@ import 'picker_options.dart' show SeatLayerCheckoutCallback;
 import 'picker_availability.dart';
 import 'picker_haptics.dart';
 import 'picker_page_messages.dart';
+import 'picker_sales_closed.dart';
 import 'picker_waiting_line.dart';
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
@@ -433,7 +434,7 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
         controller.state.saysSalesClosed) {
       _say(
         SeatLayerPickerToast(
-          _strings.salesClosedToast,
+          PickerSalesClosedWords.of(controller.state, _strings).toast,
           tone: SeatLayerPickerToastTone.warning,
         ),
       );

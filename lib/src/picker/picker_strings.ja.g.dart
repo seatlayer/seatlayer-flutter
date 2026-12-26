@@ -134,6 +134,9 @@ String _soldTogetherJa(int count) => 'この$count席はまとめて販売され
 
 String _guestCountJa(int count) => '$count名';
 
+String _salesCloseHeldJa(int count) =>
+    '$count席はまだお客様のために確保されています。確保したままにするにはお支払いを完了してください。';
+
 String _addTicketsForJa(int count, String price) => '$count枚追加 · $price';
 
 String _continueWithTotalJa(String money) => '次へ \u00b7 $money';
@@ -233,6 +236,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   salesClosed: '販売終了',
   salesClosedCopy: 'このイベントのチケット販売は終了しました。',
   salesClosedToast: 'このイベントの販売は終了しています。',
+  salesNotOpenPill: 'チケットはまだ販売前です',
+  salesNotOpenCopy: 'このイベントのチケットはまだ販売されていません。',
+  salesCloseTitle: 'オンライン販売は終了しました',
+  salesCloseVenue: '会場のチケット売り場では引き続きチケットを購入できます。',
+  salesCloseSwitch: 'オンライン販売がたった今終了しました。座席マップは閲覧のみになりました。',
+  eventEndedTitle: 'このイベントは終了しました',
+  eventEndedToast: 'このイベントは終了しました。',
   soldOutEyebrow: 'このイベント',
   soldOutTitle: '完売',
   soldOutCopy: 'このイベントでご利用いただける指定席は現在ありません。',
@@ -418,6 +428,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   removeSeats: _removeSeatsJa,
   soldTogether: _soldTogetherJa,
   guestCount: _guestCountJa,
+  salesCloseHeld: _salesCloseHeldJa,
   addTicketsFor: _addTicketsForJa,
   continueWithTotal: _continueWithTotalJa,
 );

@@ -142,6 +142,9 @@ String _soldTogetherTh(int count) => 'ขายรวมกัน $count ที�
 
 String _guestCountTh(int count) => 'แขก $count คน';
 
+String _salesCloseHeldTh(int count) =>
+    'ที่นั่ง $count ที่ของคุณยังถูกกันไว้ให้คุณ ชำระเงินให้เสร็จเพื่อเก็บที่นั่งไว้';
+
 String _addTicketsForTh(int count, String price) => 'เพิ่ม $count ใบ · $price';
 
 String _continueWithTotalTh(String money) => 'ดำเนินการต่อ \u00b7 $money';
@@ -241,6 +244,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   salesClosed: 'ปิดการขายแล้ว',
   salesClosedCopy: 'การขายบัตรของงานนี้สิ้นสุดแล้ว',
   salesClosedToast: 'งานนี้ปิดการขายแล้ว',
+  salesNotOpenPill: 'ยังไม่เปิดขาย',
+  salesNotOpenCopy: 'บัตรของงานนี้ยังไม่เปิดขาย',
+  salesCloseTitle: 'การขายออนไลน์ปิดแล้ว',
+  salesCloseVenue: 'คุณยังซื้อบัตรได้ที่ช่องขายบัตรของสถานที่จัดงาน',
+  salesCloseSwitch: 'การขายออนไลน์เพิ่งปิด ตอนนี้ผังที่นั่งดูได้อย่างเดียว',
+  eventEndedTitle: 'งานนี้จบแล้ว',
+  eventEndedToast: 'งานนี้จบแล้ว',
   soldOutEyebrow: 'งานนี้',
   soldOutTitle: 'บัตรหมด',
   soldOutCopy: 'ขณะนี้ไม่มีที่นั่งแบบระบุที่นั่งเหลือสำหรับงานนี้',
@@ -435,6 +445,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   removeSeats: _removeSeatsTh,
   soldTogether: _soldTogetherTh,
   guestCount: _guestCountTh,
+  salesCloseHeld: _salesCloseHeldTh,
   addTicketsFor: _addTicketsForTh,
   continueWithTotal: _continueWithTotalTh,
 );

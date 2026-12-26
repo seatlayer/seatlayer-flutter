@@ -339,6 +339,21 @@ String _guestCountAr(int count) => switch (pickerPluralCategory('ar', count)) {
   _ => '$count ضيف',
 };
 
+String _salesCloseHeldAr(int count) =>
+    switch (pickerPluralCategory('ar', count)) {
+      PickerPluralCategory.zero =>
+        'مقاعدك ($count) لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      PickerPluralCategory.one =>
+        'مقعدك ($count) لا يزال محجوزًا لك. أكمل الدفع للاحتفاظ به.',
+      PickerPluralCategory.two =>
+        'مقعداك ($count) لا يزالان محجوزين لك. أكمل الدفع للاحتفاظ بهما.',
+      PickerPluralCategory.few =>
+        'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      PickerPluralCategory.many =>
+        'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      _ => 'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+    };
+
 String _addTicketsForAr(int count, String price) =>
     switch (pickerPluralCategory('ar', count)) {
       PickerPluralCategory.zero => 'أضف $count تذكرة · $price',
@@ -447,6 +462,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   salesClosed: 'أُغلق البيع',
   salesClosedCopy: 'انتهى بيع تذاكر هذه الفعالية.',
   salesClosedToast: 'البيع مغلق لهذه الفعالية.',
+  salesNotOpenPill: 'لم يبدأ بيع التذاكر بعد',
+  salesNotOpenCopy: 'لم تُطرح تذاكر هذه الفعالية للبيع بعد.',
+  salesCloseTitle: 'أُغلقت المبيعات عبر الإنترنت',
+  salesCloseVenue: 'لا يزال بإمكانك شراء التذاكر من شباك التذاكر في المكان.',
+  salesCloseSwitch:
+      'أُغلقت المبيعات عبر الإنترنت للتو. أصبحت خريطة المقاعد للعرض فقط.',
+  eventEndedTitle: 'انتهت هذه الفعالية',
+  eventEndedToast: 'انتهت هذه الفعالية.',
   soldOutEyebrow: 'هذه الفعالية',
   soldOutTitle: 'نفدت التذاكر',
   soldOutCopy: 'لا توجد حاليًا مقاعد مرقّمة متاحة لهذه الفعالية.',
@@ -641,6 +664,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   removeSeats: _removeSeatsAr,
   soldTogether: _soldTogetherAr,
   guestCount: _guestCountAr,
+  salesCloseHeld: _salesCloseHeldAr,
   addTicketsFor: _addTicketsForAr,
   continueWithTotal: _continueWithTotalAr,
 );

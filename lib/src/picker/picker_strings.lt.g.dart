@@ -292,6 +292,20 @@ String _guestCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
   _ => '$count svečių',
 };
 
+String _salesCloseHeldLt(int count) => switch (pickerPluralCategory(
+  'lt',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Jūsų $count vieta vis dar laikoma jums. Užbaikite mokėjimą, kad ją išlaikytumėte.',
+  PickerPluralCategory.few =>
+    'Jūsų $count vietos vis dar laikomos jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+  PickerPluralCategory.many =>
+    'Jūsų $count vietos vis dar laikomos jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+  _ =>
+    'Jūsų $count vietų vis dar laikoma jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+};
+
 String _addTicketsForLt(int count, String price) =>
     switch (pickerPluralCategory('lt', count)) {
       PickerPluralCategory.one => 'Pridėti $count bilietą · $price',
@@ -398,6 +412,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   salesClosed: 'Pardavimas uždarytas',
   salesClosedCopy: 'Šio renginio bilietų pardavimas baigėsi.',
   salesClosedToast: 'Šio renginio pardavimas uždarytas.',
+  salesNotOpenPill: 'Pardavimas dar neprasidėjo',
+  salesNotOpenCopy: 'Bilietai į šį renginį dar neparduodami.',
+  salesCloseTitle: 'Internetinė prekyba baigta',
+  salesCloseVenue: 'Bilietus vis dar galite įsigyti renginio vietos kasoje.',
+  salesCloseSwitch:
+      'Internetinė prekyba ką tik baigta. Salės schema dabar skirta tik peržiūrai.',
+  eventEndedTitle: 'Šis renginys baigėsi',
+  eventEndedToast: 'Šis renginys baigėsi.',
   soldOutEyebrow: 'Šis renginys',
   soldOutTitle: 'Išparduota',
   soldOutCopy: 'Šiuo metu šiam renginiui nėra laisvų numeruotų vietų.',
@@ -595,6 +617,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   removeSeats: _removeSeatsLt,
   soldTogether: _soldTogetherLt,
   guestCount: _guestCountLt,
+  salesCloseHeld: _salesCloseHeldLt,
   addTicketsFor: _addTicketsForLt,
   continueWithTotal: _continueWithTotalLt,
 );

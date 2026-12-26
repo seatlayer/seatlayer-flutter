@@ -90,6 +90,8 @@ class SeatLayerPickerEventDetails {
     this.locale,
     this.posterUrl,
     this.salesClosed = false,
+    this.salesState,
+    this.venueSelling = false,
   });
 
   final String key;
@@ -109,7 +111,17 @@ class SeatLayerPickerEventDetails {
   final String? startsAtLabel;
   final String? locale;
   final String? posterUrl;
+
+  /// Whether tickets can not be bought online now.
   final bool salesClosed;
+
+  /// Why, in the map's own word: `setup` or `testable` before sales have
+  /// opened, `paused` or `live` once online sales have closed, `ended` after
+  /// the event. Null when the map does not say.
+  final String? salesState;
+
+  /// Whether the box office sells on while [salesClosed] is true.
+  final bool venueSelling;
 
   static SeatLayerPickerEventDetails? fromJson(Object? value) {
     final key = jStr(jGet(value, 'key'));
@@ -126,6 +138,8 @@ class SeatLayerPickerEventDetails {
       locale: jStr(jGet(value, 'locale')),
       posterUrl: jStr(jGet(value, 'posterUrl')),
       salesClosed: jBool(jGet(value, 'salesClosed')) ?? false,
+      salesState: jStr(jGet(value, 'salesState')),
+      venueSelling: jBool(jGet(value, 'venueSelling')) ?? false,
     );
   }
 }
@@ -1264,7 +1278,8 @@ class SeatLayerPickerState {
       isReady &&
       !blocksCheckout &&
       lineButton == null &&
-      (event?.salesClosed != true || hold != null) &&
+      (event?.salesClosed != true ||
+          (hold != null && event?.salesState != 'ended')) &&
       (snapshot?.ticketCount ?? 0) > 0 &&
       (snapshot?.selectionValidity?.isValid ?? true);
 

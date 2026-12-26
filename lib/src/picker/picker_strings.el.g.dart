@@ -242,6 +242,16 @@ String _guestCountEl(int count) => switch (pickerPluralCategory('el', count)) {
   _ => '$count καλεσμένοι',
 };
 
+String _salesCloseHeldEl(int count) => switch (pickerPluralCategory(
+  'el',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Η $count θέση σας εξακολουθεί να κρατείται για εσάς. Ολοκληρώστε την πληρωμή για να την κρατήσετε.',
+  _ =>
+    'Οι $count θέσεις σας εξακολουθούν να κρατούνται για εσάς. Ολοκληρώστε την πληρωμή για να τις κρατήσετε.',
+};
+
 String _addTicketsForEl(int count, String price) =>
     switch (pickerPluralCategory('el', count)) {
       PickerPluralCategory.one => 'Προσθήκη $count εισιτηρίου · $price',
@@ -348,6 +358,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   salesClosed: 'Οι πωλήσεις έκλεισαν',
   salesClosedCopy: 'Η πώληση εισιτηρίων για αυτή την εκδήλωση ολοκληρώθηκε.',
   salesClosedToast: 'Οι πωλήσεις για αυτή την εκδήλωση έχουν κλείσει.',
+  salesNotOpenPill: 'Οι πωλήσεις δεν έχουν ξεκινήσει ακόμη',
+  salesNotOpenCopy:
+      'Τα εισιτήρια για αυτή την εκδήλωση δεν έχουν βγει ακόμη σε πώληση.',
+  salesCloseTitle: 'Οι διαδικτυακές πωλήσεις έκλεισαν',
+  salesCloseVenue:
+      'Μπορείτε ακόμη να αγοράσετε εισιτήρια από το ταμείο του χώρου.',
+  salesCloseSwitch:
+      'Οι διαδικτυακές πωλήσεις μόλις έκλεισαν. Ο χάρτης θέσεων είναι πλέον μόνο για προβολή.',
+  eventEndedTitle: 'Αυτή η εκδήλωση έχει τελειώσει',
+  eventEndedToast: 'Αυτή η εκδήλωση έχει τελειώσει.',
   soldOutEyebrow: 'Αυτή η εκδήλωση',
   soldOutTitle: 'Εξαντλήθηκε',
   soldOutCopy:
@@ -549,6 +569,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   removeSeats: _removeSeatsEl,
   soldTogether: _soldTogetherEl,
   guestCount: _guestCountEl,
+  salesCloseHeld: _salesCloseHeldEl,
   addTicketsFor: _addTicketsForEl,
   continueWithTotal: _continueWithTotalEl,
 );

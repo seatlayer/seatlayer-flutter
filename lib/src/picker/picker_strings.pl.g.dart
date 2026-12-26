@@ -295,6 +295,20 @@ String _guestCountPl(int count) => switch (pickerPluralCategory('pl', count)) {
   _ => '$count gościa',
 };
 
+String _salesCloseHeldPl(int count) => switch (pickerPluralCategory(
+  'pl',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Twoje $count miejsce jest nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+  PickerPluralCategory.few =>
+    'Twoje $count miejsca są nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+  PickerPluralCategory.many =>
+    'Twoich $count miejsc jest nadal dla Ciebie zarezerwowanych. Dokończ płatność, aby je zatrzymać.',
+  _ =>
+    'Twoje $count miejsca są nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+};
+
 String _addTicketsForPl(int count, String price) =>
     switch (pickerPluralCategory('pl', count)) {
       PickerPluralCategory.one => 'Dodaj $count bilet · $price',
@@ -403,6 +417,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   salesClosed: 'Sprzedaż zamknięta',
   salesClosedCopy: 'Sprzedaż biletów na to wydarzenie została zakończona.',
   salesClosedToast: 'Sprzedaż na to wydarzenie jest zamknięta.',
+  salesNotOpenPill: 'Sprzedaż jeszcze się nie rozpoczęła',
+  salesNotOpenCopy: 'Bilety na to wydarzenie nie są jeszcze w sprzedaży.',
+  salesCloseTitle: 'Sprzedaż online została zamknięta',
+  salesCloseVenue: 'Bilety nadal można kupić w kasie na miejscu.',
+  salesCloseSwitch:
+      'Sprzedaż online właśnie została zamknięta. Plan sali jest teraz tylko do podglądu.',
+  eventEndedTitle: 'To wydarzenie się zakończyło',
+  eventEndedToast: 'To wydarzenie się zakończyło.',
   soldOutEyebrow: 'To wydarzenie',
   soldOutTitle: 'Wyprzedane',
   soldOutCopy:
@@ -602,6 +624,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   removeSeats: _removeSeatsPl,
   soldTogether: _soldTogetherPl,
   guestCount: _guestCountPl,
+  salesCloseHeld: _salesCloseHeldPl,
   addTicketsFor: _addTicketsForPl,
   continueWithTotal: _continueWithTotalPl,
 );

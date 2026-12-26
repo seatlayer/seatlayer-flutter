@@ -267,6 +267,18 @@ String _guestCountSr(int count) => switch (pickerPluralCategory('sr', count)) {
   _ => '$count гостију',
 };
 
+String _salesCloseHeldSr(int count) => switch (pickerPluralCategory(
+  'sr',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваше $count место је и даље резервисано за вас. Завршите плаћање да бисте га задржали.',
+  PickerPluralCategory.few =>
+    'Ваша $count места су и даље резервисана за вас. Завршите плаћање да бисте их задржали.',
+  _ =>
+    'Ваших $count места је и даље резервисано за вас. Завршите плаћање да бисте их задржали.',
+};
+
 String _addTicketsForSr(int count, String price) =>
     switch (pickerPluralCategory('sr', count)) {
       PickerPluralCategory.one => 'Додај $count улазницу · $price',
@@ -372,6 +384,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   salesClosed: 'Продаја је затворена',
   salesClosedCopy: 'Продаја улазница за овај догађај је завршена.',
   salesClosedToast: 'Продаја за овај догађај је затворена.',
+  salesNotOpenPill: 'Продаја још није почела',
+  salesNotOpenCopy: 'Улазнице за овај догађај још нису у продаји.',
+  salesCloseTitle: 'Онлајн продаја је затворена',
+  salesCloseVenue:
+      'Улазнице и даље можете купити на благајни на месту догађаја.',
+  salesCloseSwitch:
+      'Онлајн продаја је управо затворена. План седења је сада само за преглед.',
+  eventEndedTitle: 'Овај догађај је завршен',
+  eventEndedToast: 'Овај догађај је завршен.',
   soldOutEyebrow: 'Овај догађај',
   soldOutTitle: 'Распродато',
   soldOutCopy: 'Тренутно нема доступних нумерисаних места за овај догађај.',
@@ -570,6 +591,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   removeSeats: _removeSeatsSr,
   soldTogether: _soldTogetherSr,
   guestCount: _guestCountSr,
+  salesCloseHeld: _salesCloseHeldSr,
   addTicketsFor: _addTicketsForSr,
   continueWithTotal: _continueWithTotalSr,
 );

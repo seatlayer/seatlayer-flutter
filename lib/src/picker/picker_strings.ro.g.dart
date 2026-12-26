@@ -267,6 +267,18 @@ String _guestCountRo(int count) => switch (pickerPluralCategory('ro', count)) {
   _ => '$count de invitați',
 };
 
+String _salesCloseHeldRo(int count) => switch (pickerPluralCategory(
+  'ro',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Locul tău ($count) este încă rezervat pentru tine. Finalizează plata pentru a-l păstra.',
+  PickerPluralCategory.few =>
+    'Cele $count locuri ale tale sunt încă rezervate pentru tine. Finalizează plata pentru a le păstra.',
+  _ =>
+    'Cele $count de locuri ale tale sunt încă rezervate pentru tine. Finalizează plata pentru a le păstra.',
+};
+
 String _addTicketsForRo(int count, String price) =>
     switch (pickerPluralCategory('ro', count)) {
       PickerPluralCategory.one => 'Adaugă $count bilet · $price',
@@ -374,6 +386,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   salesClosed: 'Vânzările s-au închis',
   salesClosedCopy: 'Vânzarea biletelor pentru acest eveniment s-a încheiat.',
   salesClosedToast: 'Vânzările pentru acest eveniment sunt închise.',
+  salesNotOpenPill: 'Vânzarea nu a început încă',
+  salesNotOpenCopy: 'Biletele pentru acest eveniment nu sunt încă la vânzare.',
+  salesCloseTitle: 'Vânzarea online s-a încheiat',
+  salesCloseVenue:
+      'Poți cumpăra în continuare bilete de la casa de bilete a locației.',
+  salesCloseSwitch:
+      'Vânzarea online tocmai s-a încheiat. Harta locurilor este acum doar pentru vizualizare.',
+  eventEndedTitle: 'Acest eveniment s-a încheiat',
+  eventEndedToast: 'Acest eveniment s-a încheiat.',
   soldOutEyebrow: 'Acest eveniment',
   soldOutTitle: 'Epuizat',
   soldOutCopy:
@@ -575,6 +596,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   removeSeats: _removeSeatsRo,
   soldTogether: _soldTogetherRo,
   guestCount: _guestCountRo,
+  salesCloseHeld: _salesCloseHeldRo,
   addTicketsFor: _addTicketsForRo,
   continueWithTotal: _continueWithTotalRo,
 );

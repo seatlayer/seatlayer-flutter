@@ -13,9 +13,9 @@ import 'picker_cart_list.dart';
 import 'picker_checkout_cta.dart';
 import 'picker_money.dart';
 import 'picker_motion.dart';
+import 'picker_sales_closed.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
-import 'picker_waiting_line.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 
@@ -229,11 +229,11 @@ class PickerCartBarSummary {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final state = controller.state;
-    if (state.saysSalesClosed && state.hold == null) {
+    if (state.closedForThisBuyer) {
       return PickerCartBarSummary._(
         closed: true,
         count: 0,
-        first: strings.salesClosed,
+        first: PickerSalesClosedWords.of(state, strings).title,
         total: '',
         second: state.event?.startsAtLabel ?? '',
       );

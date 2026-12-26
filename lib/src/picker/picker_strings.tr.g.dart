@@ -235,6 +235,16 @@ String _guestCountTr(int count) => switch (pickerPluralCategory('tr', count)) {
   _ => '$count misafir',
 };
 
+String _salesCloseHeldTr(int count) => switch (pickerPluralCategory(
+  'tr',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    '$count koltuğunuz hâlâ sizin için tutuluyor. Korumak için ödemeyi tamamlayın.',
+  _ =>
+    '$count koltuğunuz hâlâ sizin için tutuluyor. Korumak için ödemeyi tamamlayın.',
+};
+
 String _addTicketsForTr(int count, String price) =>
     switch (pickerPluralCategory('tr', count)) {
       PickerPluralCategory.one => '$count bilet ekle · $price',
@@ -340,6 +350,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   salesClosed: 'Satışlar kapalı',
   salesClosedCopy: 'Bu etkinliğin bilet satışı sona erdi.',
   salesClosedToast: 'Bu etkinlik için satışlar kapalı.',
+  salesNotOpenPill: 'Satış henüz başlamadı',
+  salesNotOpenCopy: 'Bu etkinliğin biletleri henüz satışta değil.',
+  salesCloseTitle: 'Çevrimiçi satış kapandı',
+  salesCloseVenue: 'Biletleri hâlâ mekânın gişesinden alabilirsiniz.',
+  salesCloseSwitch:
+      'Çevrimiçi satış az önce kapandı. Oturma planı artık yalnızca görüntülemek için.',
+  eventEndedTitle: 'Bu etkinlik sona erdi',
+  eventEndedToast: 'Bu etkinlik sona erdi.',
   soldOutEyebrow: 'Bu etkinlik',
   soldOutTitle: 'Tükendi',
   soldOutCopy: 'Bu etkinlik için şu anda müsait numaralı koltuk yok.',
@@ -538,6 +556,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   removeSeats: _removeSeatsTr,
   soldTogether: _soldTogetherTr,
   guestCount: _guestCountTr,
+  salesCloseHeld: _salesCloseHeldTr,
   addTicketsFor: _addTicketsForTr,
   continueWithTotal: _continueWithTotalTr,
 );

@@ -234,6 +234,16 @@ String _guestCountHi(int count) => switch (pickerPluralCategory('hi', count)) {
   _ => '$count मेहमान',
 };
 
+String _salesCloseHeldHi(int count) => switch (pickerPluralCategory(
+  'hi',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'आपकी $count सीट अब भी आपके लिए रोकी गई है। इसे रखने के लिए भुगतान पूरा करें।',
+  _ =>
+    'आपकी $count सीटें अब भी आपके लिए रोकी गई हैं। इन्हें रखने के लिए भुगतान पूरा करें।',
+};
+
 String _addTicketsForHi(int count, String price) =>
     switch (pickerPluralCategory('hi', count)) {
       PickerPluralCategory.one => '$count टिकट जोड़ें · $price',
@@ -339,6 +349,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   salesClosed: 'बिक्री बंद है',
   salesClosedCopy: 'इस इवेंट की टिकट बिक्री खत्म हो गई है।',
   salesClosedToast: 'इस इवेंट की बिक्री बंद है।',
+  salesNotOpenPill: 'बिक्री अभी शुरू नहीं हुई',
+  salesNotOpenCopy: 'इस इवेंट के टिकट अभी बिक्री पर नहीं हैं।',
+  salesCloseTitle: 'ऑनलाइन बिक्री बंद हो गई है',
+  salesCloseVenue: 'आप अब भी आयोजन स्थल के बॉक्स ऑफ़िस से टिकट खरीद सकते हैं।',
+  salesCloseSwitch:
+      'ऑनलाइन बिक्री अभी बंद हुई है। सीट मैप अब सिर्फ़ देखने के लिए है।',
+  eventEndedTitle: 'यह कार्यक्रम खत्म हो गया है',
+  eventEndedToast: 'यह कार्यक्रम खत्म हो गया है।',
   soldOutEyebrow: 'यह इवेंट',
   soldOutTitle: 'सोल्ड आउट',
   soldOutCopy: 'इस इवेंट के लिए अभी कोई रिज़र्व्ड सीट उपलब्ध नहीं है।',
@@ -537,6 +555,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   removeSeats: _removeSeatsHi,
   soldTogether: _soldTogetherHi,
   guestCount: _guestCountHi,
+  salesCloseHeld: _salesCloseHeldHi,
   addTicketsFor: _addTicketsForHi,
   continueWithTotal: _continueWithTotalHi,
 );

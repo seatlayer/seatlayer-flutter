@@ -244,6 +244,16 @@ String _guestCountNl(int count) => switch (pickerPluralCategory('nl', count)) {
   _ => '$count gasten',
 };
 
+String _salesCloseHeldNl(int count) => switch (pickerPluralCategory(
+  'nl',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Je $count plaats wordt nog voor je vastgehouden. Rond de betaling af om hem te houden.',
+  _ =>
+    'Je $count plaatsen worden nog voor je vastgehouden. Rond de betaling af om ze te houden.',
+};
+
 String _addTicketsForNl(int count, String price) =>
     switch (pickerPluralCategory('nl', count)) {
       PickerPluralCategory.one => '$count ticket toevoegen · $price',
@@ -350,6 +360,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   salesClosed: 'Verkoop gesloten',
   salesClosedCopy: 'De ticketverkoop voor dit evenement is afgelopen.',
   salesClosedToast: 'De verkoop voor dit evenement is gesloten.',
+  salesNotOpenPill: 'De verkoop is nog niet begonnen',
+  salesNotOpenCopy: 'Tickets voor dit evenement zijn nog niet te koop.',
+  salesCloseTitle: 'De online verkoop is gesloten',
+  salesCloseVenue: 'Je kunt nog kaarten kopen aan de kassa van de locatie.',
+  salesCloseSwitch:
+      'De online verkoop is net gesloten. De zaalplattegrond is nu alleen om te bekijken.',
+  eventEndedTitle: 'Dit evenement is voorbij',
+  eventEndedToast: 'Dit evenement is voorbij.',
   soldOutEyebrow: 'Dit evenement',
   soldOutTitle: 'Uitverkocht',
   soldOutCopy:
@@ -552,6 +570,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   removeSeats: _removeSeatsNl,
   soldTogether: _soldTogetherNl,
   guestCount: _guestCountNl,
+  salesCloseHeld: _salesCloseHeldNl,
   addTicketsFor: _addTicketsForNl,
   continueWithTotal: _continueWithTotalNl,
 );

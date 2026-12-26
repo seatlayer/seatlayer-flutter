@@ -18,8 +18,10 @@ import 'picker_line_note.dart';
 import 'picker_motion.dart';
 import 'picker_offer_banner.dart';
 import 'picker_options.dart';
+import 'picker_states.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 
@@ -142,6 +144,11 @@ class SeatLayerWidePanelFoot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (SeatLayerPickerScope.stateOf(context).saysSalesClosed)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SeatLayerPickerSalesClosedStatement(),
+            ),
           MediaQuery.removePadding(
             context: context,
             removeBottom: true,

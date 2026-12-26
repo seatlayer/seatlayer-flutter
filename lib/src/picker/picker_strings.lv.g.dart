@@ -267,6 +267,18 @@ String _guestCountLv(int count) => switch (pickerPluralCategory('lv', count)) {
   _ => '$count viesi',
 };
 
+String _salesCloseHeldLv(int count) => switch (pickerPluralCategory(
+  'lv',
+  count,
+)) {
+  PickerPluralCategory.zero =>
+    'Jūsu $count vietas joprojām tiek turētas jums. Pabeidziet maksājumu, lai tās paturētu.',
+  PickerPluralCategory.one =>
+    'Jūsu $count vieta joprojām tiek turēta jums. Pabeidziet maksājumu, lai to paturētu.',
+  _ =>
+    'Jūsu $count vietas joprojām tiek turētas jums. Pabeidziet maksājumu, lai tās paturētu.',
+};
+
 String _addTicketsForLv(int count, String price) =>
     switch (pickerPluralCategory('lv', count)) {
       PickerPluralCategory.zero => 'Pievienot $count biļešu · $price',
@@ -373,6 +385,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   salesClosed: 'Pārdošana slēgta',
   salesClosedCopy: 'Biļešu pārdošana šim pasākumam ir beigusies.',
   salesClosedToast: 'Pārdošana šim pasākumam ir slēgta.',
+  salesNotOpenPill: 'Pārdošana vēl nav sākusies',
+  salesNotOpenCopy: 'Biļetes uz šo pasākumu vēl nav pārdošanā.',
+  salesCloseTitle: 'Tiešsaistes tirdzniecība ir slēgta',
+  salesCloseVenue: 'Biļetes joprojām var iegādāties norises vietas kasē.',
+  salesCloseSwitch:
+      'Tiešsaistes tirdzniecība tikko slēgta. Sēdvietu plāns tagad ir tikai apskatei.',
+  eventEndedTitle: 'Šis pasākums ir beidzies',
+  eventEndedToast: 'Šis pasākums ir beidzies.',
   soldOutEyebrow: 'Šis pasākums',
   soldOutTitle: 'Izpārdots',
   soldOutCopy: 'Šim pasākumam pašlaik nav pieejamu numurētu vietu.',
@@ -573,6 +593,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   removeSeats: _removeSeatsLv,
   soldTogether: _soldTogetherLv,
   guestCount: _guestCountLv,
+  salesCloseHeld: _salesCloseHeldLv,
   addTicketsFor: _addTicketsForLv,
   continueWithTotal: _continueWithTotalLv,
 );
