@@ -327,6 +327,36 @@ void main() {
     });
   }
 
+  testWidgets('a price longer than half of the line has a line of its own',
+      (tester) async {
+    Future<(Rect, Rect)> places(double text) async {
+      await _pump(
+        tester,
+        <_Ticket>[
+          for (final number in <String>['6', '7'])
+            _seat('C', number, price: 12075.75),
+        ],
+        width: 292,
+        text: text,
+      );
+      return (
+        tester.getRect(find.textContaining('Row', findRichText: true).first),
+        tester.getRect(find.textContaining('×', findRichText: true).first),
+      );
+    }
+
+    final (heading, price) = await places(1);
+    expect(price.top, heading.top);
+    final (tallHeading, longPrice) = await places(1.6);
+    expect(longPrice.top, greaterThanOrEqualTo(tallHeading.bottom));
+    expect(longPrice.right, closeTo(price.right, 1));
+    final words = tester.renderObject<RenderParagraph>(
+      find.textContaining('×', findRichText: true).first,
+    );
+    expect(words.size.width,
+        greaterThanOrEqualTo(words.getMaxIntrinsicWidth(double.infinity)));
+  });
+
   testWidgets('a screen reader hears the row, then each seat with its price',
       (tester) async {
     await _pump(tester, <_Ticket>[_seat('A', '5'), _seat('A', '6')]);

@@ -239,23 +239,36 @@ class _SetPrice extends StatelessWidget {
 
   final List<SeatLayerTicketLine> lines;
 
-  @override
-  Widget build(BuildContext context) {
+  static const double _markGap = 4;
+
+  PickerCartAmount _price(BuildContext context) {
     final first = lines.first;
     final amount = first.amountText;
-    final price = PickerCartAmount(
+    return PickerCartAmount(
       text: lines.length > 1 && first.amount > 0 && amount.isNotEmpty
           ? '${lines.length} × $amount'
           : amount,
       lead: _typeOf(first, SeatLayerPickerScope.stringsOf(context)),
     );
-    final offer = first.offer;
+  }
+
+  /// How wide it is on one line.
+  double widthIn(BuildContext context) =>
+      _price(context).widthIn(context) +
+      (lines.first.offer?.name == null
+          ? 0
+          : _markGap + SeatLayerSizeTokens.offerMarkSize);
+
+  @override
+  Widget build(BuildContext context) {
+    final price = _price(context);
+    final offer = lines.first.offer;
     if (offer?.name == null) return price;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Flexible(child: price),
-        const SizedBox(width: 4),
+        const SizedBox(width: _markGap),
         SeatLayerOfferMark(
           earlyBird: offer!.earlyBird,
           color: seatLayerAccentText(seatLayerPickerThemeOf(context)),
@@ -265,8 +278,8 @@ class _SetPrice extends StatelessWidget {
   }
 }
 
-/// [child], with [end] at the end of its line. A long [end] takes at most half
-/// of the line and wraps there.
+/// [child], with [end] at the end of its line. One longer than half of the line
+/// stands under [child], at the end of a line of its own.
 class _Ended extends StatelessWidget {
   const _Ended({
     required this.child,
@@ -275,25 +288,43 @@ class _Ended extends StatelessWidget {
   });
 
   final Widget child;
-  final Widget? end;
+  final _SetPrice? end;
   final CrossAxisAlignment alignment;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) => Row(
-          crossAxisAlignment: alignment,
-          children: <Widget>[
-            Expanded(child: child),
-            if (end case final end?) ...<Widget>[
-              const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
-                child: end,
-              ),
-            ],
-            const SizedBox(width: SeatLayerSizeTokens.cartCardPadX),
-          ],
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(
+          end: SeatLayerSizeTokens.cartCardPadX,
         ),
+        child: switch (end) {
+          null => child,
+          final end => LayoutBuilder(
+              builder: (context, constraints) =>
+                  end.widthIn(context) > constraints.maxWidth / 2
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            child,
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              heightFactor: 1,
+                              child: end,
+                            ),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: alignment,
+                          children: <Widget>[
+                            Expanded(child: child),
+                            const SizedBox(
+                              width: SeatLayerSizeTokens.cartCardMarkGap,
+                            ),
+                            end,
+                          ],
+                        ),
+            ),
+        },
       );
 }
 

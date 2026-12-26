@@ -43,29 +43,45 @@ class PickerCartAmount extends StatelessWidget {
   /// The ticket type of the seats that cost it.
   final String lead;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
+  String get _words {
     final amount = text.replaceAll(' ', '\u00a0');
-    return SeatLayerCrossFade(
-      token: '$lead $text',
-      child: Text(
-        lead.isEmpty ? amount : '$lead\u00a0· $amount',
-        softWrap: lead.isNotEmpty,
-        textAlign: TextAlign.end,
-        // design/tokens.json › type.cartAmount.
-        style: TextStyle(
-          color: theme.text,
-          fontSize: 14,
-          height: SeatLayerSizeTokens.cartLineHeight / 14,
-          letterSpacing: 0,
-          fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
-          fontFamily: theme.fontFamily,
-          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-        ),
-      ),
+    return lead.isEmpty ? amount : '$lead\u00a0· $amount';
+  }
+
+  // design/tokens.json › type.cartAmount.
+  TextStyle _style(BuildContext context) {
+    final theme = seatLayerPickerThemeOf(context);
+    return TextStyle(
+      color: theme.text,
+      fontSize: 14,
+      height: SeatLayerSizeTokens.cartLineHeight / 14,
+      letterSpacing: 0,
+      fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
+      fontFamily: theme.fontFamily,
+      fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
     );
   }
+
+  /// How wide it is on one line.
+  double widthIn(BuildContext context) => TextPainter.computeWidth(
+        text: TextSpan(
+          text: _words,
+          style: DefaultTextStyle.of(context).style.merge(_style(context)),
+        ),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      ).ceilToDouble();
+
+  @override
+  Widget build(BuildContext context) => SeatLayerCrossFade(
+        token: '$lead $text',
+        child: Text(
+          _words,
+          softWrap: lead.isNotEmpty,
+          textAlign: TextAlign.end,
+          style: _style(context),
+        ),
+      );
 }
 
 /// What stands at the head of a card: the category colour, or the lock of a
