@@ -246,6 +246,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     final table = suite == null && pickerIsWholeTable(seat);
     final party = table ? _party(controller) : null;
     final guests = table ? _guestsAt(controller, party) : 1;
+    if (party != null) controller.setGuestsAsked(seat.id, guests);
     // A table in the cart whose guests can be changed is kept with the card's
     // own button, and leaves with a second one.
     final keeps = _removing && party != null;

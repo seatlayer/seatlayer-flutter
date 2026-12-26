@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show Offset;
+import 'dart:ui' show Offset, Size;
 
 import 'package:flutter/foundation.dart' show immutable, listEquals;
 
@@ -419,6 +419,7 @@ class SelectedSeat {
     this.entrance,
     this.status,
     this.screenPoint,
+    this.screenSize,
     this.seatViewThumb,
     this.sightlineMetres,
     this.seatViewConfidence,
@@ -496,6 +497,12 @@ class SelectedSeat {
   /// chrome may use it to point at the seat and must never need it: anything
   /// that reads this has to be correct with null.
   final Offset? screenPoint;
+
+  /// How wide and high a table that is sold as one is drawn round
+  /// [screenPoint], its chairs included, or null for a seat.
+  ///
+  /// Present only from runtimes advertising `table-card-v1`.
+  final Size? screenSize;
 
   /// What a view from this seat would show: `real` for an uploaded
   /// photograph, `generated` for a stand-in the runtime drew, or null when
@@ -585,6 +592,7 @@ class SelectedSeat {
       entrance: jStr(jGet(v, 'entrance')),
       status: seatStatusOrNull(jGet(v, 'status')),
       screenPoint: _screenPoint(jGet(v, 'screenPoint')),
+      screenSize: _screenSize(jGet(v, 'screenSize')),
       seatViewThumb: SeatViewThumb.fromJson(jGet(v, 'seatViewThumb')),
       sightlineMetres: jDouble(jGet(v, 'sightlineMetres')),
       seatViewConfidence:
@@ -605,6 +613,15 @@ class SelectedSeat {
     final y = jDouble(jGet(v, 'y'));
     if (x == null || y == null || !x.isFinite || !y.isFinite) return null;
     return Offset(x, y);
+  }
+
+  /// `{w, h}`, both of them more than nothing.
+  static Size? _screenSize(Object? v) {
+    final width = jDouble(jGet(v, 'w'));
+    final height = jDouble(jGet(v, 'h'));
+    if (width == null || height == null) return null;
+    final size = Size(width, height);
+    return size.isFinite && !size.isEmpty ? size : null;
   }
 }
 

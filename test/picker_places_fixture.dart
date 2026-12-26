@@ -8,6 +8,7 @@ import 'picker_widget_harness.dart';
 BundleInfo placesBundle({
   bool linesTogether = true,
   bool tableQuantity = true,
+  bool marksAsked = false,
 }) =>
     nativeChromeBundle(
       capabilities: <String>[
@@ -15,12 +16,14 @@ BundleInfo placesBundle({
         'viewport-insets-v1',
         if (linesTogether) 'cart-lines-remove-v1',
         if (tableQuantity) 'table-quantity-v1',
+        if (marksAsked) ...<String>['seats-together-v1', 'table-card-v1'],
       ],
       commands: <String>[
         'picker.setThemeMode',
         'picker.setViewportInsets',
         'picker.removeCartLine',
         if (tableQuantity) 'picker.setTableQuantity',
+        if (marksAsked) 'picker.setSelectionFocus',
       ],
     );
 

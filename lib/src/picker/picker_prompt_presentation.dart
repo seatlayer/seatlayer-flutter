@@ -93,9 +93,9 @@ class PickerPromptTransition extends StatelessWidget {
   final bool veiled;
 
   /// The seat a wide layout's card asks about, for a card that is not the
-  /// phone's: it stands beside this point, and the map keeps its picture,
+  /// phone's: it stands beside this place, and the map keeps its picture,
   /// because the card then never covers the seat.
-  final Offset? beside;
+  final PickerSeatPlace? beside;
 
   /// How far the hole reaches past the seat at [anchor], over the others the
   /// card asks about.
@@ -226,10 +226,13 @@ class PickerPromptTransition extends StatelessWidget {
                           : beside == null
                               ? Center(child: prompt)
                               : PickerSeatPoint(
-                                  at: beside!,
+                                  at: beside!.at,
                                   follow: follow,
-                                  builder: (at) =>
-                                      PickerBesideSeat(at: at, child: prompt),
+                                  builder: (at) => PickerBesideSeat(
+                                    at: at,
+                                    table: beside!.table,
+                                    child: prompt,
+                                  ),
                                 ),
                     ),
             )),
