@@ -422,6 +422,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   flat2dMap: 'Map 2D gwastad',
   interactive3dVenueView: 'Golwg 3D rhyngweithiol o\'r lleoliad',
   venueView: 'Golwg o\'r lleoliad',
+  listView: 'Rhestr',
+  chooseFromList: 'Dewis seddi o restr',
   holdLapsedTitle: 'Mae eich seddi wedi’u rhyddhau',
   salesClosed: 'Gwerthiant ar gau',
   salesClosedCopy:
@@ -463,6 +465,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   allSetTitle: 'Rydych chi\'n barod',
   confirmedAndOnWay: 'wedi\'i gadarnhau. Mae cadarnhad ar y ffordd.',
   backToMap: 'Yn ôl i\'r map',
+  back: 'Yn ôl',
   mapDidNotLoad: 'Ni lwythodd y map seddi',
   checkConnection: 'Gwiriwch eich cysylltiad a rhowch gynnig arall arni.',
   offline: 'Rydych chi all-lein',

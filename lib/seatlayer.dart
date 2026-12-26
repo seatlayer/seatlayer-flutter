@@ -103,6 +103,7 @@ export 'src/picker/picker_map_controls.dart'
     show
         SeatLayerPicker3DNavigationModeButton,
         SeatLayerPickerColorblindButton,
+        SeatLayerPickerListButton,
         SeatLayerPickerMapControls,
         SeatLayerPickerOverviewButton,
         SeatLayerPickerViewModeButton,

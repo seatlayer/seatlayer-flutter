@@ -33,6 +33,7 @@ import 'picker_header.dart';
 import 'picker_hold_lapse.dart';
 import 'picker_layout.dart';
 import 'picker_legend.dart';
+import 'picker_list_view.dart';
 import 'picker_map_controls.dart';
 import 'picker_venue_3d.dart';
 import 'picker_venue_places.dart';
@@ -627,7 +628,8 @@ class _SeatLayerPickerAdaptiveLayoutState
           final lineTop = PickerWideScene.top(backPill: backPillUp);
           // The wide composition puts its chrome beside the map rather than
           // on it, so the runtime frames against the whole surface again.
-          _reportViewportInsets(SeatLayerViewportInsets.zero);
+          _reportViewportInsets(
+              pickerWideInsets(state, Directionality.of(context)));
           _liftWide(
             asked != null && !venue3DUp ? asked.seatId : null,
             revision: state.revision,
@@ -1206,6 +1208,7 @@ class _SeatLayerPickerAdaptiveLayoutState
   bool _ownsBackGesture(SeatLayerPickerState state) =>
       _sheetExpanded ||
       _hasOpenPrompt(state) ||
+      _picker?.hasListStep == true ||
       state.snapshot?.map.rung == 'seats';
 
   bool _hasOpenPrompt(SeatLayerPickerState state) {
@@ -1246,6 +1249,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
     }
+    if (controller.hasListStep) return controller.stepBackInList();
     if (state.snapshot?.map.rung == 'seats') {
       // Keep the web rung ladder: seats -> section -> venue, one Back gesture
       // at a time. The next snapshot decides whether another rung remains.

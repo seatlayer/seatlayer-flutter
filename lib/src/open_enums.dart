@@ -286,7 +286,8 @@ class SeatLayerViewMode {
   int get hashCode => raw.hashCode;
 }
 
-/// Buyer-facing surface: the flat map or SeatLayer's real WebGL venue view.
+/// Buyer-facing surface: the flat map, SeatLayer's real WebGL venue view, or
+/// the list of sections, rows and seats.
 ///
 /// This is intentionally separate from [SeatLayerViewMode], whose isometric
 /// value is a legacy 2D canvas projection and is not immersive 3D.
@@ -297,9 +298,15 @@ class SeatLayerBuyerView {
   static const map = SeatLayerBuyerView('map');
   static const venue3D = SeatLayerBuyerView('venue3d');
 
+  /// The seats as a list instead of a map: the sections, the rows of the one
+  /// that is open, and a button for every free seat in them. Only where
+  /// `SeatLayerPickerController.supportsSeatList` says so.
+  static const list = SeatLayerBuyerView('list');
+
   factory SeatLayerBuyerView.fromRaw(String raw) => switch (raw) {
         'map' => map,
         'venue3d' => venue3D,
+        'list' => list,
         _ => SeatLayerBuyerView(raw),
       };
 

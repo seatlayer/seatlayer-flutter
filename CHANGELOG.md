@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+**Added**
+
+- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
+
 **Fixed**
 
 - **A message on a phone's map stands over the level button.** It covered the button's words.

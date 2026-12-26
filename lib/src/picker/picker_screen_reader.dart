@@ -23,11 +23,11 @@ mixin _PickerScreenReader on ValueNotifier<SeatLayerPickerState> {
         bundle.supportsCommand(_screenReaderCommand);
   }
 
-  /// Whether a screen reader finds buttons in the map now. 3D and the view from
-  /// a seat have none.
+  /// Whether a screen reader finds buttons in the map now. The list of seats
+  /// always has them; 3D and the view from a seat have none.
   @internal
   bool get mapIsReadable =>
-      _mapButtonsUp &&
+      (_mapButtonsUp || value.snapshot?.map.isList == true) &&
       value.isReady &&
       value.snapshot?.map.isVenue3D != true &&
       _controller.seatView?.hasContent != true;

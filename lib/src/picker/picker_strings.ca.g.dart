@@ -345,6 +345,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   flat2dMap: 'Mapa 2D pla',
   interactive3dVenueView: 'Vista 3D interactiva del recinte',
   venueView: 'Vista del recinte',
+  listView: 'Llista',
+  chooseFromList: 'Tria seients d’una llista',
   holdLapsedTitle: 'Els vostres seients s’han alliberat',
   salesClosed: 'Venda tancada',
   salesClosedCopy:
@@ -385,6 +387,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   allSetTitle: 'Ja ho tens tot a punt',
   confirmedAndOnWay: 'confirmat. La confirmació ja està en camí.',
   backToMap: 'Torna al mapa',
+  back: 'Enrere',
   mapDidNotLoad: 'El mapa de seients no s\'ha carregat',
   checkConnection: 'Comprova la connexió i torna-ho a provar.',
   offline: 'Estàs fora de línia',

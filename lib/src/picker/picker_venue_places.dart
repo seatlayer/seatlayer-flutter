@@ -124,10 +124,10 @@ extension PickerScenePlaces on SeatLayerPickerMapState {
 
   /// Whether the floor strip has levels to offer.
   ///
-  /// It draws nothing on a venue with one level. A 3D view that names its places
-  /// has them in the level button's list.
+  /// It draws nothing on a venue with one level, nor over the list of seats. A
+  /// 3D view that names its places has them in the level button's list.
   bool get hasFloorStrip =>
-      floors.length > 1 && !(isVenue3D && view3DPlaces != null);
+      floors.length > 1 && !isList && !(isVenue3D && view3DPlaces != null);
 }
 
 /// The level shown alone, null while all of them are.

@@ -746,6 +746,8 @@ class SeatLayerPickerMapState {
     this.reportsView3DPosition = false,
     this.viewportInsets,
     this.connection,
+    this.listSectionId,
+    this.view3DReturnsTo,
   });
 
   final String rung;
@@ -766,6 +768,14 @@ class SeatLayerPickerMapState {
 
   /// The 3D view's levels and areas; null while the map is up.
   final SeatLayerPickerVenuePlaces? view3DPlaces;
+
+  /// The section whose rows are open, while the list of seats is up in two
+  /// steps. Null on the list of sections, and where both stand side by side.
+  final String? listSectionId;
+
+  /// Where the way back from 3D leads, when it is not the map:
+  /// [SeatLayerBuyerView.list] after a look from a seat of the list.
+  final SeatLayerBuyerView? view3DReturnsTo;
 
   /// Whether the runtime reports the explicit 3D target/neighbour contract.
   ///
@@ -863,6 +873,9 @@ class SeatLayerPickerMapState {
   bool get hasFloorModes => floorMode != null;
   bool get isVenue3D => buyerView == SeatLayerBuyerView.venue3D;
 
+  /// Whether the seats are up as a list, over the map.
+  bool get isList => buyerView == SeatLayerBuyerView.list;
+
   factory SeatLayerPickerMapState.fromJson(Object? value) =>
       SeatLayerPickerMapState(
         rung: jStr(jGet(value, 'rung')) ?? 'overview',
@@ -890,6 +903,11 @@ class SeatLayerPickerMapState {
           'view3dNextSeatId',
           'view3dFocusedSectionId',
         ].any((key) => jObj(value)?.containsKey(key) ?? false),
+        listSectionId: jStr(jGet(value, 'listSectionId')),
+        view3DReturnsTo: switch (jStr(jGet(value, 'view3dReturnsTo'))) {
+          final view? => SeatLayerBuyerView.fromRaw(view),
+          null => null,
+        },
         activeFloorId:
             jStr(jGet(value, 'activeFloorId')) ?? jStr(jGet(value, 'floorId')),
         focusedSectionId: jStr(jGet(value, 'focusedSectionId')),

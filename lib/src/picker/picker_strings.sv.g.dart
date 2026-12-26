@@ -314,6 +314,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   flat2dMap: 'Platt 2D-karta',
   interactive3dVenueView: 'Interaktiv 3D-vy av arenan',
   venueView: 'Arenavy',
+  listView: 'Lista',
+  chooseFromList: 'Välj platser från en lista',
   holdLapsedTitle: 'Dina platser släpptes',
   salesClosed: 'Försäljningen stängd',
   salesClosedCopy:
@@ -351,6 +353,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   allSetTitle: 'Allt är klart',
   confirmedAndOnWay: 'bekräftat. En bekräftelse är på väg.',
   backToMap: 'Tillbaka till kartan',
+  back: 'Tillbaka',
   mapDidNotLoad: 'Platskartan laddades inte',
   checkConnection: 'Kontrollera din anslutning och försök igen.',
   offline: 'Du är offline',

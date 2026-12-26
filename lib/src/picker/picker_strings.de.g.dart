@@ -321,6 +321,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   flat2dMap: 'Flache 2D-Karte',
   interactive3dVenueView: 'Interaktive 3D-Ansicht des Veranstaltungsorts',
   venueView: 'Ansicht des Veranstaltungsorts',
+  listView: 'Liste',
+  chooseFromList: 'Plätze aus einer Liste wählen',
   holdLapsedTitle: 'Ihre Plätze wurden freigegeben',
   salesClosed: 'Der Verkauf ist beendet',
   salesClosedCopy: 'Der Ticketverkauf für diese Veranstaltung ist beendet.',
@@ -363,6 +365,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   allSetTitle: 'Alles bereit',
   confirmedAndOnWay: 'bestätigt. Eine Bestätigung ist unterwegs.',
   backToMap: 'Zurück zur Karte',
+  back: 'Zurück',
   mapDidNotLoad: 'Der Sitzplan konnte nicht geladen werden',
   checkConnection:
       'Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
