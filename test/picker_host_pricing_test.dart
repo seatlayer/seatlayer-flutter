@@ -139,6 +139,23 @@ void main() {
       }
     });
 
+    test('the size a hall opens in 3D from goes to the page with 3D', () {
+      expect(
+        const SeatLayerPickerOptions(open3DFromSeats: 500)
+            .toBridgeConfig()['open3DFromSeats'],
+        500,
+      );
+      for (final options in const <SeatLayerPickerOptions>[
+        SeatLayerPickerOptions(),
+        SeatLayerPickerOptions(enable3D: false, open3DFromSeats: 500),
+      ]) {
+        expect(
+          options.toBridgeConfig().containsKey('open3DFromSeats'),
+          isFalse,
+        );
+      }
+    });
+
     test('slow 3D is left only where the app asks for it, and has 3D', () {
       expect(
         const SeatLayerPickerOptions(leaveSlow3D: true)

@@ -330,7 +330,9 @@ seats; on a touch screen the default is 30,000 unless you set this option.
 `touchNavigation3D: SeatLayer3DTouchNavigation.classic` keeps the 0.12 gestures.
 A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
 `initialBuyerView: SeatLayerInitialBuyerView.map` or `.venue3D` to decide it in
-the app. Where 3D cannot be shown the map stays. Over the 3D venue the level
+the app. `open3DFromSeats: 500` opens a chart left on Automatic in 3D from 500
+seats on; it needs a page that names `first-view-by-size-v1`. Where 3D cannot be
+shown the map stays. Over the 3D venue the level
 button lists the levels and the zones to go to, and the accessibility and price
 filters work as on the map. While the buyer looks at the map the page makes 3D
 ready, so that it opens at once; `prepare3D: false` waits for the press and saves
