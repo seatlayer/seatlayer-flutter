@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 import 'package:seatlayer/src/picker/picker_wide_panel.dart'
     show SeatLayerWideMapSide;
 
@@ -227,6 +228,45 @@ void main() {
         <String, Object?>{'view': 'list'},
         <String, Object?>{'view': 'list'},
       ],
+    );
+  });
+
+  testWidgets('the test badge goes under the control where both do not fit',
+      (tester) async {
+    Future<({Rect badge, Rect control, Object? top})> at(double width) async {
+      final snapshot = _snapshot(_list);
+      final event = snapshot['event']! as Map<String, Object?>;
+      final map = await _mount(
+        tester,
+        <String, Object?>{
+          ...snapshot,
+          'event': <String, Object?>{...event, 'mode': 'test'},
+        },
+        surface: Size(width, 640),
+      );
+      await tester.pump();
+      return (
+        badge: tester.getRect(find.byType(SeatLayerPickerTestModeIndicator)),
+        control: tester.getRect(find.byType(SeatLayerPickerViewModeControl)),
+        top: (map.callsTo('picker.setViewportInsets').last.$2!
+            as Map<String, Object?>)['top'],
+      );
+    }
+
+    final wide = await at(430);
+    expect(wide.badge.top, wide.control.top);
+    expect(wide.badge.right, lessThan(wide.control.left));
+    expect(wide.top, 8 + 36.0);
+
+    // Large text, on the narrowest phone.
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final narrow = await at(320);
+    const gap = SeatLayerSizeTokens.mapAnchorGap;
+    expect(narrow.badge.top, narrow.control.bottom + gap);
+    expect(
+      narrow.top,
+      8 + 36 + gap + SeatLayerPickerTestModeIndicator.compactHeight,
     );
   });
 }

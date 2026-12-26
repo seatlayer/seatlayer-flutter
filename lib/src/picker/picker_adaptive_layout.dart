@@ -367,7 +367,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             !venue3DUp &&
             !wide &&
             screen.width > screen.height &&
-            PickerPhoneTop.fitsOneLine(
+            PickerPhoneTop.levelsFitOneLine(
               width: constraints.maxWidth,
               badge: state.isTestEvent ? _badgeWidth : 0,
               control: viewModeControlUp ? _controlWidth : 0,
@@ -836,7 +836,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         // the test badge and the dock are not — they are stacked on the map —
         // so a section framed to the whole surface lands partly underneath
         // them unless the runtime is told.
-        final topBand = PickerPhoneTop.topBand(
+        final (band: topBand, :badgeTop) = PickerPhoneTop.top(
           panorama: panoramaUp,
           testBadge: state.isTestEvent,
           venue3D: venue3DUp,
@@ -845,6 +845,11 @@ class _SeatLayerPickerAdaptiveLayoutState
           viewModeControl: viewModeControlUp,
           floorStrip: floorStripBelow,
           floorStripHeight: floorStripHeight,
+          topLine: (
+            map: constraints.maxWidth,
+            badge: _badgeWidth,
+            control: _controlWidth,
+          ),
         );
         final bottomBand = PickerPhoneTop.bottomBand(
           chrome: chrome,
@@ -911,14 +916,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         // Chrome that moved without rebuilding — a column riding up as the
         // dock arrives — reports where it is now.
         _regions.remeasureAfterFrame();
-        final badgeTop = PickerPhoneTop.testBadgeTop(
-          venue3D: venue3DUp,
-          backPill: backPillUp,
-          backPillInset: immersiveTopInset,
-          viewModeControl: viewModeControlUp,
-          floorStrip: floorStripBelow,
-          floorStripHeight: floorStripHeight,
-        );
         // One reading order for the whole phone picker. The Column already
         // reads top to bottom, but the Stack in the middle does not: its paint
         // order puts the dock between two halves of the map's own chrome and
