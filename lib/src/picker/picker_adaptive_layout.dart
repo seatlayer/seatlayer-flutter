@@ -524,7 +524,10 @@ class _SeatLayerPickerAdaptiveLayoutState
         final seatCardWide = prompt.cardBesideSeat;
         // The same card over the scene, in its own dimensions.
         final seatCard3D = seatCardUp && venue3DUp;
-        final seat3D = seatCard3D ? asked?.seatId ?? cardSeat?.id : null;
+        // Not while the buyer looks from a seat; back in the venue it is told
+        // anew.
+        final seat3D =
+            seatCard3D && !targeted ? asked?.seatId ?? cardSeat?.id : null;
         final venue3D = panoramaUp
             ? const SizedBox.shrink()
             : pickerPart(

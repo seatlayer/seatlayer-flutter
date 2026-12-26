@@ -26,11 +26,13 @@ const Map<String, Object?> _standing = <String, Object?>{
 };
 
 /// [snapshot] seen from inside the 3D venue.
-Map<String, Object?> _in3D(Map<String, Object?> snapshot) => <String, Object?>{
+Map<String, Object?> _in3D(Map<String, Object?> snapshot, {String? from}) =>
+    <String, Object?>{
       ...snapshot,
       'map': <String, Object?>{
         ...snapshot['map']! as Map<String, Object?>,
         'buyerView': 'venue3d',
+        if (from != null) 'view3dTargetSeatId': from,
       },
     };
 
@@ -119,6 +121,17 @@ void main() {
         map.emit(_in3D(pickerSnapshot(revision: 9)));
         await pumpToRest(tester);
         expect(map.callsTo('picker.frameSeat'), hasLength(1));
+
+        // Not while the buyer looks from a seat, and again when they are back.
+        map.emit(_in3D(pickerSnapshot(revision: 10), from: 'seat-a-1'));
+        await pumpToRest(tester);
+        expect(map.callsTo('picker.frameSeat'), hasLength(1));
+        map.emit(_in3D(pickerSnapshot(revision: 11)));
+        await pumpToRest(tester);
+        await tester.pump();
+        await pumpToRest(tester);
+        expect(map.callsTo('picker.frameSeat').last.$2, said);
+        expect(map.callsTo('picker.frameSeat'), hasLength(2));
       });
     }
 
