@@ -7,6 +7,11 @@
 - **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
 - **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
 
+**Improved**
+
+- **`SeatLayerPicker.prewarm(configuration: …)` prepares the picker of one event.** With a map page that names `page-prepare-v1` the event's map is there before the buyer opens it. Without a configuration it prepares the page alone, as before.
+- **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the event while it loads, not after it.
+
 **Fixed**
 
 - **A message on a phone's map stands over the level button.** It covered the button's words.
