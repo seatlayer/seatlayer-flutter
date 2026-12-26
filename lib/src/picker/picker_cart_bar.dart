@@ -249,7 +249,11 @@ class PickerCartBarSummary {
           : pickerMoney(context, controller.confirmedCartTotal, currency),
       second: count == 0
           ? ''
-          : seatLayerCartSeatsLine(controller.confirmedCartLines, state),
+          : seatLayerCartSeatsLine(
+              controller.confirmedCartLines,
+              state,
+              strings,
+            ),
       wraps: count == 0 || controller.confirmedCountText != null,
     );
   }

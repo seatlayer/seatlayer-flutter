@@ -931,7 +931,8 @@ class SeatLayerPickerStrings {
   /// it counts in every locale.
   final String Function(int count) onlyLeft;
 
-  /// "74 seats" — a section with nothing sold yet.
+  /// "74 seats" — a section with nothing sold yet, and the seats of one row in
+  /// the cart.
   final String Function(int count) seatsFree;
 
   /// "From $45".

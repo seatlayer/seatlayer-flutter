@@ -78,8 +78,7 @@ void main() {
   testWidgets('a whole table: its name once, and its guests', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole');
-    expect(_line('Table T2'), findsOneWidget);
-    expect(_line('Guests 4'), findsOneWidget);
+    expect(_line('Table T2 · Guests 4'), findsOneWidget);
     expect(find.textContaining('T2 · T2'), findsNothing);
     expect(
       find.bySemanticsLabel(RegExp(r'Table T2 · Guests 4')),
@@ -90,12 +89,12 @@ void main() {
 
   testWidgets('in the buyer\'s language', (tester) async {
     await _pumpTable(tester, bookingMode: 'whole', locale: 'de');
-    expect(_line('Tisch T2'), findsOneWidget);
+    expect(_line('Tisch T2 · Gäste 4'), findsOneWidget);
   });
 
   testWidgets('a chair of a table booked by the chair keeps its seat',
       (tester) async {
     await _pumpTable(tester, bookingMode: '');
-    expect(_line('Table T2'), findsNothing);
+    expect(find.textContaining('Guests'), findsNothing);
   });
 }
