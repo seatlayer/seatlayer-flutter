@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
@@ -43,8 +44,8 @@ Widget seatLayerImmersiveGlass({
               side: BorderSide(color: border),
             )
           : StadiumBorder(side: BorderSide(color: border));
-  return ClipPath(
-    clipper: ShapeBorderClipper(shape: shape),
+  return ClipRRect(
+    clipper: _GlassClipper(circular: circular, radius: radius),
     child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
       child: DecoratedBox(
@@ -53,6 +54,32 @@ Widget seatLayerImmersiveGlass({
       ),
     ),
   );
+}
+
+/// The glass's own shape as a rounded rectangle.
+///
+/// On iOS the map is a view of the system, and its blur can be cut by nothing
+/// but a rounded rectangle: under a path it keeps its square corners.
+class _GlassClipper extends CustomClipper<RRect> {
+  const _GlassClipper({required this.circular, required this.radius});
+
+  final bool circular;
+  final double? radius;
+
+  @override
+  RRect getClip(Size size) {
+    final most = size.shortestSide / 2;
+    final box = circular
+        ? Rect.fromCircle(center: size.center(Offset.zero), radius: most)
+        : Offset.zero & size;
+    // No more than the box has room for: the system draws a larger one askew.
+    final corner = circular ? most : math.min(radius ?? most, most);
+    return RRect.fromRectAndRadius(box, Radius.circular(corner));
+  }
+
+  @override
+  bool shouldReclip(_GlassClipper oldClipper) =>
+      oldClipper.circular != circular || oldClipper.radius != radius;
 }
 
 /// The controls that sit on the map itself.
