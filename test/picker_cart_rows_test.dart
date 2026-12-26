@@ -160,6 +160,12 @@ void main() {
     );
   });
 
+  testWidgets('a seat number like the name of its section is said too',
+      (tester) async {
+    await _pump(tester, <_Ticket>[_seat('A', '6', section: '6')]);
+    expect(_words(tester), <String>['6 · Row A · Seat 6', '€40']);
+  });
+
   testWidgets('the same row in another section is another card',
       (tester) async {
     await _pump(tester, <_Ticket>[

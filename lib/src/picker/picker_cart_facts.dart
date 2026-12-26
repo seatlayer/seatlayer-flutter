@@ -75,8 +75,10 @@ List<PickerCartFact> pickerCartFacts(
     place = <PickerCartFact>[
       if (line.rowLabel.isNotEmpty)
         (word: seatLayerSpokenWord(rowWord), value: line.rowLabel),
-      // A label that is not a seat number stands without the word for a seat.
-      if (line.seatLabel.isNotEmpty && line.seatLabel != line.section)
+      // A label that is not a seat number stands without the word for a seat,
+      // and not at all where the card is named after it.
+      if (line.seatLabel.isNotEmpty &&
+          (numbered || line.seatLabel != line.section))
         (
           word: numbered ? seatLayerSpokenWord(seatWord) : '',
           value: line.seatLabel,
