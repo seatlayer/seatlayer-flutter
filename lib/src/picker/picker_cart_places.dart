@@ -11,6 +11,7 @@ import 'picker_cart_list.dart';
 import 'picker_cart_rows.dart';
 import 'picker_motion.dart';
 import 'picker_standing_tickets.dart';
+import 'picker_strings.dart';
 
 /// One card of the list: its tickets, and which of them have gone.
 class PickerCartPlaceCard {
@@ -42,6 +43,7 @@ class PickerCartPlaces {
   /// less movement.
   List<PickerCartPlaceCard> of(
     List<List<SeatLayerTicketLine>> cards, {
+    required SeatLayerPickerStrings strings,
     required bool still,
   }) {
     final before = <String, PickerCartPlaceCard>{
@@ -50,7 +52,8 @@ class PickerCartPlaces {
     };
     final keys = <String>{};
     final drawn = <PickerCartPlaceCard>[
-      for (final lines in cards) _card(_keyOf(lines, keys), lines, before),
+      for (final lines in cards)
+        _card(_keyOf(lines, strings, keys), lines, before),
     ];
     var at = 0;
     for (final card in before.values) {
@@ -68,6 +71,9 @@ class PickerCartPlaces {
     }
     return _drawn = drawn;
   }
+
+  /// Nothing is left to close: the list is empty, or another cart's.
+  void clear() => _drawn = const <PickerCartPlaceCard>[];
 
   /// The place of [line] has closed, or with no [line] that of the whole card.
   void closed(String key, [SeatLayerTicketLine? line]) {
@@ -88,10 +94,14 @@ class PickerCartPlaces {
     ];
   }
 
-  static String _keyOf(List<SeatLayerTicketLine> lines, Set<String> taken) {
+  static String _keyOf(
+    List<SeatLayerTicketLine> lines,
+    SeatLayerPickerStrings strings,
+    Set<String> taken,
+  ) {
     final first = lines.first;
     final key = pickerCartHasRow(first)
-        ? 'row ${first.section}\n${first.rowLabel}'
+        ? 'row ${pickerCartRowName(first, strings)}'
         : 'line ${seatLayerStandingKey(first.item) ?? first.item.label}';
     // Two cards of one row, one of them held.
     var own = key;

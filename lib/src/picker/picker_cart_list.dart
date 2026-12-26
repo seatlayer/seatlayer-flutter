@@ -157,6 +157,9 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
   final Set<Object> _seenKeys = <Object>{};
   final PickerCartPlaces _places = PickerCartPlaces();
 
+  /// The session whose tickets [_places] has.
+  String? _session;
+
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
@@ -167,6 +170,9 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     // no longer carries has finished leaving however the runtime said so.
     removals.settle(<String>{for (final item in state.cartLines) item.label});
     final lines = _resolveLines(context, state);
+    // What leaves with the list, or with its event, has no place to close.
+    if (lines.isEmpty || _session != state.sessionId) _places.clear();
+    _session = state.sessionId;
     if (lines.isEmpty) {
       _seenKeys.clear();
       return const SizedBox.shrink();
@@ -189,12 +195,18 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final locate = _seatViewOpener(context, controller);
     VoidCallback? tap(SeatLayerTicketLine line) =>
         line.seat == null ? null : () => _showSeat(controller, line.seat!);
-    VoidCallback? change(SeatLayerTicketLine line) =>
-        widget.changesGuests && removable && _asksForGuests(controller, line)
-            ? () => controller.askAgain(controller.seatNow(line.seat!))
-            : null;
+    VoidCallback? change(SeatLayerTicketLine line) => widget.changesGuests &&
+            removable &&
+            controller.partyOf(line.seat) != null
+        ? () => controller.askAgain(controller.seatNow(line.seat!))
+        : null;
     final still = SeatLayerPickerMotion.reduced(context);
-    final cards = _places.of(pickerCartCards(lines), still: still);
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final cards = _places.of(
+      pickerCartCards(lines, strings),
+      strings: strings,
+      still: still,
+    );
     void closed(String key, [SeatLayerTicketLine? line]) =>
         setState(() => _places.closed(key, line));
     // The first card that stays has no gap over it, also while the one that
@@ -263,17 +275,6 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         ],
       ),
     );
-  }
-
-  /// Whether another party could sit at the table of [line].
-  static bool _asksForGuests(
-    SeatLayerPickerController controller,
-    SeatLayerTicketLine line,
-  ) {
-    final seat = line.seat;
-    if (seat == null || !controller.asksForParty(seat)) return false;
-    final range = pickerPartyRange(controller.value.snapshot, seat);
-    return range.least < range.chairs;
   }
 
   /// Remove immediately.

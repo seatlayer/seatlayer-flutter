@@ -11,6 +11,7 @@ import '../payloads.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
+import 'picker_models.dart';
 import 'picker_money.dart';
 import 'picker_motion.dart';
 import 'picker_places_card.dart';
@@ -24,7 +25,6 @@ import 'picker_seat_card_words.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
 import 'picker_seat_still.dart';
-import 'picker_seats_together.dart';
 import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
@@ -57,6 +57,7 @@ class PickerSeatCard extends StatefulWidget {
     this.onShow3D,
     this.style,
     this.maxHeight,
+    this.asksForGuests = true,
   });
 
   /// The seat that was pressed.
@@ -90,6 +91,9 @@ class PickerSeatCard extends StatefulWidget {
 
   /// The room a layout of the host's own gives the card.
   final double? maxHeight;
+
+  /// Whether the card asks for the guests at a table; the host does otherwise.
+  final bool asksForGuests;
 
   /// Names the question a card about [seat] asks now.
   static Key keyFor(
@@ -172,12 +176,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
 
   /// The guests that the buyer may ask for at the table, or null where the card
   /// is about something else or there is only one number.
-  PickerPartyRange? _party(SeatLayerPickerController controller) {
-    final seat = controller.seatNow(widget.seat);
-    if (!controller.asksForParty(seat)) return null;
-    final range = pickerPartyRange(controller.value.snapshot, seat);
-    return range.least < range.most ? range : null;
-  }
+  PickerPartyRange? _party(SeatLayerPickerController controller) =>
+      widget.asksForGuests
+          ? controller.partyOf(controller.seatNow(widget.seat))
+          : null;
 
   /// How many guests the card is about: those the buyer has set, or else those
   /// the table has.
@@ -220,7 +222,12 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     final state = controller.state;
     final map = state.snapshot?.map;
     final immersive = map?.isVenue3D ?? false;
-    final busy = state.isBusy;
+    // Another ticket on its way out of the cart doesn't keep this one in it:
+    // the answer waits its turn.
+    final busy = state.isBusy &&
+        (_answering ||
+            !_removing ||
+            state.busyAction != SeatLayerPickerBusyAction.removingCartLine);
     final seat = widget.seat;
     final seats = _seats(controller);
     // A seat of a whole suite stands for all of it: the card names the suite
@@ -391,7 +398,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           ),
         if (own.isNotEmpty)
           PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
-        if (table && party == null)
+        if (table &&
+            party == null &&
+            (widget.asksForGuests || !pickerIsPartyTable(seat)))
           PickerCardBox(
             title: strings.wholeTable,
             detail: strings.wholeTableNote(strings.guestCount(guests)),
@@ -410,6 +419,8 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
             count: guests,
             least: party.least,
             most: party.most,
+            // Off, and still there, where the order leaves no room for more.
+            steps: true,
             onStep: busy ? null : (by) => _stepGuests(controller, by),
           ),
         if (together != null && together.most > 1 && !together.whole)
@@ -582,11 +593,14 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     if (mounted) setState(() => _done = true);
   }
 
-  Future<void> _answer(SeatLayerPickerController controller) => !_removing
-      ? _add(controller)
-      : _party(controller) == null
-          ? _remove(controller)
-          : _keep(controller);
+  Future<void> _answer(SeatLayerPickerController controller) =>
+      controller.whileAnswering(
+        () => !_removing
+            ? _add(controller)
+            : _party(controller) == null
+                ? _remove(controller)
+                : _keep(controller),
+      );
 
   /// Leaves the table in the cart, for as many guests as the card says now.
   Future<void> _keep(SeatLayerPickerController controller) async {
@@ -667,7 +681,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         await controller.setSeatTier(seat.id, tierId);
       }
       // The table is the buyer's once the page knows how many come to it.
-      if (controller.asksForParty(seat)) {
+      if (widget.asksForGuests && controller.asksForParty(seat)) {
         await controller.setTableQuantity(
           label: seat.label,
           quantity: _guestsAt(controller, _party(controller)),

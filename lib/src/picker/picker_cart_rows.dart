@@ -37,12 +37,13 @@ import 'seat_layer_picker_theme.dart';
 /// them stood, and every other ticket on its own.
 List<List<SeatLayerTicketLine>> pickerCartCards(
   List<SeatLayerTicketLine> lines,
+  SeatLayerPickerStrings strings,
 ) {
-  final rows = <(String, String, bool), List<SeatLayerTicketLine>>{};
+  final rows = <(String, bool), List<SeatLayerTicketLine>>{};
   final cards = <List<SeatLayerTicketLine>>[];
   for (final line in lines) {
     final key = pickerCartHasRow(line)
-        ? (line.section, line.rowLabel, line.held)
+        ? (pickerCartRowName(line, strings), line.held)
         : null;
     if (rows[key] case final row? when key != null) {
       row.add(line);
@@ -57,6 +58,13 @@ List<List<SeatLayerTicketLine>> pickerCartCards(
   }
   return cards;
 }
+
+/// Which row [line] is in. Row 5 and table 5 of one section are two.
+String pickerCartRowName(
+  SeatLayerTicketLine line,
+  SeatLayerPickerStrings strings,
+) =>
+    '${line.section}\n${pickerCartFactText(pickerCartFacts(line, strings).first)}';
 
 /// Whether [line] is one numbered seat of a row or of a table.
 bool pickerCartHasRow(SeatLayerTicketLine line) =>

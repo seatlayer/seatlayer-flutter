@@ -9,6 +9,7 @@ import 'package:seatlayer/seatlayer.dart';
 import 'package:seatlayer/src/picker/picker_buyer_prompt.dart';
 import 'package:seatlayer/src/picker/picker_cart_facts.dart';
 import 'package:seatlayer/src/picker/picker_cart_parts.dart';
+import 'package:seatlayer/src/picker/picker_pending_seat.dart';
 import 'package:seatlayer/src/picker/picker_seat_card_primary.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 
@@ -74,6 +75,10 @@ final class _Picker {
 
   /// The guests the page has the table for; null once it is given back.
   int? guests = 2;
+
+  /// Who has the hold there is, and whether the table is on it.
+  String? owner;
+  bool held = false;
   Object? refuse;
   Completer<void>? wait;
   final List<String> told = <String>[];
@@ -87,6 +92,14 @@ final class _Picker {
           if (refuse case final Object error?) throw error;
           guests = (payload! as Map<String, Object?>)['quantity']! as int;
         case 'picker.removeCartLine' || 'picker.deselectObjects':
+          if (held && owner == 'host') {
+            throw const SeatLayerError.bridge(
+              BridgeErrorPayload(
+                code: 'hold_owned_by_host',
+                message: 'the active hold belongs to the host',
+              ),
+            );
+          }
           guests = null;
       }
       map.current = snapshot(map.revision + 1);
@@ -102,18 +115,33 @@ final class _Picker {
 
   int get _count => guests ?? 0;
 
-  Map<String, Object?> get seat =>
-      _table(mode: mode, quantity: mode == 'whole' ? null : guests);
-
-  Map<String, Object?> snapshot(int revision) => placesSnapshot(
-        revision: revision,
-        maxSelection: maxSelection,
-        seats: <Map<String, Object?>>[if (guests != null) seat],
-        items: <Map<String, Object?>>[
-          ...others,
-          if (guests != null) _ticket(mode == 'whole' ? 6 : _count),
-        ],
+  Map<String, Object?> get seat => _table(
+        mode: mode,
+        quantity: mode == 'whole' ? null : guests,
+        more: <String, Object?>{if (held) 'status': 'held'},
       );
+
+  Map<String, Object?> snapshot(int revision) => <String, Object?>{
+        ...placesSnapshot(
+          revision: revision,
+          maxSelection: maxSelection,
+          seats: <Map<String, Object?>>[if (guests != null) seat],
+          items: <Map<String, Object?>>[
+            ...others,
+            if (guests != null)
+              <String, Object?>{
+                ..._ticket(mode == 'whole' ? 6 : _count),
+                if (owner != null) 'held': held,
+              },
+          ],
+        ),
+        if (owner != null)
+          'hold': <String, Object?>{
+            'active': true,
+            'expiresAt': 1999999999000.0,
+            'ownership': owner,
+          },
+      };
 
   Iterable<Object?> get asked => map
       .callsTo('picker.setTableQuantity')
@@ -197,6 +225,9 @@ final Finder _card = find.byKey(
 );
 final Finder _button = find.byType(PickerSeatCardPrimary);
 const Key _close = ValueKey<String>('seatlayer.confirm-card.close');
+
+/// A place on the phone's map with no card over it.
+const Offset _beside = Offset(195, 150);
 
 /// A button that takes a press.
 final Matcher _enabled = isSemantics(isEnabled: true);
@@ -322,6 +353,51 @@ void main() {
       expect(picker.told, <String>['selected V6 for 2']);
     });
 
+    for (final (name, leave)
+        in <(String, Future<void> Function(WidgetTester, _Picker))>[
+      ('a press beside the card', (tester, _) => tester.tapAt(_beside)),
+      ('Back', (tester, _) => tester.binding.handlePopRoute()),
+      (
+        'another surface',
+        (_, it) async => unawaited(it.controller.cancelPendingSeat()),
+      ),
+    ]) {
+      testWidgets('and is not given back by $name once it is asked for',
+          (tester) async {
+        final picker = _Picker()..wait = Completer<void>();
+        await picker.open(tester);
+        await tester.tap(_button);
+        await tester.pump();
+        // What else happens on the map says nothing about the answer.
+        picker.map.emit(picker.snapshot(picker.map.revision + 1));
+        await tester.pump();
+        await leave(tester, picker);
+        await tester.pump();
+        picker.wait!.complete();
+        await pumpToRest(tester);
+        expect(picker.guests, 2);
+        expect(picker.map.callsTo('picker.removeCartLine'), isEmpty);
+        expect(picker.told, <String>['selected V6 for 2']);
+        expect(picker.controller.confirmedTicketCount, 2);
+        expect(_card, findsNothing);
+      });
+    }
+
+    testWidgets('and is not given back beside a card that says "Added"',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(tester);
+      await tester.tap(_button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_answer(tester), 'Added');
+      await tester.tapAt(_beside);
+      await pumpToRest(tester);
+      expect(picker.guests, 2);
+      expect(picker.told, <String>['selected V6 for 2']);
+      expect(_card, findsNothing);
+    });
+
     testWidgets('without confirmation too, with the prompt for it',
         (tester) async {
       final picker = _Picker();
@@ -397,6 +473,30 @@ void main() {
       expect(_answer(tester), 'Change to 4 guests');
       picker.wait!.complete();
       await pumpToRest(tester);
+      expect(_card, findsNothing);
+    });
+
+    testWidgets('is asked about its guests where the order is full',
+        (tester) async {
+      final picker = _Picker(
+        others: <Map<String, Object?>>[
+          for (var number = 1; number <= 8; number++) standingTicket(number),
+        ],
+      );
+      await picker.buy(tester, 2);
+      await picker.change(tester);
+      expect(_said('Guests'), findsOneWidget);
+      expect(_said('The whole table'), findsNothing);
+      expect(
+        _said('You can select up to 10 tickets for this order.'),
+        findsOneWidget,
+      );
+      expect(tester.getSemantics(_more), isNot(_enabled));
+      expect(tester.getSemantics(_fewer), isNot(_enabled));
+      expect(_said('Remove table'), findsOneWidget);
+      expect(_answer(tester), 'Keep 2 guests');
+      await _press(tester, _button);
+      expect(picker.guests, 2);
       expect(_card, findsNothing);
     });
 
@@ -539,6 +639,81 @@ void main() {
     });
   });
 
+  group('a table and the hold of the app', () {
+    final others = <Map<String, Object?>>[
+      <String, Object?>{...standingTicket(1), 'held': true},
+    ];
+
+    /// A picker whose table is chosen after the app took over the hold.
+    Future<_Picker> chosenSince(WidgetTester tester) async {
+      final picker = _Picker(others: others)
+        ..owner = 'host'
+        ..guests = null;
+      await picker.open(tester);
+      picker
+        ..guests = 2
+        ..map.emit(picker.snapshot(2));
+      await pumpToRest(tester);
+      await _press(tester, _more);
+      await _press(tester, _button);
+      expect(picker.controller.confirmedTicketCount, 4);
+      picker.told.clear();
+      picker.map.calls.clear();
+      return picker;
+    }
+
+    testWidgets('is changed, and goes, where it was chosen since',
+        (tester) async {
+      final picker = await chosenSince(tester);
+      await picker.change(tester);
+      await _press(tester, _more);
+      await _press(tester, _button);
+      expect(picker.asked, <int>[4]);
+      expect(picker.guests, 4);
+
+      await picker.pressAgain(tester);
+      await _press(tester, find.text('Remove table'));
+      expect(picker.guests, isNull);
+      expect(picker.told, <String>['removed V6']);
+      expect(picker.controller.confirmedTicketCount, 1);
+    });
+
+    testWidgets('goes by its cross where it was chosen since', (tester) async {
+      final picker = await chosenSince(tester);
+      await _press(
+        tester,
+        find.bySemanticsLabel(const SeatLayerPickerStrings().expandCart).first,
+      );
+      await _press(
+        tester,
+        find.descendant(
+          of: find.ancestor(
+              of: _change, matching: find.byType(SeatLayerCartCard)),
+          matching: find.widgetWithIcon(IconButton, Icons.close_rounded),
+        ),
+      );
+      expect(picker.guests, isNull);
+    });
+
+    testWidgets('stays where it is on the hold, and the notice says why',
+        (tester) async {
+      final picker = _Picker(others: others)
+        ..owner = 'host'
+        ..held = true;
+      await picker.open(tester);
+      expect(_card, findsNothing);
+      await picker.pressAgain(tester);
+      await _press(tester, find.text('Remove table'));
+      expect(picker.guests, 2);
+      expect(
+        find.text(const SeatLayerPickerStrings().holdInCheckoutTitle),
+        findsOneWidget,
+      );
+      await _press(tester, find.byKey(_close));
+      expect(picker.controller.confirmedTicketCount, 3);
+    });
+  });
+
   testWidgets('a step leaves the two answers of a wide card where they are',
       (tester) async {
     final picker = _Picker();
@@ -652,6 +827,66 @@ void main() {
       );
       expect(find.byType(SeatLayerCartCard), findsOneWidget);
       expect(_change, findsNothing);
+    });
+
+    testWidgets('asks for the guests in a part of its own, and that is it',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        builders: SeatLayerPickerBuilders(
+          // It fills the room over the map, as a sheet with a list does.
+          tablePrompt: (context, part) => Column(
+            children: <Widget>[
+              const Spacer(),
+              TextButton(
+                onPressed: () => part.controller.setTableQuantity(
+                  label: 'V6',
+                  quantity: 4,
+                ),
+                child: const Text('Four of us'),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(SeatLayerPickerTablePrompt), findsNothing);
+      expect(_card, findsNothing);
+      await _press(tester, find.text('Four of us'));
+      expect(find.text('Four of us'), findsNothing);
+      expect(picker.controller.confirmedTicketCount, 4);
+      expect(picker.controller.canCheckout, isTrue);
+
+      // The seat card does not ask for the guests of a table in the cart either.
+      await _press(
+        tester,
+        find.bySemanticsLabel(const SeatLayerPickerStrings().expandCart).first,
+      );
+      expect(find.byType(SeatLayerCartCard), findsOneWidget);
+      expect(_change, findsNothing);
+      await picker.pressAgain(tester);
+      expect(_said('Guests'), findsNothing);
+      expect(_answer(tester), 'Remove table');
+      await _press(tester, _button);
+      expect(picker.guests, isNull);
+    });
+
+    testWidgets('tells the seat card that it asks for the guests itself',
+        (tester) async {
+      for (final card in const <Widget>[
+        SeatLayerConfirmCard(asksForGuests: false),
+        SeatLayerPickerSeatConfirmation(asksForGuests: false),
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        final picker = _Picker();
+        await picker.open(tester, own: card);
+        expect(_said('Guests'), findsNothing);
+        expect(_said('The whole table'), findsNothing);
+        expect(_answer(tester), 'Add table');
+        await _press(tester, _button);
+        expect(picker.asked, isEmpty);
+        expect(picker.told, <String>['selected V6 for 2']);
+      }
     });
 
     testWidgets('has the prompt where the seat card is switched off',

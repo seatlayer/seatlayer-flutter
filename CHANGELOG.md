@@ -31,7 +31,7 @@
 - **A table that is sold as one has the whole seat card,** with the view from it. "Guests" asks how many come, "2 to 6 at this table", the price is the one of them all, and the button says "Add table for 4". A table sold whole says that nobody else sits there.
 - **The guests of a table can be changed in the cart.** "Table V6 · 4 guests · Change" opens the card again, with "Keep 4 guests", "Change to 5 guests" and "Remove table"; a second press on the table does the same. In a cart of your own, `changesGuests` of `SeatLayerCartList` puts "Change" there where `SeatLayerConfirmCard` stands too. It needs a map page that names `table-quantity-v1`.
 - **The map goes with the card of a table,** with a map page that names `table-card-v1`. As many chairs are marked as guests come, a table at the edge of the screen comes into sight as a whole, and on a wide screen the card leaves its chairs free. For a card of your own: `setSelectionFocus(table.id, count: guests)`, and `screenSize` of the table.
-- **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table to it. The ready-made picker uses the prompt where you replace the seat card, switch it or the confirmation off, or give a `tablePrompt`.
+- **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table to it. Where your layout asks for the guests in a way of its own, set `asksForGuests: false` on the card. The ready-made picker uses the prompt where you replace the seat card, switch it or the confirmation off, or give a `tablePrompt`, which goes now once it has called `setTableQuantity`.
 - **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3 tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1` that is one command. In your own cart: `controller.removeCartLines(labels)`.
 - **`SeatLayerPicker.prewarm(configuration: …)` prepares the picker of one event.** With a map page that names `page-prepare-v1` the event's map is there before the buyer opens it. Without a configuration it prepares the page alone, as before.
 - **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the event while it loads, not after it.
@@ -43,6 +43,8 @@
   6 stood there with its row only.
 - **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **A seat given back through its card is told to your app.** A second press on a chosen seat and then "Remove seat" took it out of the cart without a word to `onSeatRemoved`. It is called now, as by the ✕ in the cart, once for each seat that goes.
+- **While sales are closed a press puts nothing in the cart.** The seat is given back and a message says that sales are closed. Before, it stood in a cart that nobody could pay.
+- **A standing area that is sold out, or that the order has no room for, says so.** Its card opened with a 0 and no reason.
 - **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands over it.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.

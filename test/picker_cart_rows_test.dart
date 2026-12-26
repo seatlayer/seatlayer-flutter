@@ -176,6 +176,28 @@ void main() {
     expect(find.byType(SeatLayerCartCard), findsNWidgets(2));
   });
 
+  testWidgets('a table with the number of a row is another card',
+      (tester) async {
+    const chair = <String, Object?>{'displayType': 'Table'};
+    await _pump(tester, <_Ticket>[
+      _seat('5', '1'),
+      _seat('5', '1', seat: chair),
+      _seat('5', '2', seat: chair),
+    ]);
+
+    expect(find.byType(SeatLayerCartCard), findsOneWidget);
+    final row = find.byType(PickerCartRowCard);
+    expect(row, findsOneWidget);
+    expect(tester.widget<PickerCartRowCard>(row).lines, hasLength(2));
+    expect(
+      find.descendant(
+        of: row,
+        matching: find.textContaining('Table', findRichText: true),
+      ),
+      findsWidgets,
+    );
+  });
+
   testWidgets('each price is said once, beside the seats that cost it',
       (tester) async {
     const tiers = <Object?>[

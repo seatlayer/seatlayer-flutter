@@ -18,7 +18,6 @@ import 'picker_cart_list.dart';
 import 'seat_layer_picker.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_over_card_3d.dart';
-import 'picker_table_party.dart';
 import 'picker_states.dart';
 import 'picker_status_views.dart';
 import 'picker_still_size.dart';
@@ -542,8 +541,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         // An immersive inspection takes the card off the picture, not the
         // question: its seat stays out of the totals until it is answered.
         controller.setConfirmCardSeat(
-          area == null &&
-                  (chrome.showConfirmCard || pickerIsPartyTable(pendingSeat))
+          area == null && pickerAsksFirst(options, widget.builders, pendingSeat)
               ? pendingSeat
               : null,
         );
@@ -1238,6 +1236,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
       if (pending != null) {
+        if (controller.isAnswering) return;
         ignorePickerAction(_removeSeat(controller, pending.label));
         return;
       }
@@ -1438,6 +1437,7 @@ class _SeatLayerPickerAdaptiveLayoutState
     SelectedSeat seat, {
     bool removing = false,
   }) async {
+    if (controller.isAnswering) return;
     controller.emitHaptic(PickerHapticCue.cardCancelled);
     // Only where the seat was a candidate. Tapping around a REMOVE card is the
     // buyer not answering it, and the seat they already have stays theirs — a

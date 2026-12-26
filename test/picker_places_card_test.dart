@@ -207,6 +207,22 @@ void main() {
       expect(find.text('600 left'), findsNothing);
     });
 
+    testWidgets('with the limit itself, where the cart has tickets already',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        _floor,
+        maxSelection: 5,
+        items: <Map<String, Object?>>[
+          for (final number in <int>[1, 2, 3]) standingTicket(number),
+        ],
+      );
+      await _press(tester, _en.moreTickets, times: 3);
+      expect(_count(tester), '2');
+      expect(find.text(_en.maxTicketsForOrder(5)), findsOneWidget);
+    });
+
     testWidgets('and at the only one', (tester) async {
       final picker = _Picker();
       await picker.open(tester, _floor, maxSelection: 1);
@@ -294,6 +310,26 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('stays with its number while the picker holds other tickets',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(tester, _floor);
+      await _press(tester, _en.moreTickets, times: 2);
+      for (final active in <bool>[true, true, false]) {
+        picker.map.emit(<String, Object?>{
+          ...picker.map.current,
+          'revision': picker.map.revision + 1,
+          'hold': <String, Object?>{
+            'active': active,
+            'expiresAt': active ? 1999999999000.0 : null,
+            'ownership': active ? 'picker' : null,
+          },
+        });
+        await pumpToRest(tester);
+        expect(_count(tester), '3');
+      }
+    });
+
     testWidgets('sends one answer for two presses', (tester) async {
       final picker = _Picker()..wait = Completer<void>();
       await picker.open(tester, _floor);
@@ -302,7 +338,13 @@ void main() {
       await tester.pump();
       await tester.tap(answer);
       await tester.pump();
-      // Nor does a press beside the card take it away under the answer.
+      // Nor does a press beside the card take it away under the answer, also
+      // after a snapshot about something else.
+      picker.map.emit(<String, Object?>{
+        ...picker.map.current,
+        'revision': picker.map.revision + 1,
+      });
+      await tester.pump();
       await tester.tapAt(const Offset(195, 200));
       await tester.pump();
       expect(_card, findsOneWidget);
@@ -326,6 +368,22 @@ void main() {
         expect(picker.controller.state.generalAdmissionCandidate, isNull);
         expect(picker.held, isEmpty);
         expect(picker.map.callsTo('picker.removeCartLine'), isEmpty);
+      });
+
+      testWidgets('takes a refusal along with $name', (tester) async {
+        final picker = _Picker(
+          refuse: const SeatLayerError.bridge(
+            BridgeErrorPayload(code: 'hold_quantity_exceeded', message: 'no'),
+          ),
+        );
+        await picker.open(tester, _floor);
+        await tester.tap(find.text('Add 1 ticket · €25'));
+        await pumpToRest(tester);
+        expect(picker.controller.state.error, isNotNull);
+        await leave(tester);
+        await pumpToRest(tester);
+        expect(_card, findsNothing);
+        expect(picker.controller.state.error, isNull);
       });
     }
 
@@ -395,6 +453,25 @@ void main() {
       await pumpToRest(tester);
       expect(picker.held, hasLength(1));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets("with the whole map's room for a part of the host's own",
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        _floor,
+        own: SeatLayerPickerAdaptiveLayout(
+          onCheckout: (_) async {},
+          builders: SeatLayerPickerBuilders(
+            generalAdmissionPrompt: (context, part) => const Column(
+              children: <Widget>[Spacer(), Text('How many?')],
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('How many?'), findsOneWidget);
     });
 
     testWidgets('at the foot of the room that a host gives it', (tester) async {

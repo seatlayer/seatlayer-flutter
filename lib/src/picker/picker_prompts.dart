@@ -128,6 +128,7 @@ class _SeatLayerPickerTablePromptState
       count: count,
       least: range.least,
       most: range.most,
+      steps: range.least < range.chairs,
       answered: _answered,
       onStep: (by) => setState(
         () => _chosen = (guests() + by).clamp(range.least, range.most),

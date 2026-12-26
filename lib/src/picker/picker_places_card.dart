@@ -88,10 +88,9 @@ PickerPlacesWords pickerAreaWords(
   final shows = SeatLayerPickerScope.optionsOf(context).seatCard;
   final party = area.bookingMode == 'whole' || area.bookingMode == 'variable';
   final one = shows.showPrice ? tier?.price ?? area.price : null;
-  final currency = tier?.currency ??
-      area.currency ??
-      SeatLayerPickerScope.stateOf(context).snapshot?.currency ??
-      'USD';
+  final snapshot = SeatLayerPickerScope.stateOf(context).snapshot;
+  final currency =
+      tier?.currency ?? area.currency ?? snapshot?.currency ?? 'USD';
   String money(double amount) => pickerMoney(context, amount, currency);
   final total = one == null || quantity < 1 ? null : money(one * quantity);
   final kind = _words(area.displayType) ?? strings.generalAdmission;
@@ -131,7 +130,8 @@ PickerPlacesWords pickerAreaWords(
     price: one == null ? null : money(one),
     ask: strings.howManyTickets,
     detail: limited
-        ? pickerOrderLimitWords(maximum, strings)
+        // The limit itself, and not what the rest of the cart leaves of it.
+        ? pickerOrderLimitWords(snapshot?.maxSelection ?? maximum, strings)
         : available == null
             ? null
             : strings.seatsLeft(available),
@@ -236,6 +236,7 @@ class PickerPlacesCard extends StatefulWidget {
     required this.onAnswer,
     required this.onClose,
     this.guests = false,
+    this.steps,
     this.tiers,
     this.onRemove,
     this.answered = false,
@@ -267,6 +268,9 @@ class PickerPlacesCard extends StatefulWidget {
 
   /// Whether guests are counted, and not tickets.
   final bool guests;
+
+  /// Whether the number has its buttons, see [PickerCardCountRow.steps].
+  final bool? steps;
 
   /// The ticket types, or null where there is nothing to say about them.
   final Widget? tiers;
@@ -345,14 +349,17 @@ class _PickerPlacesCardState extends State<PickerPlacesCard> {
     }
   }
 
-  Future<bool> _close() => _run(() async {
-        final told = _refused;
-        await widget.onClose();
-        // The sentence goes with the card that said it.
-        if (told != null && identical(_controller.value.error, told)) {
-          _controller.dismissError();
-        }
-      }, PickerHapticCue.cardCancelled);
+  Future<bool> _close() {
+    // Read before [_run], which clears it.
+    final told = _refused;
+    return _run(() async {
+      await widget.onClose();
+      // The sentence goes with the card that said it.
+      if (told != null && identical(_controller.value.error, told)) {
+        _controller.dismissError();
+      }
+    }, PickerHapticCue.cardCancelled);
+  }
 
   /// What the page's refusal says, or null where a message over the map says
   /// it: a lost line, or a fault of the server.
@@ -434,6 +441,7 @@ class _PickerPlacesCardState extends State<PickerPlacesCard> {
           count: widget.count,
           least: widget.least,
           most: widget.most,
+          steps: widget.steps,
           onStep: busy ? null : widget.onStep,
         ),
         if (refusal != null)

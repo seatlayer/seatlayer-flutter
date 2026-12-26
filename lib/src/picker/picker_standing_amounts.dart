@@ -17,6 +17,9 @@ GAArea seatLayerLiveStandingArea(
         .firstOrNull ??
     area;
 
+/// More places than any area has.
+const int _noLimit = 1 << 30;
+
 bool _isBox(GAArea area) =>
     area.bookingMode == 'whole' || area.bookingMode == 'variable';
 
@@ -45,15 +48,18 @@ int? seatLayerStandingPlacesFree(
 /// such amount.
 ///
 /// Per person, any number that is free and left in the order. A box is sold to
-/// one party: all its places, or a party inside its range.
+/// one party: all its places, or a party inside its range. With [inOrder] off
+/// the rest of the order and its limit count for nothing.
 SeatLayerStandingAmounts? seatLayerStandingAmounts(
   GAArea area,
-  SeatLayerPickerSnapshot? snapshot,
-) {
-  final remaining =
-      (snapshot?.maxSelection ?? 10) - seatLayerTicketsOfLimit(snapshot);
+  SeatLayerPickerSnapshot? snapshot, {
+  bool inOrder = true,
+}) {
+  final remaining = inOrder
+      ? (snapshot?.maxSelection ?? 10) - seatLayerTicketsOfLimit(snapshot)
+      : null;
   final free = seatLayerStandingPlacesFree(area, snapshot);
-  final room = free == null ? remaining : math.min(remaining, free);
+  final room = math.min(remaining ?? _noLimit, free ?? _noLimit);
   final int minimum;
   final int maximum;
   if (_isBox(area)) {

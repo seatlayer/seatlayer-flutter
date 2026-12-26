@@ -387,7 +387,7 @@ replace it, and return an empty widget to remove it.
 | `confirmCard` | yes | no | The card that asks about a seat |
 | `seatConfirmation` | without `confirmCard` | yes | The same beside the seat |
 | `generalAdmissionPrompt`, `suiteRequest` | yes | yes | How many standing tickets, and a suite sold on request |
-| `tablePrompt` | yes | yes | How many guests at a table. The ready-made seat card asks it itself; this is for a card of your own |
+| `tablePrompt` | yes | yes | How many guests at a table. The ready-made seat card asks it itself; this is for a card of your own, which ends with `setTableQuantity` |
 | `cartSheet` | yes | no | The whole cart, with the five parts below in it |
 | `selectionTray` | yes | yes | The tickets in the cart |
 | `bestAvailable` | yes | yes | The best-seats form |
@@ -621,7 +621,7 @@ scope.
 | `SeatLayerFloorStrip` | Floor chips on a multi-floor venue |
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
 | `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D/List in the corners |
-| `SeatLayerConfirmCard` | The phone's one-seat decision card |
+| `SeatLayerConfirmCard` | The phone's one-seat decision card. It asks for a table's guests too; `asksForGuests: false` where you do |
 | `SeatLayerSuiteRequestCard` | A suite sold on request, and the form that asks for it |
 | `SeatLayerCartSheet` | Peek bar and content-height cart |
 | `SeatLayerCartList` | The dense ticket list with run folding |

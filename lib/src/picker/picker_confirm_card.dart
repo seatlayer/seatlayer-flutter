@@ -37,6 +37,7 @@ class SeatLayerConfirmCard extends StatelessWidget {
     this.mode = SeatLayerConfirmCardMode.add,
     this.style,
     this.maxHeight,
+    this.asksForGuests = true,
   });
 
   /// The seat being decided on; defaults to the most recent selection.
@@ -72,6 +73,10 @@ class SeatLayerConfirmCard extends StatelessWidget {
   /// without the view, and then its words scroll.
   final double? maxHeight;
 
+  /// Whether the card asks how many guests come to a table that is sold as one
+  /// to a party of any size. Switch it off where your layout asks that itself.
+  final bool asksForGuests;
+
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
@@ -106,6 +111,7 @@ class SeatLayerConfirmCard extends StatelessWidget {
           : null,
       style: style,
       maxHeight: maxHeight,
+      asksForGuests: asksForGuests,
     );
   }
 }
