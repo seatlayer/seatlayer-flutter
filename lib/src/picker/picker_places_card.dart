@@ -88,10 +88,9 @@ PickerPlacesWords pickerAreaWords(
   final shows = SeatLayerPickerScope.optionsOf(context).seatCard;
   final party = area.bookingMode == 'whole' || area.bookingMode == 'variable';
   final one = shows.showPrice ? tier?.price ?? area.price : null;
-  final currency = tier?.currency ??
-      area.currency ??
-      SeatLayerPickerScope.stateOf(context).snapshot?.currency ??
-      'USD';
+  final snapshot = SeatLayerPickerScope.stateOf(context).snapshot;
+  final currency =
+      tier?.currency ?? area.currency ?? snapshot?.currency ?? 'USD';
   String money(double amount) => pickerMoney(context, amount, currency);
   final total = one == null || quantity < 1 ? null : money(one * quantity);
   final kind = _words(area.displayType) ?? strings.generalAdmission;
@@ -131,7 +130,8 @@ PickerPlacesWords pickerAreaWords(
     price: one == null ? null : money(one),
     ask: strings.howManyTickets,
     detail: limited
-        ? pickerOrderLimitWords(maximum, strings)
+        // The limit itself, and not what the rest of the cart leaves of it.
+        ? pickerOrderLimitWords(snapshot?.maxSelection ?? maximum, strings)
         : available == null
             ? null
             : strings.seatsLeft(available),

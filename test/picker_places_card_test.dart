@@ -207,6 +207,22 @@ void main() {
       expect(find.text('600 left'), findsNothing);
     });
 
+    testWidgets('with the limit itself, where the cart has tickets already',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        _floor,
+        maxSelection: 5,
+        items: <Map<String, Object?>>[
+          for (final number in <int>[1, 2, 3]) standingTicket(number),
+        ],
+      );
+      await _press(tester, _en.moreTickets, times: 3);
+      expect(_count(tester), '2');
+      expect(find.text(_en.maxTicketsForOrder(5)), findsOneWidget);
+    });
+
     testWidgets('and at the only one', (tester) async {
       final picker = _Picker();
       await picker.open(tester, _floor, maxSelection: 1);
