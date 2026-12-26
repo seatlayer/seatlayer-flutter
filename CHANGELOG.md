@@ -4,8 +4,6 @@
 
 **Added**
 
-- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
-- **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
 - **`open3DFromSeats: 500` opens a large hall in 3D,** where the chart's author left "Opens in" on Automatic, with a map page that names `first-view-by-size-v1`. A smaller hall opens in the map, as every such chart did.
 - **`leaveSlow3D: true` leaves 3D where the device draws it too slowly,** with a map page that names `leave-slow-3d-v1`. A picker that opened in 3D goes back to the map and a message says why. A buyer who pressed 3D, or chose a seat in it, stays.
 - **`SeatLayerConfiguration(unselectableAsUnavailable: true)` shows the seats left out of `selectableObjects` as unavailable,** on the map, in 3D and in the list, with a map page that names `unselectable-unavailable-v1`. They looked free, and a press on one did nothing.
@@ -21,6 +19,23 @@
 
 - **A cart card says the seat's number in a section of the same name.** Seat 6 in section
   6 stood there with its row only.
+- **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
+
+## 0.20.0
+
+**The map: 1.7.16 to 1.7.18**
+
+**Added**
+
+- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
+- **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **3D opens at once from the map.** The venue is drawn behind the map while the buyer looks at it, and again when they come back to the app.
+- **A Season or a run opens with the seat card of any event:** the view from the seat, the price for the dates chosen, the ticket types and seats together. The dates open in the card, and a press on one leaves it out.
+- **A very large hall opens sooner in a Season or a run.**
+
+**Fixed**
+
+- **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands under it.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again when the buyer comes back from the view of a seat.
@@ -29,8 +44,12 @@
 - **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
-- **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.
+- **A picker that opens in 3D shows no flat map first.** The venue is built beside the map, and its picture stays until 3D stands.
+- **A Season lists only the ticket types it sells.** The others stood there without a use.
+- **A hold whose answer never came is asked for again,** and the buyer keeps the seats they had when other seats are taken instead.
+- **A curved block carries its name in its middle.**
+- **The thin lines over a ticket's notes and between the filters are as light as every other line.** They were drawn almost black.
 
 ## 0.19.0
 

@@ -199,7 +199,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       if (suite != null)
         suite.price
       else
-        for (final one in seats) seatLayerPickerSelectedPrice(one, tierId),
+        for (final one in seats)
+          // A table that is sold whole costs its price for each guest.
+          for (var guest = 0; guest < pickerGuestsOf(one); guest++)
+            seatLayerPickerSelectedPrice(one, tierId),
     ];
     final currency =
         suite?.currency ?? seatLayerPickerSelectedCurrency(seat, tierId);
