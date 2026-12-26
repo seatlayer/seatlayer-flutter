@@ -419,6 +419,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets("with the whole map's room for a part of the host's own",
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        _floor,
+        own: SeatLayerPickerAdaptiveLayout(
+          onCheckout: (_) async {},
+          builders: SeatLayerPickerBuilders(
+            generalAdmissionPrompt: (context, part) => const Column(
+              children: <Widget>[Spacer(), Text('How many?')],
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('How many?'), findsOneWidget);
+    });
+
     testWidgets('at the foot of the room that a host gives it', (tester) async {
       final picker = _Picker();
       await picker.open(

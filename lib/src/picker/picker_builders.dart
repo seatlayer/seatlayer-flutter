@@ -76,13 +76,15 @@ class PickerBuildersScope extends InheritedWidget {
 bool pickerIsReadyMade(BuildContext context) =>
     context.getInheritedWidgetOfExactType<PickerBuildersScope>() != null;
 
-/// Whether the picker's own seat card asks about the seats: neither switched
-/// off nor replaced. Not exported.
+/// Whether the picker's own seat card asks about the seats, and how many guests
+/// come to a table: neither switched off nor replaced, and with no table prompt
+/// of the host's. Not exported.
 bool pickerSeatCardIsReadyMade(
   SeatLayerPickerOptions options,
   SeatLayerPickerBuilders builders,
 ) =>
     options.chrome.showConfirmCard &&
+    builders.tablePrompt == null &&
     builders.confirmCard == null &&
     builders.seatConfirmation == null;
 
@@ -209,6 +211,9 @@ class SeatLayerPickerBuilders {
 
   /// Asks how many guests come to a table, in the place of the seat card, which
   /// asks it itself.
+  ///
+  /// Yours ends with `SeatLayerPickerController.setTableQuantity`: the table is
+  /// answered for then. `removeObject` gives it back.
   final SeatLayerPickerPartBuilder? tablePrompt;
 
   /// Replaces the card of a suite that buyers ask the organizer for.

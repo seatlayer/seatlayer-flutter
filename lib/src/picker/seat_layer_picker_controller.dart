@@ -1118,8 +1118,10 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     if (quantity < 1) {
       return Future<void>.error(ArgumentError.value(quantity, 'quantity'));
     }
-    return whileAnswering(
-      () => _inventoryMutation(
+    // A card that is answering says so itself, and what follows.
+    final answers = !isAnswering && unansweredSeat?.label == label;
+    return whileAnswering(() async {
+      await _inventoryMutation(
         'picker.setTableQuantity',
         <String, Object?>{
           'label': label,
@@ -1128,8 +1130,9 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
             'ttlMs': _options.holdTtl!.inMilliseconds,
         },
         SeatLayerPickerBusyAction.updatingSelection,
-      ),
-    );
+      );
+      if (answers) markSeatAnswered(label);
+    });
   }
 
   /// Restore a caller-persisted hold as host-owned inventory.

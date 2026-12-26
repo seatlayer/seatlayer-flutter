@@ -727,6 +727,66 @@ void main() {
       expect(_change, findsNothing);
     });
 
+    testWidgets('asks for the guests in a part of its own, and that is it',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(
+        tester,
+        builders: SeatLayerPickerBuilders(
+          // It fills the room over the map, as a sheet with a list does.
+          tablePrompt: (context, part) => Column(
+            children: <Widget>[
+              const Spacer(),
+              TextButton(
+                onPressed: () => part.controller.setTableQuantity(
+                  label: 'V6',
+                  quantity: 4,
+                ),
+                child: const Text('Four of us'),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.byType(SeatLayerPickerTablePrompt), findsNothing);
+      expect(_card, findsNothing);
+      await _press(tester, find.text('Four of us'));
+      expect(find.text('Four of us'), findsNothing);
+      expect(picker.controller.confirmedTicketCount, 4);
+      expect(picker.controller.canCheckout, isTrue);
+
+      // The seat card does not ask for the guests of a table in the cart either.
+      await _press(
+        tester,
+        find.bySemanticsLabel(const SeatLayerPickerStrings().expandCart).first,
+      );
+      expect(find.byType(SeatLayerCartCard), findsOneWidget);
+      expect(_change, findsNothing);
+      await picker.pressAgain(tester);
+      expect(_said('Guests'), findsNothing);
+      expect(_answer(tester), 'Remove table');
+      await _press(tester, _button);
+      expect(picker.guests, isNull);
+    });
+
+    testWidgets('tells the seat card that it asks for the guests itself',
+        (tester) async {
+      for (final card in const <Widget>[
+        SeatLayerConfirmCard(asksForGuests: false),
+        SeatLayerPickerSeatConfirmation(asksForGuests: false),
+      ]) {
+        await tester.pumpWidget(const SizedBox.shrink());
+        final picker = _Picker();
+        await picker.open(tester, own: card);
+        expect(_said('Guests'), findsNothing);
+        expect(_said('The whole table'), findsNothing);
+        expect(_answer(tester), 'Add table');
+        await _press(tester, _button);
+        expect(picker.asked, isEmpty);
+        expect(picker.told, <String>['selected V6 for 2']);
+      }
+    });
+
     testWidgets('has the prompt where the seat card is switched off',
         (tester) async {
       final picker = _Picker();

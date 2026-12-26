@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import '../payloads.dart';
 import 'picker_builders.dart';
 import 'picker_confirm_card.dart';
+import 'picker_options.dart';
 import 'picker_prompts.dart';
 import 'picker_seat_confirmation.dart';
 import 'picker_spotlight_reach.dart';
@@ -41,6 +42,19 @@ PickerSpotlightReach pickerCardReach(
     asked: asked.map((one) => one.screenPoint),
   );
 }
+
+/// Whether [seat] stays out of the cart until its card is answered.
+///
+/// Not where no card asks about it, and not where a table prompt of the host's
+/// does: the cart beside that one has the table already.
+bool pickerAsksFirst(
+  SeatLayerPickerOptions options,
+  SeatLayerPickerBuilders builders,
+  SelectedSeat? seat,
+) =>
+    pickerIsPartyTable(seat)
+        ? builders.tablePrompt == null
+        : options.chrome.showConfirmCard;
 
 /// What stands over the map now, waiting for the buyer's answer.
 class PickerBuyerPrompt {
@@ -89,7 +103,9 @@ class PickerBuyerPrompt {
         when !options.readOnly) {
       return PickerBuyerPrompt._(
         area: true,
-        cardAtFoot: !wide,
+        // A part of the host's has the whole room over the map, and places
+        // itself in it.
+        cardAtFoot: !wide && builders.generalAdmissionPrompt == null,
         pickerPart(
           context,
           builders.generalAdmissionPrompt,
@@ -122,11 +138,10 @@ class PickerBuyerPrompt {
     // where the host draws it.
     if (pendingSeat != null &&
         pickerIsPartyTable(pendingSeat) &&
-        (builders.tablePrompt != null ||
-            !options.confirmSelection ||
+        (!options.confirmSelection ||
             !pickerSeatCardIsReadyMade(options, builders))) {
       return PickerBuyerPrompt._(
-        cardAtFoot: !wide,
+        cardAtFoot: !wide && builders.tablePrompt == null,
         pickerPart(
           context,
           builders.tablePrompt,
@@ -181,6 +196,7 @@ class PickerBuyerPrompt {
                 onCancel: onSecondary,
                 onViewFromSeat: onViewFromSeat,
                 onShow3D: onShow3D,
+                asksForGuests: builders.tablePrompt == null,
               ),
             )
           : pickerPart(
@@ -201,6 +217,7 @@ class PickerBuyerPrompt {
                 onCancel: onSecondary,
                 onViewFromSeat: onViewFromSeat,
                 onShow3D: onShow3D,
+                asksForGuests: builders.tablePrompt == null,
               ),
             ),
     );

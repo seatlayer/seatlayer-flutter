@@ -57,6 +57,7 @@ class PickerSeatCard extends StatefulWidget {
     this.onShow3D,
     this.style,
     this.maxHeight,
+    this.asksForGuests = true,
   });
 
   /// The seat that was pressed.
@@ -90,6 +91,9 @@ class PickerSeatCard extends StatefulWidget {
 
   /// The room a layout of the host's own gives the card.
   final double? maxHeight;
+
+  /// Whether the card asks for the guests at a table; the host does otherwise.
+  final bool asksForGuests;
 
   /// Names the question a card about [seat] asks now.
   static Key keyFor(
@@ -173,7 +177,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
   /// The guests that the buyer may ask for at the table, or null where the card
   /// is about something else or there is only one number.
   PickerPartyRange? _party(SeatLayerPickerController controller) =>
-      controller.partyOf(controller.seatNow(widget.seat));
+      widget.asksForGuests
+          ? controller.partyOf(controller.seatNow(widget.seat))
+          : null;
 
   /// How many guests the card is about: those the buyer has set, or else those
   /// the table has.
@@ -387,7 +393,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           ),
         if (own.isNotEmpty)
           PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
-        if (table && party == null)
+        if (table &&
+            party == null &&
+            (widget.asksForGuests || !pickerIsPartyTable(seat)))
           PickerCardBox(
             title: strings.wholeTable,
             detail: strings.wholeTableNote(strings.guestCount(guests)),
@@ -668,7 +676,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         await controller.setSeatTier(seat.id, tierId);
       }
       // The table is the buyer's once the page knows how many come to it.
-      if (controller.asksForParty(seat)) {
+      if (widget.asksForGuests && controller.asksForParty(seat)) {
         await controller.setTableQuantity(
           label: seat.label,
           quantity: _guestsAt(controller, _party(controller)),
