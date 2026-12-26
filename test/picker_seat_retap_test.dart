@@ -9,10 +9,15 @@
 // Add seat was. Cancel, Back, Escape and the tap outside all keep the seat;
 // only the primary button takes it, and it takes it down the same path the
 // cart's own ✕ uses.
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
+import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
+import 'package:seatlayer/src/picker/picker_models.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_prompt_presentation.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
@@ -66,6 +71,14 @@ Future<SeatLayerPickerController> _cartWithSeat(
 /// Every command except the sheet's own viewport-inset reporting.
 Iterable<(String, Object?)> _inventoryCalls(FakePickerMap map) =>
     map.calls.where((call) => call.$1 != 'picker.setViewportInsets');
+
+/// Long enough for a card to come in, while the page has not answered.
+Future<void> _settle(WidgetTester tester) async {
+  for (var frame = 0; frame < 8; frame++) {
+    await tester.idle();
+    await tester.pump(const Duration(milliseconds: 60));
+  }
+}
 
 void main() {
   testWidgets('a retap raises the card asking to remove, and keeps the seat',
@@ -199,6 +212,139 @@ void main() {
     await pumpToRest(tester);
     expect(picker.seatAwaitingRemoval, isNull);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
+  });
+
+  group('two tickets taken out right after each other', () {
+    /// A picker with A-1, A-2 and A-3 in the cart, whose page lets a ticket go
+    /// only once it is told to.
+    Future<(FakePickerMap, List<Completer<void>>)> threeInTheCart(
+      WidgetTester tester,
+    ) async {
+      final left = <int>[1, 2, 3];
+      final waits = <Completer<void>>[];
+      late final FakePickerMap map;
+      Map<String, Object?> now() {
+        final snapshot = snapshotWithTicketCount(3, revision: map.revision + 1);
+        bool stays(Object? one) =>
+            left.any((number) => jsonEncode(one).contains('"A-$number"'));
+        for (final (part, list) in <(String, String)>[
+          ('cart', 'items'),
+          ('selection', 'seats'),
+        ]) {
+          final fields = snapshot[part]! as Map<String, Object?>;
+          fields[list] = (fields[list]! as List<Object?>).where(stays).toList();
+        }
+        return map.current = snapshot;
+      }
+
+      map = FakePickerMap(
+        bundle: nativeChromeBundle(),
+        handler: (command, payload) async {
+          if (command == 'picker.removeCartLine') {
+            final wait = Completer<void>();
+            waits.add(wait);
+            await wait.future;
+            final label = (payload! as Map<String, Object?>)['label']!;
+            left.removeWhere((number) => label == 'A-$number');
+          }
+          final snapshot = now();
+          return <String, Object?>{
+            'revision': map.revision,
+            'snapshot': snapshot,
+          };
+        },
+      );
+      addTearDown(map.dispose);
+      final picker = SeatLayerPickerController(mapController: map);
+      addTearDown(picker.dispose);
+      useFakeWebViewPlatform();
+      usePhoneSurface(tester);
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          _layout(),
+          controller: picker,
+          options: const SeatLayerPickerOptions(confirmSelection: false),
+        ),
+      );
+      map.emit(now());
+      await pumpToRest(tester);
+      return (map, waits);
+    }
+
+    Future<void> pressAgain(
+      WidgetTester tester,
+      FakePickerMap map,
+      int number,
+    ) async {
+      final seats = (snapshotWithTicketCount(3)['selection']!
+          as Map<String, Object?>)['seats']! as List<Object?>;
+      map.emitEvent(
+        'seat.retap',
+        <String, Object?>{'seat': seats[number - 1]},
+      );
+      await _settle(tester);
+    }
+
+    Iterable<Object?> sent(FakePickerMap map) => map
+        .callsTo('picker.removeCartLine')
+        .map((call) => (call.$2! as Map<String, Object?>)['label']);
+
+    List<String> inCart(FakePickerMap map) => <String>[
+          for (final line
+              in SeatLayerPickerSnapshot.fromJson(map.current)!.cartLines)
+            line.label,
+        ];
+
+    testWidgets('both go, by their crosses in the cart', (tester) async {
+      final (map, waits) = await threeInTheCart(tester);
+      await tester.tap(find.bySemanticsLabel(_strings.expandCart).first);
+      await pumpToRest(tester);
+      final crosses = find.descendant(
+        of: find.byType(SeatLayerCartList),
+        matching: find.widgetWithIcon(IconButton, Icons.close_rounded),
+      );
+      await tester.tap(crosses.at(0));
+      await tester.tap(crosses.at(2));
+      await _settle(tester);
+      expect(sent(map), <String>['A-1']);
+      waits.first.complete();
+      await _settle(tester);
+      expect(sent(map), <String>['A-1', 'A-3']);
+      waits.last.complete();
+      await pumpToRest(tester);
+      expect(inCart(map), <String>['A-2']);
+    });
+
+    testWidgets('both go, by their cards', (tester) async {
+      final (map, waits) = await threeInTheCart(tester);
+      await pressAgain(tester, map, 1);
+      await tester.tap(find.text(_strings.removeSeat));
+      await _settle(tester);
+      await pressAgain(tester, map, 2);
+      await tester.tap(find.text(_strings.removeSeat).last);
+      await _settle(tester);
+      waits.first.complete();
+      await _settle(tester);
+      expect(sent(map), <String>['A-1', 'A-2']);
+      waits.last.complete();
+      await pumpToRest(tester);
+      expect(inCart(map), <String>['A-3']);
+      expect(find.byType(SeatLayerConfirmCard), findsNothing);
+    });
+
+    testWidgets('the card of the second stays when the first has gone',
+        (tester) async {
+      final (map, waits) = await threeInTheCart(tester);
+      await pressAgain(tester, map, 1);
+      await tester.tap(find.text(_strings.removeSeat));
+      await _settle(tester);
+      await pressAgain(tester, map, 2);
+      waits.first.complete();
+      await pumpToRest(tester);
+      expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
+      expect(inCart(map), <String>['A-2', 'A-3']);
+    });
   });
 
   testWidgets('a read-only picker is never asked the question', (tester) async {

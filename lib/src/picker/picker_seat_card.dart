@@ -11,6 +11,7 @@ import '../payloads.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_haptics.dart';
 import 'picker_internal.dart';
+import 'picker_models.dart';
 import 'picker_money.dart';
 import 'picker_motion.dart';
 import 'picker_places_card.dart';
@@ -24,7 +25,6 @@ import 'picker_seat_card_words.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
 import 'picker_seat_still.dart';
-import 'picker_seats_together.dart';
 import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
@@ -222,7 +222,12 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     final state = controller.state;
     final map = state.snapshot?.map;
     final immersive = map?.isVenue3D ?? false;
-    final busy = state.isBusy;
+    // Another ticket on its way out of the cart doesn't keep this one in it:
+    // the answer waits its turn.
+    final busy = state.isBusy &&
+        (_answering ||
+            !_removing ||
+            state.busyAction != SeatLayerPickerBusyAction.removingCartLine);
     final seat = widget.seat;
     final seats = _seats(controller);
     // A seat of a whole suite stands for all of it: the card names the suite
