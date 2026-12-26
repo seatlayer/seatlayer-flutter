@@ -310,6 +310,26 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('stays with its number while the picker holds other tickets',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(tester, _floor);
+      await _press(tester, _en.moreTickets, times: 2);
+      for (final active in <bool>[true, true, false]) {
+        picker.map.emit(<String, Object?>{
+          ...picker.map.current,
+          'revision': picker.map.revision + 1,
+          'hold': <String, Object?>{
+            'active': active,
+            'expiresAt': active ? 1999999999000.0 : null,
+            'ownership': active ? 'picker' : null,
+          },
+        });
+        await pumpToRest(tester);
+        expect(_count(tester), '3');
+      }
+    });
+
     testWidgets('sends one answer for two presses', (tester) async {
       final picker = _Picker()..wait = Completer<void>();
       await picker.open(tester, _floor);
