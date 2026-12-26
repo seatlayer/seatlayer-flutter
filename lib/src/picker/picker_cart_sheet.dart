@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart';
 
 import 'picker_a11y.dart';
 import 'picker_best_seats.dart';
+import 'picker_builders.dart';
 import 'picker_cart_bar.dart';
 import 'picker_cart_bar_rule.dart';
 import 'picker_cart_list.dart';
@@ -587,7 +588,10 @@ class _CartRegion extends StatelessWidget {
                         SeatLayerSizeTokens.cartTrayPadX,
                         PickerCartBarSize.listPadBottom,
                       ),
-                      child: cartList ?? const SeatLayerCartList(),
+                      child: cartList ??
+                          SeatLayerCartList(
+                            changesGuests: pickerSeatCardAsksAgain(context),
+                          ),
                     )
                   : const SizedBox.shrink(),
             ),

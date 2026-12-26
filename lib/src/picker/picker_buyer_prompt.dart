@@ -8,7 +8,6 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_builders.dart';
 import 'picker_confirm_card.dart';
@@ -16,6 +15,8 @@ import 'picker_prompts.dart';
 import 'picker_seat_confirmation.dart';
 import 'picker_spotlight_reach.dart';
 import 'picker_suite_request_card.dart';
+import 'picker_table_party.dart';
+import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 
@@ -27,6 +28,13 @@ PickerSpotlightReach pickerCardReach(
   required bool removing,
 }) {
   if (seat == null) return pickerSpotlightOneSeat;
+  // A table that is sold as one stands round its point, with its chairs.
+  if (pickerIsWholeTable(seat)) {
+    return const (
+      offset: Offset.zero,
+      spread: SeatLayerSizeTokens.confirmTableLight,
+    );
+  }
   final asked = controller.askedAbout(seat, removing: removing);
   return pickerSpotlightReach(
     pressed: asked.first.screenPoint,
@@ -108,10 +116,15 @@ class PickerBuyerPrompt {
       );
     }
     final pendingSeat = controller.unansweredSeat;
+    // The seat card asks for the guests at a table as well. A card of the
+    // host's own knows nothing of that, and a table cannot be bought without a
+    // number: it keeps its own card there, where there is no seat card, and
+    // where the host draws it.
     if (pendingSeat != null &&
-        pendingSeat.objectType == ObjectType.table &&
-        pendingSeat.suite == null &&
-        pendingSeat.bookingMode == 'variable') {
+        pickerIsPartyTable(pendingSeat) &&
+        (builders.tablePrompt != null ||
+            !options.confirmSelection ||
+            !pickerSeatCardIsReadyMade(options, builders))) {
       return PickerBuyerPrompt._(
         cardAtFoot: !wide,
         pickerPart(

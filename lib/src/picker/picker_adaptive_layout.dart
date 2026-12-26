@@ -384,7 +384,12 @@ class _SeatLayerPickerAdaptiveLayoutState
         final tray = pickerPart(
           context,
           widget.builders.selectionTray,
-          wide ? const SeatLayerWidePanelTickets() : const SeatLayerCartList(),
+          wide
+              ? const SeatLayerWidePanelTickets()
+              : SeatLayerCartList(
+                  changesGuests:
+                      pickerSeatCardIsReadyMade(options, widget.builders),
+                ),
         );
         final checkout = pickerPart(
           context,

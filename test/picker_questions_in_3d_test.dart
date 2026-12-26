@@ -277,7 +277,9 @@ void main() {
       testWidgets('a table asks for its guests', (tester) async {
         await open(tester, _table());
 
-        expect(find.byType(SeatLayerPickerTablePrompt), findsOneWidget);
+        // On the seat card, as over the map.
+        expect(find.byType(SeatLayerPickerTablePrompt), findsNothing);
+        expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
         expect(wash(tester).a, 0);
       });
     });

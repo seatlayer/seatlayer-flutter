@@ -13,6 +13,7 @@ import 'picker_haptics.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_motion.dart';
+import 'picker_places_card.dart';
 import 'picker_seat_card_options.dart';
 import 'picker_seat_card_parts.dart';
 import 'picker_seat_card_placement.dart';
@@ -27,6 +28,7 @@ import 'picker_seats_together.dart';
 import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
+import 'picker_table_party.dart';
 import 'picker_ticket_tiers.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
@@ -110,6 +112,14 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
   /// The ticket type the buyer chose on this card.
   String? _chosenTier;
 
+  /// How many guests the buyer has set for the table, which may not be drawn
+  /// yet.
+  int? _guests;
+
+  /// How many the cart had the table for when the buyer answered. The page
+  /// changes that before the card is gone.
+  int? _had;
+
   /// The pictures this card has had, and those it could not have, by where
   /// they come from.
   final Map<String, Uint8List> _pictures = <String, Uint8List>{};
@@ -150,6 +160,44 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
   List<SelectedSeat> _seats(SeatLayerPickerController controller) =>
       _answered?.seats ??
       controller.askedAbout(widget.seat, removing: _removing);
+
+  /// How many guests the cart has the table for.
+  int? _inCart(SeatLayerPickerController controller) =>
+      _had ??
+      controller.value.cartLines
+          .where((line) => line.label == widget.seat.label)
+          .firstOrNull
+          ?.quantity ??
+      controller.seatNow(widget.seat).quantity;
+
+  /// The guests that the buyer may ask for at the table, or null where the card
+  /// is about something else or there is only one number.
+  PickerPartyRange? _party(SeatLayerPickerController controller) {
+    final seat = controller.seatNow(widget.seat);
+    if (!controller.asksForParty(seat)) return null;
+    final range = pickerPartyRange(controller.value.snapshot, seat);
+    return range.least < range.most ? range : null;
+  }
+
+  /// How many guests the card is about: those the buyer has set, or else those
+  /// the table has.
+  int _guestsAt(SeatLayerPickerController controller, PickerPartyRange? party) {
+    final seat = controller.seatNow(widget.seat);
+    final own =
+        (_removing ? _inCart(controller) : null) ?? pickerGuestsOf(seat);
+    return party == null
+        ? own
+        : (_guests ?? own).clamp(party.least, party.most);
+  }
+
+  void _stepGuests(SeatLayerPickerController controller, int by) {
+    final party = _party(controller);
+    if (party == null || _answering) return;
+    setState(
+      () => _guests =
+          (_guestsAt(controller, party) + by).clamp(party.least, party.most),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -195,13 +243,19 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       inCart: _removing,
     );
 
+    final table = suite == null && pickerIsWholeTable(seat);
+    final party = table ? _party(controller) : null;
+    final guests = table ? _guestsAt(controller, party) : 1;
+    // A table in the cart whose guests can be changed is kept with the card's
+    // own button, and leaves with a second one.
+    final keeps = _removing && party != null;
     final prices = <double?>[
       if (suite != null)
         suite.price
       else
         for (final one in seats)
-          // A table that is sold whole costs its price for each guest.
-          for (var guest = 0; guest < pickerGuestsOf(one); guest++)
+          // A table that is sold as one costs its price for each guest.
+          for (var guest = 0; guest < guests; guest++)
             seatLayerPickerSelectedPrice(one, tierId),
     ];
     final currency =
@@ -262,7 +316,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         ? _removing
             ? strings.removeSeats(seats.length)
             : strings.addSeats(seats.length)
-        : pickerConfirmLabel(seat, suite, strings, removing: _removing);
+        : table
+            ? _tableAnswer(controller, party, guests, strings)
+            : pickerConfirmLabel(seat, suite, strings, removing: _removing);
     return PickerCardShell(
       wide: widget.wide,
       overMap: !immersive,
@@ -283,6 +339,13 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
             if (!busy) unawaited(_answer(controller));
           },
         ),
+        if (keeps)
+          (
+            label: strings.removeTable,
+            act: () {
+              if (!busy) unawaited(_remove(controller));
+            },
+          ),
         (
           label: strings.cancel,
           act: () {
@@ -327,6 +390,27 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           ),
         if (own.isNotEmpty)
           PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
+        if (table && party == null)
+          PickerCardBox(
+            title: strings.wholeTable,
+            detail: strings.wholeTableNote(strings.guestCount(guests)),
+          ),
+        if (party != null)
+          PickerCardCountRow(
+            title: strings.guestsWord,
+            detail: pickerPartyDetail(
+              guests,
+              party,
+              state.snapshot?.maxSelection,
+              strings,
+            ),
+            fewer: strings.fewerGuests,
+            more: strings.moreGuests,
+            count: guests,
+            least: party.least,
+            most: party.most,
+            onStep: busy ? null : (by) => _stepGuests(controller, by),
+          ),
         if (together != null && together.most > 1 && !together.whole)
           PickerCardCountRow(
             title: strings.seatsTogether,
@@ -340,18 +424,50 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
           ),
       ],
       look: look,
+      other: !keeps
+          ? null
+          : (
+              icon: null,
+              label: strings.removeTable,
+              name: strings.removeTable,
+              onPressed: busy ? null : () => unawaited(_remove(controller)),
+            ),
       view: view,
-      answerLabels: <String>[label, strings.added],
+      answerLabels: keeps
+          // The widest words, so that a step does not move the two buttons.
+          ? <String>[
+              <String>[
+                for (final count in <int>[party.least, party.most])
+                  for (final had in <int?>[null, count])
+                    pickerPartyChangeWords(count, had, strings),
+              ].reduce((a, b) => b.length > a.length ? b : a),
+            ]
+          : <String>[label, strings.added],
       answer: PickerSeatCardPrimary(
         label: _added ? strings.added : label,
         added: _added,
-        quiet: _removing,
+        quiet: _removing && !keeps,
         style: theme.styles.primaryButtonStyle,
         // The answer itself keeps the picker busy, and the button its look.
         onPressed:
             busy && !_answering ? null : () => unawaited(_answer(controller)),
       ),
     );
+  }
+
+  /// What the button says about a table that is sold as one.
+  String _tableAnswer(
+    SeatLayerPickerController controller,
+    PickerPartyRange? party,
+    int guests,
+    SeatLayerPickerStrings strings,
+  ) {
+    if (_removing) {
+      return party == null
+          ? strings.removeTable
+          : pickerPartyChangeWords(guests, _inCart(controller), strings);
+    }
+    return party == null ? strings.addTable : strings.addTableFor(guests);
   }
 
   /// The host's own words for the card. One that fails is a card without them.
@@ -465,8 +581,43 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     if (mounted) setState(() => _done = true);
   }
 
-  Future<void> _answer(SeatLayerPickerController controller) =>
-      _removing ? _remove(controller) : _add(controller);
+  Future<void> _answer(SeatLayerPickerController controller) => !_removing
+      ? _add(controller)
+      : _party(controller) == null
+          ? _remove(controller)
+          : _keep(controller);
+
+  /// Leaves the table in the cart, for as many guests as the card says now.
+  Future<void> _keep(SeatLayerPickerController controller) async {
+    if (_answering) return;
+    _answering = true;
+    if (!widget.wide) controller.emitHaptic(PickerHapticCue.seatConfirmed);
+    final guests = _guestsAt(controller, _party(controller));
+    _had = _inCart(controller);
+    try {
+      if (guests != _had) {
+        await controller.setTableQuantity(
+          label: widget.seat.label,
+          quantity: guests,
+        );
+      }
+      await _leaveInCart(controller);
+      _finish();
+    } catch (_) {
+      // The controller has told the buyer why. The card keeps the number.
+      _answering = false;
+      _had = null;
+    }
+  }
+
+  /// Puts the question about a seat in the cart away; the seat stays there.
+  Future<void> _leaveInCart(SeatLayerPickerController controller) async {
+    if (widget.onCancel case final cancel?) {
+      await cancel(widget.seat);
+    } else {
+      controller.dismissSeatRemoval();
+    }
+  }
 
   Future<void> _remove(SeatLayerPickerController controller) async {
     if (_answering) return;
@@ -514,7 +665,15 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       if (tierId != null && tierId != seat.tierId) {
         await controller.setSeatTier(seat.id, tierId);
       }
-      // The host hears of the seats with the type just chosen, and its price.
+      // The table is the buyer's once the page knows how many come to it.
+      if (controller.asksForParty(seat)) {
+        await controller.setTableQuantity(
+          label: seat.label,
+          quantity: _guestsAt(controller, _party(controller)),
+        );
+      }
+      // The host hears of the seats with the type just chosen, and its price,
+      // and of a table with its guests.
       final taken = <SelectedSeat>[
         for (final one in _seats(controller))
           pickerSeatNow(controller.value.selection, one),
@@ -551,10 +710,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     _answering = true;
     if (!widget.wide) controller.emitHaptic(PickerHapticCue.cardCancelled);
     try {
-      if (widget.onCancel case final cancel?) {
+      if (_removing) {
+        await _leaveInCart(controller);
+      } else if (widget.onCancel case final cancel?) {
         await cancel(widget.seat);
-      } else if (_removing) {
-        controller.dismissSeatRemoval();
       } else {
         await controller.removeObject(widget.seat.label);
       }

@@ -474,6 +474,12 @@ void main() {
       ('tablet', _tablet, part.tablet),
     ]) {
       if (stock == null) continue;
+      // The ready-made picker asks for the guests of a table on the seat card.
+      final readyMade = part.name != 'tablePrompt'
+          ? stock
+          : size == phoneSize
+              ? SeatLayerConfirmCard
+              : SeatLayerPickerSeatConfirmation;
 
       testWidgets('${part.name} on a $width: replaced', (tester) async {
         await _open(
@@ -510,7 +516,7 @@ void main() {
           part: part,
           size: size,
         );
-        expect(find.byType(stock), findsOneWidget);
+        expect(find.byType(readyMade), findsOneWidget);
       });
     }
   }

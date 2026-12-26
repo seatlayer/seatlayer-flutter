@@ -400,6 +400,9 @@ class SeatLayerPickerOptions {
   final bool readOnly;
 
   /// Whether a seat tap opens a confirmation step before it joins the cart.
+  ///
+  /// A table that a party of any size can have is asked about without it too:
+  /// the buyer says how many come.
   final bool confirmSelection;
 
   /// What the card of a pressed seat shows, and your own words on it.

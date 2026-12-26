@@ -68,7 +68,7 @@ SeatLayerPicker(
 ```
 
 That is the whole flow: live inventory, price and accessibility filters, section
-and floor navigation, seat confirmation, GA and table prompts, Best Available,
+and floor navigation, one card for seats, tables and standing tickets, Best Available,
 the cart, a hold with its countdown, real venue 3D, the seat-view panorama and
 the checkout handoff. It fills the bounded space its parent gives it, so do not
 nest it in a gesture-driven `ListView` or `SingleChildScrollView`.
@@ -386,7 +386,8 @@ replace it, and return an empty widget to remove it.
 | `venue3D`, `seatViewChrome` | yes | yes | The controls over the 3D venue and over the view from a seat |
 | `confirmCard` | yes | no | The card that asks about a seat |
 | `seatConfirmation` | without `confirmCard` | yes | The same beside the seat |
-| `generalAdmissionPrompt`, `tablePrompt`, `suiteRequest` | yes | yes | How many tickets, how many guests, and a suite sold on request |
+| `generalAdmissionPrompt`, `suiteRequest` | yes | yes | How many standing tickets, and a suite sold on request |
+| `tablePrompt` | yes | yes | How many guests at a table. The ready-made seat card asks it itself; this is for a card of your own |
 | `cartSheet` | yes | no | The whole cart, with the five parts below in it |
 | `selectionTray` | yes | yes | The tickets in the cart |
 | `bestAvailable` | yes | yes | The best-seats form |
@@ -631,7 +632,8 @@ scope.
 | `SeatLayerVenue3D` | Caption, seat stepper and exits over the 3D scene |
 | `SeatLayerSeatViewChrome` | Caption strip and badge over the panorama |
 | `SeatLayerPickerAccessibilityFilters` | Access needs, colourblind palette |
-| `SeatLayerPickerTablePrompt` / `…GeneralAdmissionPrompt` | Quantity prompts |
+| `SeatLayerPickerGeneralAdmissionPrompt` | How many tickets of a standing area |
+| `SeatLayerPickerTablePrompt` | How many guests at a table, where there is no `SeatLayerConfirmCard`, which asks it itself |
 | `SeatLayerPickerSectionNavigator` | Section list and stepping |
 | `SeatLayerPickerTestModeIndicator` | The one test-event badge |
 | `SeatLayerSeasonPicker` / `SeatLayerSeasonView` | The Season picker, and its page alone |

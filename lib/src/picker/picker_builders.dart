@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'picker_models.dart';
+import 'picker_options.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 
@@ -74,6 +75,29 @@ class PickerBuildersScope extends InheritedWidget {
 /// Whether [context] is inside the ready-made layout. Not exported.
 bool pickerIsReadyMade(BuildContext context) =>
     context.getInheritedWidgetOfExactType<PickerBuildersScope>() != null;
+
+/// Whether the picker's own seat card asks about the seats: neither switched
+/// off nor replaced. Not exported.
+bool pickerSeatCardIsReadyMade(
+  SeatLayerPickerOptions options,
+  SeatLayerPickerBuilders builders,
+) =>
+    options.chrome.showConfirmCard &&
+    builders.confirmCard == null &&
+    builders.seatConfirmation == null;
+
+/// Whether a table in the cart at [context] can have the picker's own seat card
+/// again. Not exported.
+bool pickerSeatCardAsksAgain(BuildContext context) {
+  final builders = context
+      .dependOnInheritedWidgetOfExactType<PickerBuildersScope>()
+      ?.builders;
+  return builders != null &&
+      pickerSeatCardIsReadyMade(
+        SeatLayerPickerScope.optionsOf(context),
+        builders,
+      );
+}
 
 /// [child], or what the builder that [slot] picks makes of it.
 ///
@@ -183,7 +207,8 @@ class SeatLayerPickerBuilders {
   /// Replaces the general-admission quantity prompt.
   final SeatLayerPickerPartBuilder? generalAdmissionPrompt;
 
-  /// Replaces the table quantity prompt.
+  /// Asks how many guests come to a table, in the place of the seat card, which
+  /// asks it itself.
   final SeatLayerPickerPartBuilder? tablePrompt;
 
   /// Replaces the card of a suite that buyers ask the organizer for.

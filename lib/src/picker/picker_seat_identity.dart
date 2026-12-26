@@ -42,34 +42,22 @@ String pickerTableName(String name, SeatLayerPickerStrings strings) {
 
 /// The cells a table booked as one names itself with, after the section:
 /// its party size and its name, "Guests 4 · Table T2", or null for anything
-/// else. A party table gives its range ("Guests 2–6"); in the cart
-/// ([inCart]), the party it carries ("Guests 3"). Before the buyer chooses,
-/// the runtime sends the least as the count, so only a line in the cart
-/// names one.
+/// else. A party table gives its range ("Guests 2–6").
 ///
 /// The runtime sends such a table with its name as the row and no seat
 /// number, so the row-and-seat cells would print the name twice. The name is
 /// drawn with or without a section.
 List<(String, String)>? pickerTableIdentity(
   SelectedSeat seat,
-  SeatLayerPickerStrings strings, {
-  bool inCart = false,
-}) {
+  SeatLayerPickerStrings strings,
+) {
   final mode = seat.bookingMode?.trim() ?? '';
   if (seat.objectType != ObjectType.table || mode.isEmpty) return null;
   final min = seat.minOccupancy;
   final max = seat.maxOccupancy;
-  final party = seat.quantity;
-  final chosen = inCart &&
-      party != null &&
-      party > 0 &&
-      (min == null || party >= min) &&
-      (max == null || party <= max);
-  final guests = mode == 'variable' && chosen
-      ? '$party'
-      : mode == 'variable' && min != null && max != null
-          ? (min == max ? '$min' : '$min–$max')
-          : seat.capacity?.toString();
+  final guests = mode == 'variable' && min != null && max != null
+      ? (min == max ? '$min' : '$min–$max')
+      : seat.capacity?.toString();
   final name = <String?>[seat.rowLabel, seat.displayLabel]
           .map((value) => value?.trim() ?? '')
           .where((value) => value.isNotEmpty)
@@ -86,11 +74,10 @@ List<(String, String)>? pickerTableIdentity(
 List<(String, String)>? pickerWholeIdentity(
   SelectedSeat seat,
   SeatLayerPickerSuite? suite,
-  SeatLayerPickerStrings strings, {
-  bool inCart = false,
-}) =>
+  SeatLayerPickerStrings strings,
+) =>
     suite == null
-        ? pickerTableIdentity(seat, strings, inCart: inCart)
+        ? pickerTableIdentity(seat, strings)
         : <(String, String)>[(strings.guestsWord, '${suite.guests}')];
 
 /// What the band under the identity says: the ticket type, or what a suite is.

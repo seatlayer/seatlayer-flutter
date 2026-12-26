@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
+import 'picker_builders.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_checkout_cta.dart';
@@ -305,7 +306,10 @@ class SeatLayerWidePanelTickets extends StatelessWidget {
           SeatLayerSizeTokens.widePanelPadX,
           0,
         ),
-        child: const SeatLayerCartList(compact: false),
+        child: SeatLayerCartList(
+          compact: false,
+          changesGuests: pickerSeatCardAsksAgain(context),
+        ),
       );
 }
 

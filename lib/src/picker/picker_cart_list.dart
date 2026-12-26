@@ -33,13 +33,14 @@ import 'picker_cart_rows.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
-import 'picker_seat_card_parts.dart' show PickerFirstLine;
+import 'picker_seat_card_parts.dart' show PickerFirstLine, pickerTextWidth;
 import 'picker_seat_identity.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
 import 'picker_standing_tickets.dart';
 import 'picker_cart_removal.dart';
 import 'picker_suites.dart';
+import 'picker_table_party.dart';
 import 'picker_haptics.dart';
 import 'picker_motion.dart';
 
@@ -131,11 +132,22 @@ class SeatLayerTicketLine {
 /// [SeatLayerPickerScope].
 class SeatLayerCartList extends StatefulWidget {
   /// Creates the cart list.
-  const SeatLayerCartList({super.key, this.compact = true});
+  const SeatLayerCartList({
+    super.key,
+    this.compact = true,
+    this.changesGuests = false,
+  });
 
   /// Kept for source compatibility with the widths that used to draw a denser
   /// list; the card is the same card either way.
   final bool compact;
+
+  /// Puts "Change" on a table that a party of another size could have.
+  ///
+  /// It makes the table [SeatLayerPickerController.seatAwaitingRemoval], as a
+  /// second press on it does, so it is for a layout that shows
+  /// [SeatLayerConfirmCard] about that seat.
+  final bool changesGuests;
 
   @override
   State<SeatLayerCartList> createState() => _SeatLayerCartListState();
@@ -177,6 +189,10 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final locate = _seatViewOpener(context, controller);
     VoidCallback? tap(SeatLayerTicketLine line) =>
         line.seat == null ? null : () => _showSeat(controller, line.seat!);
+    VoidCallback? change(SeatLayerTicketLine line) =>
+        widget.changesGuests && removable && _asksForGuests(controller, line)
+            ? () => controller.askAgain(controller.seatNow(line.seat!))
+            : null;
     final still = SeatLayerPickerMotion.reduced(context);
     final cards = _places.of(pickerCartCards(lines), still: still);
     void closed(String key, [SeatLayerTicketLine? line]) =>
@@ -238,6 +254,7 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
                                 _remove(controller, card.lines.single),
                             onLocate: locate(card.lines.single),
                             onTap: tap(card.lines.single),
+                            onChange: change(card.lines.single),
                           ),
                         ),
                 ),
@@ -246,6 +263,17 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         ],
       ),
     );
+  }
+
+  /// Whether another party could sit at the table of [line].
+  static bool _asksForGuests(
+    SeatLayerPickerController controller,
+    SeatLayerTicketLine line,
+  ) {
+    final seat = line.seat;
+    if (seat == null || !controller.asksForParty(seat)) return false;
+    final range = pickerPartyRange(controller.value.snapshot, seat);
+    return range.least < range.chairs;
   }
 
   /// Remove immediately.
@@ -445,14 +473,18 @@ SeatLayerTicketLine _resolveLine(
             .firstOrNull
             ?.name,
     section: table
-        ? '${strings.tableWord} '
-            '${row ?? _first(item.displayLabel, seat?.displayLabel) ?? item.buyerFacingLabel}'
+        ? pickerTableName(
+            row ??
+                _first(item.displayLabel, seat?.displayLabel) ??
+                item.buyerFacingLabel,
+            strings,
+          )
         // A standing area is a place of its own, and the line names it.
         : item.objectType == ObjectType.ga
             ? item.buyerFacingLabel
             : section ?? category?.label ?? item.buyerFacingLabel,
     rowLabel: table
-        ? '${strings.guestsWord} ${item.quantity}'
+        ? strings.guestCount(item.quantity)
         : pickerRowLabel(
             row,
             section,
@@ -583,6 +615,7 @@ class SeatLayerCartCard extends StatelessWidget {
     required this.onRemove,
     this.onLocate,
     this.onTap,
+    this.onChange,
   });
 
   /// The ticket this card stands for.
@@ -604,6 +637,10 @@ class SeatLayerCartCard extends StatelessWidget {
 
   /// Opens the view from this seat, or null where there is none to open.
   final VoidCallback? onLocate;
+
+  /// Asks again how many guests come to a table; null for a card without
+  /// "Change".
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -679,6 +716,15 @@ class SeatLayerCartCard extends StatelessWidget {
                     _CardLine(
                       line: line,
                       facts: facts,
+                      change: onChange == null
+                          ? null
+                          : PickerCartChange(
+                              label: '${strings.changeWord}: ${<String>[
+                                line.section,
+                                ...facts.map(pickerCartFactText),
+                              ].join(', ')}',
+                              onPressed: removing ? null : onChange,
+                            ),
                       actions: <Widget>[
                         if (onLocate != null)
                           PickerCartAction(
@@ -730,56 +776,109 @@ class _CardLine extends StatelessWidget {
     required this.line,
     required this.facts,
     required this.actions,
+    this.change,
   });
 
   final SeatLayerTicketLine line;
   final List<PickerCartFact> facts;
   final List<Widget> actions;
 
+  /// Stands right behind the words, or null.
+  final PickerCartChange? change;
+
+  /// Whether [change] fits behind the words without cutting one of them in
+  /// two.
+  bool _fitsBehind(BuildContext context, double room) {
+    final style = pickerCartTextStyle(context, seatLayerPickerThemeOf(context))
+        .copyWith(fontWeight: FontWeight.w700);
+    final widest = <String>[line.section, ...facts.map(pickerCartFactText)]
+        .expand((text) => text.split(' '))
+        .fold<double>(
+          0,
+          (widest, word) =>
+              math.max(widest, pickerTextWidth(context, word, style)),
+        );
+    return SeatLayerSizeTokens.cartCardPadX +
+            PickerCartMark.widthOf(line) +
+            SeatLayerSizeTokens.cartCardMarkGap +
+            widest +
+            PickerCartChange.widthIn(context) <=
+        room;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
     final place = line.suite?.placeText;
+    final words = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        PickerCartText(
+          name: line.section,
+          offer: line.offer,
+          facts: facts,
+        ),
+        if (place != null)
+          PickerCartText(
+            facts: <PickerCartFact>[(word: place, value: '')],
+          ),
+      ],
+    );
+    Widget said({required bool fills}) => ExcludeSemantics(
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              SeatLayerSizeTokens.cartCardPadX,
+              SeatLayerSizeTokens.cartCardPadY,
+              fills ? SeatLayerSizeTokens.cartCardMarkGap : 0,
+              SeatLayerSizeTokens.cartCardPadY,
+            ),
+            child: Row(
+              mainAxisSize: fills ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                PickerFirstLine(
+                  style: pickerCartTextStyle(context, theme),
+                  child: PickerCartMark(line: line),
+                ),
+                const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
+                if (fills) Expanded(child: words) else Flexible(child: words),
+              ],
+            ),
+          ),
+        );
     return Row(
       children: <Widget>[
         Expanded(
-          child: ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
-                SeatLayerSizeTokens.cartCardPadX,
-                SeatLayerSizeTokens.cartCardPadY,
-                SeatLayerSizeTokens.cartCardMarkGap,
-                SeatLayerSizeTokens.cartCardPadY,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  PickerFirstLine(
-                    style: pickerCartTextStyle(context, theme),
-                    child: PickerCartMark(line: line),
-                  ),
-                  const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        PickerCartText(
-                          name: line.section,
-                          offer: line.offer,
-                          facts: facts,
-                        ),
-                        if (place != null)
-                          PickerCartText(
-                            facts: <PickerCartFact>[(word: place, value: '')],
+          child: switch (change) {
+            null => said(fills: true),
+            final change => LayoutBuilder(
+                builder: (context, constraints) =>
+                    _fitsBehind(context, constraints.maxWidth)
+                        ? Row(
+                            children: <Widget>[
+                              Flexible(child: said(fills: false)),
+                              change,
+                            ],
+                          )
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              said(fills: false),
+                              Padding(
+                                padding: EdgeInsetsDirectional.only(
+                                  start: SeatLayerSizeTokens.cartCardPadX +
+                                      PickerCartMark.widthOf(line) +
+                                      SeatLayerSizeTokens.cartCardMarkGap -
+                                      PickerCartChange.sidePad,
+                                ),
+                                child: change,
+                              ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
-                ],
               ),
-            ),
-          ),
+          },
         ),
         ExcludeSemantics(child: PickerCartAmount(text: line.amountText)),
         if (actions.isEmpty)

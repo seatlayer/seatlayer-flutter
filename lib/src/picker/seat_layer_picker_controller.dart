@@ -31,6 +31,7 @@ import 'picker_standing_amounts.dart';
 import 'picker_standing_tickets.dart';
 import 'picker_suite_request.dart';
 import 'picker_suites.dart';
+import 'picker_table_party.dart';
 import 'picker_venue_sketch.dart';
 import 'picker_viewport_report.dart';
 import 'picker_waiting_line.dart';

@@ -188,12 +188,24 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// The seat the picker would ask about next, if it asks at all.
   ///
   /// Null for a read-only session, for `confirmSelection: false`, once a hold
-  /// exists, and when every selected seat has been answered for.
+  /// exists, and when every selected seat has been answered for. A table that
+  /// is sold as one to a party of any size is asked about without confirmation
+  /// too: nobody else knows how many come.
   ///
   /// A whole suite is one question: the first of its new seats stands for it.
   @internal
   SelectedSeat? get unansweredSeat {
-    if (_options.readOnly || !_options.confirmSelection) return null;
+    if (_options.readOnly) return null;
+    if (!_options.confirmSelection) {
+      return value.selection.reversed
+          .where(
+            (seat) =>
+                _controller.asksForParty(seat) &&
+                !_isAnswered(seat) &&
+                mayAskAboutSeat(seat),
+          )
+          .firstOrNull;
+    }
     // Several seats on one card are one question, asked of the pressed one.
     final together = value.snapshot?.together;
     if (together != null) {
@@ -551,6 +563,24 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (seat == null || seatLayerSameTicket(seat, _confirmCardSeat)) return;
     // The same rule the add card follows: no card over a seat nobody can take.
     if (!mayAskAboutSeat(seat)) return;
+    _raiseRemoval(seat);
+  }
+
+  /// Raises the card about [seat], which is in the cart, from beside the map,
+  /// as a second press on the seat does.
+  @internal
+  void askAgain(SelectedSeat seat) {
+    // A seat that is not in the cart yet is asked about first.
+    if (_disposed || _options.readOnly || _confirmCardSeat != null) return;
+    if (!mayAskAboutSeat(seat)) return;
+    if (value.generalAdmissionCandidate != null) {
+      if (value.isBusy) return;
+      _controller.dismissGeneralAdmissionCandidate();
+    }
+    _raiseRemoval(seat);
+  }
+
+  void _raiseRemoval(SelectedSeat seat) {
     _controller._leaveSuiteRequest();
     if (_retapSeat?.label == seat.label && _retapSeat == seat) return;
     _retapSeat = seat;

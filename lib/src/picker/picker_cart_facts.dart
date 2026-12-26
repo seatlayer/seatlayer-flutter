@@ -63,10 +63,7 @@ List<PickerCartFact> pickerCartFacts(
   } else if (item.objectType == ObjectType.table &&
       (seat?.bookingMode?.trim() ?? '').isNotEmpty) {
     place = <PickerCartFact>[
-      (
-        word: seatLayerSpokenWord(strings.guestsWord),
-        value: '${item.quantity}'
-      ),
+      (word: strings.guestCount(item.quantity), value: ''),
     ];
   } else {
     final numbered = <String?>[item.seatNumber, seat?.seatNumber]

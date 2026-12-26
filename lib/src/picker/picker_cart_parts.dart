@@ -2,6 +2,8 @@
 /// the colour, the price, the two buttons and what the organizer said.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
@@ -9,7 +11,9 @@ import 'picker_cart_list.dart';
 import 'picker_dashed_outline.dart';
 import 'picker_internal.dart';
 import 'picker_motion.dart';
+import 'picker_seat_card_parts.dart' show pickerTextWidth;
 import 'picker_tokens.g.dart';
+import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 
 /// The box of a cart card.
@@ -199,6 +203,97 @@ class PickerCartAction extends StatelessWidget {
               : RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         icon: Icon(icon, size: iconSize),
+      ),
+    );
+  }
+}
+
+/// "Change", behind the guests of a table: a small outlined button in a whole
+/// touch target.
+class PickerCartChange extends StatelessWidget {
+  /// Draws the button, which is read out as [label].
+  const PickerCartChange({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  /// What a screen reader calls it: "Change: Table V6, 4 guests".
+  final String label;
+
+  /// The press, or null while it does nothing.
+  final VoidCallback? onPressed;
+
+  /// The room beside the outline, which takes a press as well.
+  static const double sidePad = 7;
+
+  /// The room beside the word, inside the outline.
+  static const double _wordPad = 8;
+
+  // One point under design/tokens.json › type.cartText.
+  static TextStyle _style(
+    BuildContext context,
+    SeatLayerResolvedPickerTheme theme,
+  ) =>
+      TextStyle(
+        color: theme.text,
+        fontSize: 13,
+        letterSpacing: 0,
+        fontWeight: seatLayerBoldWeight(context, FontWeight.w600),
+        fontFamily: theme.fontFamily,
+      );
+
+  /// How wide it is.
+  static double widthIn(BuildContext context) => math.max(
+        SeatLayerSizeTokens.minimumHitTarget,
+        2 * (sidePad + _wordPad) +
+            pickerTextWidth(
+              context,
+              SeatLayerPickerScope.stringsOf(context).changeWord,
+              _style(context, seatLayerPickerThemeOf(context)),
+            ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = seatLayerPickerThemeOf(context);
+    final pill = DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: StadiumBorder(side: BorderSide(color: theme.divider)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: _wordPad, vertical: 3),
+        child: Text(
+          SeatLayerPickerScope.stringsOf(context).changeWord,
+          maxLines: 1,
+          style: _style(context, theme),
+        ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      // A layout of the host's own may have no Material under its cart.
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: SeatLayerSizeTokens.minimumHitTarget,
+              minHeight: SeatLayerSizeTokens.minimumHitTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: sidePad),
+              child: Center(widthFactor: 1, heightFactor: 1, child: pill),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,5 +1,5 @@
 // A table booked as one is named once in the cart, as the web's cart names
-// it: "Table T2", and how many guests it is for under it. Its name is both its
+// it: "Table T2", and how many guests it is for after it. Its name is both its
 // row and its label, and the card read "T2 · T2".
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,10 +78,10 @@ void main() {
   testWidgets('a whole table: its name once, and its guests', (tester) async {
     final semantics = tester.ensureSemantics();
     await _pumpTable(tester, bookingMode: 'whole');
-    expect(_line('Table T2 · Guests 4'), findsOneWidget);
+    expect(_line('Table T2 · 4 guests'), findsOneWidget);
     expect(find.textContaining('T2 · T2'), findsNothing);
     expect(
-      find.bySemanticsLabel(RegExp(r'Table T2 · Guests 4')),
+      find.bySemanticsLabel(RegExp(r'Table T2 · 4 guests')),
       findsOneWidget,
     );
     semantics.dispose();
@@ -89,12 +89,12 @@ void main() {
 
   testWidgets('in the buyer\'s language', (tester) async {
     await _pumpTable(tester, bookingMode: 'whole', locale: 'de');
-    expect(_line('Tisch T2 · Gäste 4'), findsOneWidget);
+    expect(_line('Tisch T2 · 4 Gäste'), findsOneWidget);
   });
 
   testWidgets('a chair of a table booked by the chair keeps its seat',
       (tester) async {
     await _pumpTable(tester, bookingMode: '');
-    expect(find.textContaining('Guests'), findsNothing);
+    expect(find.textContaining('uests'), findsNothing);
   });
 }
