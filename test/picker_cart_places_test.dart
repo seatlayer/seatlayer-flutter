@@ -249,6 +249,25 @@ void main() {
       await tester.pump();
       // Asked for with the release, not at the end of the way out.
       expect(map.callsTo('picker.removeCartLine'), hasLength(1));
+      // As one picture with the red under it, which does not show through.
+      final ink = <double>[];
+      for (var frame = 0; frame < 30; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        ink.add(
+          tester
+              .widget<FadeTransition>(
+                find
+                    .descendant(
+                      of: find.byType(SeatLayerCartCard).first,
+                      matching: find.byType(FadeTransition),
+                    )
+                    .first,
+              )
+              .opacity
+              .value,
+        );
+      }
+      expect(ink, everyElement(1));
       await tester.pumpAndSettle();
       expect(seen(tester), closeTo(0, .001));
       expect(_height(tester), before);
@@ -269,9 +288,18 @@ void main() {
         find.byType(SeatLayerCartCard).first,
         const Offset(-260, 0),
       );
+      final film = <double>[];
+      for (var frame = 0; frame < 60; frame++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        film.add(seen(tester));
+      }
       await tester.pumpAndSettle();
 
       expect(map.callsTo('picker.removeCartLine'), hasLength(1));
+      // The way it went, and not there again in one frame.
+      for (var index = 1; index < film.length; index++) {
+        expect((film[index] - film[index - 1]).abs(), lessThan(.3));
+      }
       expect(seen(tester), 1);
       expect(tester.getRect(find.byType(SeatLayerCartCard).first), home);
       // And it can be taken out again.

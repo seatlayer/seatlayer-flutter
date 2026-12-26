@@ -600,14 +600,8 @@ class SeatLayerCartCard extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
           onTap: onTap,
-          child: AnimatedOpacity(
-            // The one beat that says the press landed. It is not a departure —
-            // the card is still there — so it fades to a state rather than out.
-            opacity: removing ? SeatLayerOpacityTokens.removing : 1,
-            duration: SeatLayerPickerMotion.of(
-              context,
-              SeatLayerPickerMotion.crossfade,
-            ),
+          child: _Asked(
+            removing: removing,
             child: Container(
               constraints: BoxConstraints(
                 minHeight: seatLayerScaledExtent(
@@ -909,10 +903,22 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
     });
   }
 
+  /// Back the way it went, and there again once it is home.
   void _comeBack() {
     if (_thrownFrom == null) return;
-    _thrownFrom = null;
+    _slide.removeStatusListener(_home);
+    if (SeatLayerPickerMotion.reduced(context)) {
+      _thrownFrom = null;
+    } else {
+      _slide.addStatusListener(_home);
+    }
     _returnHome(0);
+  }
+
+  void _home(AnimationStatus status) {
+    if (status.isAnimating) return;
+    _slide.removeStatusListener(_home);
+    if (mounted && !widget.removing) setState(() => _thrownFrom = null);
   }
 
   /// The card and the red under it fade out while the card leaves.
@@ -971,7 +977,10 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
                   ),
                 Transform.translate(
                   offset: Offset(_reversed ? travelled : -travelled, 0),
-                  child: widget.child,
+                  child: _SwipedAway(
+                    out: _thrownFrom != null,
+                    child: widget.child,
+                  ),
                 ),
               ],
             ),
@@ -980,6 +989,43 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
       },
     );
   }
+}
+
+/// A card whose ticket has been asked for, by its × or by a swipe.
+///
+/// The one beat that says the press landed. It is not a departure, the card is
+/// still there, so it fades to a state rather than out. A card swiped away keeps
+/// its ink: the red under it would show through.
+class _Asked extends StatelessWidget {
+  const _Asked({required this.removing, required this.child});
+
+  final bool removing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+        opacity: removing && !_SwipedAway.of(context)
+            ? SeatLayerOpacityTokens.removing
+            : 1,
+        duration: SeatLayerPickerMotion.of(
+          context,
+          SeatLayerPickerMotion.crossfade,
+        ),
+        child: child,
+      );
+}
+
+/// Tells the card in it whether a swipe has thrown it out.
+class _SwipedAway extends InheritedWidget {
+  const _SwipedAway({required this.out, required super.child});
+
+  final bool out;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SwipedAway>()?.out ?? false;
+
+  @override
+  bool updateShouldNotify(_SwipedAway old) => old.out != out;
 }
 
 /// A card whose height goes with the number of its tickets.
