@@ -55,6 +55,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
     this.buyerAccessTokenProvider,
     this.selectedObjects,
     this.selectableObjects,
+    this.unselectableAsUnavailable = false,
     this.numberOfPlacesToSelect,
     this.selectionValidators,
     this.telemetry,
@@ -137,6 +138,12 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
 
   final List<String>? selectedObjects;
   final List<String>? selectableObjects;
+
+  /// Whether the free seats left out of [selectableObjects] show as unavailable.
+  ///
+  /// They look free otherwise, and a press on one does nothing. Needs a page
+  /// that names `unselectable-unavailable-v1`; an older one does nothing.
+  final bool unselectableAsUnavailable;
   final int? numberOfPlacesToSelect;
   final List<SelectionValidator>? selectionValidators;
 
@@ -199,6 +206,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
     if (selectableObjects != null) {
       config['selectableObjects'] = selectableObjects;
     }
+    if (unselectableAsUnavailable) config['unselectableAsUnavailable'] = true;
     if (numberOfPlacesToSelect != null) {
       config['numberOfPlacesToSelect'] = numberOfPlacesToSelect;
     }
@@ -250,6 +258,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
           (other.buyerAccessTokenProvider == null) &&
       _deepEquals(selectedObjects, other.selectedObjects) &&
       _deepEquals(selectableObjects, other.selectableObjects) &&
+      unselectableAsUnavailable == other.unselectableAsUnavailable &&
       numberOfPlacesToSelect == other.numberOfPlacesToSelect &&
       telemetry == other.telemetry &&
       _deepEquals(
