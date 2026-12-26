@@ -30,15 +30,6 @@ jobs:
           channel: stable
           cache: true
       - run: |
-          git worktree add ../first origin/navin/ticket-flies
-          cd ../first
-          flutter pub get
-          flutter test --tags golden --update-goldens
-          for f in $(git status --porcelain test/goldens | awk '{print $2}'); do
-            [ -d "$f" ] && continue
-            echo "PNGBEGIN first/$f"; base64 -b 4000 -i "$f"; echo; echo "PNGEND first/$f"
-          done
-      - run: |
           flutter pub get
           flutter test --tags golden --update-goldens
           for f in $(git status --porcelain test/goldens | awk '{print $2}'); do
