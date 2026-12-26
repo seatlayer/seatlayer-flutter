@@ -139,6 +139,20 @@ void main() {
       }
     });
 
+    test('slow 3D is left only where the app asks for it, and has 3D', () {
+      expect(
+        const SeatLayerPickerOptions(leaveSlow3D: true)
+            .toBridgeConfig()['leaveSlow3D'],
+        isTrue,
+      );
+      for (final options in const <SeatLayerPickerOptions>[
+        SeatLayerPickerOptions(),
+        SeatLayerPickerOptions(enable3D: false, leaveSlow3D: true),
+      ]) {
+        expect(options.toBridgeConfig().containsKey('leaveSlow3D'), isFalse);
+      }
+    });
+
     test(
         'the crowd opt-out and the touch mode travel as the runtime reads them',
         () {

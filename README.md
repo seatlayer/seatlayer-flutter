@@ -332,7 +332,9 @@ the app. Where 3D cannot be shown the map stays. Over the 3D venue the level
 button lists the levels and the zones to go to, and the accessibility and price
 filters work as on the map. While the buyer looks at the map the page makes 3D
 ready, so that it opens at once; `prepare3D: false` waits for the press and saves
-a download of about 330 kB for buyers who never open it.
+a download of about 330 kB for buyers who never open it. `leaveSlow3D: true`
+takes a picker that opened in 3D back to the map, with a message, on a device that
+draws 3D too slowly; it needs a page that names `leave-slow-3d-v1`.
 
 **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D
 control has a third part, List: the sections, the rows of the one that is open,

@@ -362,6 +362,7 @@ class SeatLayerPickerOptions {
     this.max3DSeats,
     this.enable3DCrowd = true,
     this.prepare3D = true,
+    this.leaveSlow3D = false,
     this.touchNavigation3D,
     this.hideEventDetails = false,
     this.eventName,
@@ -431,6 +432,15 @@ class SeatLayerPickerOptions {
   /// about 330 kB, also for a buyer who never opens 3D; false waits for the
   /// press. A page without `prepare-3d-v1` always waits for it.
   final bool prepare3D;
+
+  /// Whether a picker that opened in 3D goes back to the map on a device that
+  /// draws 3D too slowly: fewer than 8 pictures in each of the first 3 seconds
+  /// of movement.
+  ///
+  /// A buyer who chose a seat there, or pressed 3D, stays in it. A message says
+  /// that 3D is slow either way, once. Needs a page that names
+  /// `leave-slow-3d-v1`; an older one does nothing.
+  final bool leaveSlow3D;
 
   /// How fingers move the 3D venue. Null takes the runtime's default,
   /// [SeatLayer3DTouchNavigation.map].
@@ -560,6 +570,7 @@ class SeatLayerPickerOptions {
         if (max3DSeats != null) 'max3DSeats': max3DSeats,
         if (!enable3DCrowd) 'enable3DCrowd': false,
         if (enable3D && prepare3D) 'prepare3D': true,
+        if (enable3D && leaveSlow3D) 'leaveSlow3D': true,
         if (touchNavigation3D != null)
           'touchNavigation3D': touchNavigation3D!.raw,
         'hideEventDetails': hideEventDetails,
