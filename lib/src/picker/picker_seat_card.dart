@@ -582,11 +582,14 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     if (mounted) setState(() => _done = true);
   }
 
-  Future<void> _answer(SeatLayerPickerController controller) => !_removing
-      ? _add(controller)
-      : _party(controller) == null
-          ? _remove(controller)
-          : _keep(controller);
+  Future<void> _answer(SeatLayerPickerController controller) =>
+      controller.whileAnswering(
+        () => !_removing
+            ? _add(controller)
+            : _party(controller) == null
+                ? _remove(controller)
+                : _keep(controller),
+      );
 
   /// Leaves the table in the cart, for as many guests as the card says now.
   Future<void> _keep(SeatLayerPickerController controller) async {

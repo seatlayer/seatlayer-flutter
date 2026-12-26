@@ -302,7 +302,13 @@ void main() {
       await tester.pump();
       await tester.tap(answer);
       await tester.pump();
-      // Nor does a press beside the card take it away under the answer.
+      // Nor does a press beside the card take it away under the answer, also
+      // after a snapshot about something else.
+      picker.map.emit(<String, Object?>{
+        ...picker.map.current,
+        'revision': picker.map.revision + 1,
+      });
+      await tester.pump();
       await tester.tapAt(const Offset(195, 200));
       await tester.pump();
       expect(_card, findsOneWidget);

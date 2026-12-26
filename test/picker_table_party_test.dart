@@ -9,6 +9,7 @@ import 'package:seatlayer/seatlayer.dart';
 import 'package:seatlayer/src/picker/picker_buyer_prompt.dart';
 import 'package:seatlayer/src/picker/picker_cart_facts.dart';
 import 'package:seatlayer/src/picker/picker_cart_parts.dart';
+import 'package:seatlayer/src/picker/picker_pending_seat.dart';
 import 'package:seatlayer/src/picker/picker_seat_card_primary.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 
@@ -198,6 +199,9 @@ final Finder _card = find.byKey(
 final Finder _button = find.byType(PickerSeatCardPrimary);
 const Key _close = ValueKey<String>('seatlayer.confirm-card.close');
 
+/// A place on the phone's map with no card over it.
+const Offset _beside = Offset(195, 150);
+
 /// A button that takes a press.
 final Matcher _enabled = isSemantics(isEnabled: true);
 
@@ -320,6 +324,51 @@ void main() {
       await pumpToRest(tester);
       expect(picker.asked, <int>[2]);
       expect(picker.told, <String>['selected V6 for 2']);
+    });
+
+    for (final (name, leave)
+        in <(String, Future<void> Function(WidgetTester, _Picker))>[
+      ('a press beside the card', (tester, _) => tester.tapAt(_beside)),
+      ('Back', (tester, _) => tester.binding.handlePopRoute()),
+      (
+        'another surface',
+        (_, it) async => unawaited(it.controller.cancelPendingSeat()),
+      ),
+    ]) {
+      testWidgets('and is not given back by $name once it is asked for',
+          (tester) async {
+        final picker = _Picker()..wait = Completer<void>();
+        await picker.open(tester);
+        await tester.tap(_button);
+        await tester.pump();
+        // What else happens on the map says nothing about the answer.
+        picker.map.emit(picker.snapshot(picker.map.revision + 1));
+        await tester.pump();
+        await leave(tester, picker);
+        await tester.pump();
+        picker.wait!.complete();
+        await pumpToRest(tester);
+        expect(picker.guests, 2);
+        expect(picker.map.callsTo('picker.removeCartLine'), isEmpty);
+        expect(picker.told, <String>['selected V6 for 2']);
+        expect(picker.controller.confirmedTicketCount, 2);
+        expect(_card, findsNothing);
+      });
+    }
+
+    testWidgets('and is not given back beside a card that says "Added"',
+        (tester) async {
+      final picker = _Picker();
+      await picker.open(tester);
+      await tester.tap(_button);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_answer(tester), 'Added');
+      await tester.tapAt(_beside);
+      await pumpToRest(tester);
+      expect(picker.guests, 2);
+      expect(picker.told, <String>['selected V6 for 2']);
+      expect(_card, findsNothing);
     });
 
     testWidgets('without confirmation too, with the prompt for it',

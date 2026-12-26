@@ -1235,6 +1235,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
       if (pending != null) {
+        if (controller.isAnswering) return;
         ignorePickerAction(_removeSeat(controller, pending.label));
         return;
       }
@@ -1435,6 +1436,7 @@ class _SeatLayerPickerAdaptiveLayoutState
     SelectedSeat seat, {
     bool removing = false,
   }) async {
+    if (controller.isAnswering) return;
     controller.emitHaptic(PickerHapticCue.cardCancelled);
     // Only where the seat was a candidate. Tapping around a REMOVE card is the
     // buyer not answering it, and the seat they already have stays theirs — a

@@ -1118,14 +1118,17 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     if (quantity < 1) {
       return Future<void>.error(ArgumentError.value(quantity, 'quantity'));
     }
-    return _inventoryMutation(
-      'picker.setTableQuantity',
-      <String, Object?>{
-        'label': label,
-        'quantity': quantity,
-        if (_options.holdTtl != null) 'ttlMs': _options.holdTtl!.inMilliseconds,
-      },
-      SeatLayerPickerBusyAction.updatingSelection,
+    return whileAnswering(
+      () => _inventoryMutation(
+        'picker.setTableQuantity',
+        <String, Object?>{
+          'label': label,
+          'quantity': quantity,
+          if (_options.holdTtl != null)
+            'ttlMs': _options.holdTtl!.inMilliseconds,
+        },
+        SeatLayerPickerBusyAction.updatingSelection,
+      ),
     );
   }
 

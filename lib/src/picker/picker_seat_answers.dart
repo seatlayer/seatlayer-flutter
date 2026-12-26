@@ -139,6 +139,28 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (!_disposed) notifyListeners();
   }
 
+  int _answersUnderWay = 0;
+
+  /// Whether an answer about a seat, a table or a standing area is on its way
+  /// to the page, or its card still says "Added". Nothing beside that card
+  /// takes the answer back.
+  ///
+  /// Counted here and not read from [SeatLayerPickerState.isBusy], which any
+  /// snapshot that comes meanwhile clears.
+  @internal
+  bool get isAnswering => _answersUnderWay > 0;
+
+  /// Runs [answer], and counts it as [isAnswering] until it is done.
+  @internal
+  Future<T> whileAnswering<T>(Future<T> Function() answer) async {
+    _answersUnderWay += 1;
+    try {
+      return await answer();
+    } finally {
+      _answersUnderWay -= 1;
+    }
+  }
+
   bool _cartLanding = false;
 
   /// Whether a ticket the buyer just added is still on its way to the footer.
@@ -580,7 +602,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (_disposed || _options.readOnly || _confirmCardSeat != null) return;
     if (!mayAskAboutSeat(seat)) return;
     if (value.generalAdmissionCandidate != null) {
-      if (value.isBusy) return;
+      if (isAnswering) return;
       _controller.dismissGeneralAdmissionCandidate();
     }
     _raiseRemoval(seat);
