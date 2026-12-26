@@ -35,6 +35,7 @@
 
 **Fixed**
 
+- **A seat given back through its card is told to your app.** A second press on a chosen seat and then "Remove seat" took it out of the cart without a word to `onSeatRemoved`. It is called now, as by the ✕ in the cart, once for each seat that goes.
 - **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands under it.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.

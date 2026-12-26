@@ -40,13 +40,16 @@ Map<String, Object?> _retapPayload() {
 /// A picker with A-1 in the cart and answered for, and no card up.
 Future<SeatLayerPickerController> _cartWithSeat(
   WidgetTester tester,
-  FakePickerMap map,
-) async {
+  FakePickerMap map, {
+  SeatLayerPickerCallbacks callbacks = const SeatLayerPickerCallbacks(),
+}) async {
   final picker = SeatLayerPickerController(mapController: map);
   addTearDown(picker.dispose);
   useFakeWebViewPlatform();
   usePhoneSurface(tester);
-  await tester.pumpWidget(pickerHarness(map, _layout(), controller: picker));
+  await tester.pumpWidget(
+    pickerHarness(map, _layout(), controller: picker, callbacks: callbacks),
+  );
   map.emit(pickerSnapshot(sections: pickerSections()));
   await pumpToRest(tester);
 
@@ -137,7 +140,15 @@ void main() {
       (tester) async {
     final map = FakePickerMap(bundle: nativeChromeBundle());
     addTearDown(map.dispose);
-    final picker = await _cartWithSeat(tester, map);
+    final told = <String>[];
+    final picker = await _cartWithSeat(
+      tester,
+      map,
+      callbacks: SeatLayerPickerCallbacks(
+        onSeatSelected: (seat) => told.add('selected ${seat.label}'),
+        onSeatRemoved: (label) => told.add('removed $label'),
+      ),
+    );
 
     map.emitEvent('seat.retap', _retapPayload());
     await pumpToRest(tester);
@@ -150,6 +161,7 @@ void main() {
     );
     expect(picker.seatAwaitingRemoval, isNull);
     expect(find.byType(SeatLayerConfirmCard), findsNothing);
+    expect(told, <String>['selected A-1', 'removed A-1']);
   });
 
   testWidgets('a cancelled question can be asked again', (tester) async {
