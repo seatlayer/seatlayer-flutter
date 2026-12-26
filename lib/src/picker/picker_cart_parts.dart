@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
 import 'picker_cart_list.dart';
+import 'picker_dashed_outline.dart';
 import 'picker_internal.dart';
 import 'picker_motion.dart';
 import 'picker_tokens.g.dart';
@@ -14,22 +15,34 @@ import 'seat_layer_picker_theme.dart';
 /// The box of a cart card.
 ///
 /// A held card is inventory the server has already set aside. A wash of the
-/// accent and a warmer border say so without spending a column on a word.
-BoxDecoration pickerCartCardBox(
+/// accent and a warmer border say so without spending a column on a word. A
+/// [dashed] one is a ticket that nobody keeps for the buyer yet.
+Decoration pickerCartCardBox(
   SeatLayerResolvedPickerTheme theme, {
   required bool held,
-}) =>
-    BoxDecoration(
-      color: held
-          ? Color.alphaBlend(pickerAlpha(theme.accent, .07), theme.surface)
-          : theme.surface,
-      border: Border.all(
-        color: held
-            ? Color.alphaBlend(pickerAlpha(theme.accent, .45), theme.divider)
-            : theme.divider,
+  bool dashed = false,
+}) {
+  if (dashed) {
+    return ShapeDecoration(
+      color: theme.surface,
+      shape: PickerDashedOutline(
+        color: theme.mutedText,
+        radius: SeatLayerSizeTokens.cartCardRadius,
       ),
-      borderRadius: BorderRadius.circular(SeatLayerSizeTokens.cartCardRadius),
     );
+  }
+  return BoxDecoration(
+    color: held
+        ? Color.alphaBlend(pickerAlpha(theme.accent, .07), theme.surface)
+        : theme.surface,
+    border: Border.all(
+      color: held
+          ? Color.alphaBlend(pickerAlpha(theme.accent, .45), theme.divider)
+          : theme.divider,
+    ),
+    borderRadius: BorderRadius.circular(SeatLayerSizeTokens.cartCardRadius),
+  );
+}
 
 /// The price at the end of a line. It is never cut: what stands before the
 /// amount wraps above it.

@@ -23,6 +23,7 @@ import 'picker_cart_facts.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_parts.dart';
 import 'picker_cart_places.dart';
+import 'picker_dashed_outline.dart';
 import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_motion.dart';
 import 'picker_offer_banner.dart';
@@ -453,13 +454,21 @@ class _SeatChip extends StatelessWidget {
             child: Center(
               child: Container(
                 height: SeatLayerSizeTokens.cartChipHeight,
-                decoration: BoxDecoration(
-                  color: theme.surface,
-                  border: Border.all(color: theme.divider),
-                  borderRadius: BorderRadius.circular(
-                    SeatLayerSizeTokens.cartChipHeight / 2,
-                  ),
-                ),
+                decoration: line.unheld
+                    ? ShapeDecoration(
+                        color: theme.surface,
+                        shape: PickerDashedOutline(
+                          color: theme.mutedText,
+                          radius: SeatLayerSizeTokens.cartChipHeight / 2,
+                        ),
+                      )
+                    : BoxDecoration(
+                        color: theme.surface,
+                        border: Border.all(color: theme.divider),
+                        borderRadius: BorderRadius.circular(
+                          SeatLayerSizeTokens.cartChipHeight / 2,
+                        ),
+                      ),
               ),
             ),
           ),
@@ -541,10 +550,12 @@ class _SeatLine extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(
               end: SeatLayerSizeTokens.cartCardPadX,
             ),
-            child: SizedBox(
-              height: 1,
-              child: ColoredBox(color: theme.divider),
-            ),
+            child: line.unheld
+                ? PickerDashedLine(color: theme.mutedText)
+                : SizedBox(
+                    height: 1,
+                    child: ColoredBox(color: theme.divider),
+                  ),
           ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
