@@ -354,10 +354,15 @@ class SeatLayerInitialBuyerView {
   /// map stays.
   static const venue3D = SeatLayerInitialBuyerView('venue3d');
 
+  /// The list of sections, rows and seats. A page that does not name
+  /// `first-view-list-v1` opens on the map.
+  static const list = SeatLayerInitialBuyerView('list');
+
   factory SeatLayerInitialBuyerView.fromRaw(String raw) => switch (raw) {
         'chart' => chart,
         'map' => map,
         'venue3d' => venue3D,
+        'list' => list,
         _ => SeatLayerInitialBuyerView(raw),
       };
 

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/bridge/bridge_profile.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 import 'package:seatlayer/src/picker/picker_wide_panel.dart'
     show SeatLayerWideMapSide;
@@ -92,7 +93,38 @@ Future<bool> _back(WidgetTester tester) async {
 const Map<String, Object?> _list = <String, Object?>{'buyerView': 'list'};
 const Size _tablet = Size(1180, 820);
 
+/// What the page is told to open on.
+Map<String, Object?> _asked(BundleInfo? page) => SeatLayerBridgeProfile.picker(
+      config: <String, Object?>{
+        ...const SeatLayerPickerOptions(
+          enable3D: false,
+          initialBuyerView: SeatLayerInitialBuyerView.list,
+        ).toBridgeConfig(),
+        'venueSketch': const <String, Object?>{'ground': '#ffffff'},
+      },
+    ).initPayload(
+      SeatLayerConfiguration(event: 'ev_test'),
+      bundle: page,
+    )['config']! as Map<String, Object?>;
+
 void main() {
+  test('the list is asked for first only where the page opens in it', () {
+    final current = _asked(
+      nativeChromeBundle(
+        capabilities: const <String>['seat-list-v1', 'first-view-list-v1'],
+      ),
+    );
+    expect(current, containsPair('initialBuyerView', 'list'));
+    expect(current, isNot(contains('venueSketch')));
+
+    // An older page refuses to start with it. It has the list all the same.
+    for (final older in <BundleInfo?>[null, _withList()]) {
+      final asked = _asked(older);
+      expect(asked, containsPair('initialBuyerView', 'map'));
+      expect(asked, contains('venueSketch'));
+    }
+  });
+
   testWidgets('the control has a part for the list', (tester) async {
     final map = await _mount(tester, _snapshot(const <String, Object?>{}));
     for (final words in <String>['Map', '3D', 'List']) {
