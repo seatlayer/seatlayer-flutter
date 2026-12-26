@@ -12,6 +12,8 @@ import 'package:seatlayer/src/picker/picker_map_controls.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 import 'package:seatlayer/src/picker/picker_styles.dart';
+import 'package:seatlayer/src/picker/picker_toast.dart';
+import 'package:seatlayer/src/picker/seat_layer_picker_scope.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_theme.dart';
 
 import 'fake_webview_platform.dart';
@@ -178,6 +180,39 @@ void main() {
     await _pump(tester, withSelection: true);
     expect(find.text(const SeatLayerPickerStrings().addSeat), findsOneWidget);
     expect(_press.hitTestable(), findsNothing);
+  });
+
+  testWidgets('a message stands over it, and at the foot without it',
+      (tester) async {
+    Future<Rect> message() async {
+      seatLayerPickerToasts(
+        SeatLayerPickerScope.controllerOf(
+          tester.element(find.byType(SeatLayerPickerAdaptiveLayout)),
+        ),
+      ).show(
+        const SeatLayerPickerToast('You can select up to 10 tickets for this.'),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+      final card = tester.getRect(find.byType(SeatLayerPickerToastCard));
+      await tester.pump(const Duration(seconds: 10));
+      await pumpToRest(tester);
+      return card;
+    }
+
+    await _pump(tester);
+    final button = tester.getRect(_press);
+    final over = await message();
+    expect(over.left, lessThan(button.right));
+    expect(over.bottom, lessThan(button.top));
+
+    await _pump(
+      tester,
+      chrome: const SeatLayerPickerChromeOptions(showFloorSelector: false),
+    );
+    expect(_button, findsNothing);
+    final low = await message();
+    expect(low.bottom, greaterThan(over.bottom));
   });
 
   testWidgets('stands over a colour-blind toggle in the same corner',

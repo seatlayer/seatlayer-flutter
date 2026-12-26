@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+
+- **A message on a phone's map stands over the level button.** It covered the button's words.
+
 ## 0.19.0
 
 **Map 1.7.16** (was 1.7.14)

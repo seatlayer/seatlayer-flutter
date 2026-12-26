@@ -839,6 +839,13 @@ class _SeatLayerPickerAdaptiveLayoutState
           venue3D: venue3DUp,
           sceneControls: sceneControls,
         );
+        final levelsUp = !panoramaUp &&
+            floorListUp(chrome, widget.builders,
+                phone: true, map: state.snapshot?.map);
+        // A message is as wide as the map, so it stands over the level button.
+        final messageBand = levelsUp && !seatCardUp
+            ? PickerPhoneLevels.reach(context, lift: bottomBand)
+            : bottomBand;
         // The card stands at the foot, and the MAP is what moves out from under
         // it. In 3D the scene frames itself and the card rests over the
         // picture.
@@ -1023,9 +1030,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 ),
                               ),
                             ),
-                          if (!panoramaUp &&
-                              floorListUp(chrome, widget.builders,
-                                  phone: true, map: state.snapshot?.map))
+                          if (levelsUp)
                             Positioned.fill(
                               child: seatLayerReadingOrder(
                                 SeatLayerPickerReadingOrder.mapChrome,
@@ -1118,7 +1123,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                     // Above the card, never under it: a message is the reply to
                     // the press that opened the card.
                     notices: PickerPhoneNotices(
-                      toastInset: math.max(bottomBand, cardBand),
+                      toastInset: math.max(messageBand, cardBand),
                       stateInset: bottomBand,
                       showExtendHoldPrompt:
                           chrome.extendHoldPromptFor(phone: true),

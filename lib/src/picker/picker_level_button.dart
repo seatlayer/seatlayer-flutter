@@ -542,24 +542,42 @@ class PickerPhoneLevels extends StatelessWidget {
   /// Whether a seat card is up: the button goes with the map's other controls.
   final bool asking;
 
-  @override
-  Widget build(BuildContext context) {
+  /// How far the button reaches over the map's foot; [lift] where there is no
+  /// choice of a level, and so no button.
+  static double reach(BuildContext context, {required double lift}) {
+    final map = SeatLayerPickerScope.controllerOf(context).state.snapshot?.map;
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    if (map == null ||
+        SeatLayerPickerFloorSelector._says(map, strings) == null) {
+      return lift;
+    }
+    return _foot(context, lift) + SeatLayerSizeTokens.levelButtonHeight;
+  }
+
+  /// How far over the map's foot the button starts.
+  static double _foot(BuildContext context, double lift) {
     final disc = seatLayerPickerThemeOf(context).layout.mapControlSize;
     final chrome = SeatLayerPickerScope.optionsOf(context).chrome;
     // A host may ask for the colour-blind toggle in the same corner. The button
     // stands over it.
     final toggle =
         chrome.showMapControls && chrome.colorblindControlFor(phone: true);
+    return lift +
+        SeatLayerSizeTokens.mapAnchorInset +
+        math.max(0, disc - SeatLayerSizeTokens.levelButtonHeight) / 2 +
+        (toggle ? disc + SeatLayerSizeTokens.mapAnchorGap : 0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final disc = seatLayerPickerThemeOf(context).layout.mapControlSize;
     const inset = SeatLayerSizeTokens.mapAnchorInset;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: inset,
         // Clear of the column opposite, whose stepper may stand beside it.
         end: inset + disc + SeatLayerSizeTokens.mapAnchorGap,
-        bottom: lift +
-            inset +
-            math.max(0, disc - SeatLayerSizeTokens.levelButtonHeight) / 2 +
-            (toggle ? disc + SeatLayerSizeTokens.mapAnchorGap : 0),
+        bottom: _foot(context, lift),
       ),
       child: Align(
         alignment: AlignmentDirectional.bottomStart,
