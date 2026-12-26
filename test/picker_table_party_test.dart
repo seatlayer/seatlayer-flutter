@@ -75,6 +75,10 @@ final class _Picker {
 
   /// The guests the page has the table for; null once it is given back.
   int? guests = 2;
+
+  /// Who has the hold there is, and whether the table is on it.
+  String? owner;
+  bool held = false;
   Object? refuse;
   Completer<void>? wait;
   final List<String> told = <String>[];
@@ -88,6 +92,14 @@ final class _Picker {
           if (refuse case final Object error?) throw error;
           guests = (payload! as Map<String, Object?>)['quantity']! as int;
         case 'picker.removeCartLine' || 'picker.deselectObjects':
+          if (held && owner == 'host') {
+            throw const SeatLayerError.bridge(
+              BridgeErrorPayload(
+                code: 'hold_owned_by_host',
+                message: 'the active hold belongs to the host',
+              ),
+            );
+          }
           guests = null;
       }
       map.current = snapshot(map.revision + 1);
@@ -103,18 +115,33 @@ final class _Picker {
 
   int get _count => guests ?? 0;
 
-  Map<String, Object?> get seat =>
-      _table(mode: mode, quantity: mode == 'whole' ? null : guests);
-
-  Map<String, Object?> snapshot(int revision) => placesSnapshot(
-        revision: revision,
-        maxSelection: maxSelection,
-        seats: <Map<String, Object?>>[if (guests != null) seat],
-        items: <Map<String, Object?>>[
-          ...others,
-          if (guests != null) _ticket(mode == 'whole' ? 6 : _count),
-        ],
+  Map<String, Object?> get seat => _table(
+        mode: mode,
+        quantity: mode == 'whole' ? null : guests,
+        more: <String, Object?>{if (held) 'status': 'held'},
       );
+
+  Map<String, Object?> snapshot(int revision) => <String, Object?>{
+        ...placesSnapshot(
+          revision: revision,
+          maxSelection: maxSelection,
+          seats: <Map<String, Object?>>[if (guests != null) seat],
+          items: <Map<String, Object?>>[
+            ...others,
+            if (guests != null)
+              <String, Object?>{
+                ..._ticket(mode == 'whole' ? 6 : _count),
+                if (owner != null) 'held': held,
+              },
+          ],
+        ),
+        if (owner != null)
+          'hold': <String, Object?>{
+            'active': true,
+            'expiresAt': 1999999999000.0,
+            'ownership': owner,
+          },
+      };
 
   Iterable<Object?> get asked => map
       .callsTo('picker.setTableQuantity')
@@ -609,6 +636,81 @@ void main() {
       expect(picker.asked, isEmpty);
       expect(find.byType(SeatLayerCartCard), findsOneWidget);
       expect(_change, findsNothing);
+    });
+  });
+
+  group('a table and the hold of the app', () {
+    final others = <Map<String, Object?>>[
+      <String, Object?>{...standingTicket(1), 'held': true},
+    ];
+
+    /// A picker whose table is chosen after the app took over the hold.
+    Future<_Picker> chosenSince(WidgetTester tester) async {
+      final picker = _Picker(others: others)
+        ..owner = 'host'
+        ..guests = null;
+      await picker.open(tester);
+      picker
+        ..guests = 2
+        ..map.emit(picker.snapshot(2));
+      await pumpToRest(tester);
+      await _press(tester, _more);
+      await _press(tester, _button);
+      expect(picker.controller.confirmedTicketCount, 4);
+      picker.told.clear();
+      picker.map.calls.clear();
+      return picker;
+    }
+
+    testWidgets('is changed, and goes, where it was chosen since',
+        (tester) async {
+      final picker = await chosenSince(tester);
+      await picker.change(tester);
+      await _press(tester, _more);
+      await _press(tester, _button);
+      expect(picker.asked, <int>[4]);
+      expect(picker.guests, 4);
+
+      await picker.pressAgain(tester);
+      await _press(tester, find.text('Remove table'));
+      expect(picker.guests, isNull);
+      expect(picker.told, <String>['removed V6']);
+      expect(picker.controller.confirmedTicketCount, 1);
+    });
+
+    testWidgets('goes by its cross where it was chosen since', (tester) async {
+      final picker = await chosenSince(tester);
+      await _press(
+        tester,
+        find.bySemanticsLabel(const SeatLayerPickerStrings().expandCart).first,
+      );
+      await _press(
+        tester,
+        find.descendant(
+          of: find.ancestor(
+              of: _change, matching: find.byType(SeatLayerCartCard)),
+          matching: find.widgetWithIcon(IconButton, Icons.close_rounded),
+        ),
+      );
+      expect(picker.guests, isNull);
+    });
+
+    testWidgets('stays where it is on the hold, and the notice says why',
+        (tester) async {
+      final picker = _Picker(others: others)
+        ..owner = 'host'
+        ..held = true;
+      await picker.open(tester);
+      expect(_card, findsNothing);
+      await picker.pressAgain(tester);
+      await _press(tester, find.text('Remove table'));
+      expect(picker.guests, 2);
+      expect(
+        find.text(const SeatLayerPickerStrings().holdInCheckoutTitle),
+        findsOneWidget,
+      );
+      await _press(tester, find.byKey(_close));
+      expect(picker.controller.confirmedTicketCount, 3);
     });
   });
 
