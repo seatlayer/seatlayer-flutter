@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 
 import 'picker_a11y.dart';
 import 'picker_beside_seat.dart';
+import 'picker_pressed_through_card.dart';
 import 'picker_motion.dart';
 import 'picker_seat_card_placement.dart';
 import 'picker_selection_focus.dart';
@@ -309,6 +310,16 @@ class _PromptBackdrop extends StatelessWidget {
   final VoidCallback? onDismiss;
   final Widget child;
 
+  /// The prompt goes, unless the press was on the way back to the venue.
+  GestureTapUpCallback? _pressed(BuildContext context) {
+    final dismiss = onDismiss;
+    if (dismiss == null) return null;
+    return (press) {
+      final at = press.globalPosition;
+      if (!PickerPressedThroughCard.pressAt(context, at)) dismiss();
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final backdrop = spotlight == null
@@ -321,7 +332,7 @@ class _PromptBackdrop extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: onDismiss,
+            onTapUp: _pressed(context),
             child: backdrop,
           ),
         ),

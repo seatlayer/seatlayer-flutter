@@ -211,6 +211,25 @@ void main() {
         expect(find.byType(SeatLayerConfirmCard), findsNothing);
       });
 
+      testWidgets(
+          'one press on "Back to venue" goes back and the question stays',
+          (tester) async {
+        final snapshot = _in3D(pickerSnapshot());
+        (snapshot['map']! as Map<String, Object?>)['view3dTargetSeatId'] =
+            'seat-a-1';
+        await open(tester, snapshot);
+        expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
+
+        await tester.tapAt(tester.getCenter(find.text('Back to venue')));
+        await pumpToRest(tester);
+        expect(
+          map.callsTo('picker.setBuyerView').single.$2,
+          <String, Object?>{'view': 'venue3d', 'resetView': true},
+        );
+        expect(map.callsTo('picker.removeCartLine'), isEmpty);
+        expect(find.byType(SeatLayerConfirmCard), findsOneWidget);
+      });
+
       testWidgets('a seat of the cart gets its Remove question',
           (tester) async {
         await open(tester, pickerSnapshot());
