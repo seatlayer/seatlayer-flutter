@@ -440,6 +440,7 @@ await picker.setFloor('mezzanine');     // or picker.showAllFloors()
 await picker.showSeatIn3D(seat);        // enter or retarget without remounting
 await picker.setBuyerView(SeatLayerBuyerView.list); // where supportsSeatList
 await picker.openSeatView(seat);        // authored 360° or drawn preview
+await picker.closeSeatView();           // where supportsSeatViewClose
 await picker.seatStill(seat.id);        // that view as a JPEG, on the map and in 3D
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```

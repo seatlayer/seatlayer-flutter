@@ -1,5 +1,5 @@
-/// The seats as a list instead of a map, as the picker's own controls and the
-/// device's Back button walk it. The page draws the list itself.
+/// The views that stand over the map, 3D and the seats as a list, as the
+/// picker's own controls and the device's Back button walk them.
 library;
 
 import 'dart:ui' show TextDirection;
@@ -13,24 +13,42 @@ import 'picker_status_views.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
 
-/// The steps of the list. Not exported.
-extension PickerListSteps on SeatLayerPickerController {
-  /// Whether Back has a step to take in the list, or back to it from 3D.
-  bool get hasListStep {
+/// The steps out of them. Not exported.
+extension PickerViewSteps on SeatLayerPickerController {
+  /// Whether the view from a seat is up, and the page lets Back close it. It is
+  /// the first to go: it covers the card that asks about its seat.
+  bool get hasSeatViewStep =>
+      supportsSeatViewClose && seatView?.hasContent == true;
+
+  /// Whether another view than the map is up, and Back has a step to take.
+  bool get hasViewStep {
     final map = state.snapshot?.map;
-    return map != null && (map.isList || map.view3DReturnsTo != null);
+    return hasSeatViewStep || (map != null && (map.isList || map.isVenue3D));
   }
 
-  /// One step back: from 3D to the list it was opened from, from the rows of a
-  /// section to the sections, and from those to the map.
-  void stepBackInList() {
+  /// Whether the map has a step to take: from a seat to its section, and from
+  /// there to the venue. A small hall shows its seats with all of it on the
+  /// screen, where there is none.
+  bool get hasMapStep {
+    final map = state.snapshot?.map;
+    return map?.rung == 'seats' && map?.canStepBack == true;
+  }
+
+  /// One step back: out of the view from a seat, from a seat in 3D to the venue, from there to the map or to
+  /// the list it was opened from, from the rows of a section to the sections,
+  /// and from those to the map.
+  void stepBackInView() {
+    if (hasSeatViewStep) return ignorePickerAction(closeSeatView());
     final map = state.snapshot?.map;
     if (map == null) return;
-    ignorePickerAction(
-      map.isList && map.listSectionId != null
-          ? overview()
-          : setBuyerView(map.view3DReturnsTo ?? SeatLayerBuyerView.map),
-    );
+    final inPlace =
+        map.view3DTargetSeatId != null || map.view3DFocusedSectionId != null;
+    ignorePickerAction(switch (map) {
+      _ when map.isList && map.listSectionId != null => overview(),
+      _ when map.isVenue3D && map.view3DReturnsTo == null && inPlace =>
+        setBuyerView(SeatLayerBuyerView.venue3D, resetView: true),
+      _ => setBuyerView(map.view3DReturnsTo ?? SeatLayerBuyerView.map),
+    });
   }
 }
 

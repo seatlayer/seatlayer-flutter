@@ -51,6 +51,22 @@ extension SeatLayerPickerCamera on SeatLayerPickerController {
         SeatLayerPickerBusyAction.updatingSelection,
       );
 
+  /// Whether the page lets the app take the view from a seat down.
+  bool get supportsSeatViewClose =>
+      supportsNativeSeatViewChrome &&
+      mapController.bundleInfo?.supportsCommand('picker.closeSeatView') == true;
+
+  /// Take the view from a seat down, as the page's own button does. Nothing
+  /// happens on an older page: only that button closes it there.
+  Future<void> closeSeatView() async {
+    if (!supportsSeatViewClose) return;
+    await runPickerMutation(
+      'picker.closeSeatView',
+      null,
+      SeatLayerPickerBusyAction.updatingSelection,
+    );
+  }
+
   /// Fit the whole chart in the viewport.
   Future<void> zoomToFit() => runPickerMutation(
         'picker.zoomToFit',

@@ -119,7 +119,7 @@ class SeatLayerVenue3D extends StatelessWidget {
         ? null
         : onBackToVenue ??
             (returnsTo != null
-                ? controller.stepBackInList
+                ? controller.stepBackInView
                 : () => ignorePickerAction(
                       controller.setBuyerView(
                         SeatLayerBuyerView.venue3D,

@@ -1208,8 +1208,8 @@ class _SeatLayerPickerAdaptiveLayoutState
   bool _ownsBackGesture(SeatLayerPickerState state) =>
       _sheetExpanded ||
       _hasOpenPrompt(state) ||
-      _picker?.hasListStep == true ||
-      state.snapshot?.map.rung == 'seats';
+      _picker?.hasViewStep == true ||
+      _picker?.hasMapStep == true;
 
   bool _hasOpenPrompt(SeatLayerPickerState state) {
     if (SeatLayerPickerScope.optionsOf(context).readOnly) return false;
@@ -1228,6 +1228,7 @@ class _SeatLayerPickerAdaptiveLayoutState
       _setSheetExpanded(false);
       return;
     }
+    if (controller.hasSeatViewStep) return controller.stepBackInView();
     if (_hasOpenPrompt(state)) {
       final pending = controller.seatAwaitingConfirmation;
       if (state.generalAdmissionCandidate != null) {
@@ -1249,8 +1250,8 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
     }
-    if (controller.hasListStep) return controller.stepBackInList();
-    if (state.snapshot?.map.rung == 'seats') {
+    if (controller.hasViewStep) return controller.stepBackInView();
+    if (controller.hasMapStep) {
       // Keep the web rung ladder: seats -> section -> venue, one Back gesture
       // at a time. The next snapshot decides whether another rung remains.
       ignorePickerAction(controller.zoomOut());
