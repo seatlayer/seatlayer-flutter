@@ -80,6 +80,18 @@ String _listLastHe(String first, String second) => '$first ו-$second';
 
 String _priceEachHe(String price) => '$price למושב';
 
+String _perGuestPriceHe(String price) => '$price לאורח';
+
+String _addTableForHe(int count) => 'הוספת שולחן ל-$count';
+
+String _atThisTableHe(int min, int max) => '$min עד $max בשולחן הזה';
+
+String _wholeTableNoteHe(String guests) => '$guests. אף אחד אחר לא יושב כאן.';
+
+String _keepGuestsHe(String guests) => 'להשאיר $guests';
+
+String _changeGuestsHe(String guests) => 'שינוי ל-$guests';
+
 String _ticketCountHe(int count) => switch (pickerPluralCategory('he', count)) {
   PickerPluralCategory.one => '$count כרטיס',
   PickerPluralCategory.two => '$count כרטיסים',
@@ -238,6 +250,19 @@ String _soldTogetherHe(int count) =>
       PickerPluralCategory.one => '$count המושבים האלה נמכרים יחד.',
       PickerPluralCategory.two => '$count המושבים האלה נמכרים יחד.',
       _ => '$count המושבים האלה נמכרים יחד.',
+    };
+
+String _guestCountHe(int count) => switch (pickerPluralCategory('he', count)) {
+  PickerPluralCategory.one => '$count אורח',
+  PickerPluralCategory.two => '$count אורחים',
+  _ => '$count אורחים',
+};
+
+String _addTicketsForHe(int count, String price) =>
+    switch (pickerPluralCategory('he', count)) {
+      PickerPluralCategory.one => 'הוספת $count כרטיס · $price',
+      PickerPluralCategory.two => 'הוספת $count כרטיסים · $price',
+      _ => 'הוספת $count כרטיסים · $price',
     };
 
 String _continueWithTotalHe(String money) => 'המשך \u00b7 $money';
@@ -443,6 +468,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   entrance: 'כניסה',
   resale: 'מכירה חוזרת',
   resaleHolder: 'בעל המושב הזה מוכר אותו.',
+  howManyTickets: 'כמה כרטיסים?',
+  bookWholeArea: 'הזמנת האזור כולו',
+  bookWord: 'הזמנה',
+  addTable: 'הוספת שולחן',
+  wholeTable: 'השולחן כולו',
+  removeTable: 'הסרת שולחן',
+  changeWord: 'שינוי',
   accessNeeds: <String, String>{
     'wheelchair': 'מקום לכיסא גלגלים',
     'companion': 'מושב מלווה',
@@ -494,6 +526,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   listMiddle: _listMiddleHe,
   listLast: _listLastHe,
   priceEach: _priceEachHe,
+  perGuestPrice: _perGuestPriceHe,
+  addTableFor: _addTableForHe,
+  atThisTable: _atThisTableHe,
+  wholeTableNote: _wholeTableNoteHe,
+  keepGuests: _keepGuestsHe,
+  changeGuests: _changeGuestsHe,
   ticketCount: _ticketCountHe,
   findBestSeats: _findBestSeatsHe,
   reselectSeats: _reselectSeatsHe,
@@ -516,5 +554,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   addSeats: _addSeatsHe,
   removeSeats: _removeSeatsHe,
   soldTogether: _soldTogetherHe,
+  guestCount: _guestCountHe,
+  addTicketsFor: _addTicketsForHe,
   continueWithTotal: _continueWithTotalHe,
 );

@@ -80,6 +80,19 @@ String _listLastTr(String first, String second) => '$first ve $second';
 
 String _priceEachTr(String price) => 'Koltuk başı $price';
 
+String _perGuestPriceTr(String price) => 'Misafir başına $price';
+
+String _addTableForTr(int count) => '$count kişilik masa ekle';
+
+String _atThisTableTr(int min, int max) => 'Bu masada $min–$max kişi';
+
+String _wholeTableNoteTr(String guests) =>
+    '$guests. Burada başka kimse oturmaz.';
+
+String _keepGuestsTr(String guests) => '$guests kalsın';
+
+String _changeGuestsTr(String guests) => '$guests olarak değiştir';
+
 String _ticketCountTr(int count) => switch (pickerPluralCategory('tr', count)) {
   PickerPluralCategory.one => '$count bilet',
   _ => '$count bilet',
@@ -215,6 +228,17 @@ String _soldTogetherTr(int count) =>
     switch (pickerPluralCategory('tr', count)) {
       PickerPluralCategory.one => 'Bu $count koltuk birlikte satılıyor.',
       _ => 'Bu $count koltuk birlikte satılıyor.',
+    };
+
+String _guestCountTr(int count) => switch (pickerPluralCategory('tr', count)) {
+  PickerPluralCategory.one => '$count misafir',
+  _ => '$count misafir',
+};
+
+String _addTicketsForTr(int count, String price) =>
+    switch (pickerPluralCategory('tr', count)) {
+      PickerPluralCategory.one => '$count bilet ekle · $price',
+      _ => '$count bilet ekle · $price',
     };
 
 String _continueWithTotalTr(String money) => 'Devam \u00b7 $money';
@@ -427,6 +451,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   entrance: 'Giriş',
   resale: 'Yeniden satış',
   resaleHolder: 'Bu koltuğun sahibi onu satıyor.',
+  howManyTickets: 'Kaç bilet?',
+  bookWholeArea: 'Tüm alanı rezerve et',
+  bookWord: 'Rezerve et',
+  addTable: 'Masa ekle',
+  wholeTable: 'Masanın tamamı',
+  removeTable: 'Masayı kaldır',
+  changeWord: 'Değiştir',
   accessNeeds: <String, String>{
     'wheelchair': 'Tekerlekli sandalye yeri',
     'companion': 'Refakatçi koltuğu',
@@ -478,6 +509,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   listMiddle: _listMiddleTr,
   listLast: _listLastTr,
   priceEach: _priceEachTr,
+  perGuestPrice: _perGuestPriceTr,
+  addTableFor: _addTableForTr,
+  atThisTable: _atThisTableTr,
+  wholeTableNote: _wholeTableNoteTr,
+  keepGuests: _keepGuestsTr,
+  changeGuests: _changeGuestsTr,
   ticketCount: _ticketCountTr,
   findBestSeats: _findBestSeatsTr,
   reselectSeats: _reselectSeatsTr,
@@ -500,5 +537,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   addSeats: _addSeatsTr,
   removeSeats: _removeSeatsTr,
   soldTogether: _soldTogetherTr,
+  guestCount: _guestCountTr,
+  addTicketsFor: _addTicketsForTr,
   continueWithTotal: _continueWithTotalTr,
 );

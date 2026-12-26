@@ -80,6 +80,18 @@ String _listLastLv(String first, String second) => '$first un $second';
 
 String _priceEachLv(String price) => '$price par vietu';
 
+String _perGuestPriceLv(String price) => '$price par viesi';
+
+String _addTableForLv(int count) => 'Pievienot galdu, viesi: $count';
+
+String _atThisTableLv(int min, int max) => 'Pie šī galda: $min–$max';
+
+String _wholeTableNoteLv(String guests) => '$guests. Neviens cits šeit nesēž.';
+
+String _keepGuestsLv(String guests) => 'Paturēt: $guests';
+
+String _changeGuestsLv(String guests) => 'Mainīt: $guests';
+
 String _ticketCountLv(int count) => switch (pickerPluralCategory('lv', count)) {
   PickerPluralCategory.zero => '$count biļešu',
   PickerPluralCategory.one => '$count biļete',
@@ -247,6 +259,19 @@ String _soldTogetherLv(int count) =>
       PickerPluralCategory.zero => 'Šīs $count vietas pārdod kopā.',
       PickerPluralCategory.one => 'Šo $count vietu pārdod kopā.',
       _ => 'Šīs $count vietas pārdod kopā.',
+    };
+
+String _guestCountLv(int count) => switch (pickerPluralCategory('lv', count)) {
+  PickerPluralCategory.zero => '$count viesu',
+  PickerPluralCategory.one => '$count viesis',
+  _ => '$count viesi',
+};
+
+String _addTicketsForLv(int count, String price) =>
+    switch (pickerPluralCategory('lv', count)) {
+      PickerPluralCategory.zero => 'Pievienot $count biļešu · $price',
+      PickerPluralCategory.one => 'Pievienot $count biļeti · $price',
+      _ => 'Pievienot $count biļetes · $price',
     };
 
 String _continueWithTotalLv(String money) => 'Turpināt \u00b7 $money';
@@ -461,6 +486,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   entrance: 'Ieeja',
   resale: 'Tālākpārdošana',
   resaleHolder: 'Šīs vietas īpašnieks to pārdod.',
+  howManyTickets: 'Cik biļešu?',
+  bookWholeArea: 'Rezervēt visu zonu',
+  bookWord: 'Rezervēt',
+  addTable: 'Pievienot galdu',
+  wholeTable: 'Viss galds',
+  removeTable: 'Noņemt galdu',
+  changeWord: 'Mainīt',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratiņkrēsla vieta',
     'companion': 'Pavadoņa vieta',
@@ -512,6 +544,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   listMiddle: _listMiddleLv,
   listLast: _listLastLv,
   priceEach: _priceEachLv,
+  perGuestPrice: _perGuestPriceLv,
+  addTableFor: _addTableForLv,
+  atThisTable: _atThisTableLv,
+  wholeTableNote: _wholeTableNoteLv,
+  keepGuests: _keepGuestsLv,
+  changeGuests: _changeGuestsLv,
   ticketCount: _ticketCountLv,
   findBestSeats: _findBestSeatsLv,
   reselectSeats: _reselectSeatsLv,
@@ -534,5 +572,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLv = SeatLayerPickerStrings(
   addSeats: _addSeatsLv,
   removeSeats: _removeSeatsLv,
   soldTogether: _soldTogetherLv,
+  guestCount: _guestCountLv,
+  addTicketsFor: _addTicketsForLv,
   continueWithTotal: _continueWithTotalLv,
 );

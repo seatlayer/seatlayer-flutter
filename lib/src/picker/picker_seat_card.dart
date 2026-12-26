@@ -328,7 +328,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         if (own.isNotEmpty)
           PickerCardBox(title: own.first, detail: own.skip(1).firstOrNull),
         if (together != null && together.most > 1 && !together.whole)
-          PickerSeatsTogetherRow(
+          PickerCardCountRow(
+            title: strings.seatsTogether,
+            fewer: strings.fewerSeats,
+            more: strings.moreSeats,
             count: controller.askedSeats ?? seats.length,
             most: together.most,
             onStep: _answering

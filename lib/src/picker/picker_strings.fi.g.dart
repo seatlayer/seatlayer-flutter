@@ -80,6 +80,18 @@ String _listLastFi(String first, String second) => '$first ja $second';
 
 String _priceEachFi(String price) => '$price / paikka';
 
+String _perGuestPriceFi(String price) => '$price / vieras';
+
+String _addTableForFi(int count) => 'Lisää $count hengen pöytä';
+
+String _atThisTableFi(int min, int max) => 'Tähän pöytään $min–$max';
+
+String _wholeTableNoteFi(String guests) => '$guests. Kukaan muu ei istu tässä.';
+
+String _keepGuestsFi(String guests) => 'Pidä $guests';
+
+String _changeGuestsFi(String guests) => 'Muuta: $guests';
+
 String _ticketCountFi(int count) => switch (pickerPluralCategory('fi', count)) {
   PickerPluralCategory.one => '$count lippu',
   _ => '$count lippua',
@@ -217,6 +229,17 @@ String _soldTogetherFi(int count) =>
     switch (pickerPluralCategory('fi', count)) {
       PickerPluralCategory.one => 'Tämä $count paikka myydään yhdessä.',
       _ => 'Nämä $count paikkaa myydään yhdessä.',
+    };
+
+String _guestCountFi(int count) => switch (pickerPluralCategory('fi', count)) {
+  PickerPluralCategory.one => '$count vieras',
+  _ => '$count vierasta',
+};
+
+String _addTicketsForFi(int count, String price) =>
+    switch (pickerPluralCategory('fi', count)) {
+      PickerPluralCategory.one => 'Lisää $count lippu · $price',
+      _ => 'Lisää $count lippua · $price',
     };
 
 String _continueWithTotalFi(String money) => 'Jatka \u00b7 $money';
@@ -429,6 +452,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   entrance: 'Sisäänkäynti',
   resale: 'Jälleenmyynti',
   resaleHolder: 'Tämän paikan haltija myy sen.',
+  howManyTickets: 'Montako lippua?',
+  bookWholeArea: 'Varaa koko alue',
+  bookWord: 'Varaa',
+  addTable: 'Lisää pöytä',
+  wholeTable: 'Koko pöytä',
+  removeTable: 'Poista pöytä',
+  changeWord: 'Muuta',
   accessNeeds: <String, String>{
     'wheelchair': 'Pyörätuolipaikka',
     'companion': 'Avustajapaikka',
@@ -480,6 +510,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   listMiddle: _listMiddleFi,
   listLast: _listLastFi,
   priceEach: _priceEachFi,
+  perGuestPrice: _perGuestPriceFi,
+  addTableFor: _addTableForFi,
+  atThisTable: _atThisTableFi,
+  wholeTableNote: _wholeTableNoteFi,
+  keepGuests: _keepGuestsFi,
+  changeGuests: _changeGuestsFi,
   ticketCount: _ticketCountFi,
   findBestSeats: _findBestSeatsFi,
   reselectSeats: _reselectSeatsFi,
@@ -502,5 +538,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   addSeats: _addSeatsFi,
   removeSeats: _removeSeatsFi,
   soldTogether: _soldTogetherFi,
+  guestCount: _guestCountFi,
+  addTicketsFor: _addTicketsForFi,
   continueWithTotal: _continueWithTotalFi,
 );

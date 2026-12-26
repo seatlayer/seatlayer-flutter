@@ -63,6 +63,44 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
         final suite => _answeredSuites.contains(suite.id),
       };
 
+  /// Whether [seat] is in the cart, and not only asked about.
+  @internal
+  bool isInCart(SelectedSeat seat) =>
+      seatNow(seat).status == SeatStatus.held || _isAnswered(seat);
+
+  /// [seat] as the page has it now.
+  @internal
+  SelectedSeat seatNow(SelectedSeat seat) =>
+      pickerSeatNow(value.selection, seat);
+
+  /// The table prompts that are up, and the label of the table each asks about.
+  final Map<Object, String> _tablePrompts = <Object, String>{};
+
+  /// Whether a table prompt of its own asks about [seat], so that no seat card
+  /// does.
+  @internal
+  bool hasTablePrompt(SelectedSeat seat) =>
+      _tablePrompts.containsValue(seat.label);
+
+  /// [prompt] asks about the table [label] from now on.
+  @internal
+  void tablePromptUp(Object prompt, String label) {
+    _tablePrompts[prompt] = label;
+    _tellAfterFrame();
+  }
+
+  /// [prompt] has gone.
+  @internal
+  void tablePromptGone(Object prompt) {
+    if (_tablePrompts.remove(prompt) != null) _tellAfterFrame();
+  }
+
+  /// A prompt comes and goes while widgets are built, where nothing may be
+  /// told to build again.
+  void _tellAfterFrame() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+
   /// The seat an open confirm card is asking to ADD.
   SelectedSeat? _confirmCardSeat;
 

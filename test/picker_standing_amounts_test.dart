@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_primary.dart';
 import 'package:seatlayer/src/picker/picker_standing_amounts.dart';
 
 import 'fake_webview_platform.dart';
@@ -35,6 +36,16 @@ Map<String, Object?> _snapshot({
     },
   };
 }
+
+/// The plus or the minus of the card.
+Finder _key(String name) => find.bySemanticsLabel(name);
+
+/// The number on the card.
+String? _count(WidgetTester tester) => tester
+    .widget<Text>(
+      find.byKey(const ValueKey<String>('seatlayer.confirm-card.count')),
+    )
+    .data;
 
 SeatLayerStandingAmounts? _amounts(
   GAArea area, {
@@ -237,18 +248,18 @@ void main() {
     testWidgets('opens a box at its smallest party and steps in its range',
         (tester) async {
       final (map, _) = await open(tester, area: box);
-      expect(find.text('2'), findsOneWidget);
+      expect(_count(tester), '2');
       for (var press = 0; press < 4; press += 1) {
-        await tester.tap(find.byIcon(Icons.add_rounded).last);
+        await tester.tap(_key(_strings.moreGuests), warnIfMissed: false);
         await tester.pump();
       }
-      expect(find.text('4'), findsOneWidget);
+      expect(_count(tester), '4');
       for (var press = 0; press < 4; press += 1) {
-        await tester.tap(find.byIcon(Icons.remove_rounded).last);
+        await tester.tap(_key(_strings.fewerGuests), warnIfMissed: false);
         await tester.pump();
       }
-      expect(find.text('2'), findsOneWidget);
-      await tester.tap(find.text(_strings.addTickets));
+      expect(_count(tester), '2');
+      await tester.tap(find.text(_strings.bookWord));
       await tester.pumpAndSettle();
       expect(
         (map.callsTo('picker.holdGA').single.$2! as Map)['qty'],
@@ -264,7 +275,7 @@ void main() {
         area: box,
         reply: (answer) => <String, Object?>{...answer, 'held': false},
       );
-      await tester.tap(find.text(_strings.addTickets));
+      await tester.tap(find.text(_strings.bookWord));
       await tester.pumpAndSettle();
 
       expect(
@@ -284,50 +295,32 @@ void main() {
           <String, Object?>{...box, 'available': 0},
         ]),
       );
-      await tester.tap(find.text(_strings.addTickets));
+      await tester.tap(find.text(_strings.bookWord));
       await tester.pumpAndSettle();
 
       expect(find.text(_strings.seatsJustTaken), findsOneWidget);
-      expect(find.text(_strings.placesAvailable(0)), findsOneWidget);
+      expect(_count(tester), '0');
+      expect(_key(_strings.moreGuests), findsNothing);
       expect(
         tester
-            .widget<FilledButton>(
-                find.widgetWithText(FilledButton, _strings.addTickets))
+            .widget<PickerSeatCardPrimary>(find.byType(PickerSeatCardPrimary))
             .onPressed,
         isNull,
       );
     });
 
-    for (final short in <bool>[true, false]) {
-      testWidgets(
-          short
-              ? 'takes no more room under its buttons where it scrolls'
-              : 'takes no more room under its buttons where it fits',
-          (tester) async {
-        await tester.binding.setSurfaceSize(
-          short ? const Size(568, 320) : const Size(375, 812),
-        );
-        addTearDown(() => tester.binding.setSurfaceSize(null));
-        tester.platformDispatcher.textScaleFactorTestValue = short ? 1.6 : 1;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await open(tester, area: box);
-        final prompt = find.byType(SeatLayerPickerGeneralAdmissionPrompt);
-        final sheet =
-            find.descendant(of: prompt, matching: find.byType(Material)).first;
-        final button = find.widgetWithText(FilledButton, _strings.addTickets);
-        expect(
-          tester.getRect(sheet).bottom - tester.getRect(button).bottom,
-          closeTo(18, .5),
-        );
-      });
-    }
-
-    testWidgets('centres a button whose words take two lines', (tester) async {
-      await open(tester, area: box);
-      expect(
-        tester.widget<Text>(find.text(_strings.addTickets)).textAlign,
-        TextAlign.center,
-      );
+    testWidgets('keeps its button in reach on a low screen with large text',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(568, 320));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final (map, _) = await open(tester, area: box);
+      final answer = find.text(_strings.bookWord);
+      expect(tester.getRect(answer).bottom, lessThan(320));
+      await tester.tap(answer);
+      await tester.pumpAndSettle();
+      expect(map.callsTo('picker.holdGA'), hasLength(1));
     });
 
     testWidgets('is not opened by an area with nothing to offer',
@@ -346,7 +339,7 @@ void main() {
         area: box,
         reply: (answer) => <String, Object?>{...answer, 'held': true},
       );
-      await tester.tap(find.text(_strings.addTickets));
+      await tester.tap(find.text(_strings.bookWord));
       await tester.pumpAndSettle();
       expect(picker.state.generalAdmissionCandidate, isNull);
       expect(picker.state.error, isNull);

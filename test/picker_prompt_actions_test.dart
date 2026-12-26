@@ -1,18 +1,10 @@
-// The two answers under a quantity question never break a word in the middle.
+// The two answers under a form never break a word in the middle.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seatlayer/src/payloads.dart';
-import 'package:seatlayer/src/picker/picker_options.dart';
-import 'package:seatlayer/src/picker/picker_prompts.dart';
-import 'package:seatlayer/src/picker/picker_strings.dart';
+import 'package:seatlayer/src/picker/picker_prompt_actions.dart';
 
 import 'fake_webview_platform.dart';
 import 'picker_widget_harness.dart';
-
-const SeatLayerPickerStrings _german = SeatLayerPickerStrings(
-  removeWord: 'Entfernen',
-  selectTable: 'Tisch auswählen',
-);
 
 Future<(Rect, Rect)> _answers(WidgetTester tester, double textScale) async {
   final map = FakePickerMap(bundle: nativeChromeBundle());
@@ -29,16 +21,18 @@ Future<(Rect, Rect)> _answers(WidgetTester tester, double textScale) async {
           size: const Size(320, 568),
           textScaler: TextScaler.linear(textScale),
         ),
-        child: const SeatLayerPickerTablePrompt(
-          table: SelectedSeat(
-            id: 'T2',
-            label: 'T2',
-            minOccupancy: 2,
-            maxOccupancy: 8,
+        child: Align(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: PickerPromptActions(
+              dismissLabel: 'Entfernen',
+              confirmLabel: 'Tisch auswählen',
+              onDismiss: () {},
+              onConfirm: () {},
+            ),
           ),
         ),
       ),
-      options: const SeatLayerPickerOptions(strings: _german),
     ),
   );
   await pumpToRest(tester);

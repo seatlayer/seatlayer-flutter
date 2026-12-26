@@ -65,10 +65,12 @@ class SeatLayerPickerSeatConfirmation extends StatelessWidget {
     final seat = this.seat ?? controller.state.selection.lastOrNull;
     final map = controller.state.snapshot?.map;
     // No card over a seat nobody can take, and none over the seat's own view
-    // or the venue in 3D, where the phone's card asks.
+    // or the venue in 3D, where the phone's card asks. A table prompt asks
+    // about its own table.
     if (seat == null ||
         SeatLayerPickerScope.optionsOf(context).readOnly ||
-        !controller.mayAskAboutSeat(seat)) {
+        !controller.mayAskAboutSeat(seat) ||
+        controller.hasTablePrompt(seat)) {
       return const SizedBox.shrink();
     }
     final capabilities =

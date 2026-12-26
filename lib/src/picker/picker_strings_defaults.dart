@@ -111,8 +111,7 @@ String _defaultAddMinutes(int minutes) =>
     SeatLayerStringTokens.addMinutes.replaceAll('{count}', '$minutes');
 
 String _defaultSecureMoreAndCheckout(int count) =>
-    SeatLayerStringTokens.secureMoreAndCheckout
-        .replaceAll('{count}', '$count');
+    SeatLayerStringTokens.secureMoreAndCheckout.replaceAll('{count}', '$count');
 
 String _defaultPeekSecured(int count, String total) =>
     SeatLayerStringTokens.peekSecured
@@ -151,8 +150,7 @@ String _defaultSeatJustTakenByAnother(String label) =>
     SeatLayerStringTokens.seatJustTakenByAnother.replaceAll('{label}', label);
 
 String _defaultLabelNoLongerAvailable(String label) =>
-    SeatLayerStringTokens.labelNoLongerAvailable
-        .replaceAll('{labels}', label);
+    SeatLayerStringTokens.labelNoLongerAvailable.replaceAll('{labels}', label);
 
 String _defaultLabelsNoLongerAvailable(String labels) =>
     SeatLayerStringTokens.labelsNoLongerAvailable
@@ -200,10 +198,9 @@ String _defaultHoldSecondsLeft(int count) => _english(
       SeatLayerStringTokens.holdSecondsLeftOther,
     );
 
-String _defaultRowSeat(String row, String seat) =>
-    SeatLayerStringTokens.rowSeat
-        .replaceAll('{row}', row)
-        .replaceAll('{seat}', seat);
+String _defaultRowSeat(String row, String seat) => SeatLayerStringTokens.rowSeat
+    .replaceAll('{row}', row)
+    .replaceAll('{seat}', seat);
 
 String _defaultRowSeats(String row, String seats) =>
     SeatLayerStringTokens.rowSeats
@@ -263,3 +260,35 @@ String _defaultSoldTogether(int count) => _english(
       SeatLayerStringTokens.soldTogetherOne,
       SeatLayerStringTokens.soldTogetherOther,
     );
+
+String _defaultGuestCount(int count) => _english(
+      count,
+      SeatLayerStringTokens.guestCountOne,
+      SeatLayerStringTokens.guestCountOther,
+    );
+
+String _defaultAddTicketsFor(int count, String price) => _english(
+      count,
+      SeatLayerStringTokens.addTicketsForOne,
+      SeatLayerStringTokens.addTicketsForOther,
+    ).replaceAll('{price}', price);
+
+String _defaultPerGuestPrice(String price) =>
+    SeatLayerStringTokens.perGuestPrice.replaceAll('{price}', price);
+
+String _defaultAddTableFor(int count) =>
+    SeatLayerStringTokens.addTableFor.replaceAll('{count}', '$count');
+
+String _defaultAtThisTable(int min, int max) =>
+    SeatLayerStringTokens.atThisTable
+        .replaceAll('{min}', '$min')
+        .replaceAll('{max}', '$max');
+
+String _defaultWholeTableNote(String guests) =>
+    SeatLayerStringTokens.wholeTableNote.replaceAll('{guests}', guests);
+
+String _defaultKeepGuests(String guests) =>
+    SeatLayerStringTokens.keepGuests.replaceAll('{guests}', guests);
+
+String _defaultChangeGuests(String guests) =>
+    SeatLayerStringTokens.changeGuests.replaceAll('{guests}', guests);

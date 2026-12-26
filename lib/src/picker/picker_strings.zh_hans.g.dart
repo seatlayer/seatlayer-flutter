@@ -72,6 +72,18 @@ String _listLastZhHans(String first, String second) => '$first和$second';
 
 String _priceEachZhHans(String price) => '每个 $price';
 
+String _perGuestPriceZhHans(String price) => '每位 $price';
+
+String _addTableForZhHans(int count) => '添加 $count 人餐桌';
+
+String _atThisTableZhHans(int min, int max) => '本桌可坐 $min 至 $max 人';
+
+String _wholeTableNoteZhHans(String guests) => '$guests。不会有其他人同桌。';
+
+String _keepGuestsZhHans(String guests) => '保留 $guests';
+
+String _changeGuestsZhHans(String guests) => '改为 $guests';
+
 String _ticketCountZhHans(int count) => '$count 张票';
 
 String _findBestSeatsZhHans(int count) => '查找 $count 个最佳座位';
@@ -116,6 +128,10 @@ String _addSeatsZhHans(int count) => '添加 $count 个座位';
 String _removeSeatsZhHans(int count) => '移除 $count 个座位';
 
 String _soldTogetherZhHans(int count) => '这 $count 个座位一起出售。';
+
+String _guestCountZhHans(int count) => '$count 位宾客';
+
+String _addTicketsForZhHans(int count, String price) => '添加 $count 张 · $price';
 
 String _continueWithTotalZhHans(String money) => '继续 \u00b7 $money';
 
@@ -310,6 +326,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       entrance: '入口',
       resale: '转售',
       resaleHolder: '此座位由其持有人转售。',
+      howManyTickets: '需要几张票？',
+      bookWholeArea: '预订整个区域',
+      bookWord: '预订',
+      addTable: '添加餐桌',
+      wholeTable: '整张餐桌',
+      removeTable: '移除餐桌',
+      changeWord: '更改',
       accessNeeds: <String, String>{
         'wheelchair': '轮椅席位',
         'companion': '陪同席位',
@@ -361,6 +384,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       listMiddle: _listMiddleZhHans,
       listLast: _listLastZhHans,
       priceEach: _priceEachZhHans,
+      perGuestPrice: _perGuestPriceZhHans,
+      addTableFor: _addTableForZhHans,
+      atThisTable: _atThisTableZhHans,
+      wholeTableNote: _wholeTableNoteZhHans,
+      keepGuests: _keepGuestsZhHans,
+      changeGuests: _changeGuestsZhHans,
       ticketCount: _ticketCountZhHans,
       findBestSeats: _findBestSeatsZhHans,
       reselectSeats: _reselectSeatsZhHans,
@@ -383,5 +412,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       addSeats: _addSeatsZhHans,
       removeSeats: _removeSeatsZhHans,
       soldTogether: _soldTogetherZhHans,
+      guestCount: _guestCountZhHans,
+      addTicketsFor: _addTicketsForZhHans,
       continueWithTotal: _continueWithTotalZhHans,
     );

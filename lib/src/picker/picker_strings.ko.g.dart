@@ -78,6 +78,18 @@ String _listLastKo(String first, String second) => '$first 및 $second';
 
 String _priceEachKo(String price) => '좌석당 $price';
 
+String _perGuestPriceKo(String price) => '1인 $price';
+
+String _addTableForKo(int count) => '$count명 테이블 추가';
+
+String _atThisTableKo(int min, int max) => '이 테이블은 $min~$max명';
+
+String _wholeTableNoteKo(String guests) => '$guests. 다른 사람은 앉지 않습니다.';
+
+String _keepGuestsKo(String guests) => '$guests 유지';
+
+String _changeGuestsKo(String guests) => '$guests으로 변경';
+
 String _ticketCountKo(int count) => '티켓 $count매';
 
 String _findBestSeatsKo(int count) => '추천 좌석 $count석 찾기';
@@ -125,6 +137,10 @@ String _addSeatsKo(int count) => '좌석 $count개 추가';
 String _removeSeatsKo(int count) => '좌석 $count개 삭제';
 
 String _soldTogetherKo(int count) => '이 $count석은 함께 판매됩니다.';
+
+String _guestCountKo(int count) => '$count명';
+
+String _addTicketsForKo(int count, String price) => '티켓 $count매 추가 · $price';
 
 String _continueWithTotalKo(String money) => '계속 \u00b7 $money';
 
@@ -324,6 +340,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   entrance: '입구',
   resale: '재판매',
   resaleHolder: '이 좌석의 소유자가 판매합니다.',
+  howManyTickets: '몇 매 예매할까요?',
+  bookWholeArea: '구역 전체 예약',
+  bookWord: '예약',
+  addTable: '테이블 추가',
+  wholeTable: '테이블 전체',
+  removeTable: '테이블 삭제',
+  changeWord: '변경',
   accessNeeds: <String, String>{
     'wheelchair': '휠체어석',
     'companion': '동반자석',
@@ -375,6 +398,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   listMiddle: _listMiddleKo,
   listLast: _listLastKo,
   priceEach: _priceEachKo,
+  perGuestPrice: _perGuestPriceKo,
+  addTableFor: _addTableForKo,
+  atThisTable: _atThisTableKo,
+  wholeTableNote: _wholeTableNoteKo,
+  keepGuests: _keepGuestsKo,
+  changeGuests: _changeGuestsKo,
   ticketCount: _ticketCountKo,
   findBestSeats: _findBestSeatsKo,
   reselectSeats: _reselectSeatsKo,
@@ -397,5 +426,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   addSeats: _addSeatsKo,
   removeSeats: _removeSeatsKo,
   soldTogether: _soldTogetherKo,
+  guestCount: _guestCountKo,
+  addTicketsFor: _addTicketsForKo,
   continueWithTotal: _continueWithTotalKo,
 );

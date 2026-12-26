@@ -71,6 +71,10 @@ class PickerBuildersScope extends InheritedWidget {
   bool updateShouldNotify(PickerBuildersScope old) => builders != old.builders;
 }
 
+/// Whether [context] is inside the ready-made layout. Not exported.
+bool pickerIsReadyMade(BuildContext context) =>
+    context.getInheritedWidgetOfExactType<PickerBuildersScope>() != null;
+
 /// [child], or what the builder that [slot] picks makes of it.
 ///
 /// Without a [PickerBuildersScope], as in a layout of the host's own, there is

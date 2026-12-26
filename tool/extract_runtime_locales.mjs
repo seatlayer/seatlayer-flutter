@@ -346,6 +346,21 @@ const APP_KEYS = {
   // `picker.testMode` is the web's capitals.
   testMode: 'testMode',
   testModeLong: 'testModeLong',
+  howManyTickets: 'howManyTickets',
+  addTicketsFor: 'addTicketsFor',
+  bookWholeArea: 'bookWholeArea',
+  bookWord: 'bookWord',
+  perGuestPrice: 'perGuestPrice',
+  addTable: 'addTable',
+  addTableFor: 'addTableFor',
+  atThisTable: 'atThisTable',
+  wholeTable: 'wholeTable',
+  wholeTableNote: 'wholeTableNote',
+  keepGuests: 'keepGuests',
+  changeGuests: 'changeGuests',
+  removeTable: 'removeTable',
+  changeWord: 'changeWord',
+  guestCount: 'guestCount',
 };
 
 /**

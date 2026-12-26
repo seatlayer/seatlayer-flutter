@@ -80,6 +80,18 @@ String _listLastHu(String first, String second) => '$first és $second';
 
 String _priceEachHu(String price) => '$price / hely';
 
+String _perGuestPriceHu(String price) => '$price vendégenként';
+
+String _addTableForHu(int count) => 'Asztal hozzáadása $count főre';
+
+String _atThisTableHu(int min, int max) => '$min–$max fő ennél az asztalnál';
+
+String _wholeTableNoteHu(String guests) => '$guests. Más nem ül itt.';
+
+String _keepGuestsHu(String guests) => '$guests megtartása';
+
+String _changeGuestsHu(String guests) => 'Módosítás: $guests';
+
 String _ticketCountHu(int count) => switch (pickerPluralCategory('hu', count)) {
   PickerPluralCategory.one => '$count jegy',
   _ => '$count jegy',
@@ -217,6 +229,17 @@ String _soldTogetherHu(int count) =>
     switch (pickerPluralCategory('hu', count)) {
       PickerPluralCategory.one => 'Ez a $count hely együtt eladó.',
       _ => 'Ez a $count hely együtt eladó.',
+    };
+
+String _guestCountHu(int count) => switch (pickerPluralCategory('hu', count)) {
+  PickerPluralCategory.one => '$count vendég',
+  _ => '$count vendég',
+};
+
+String _addTicketsForHu(int count, String price) =>
+    switch (pickerPluralCategory('hu', count)) {
+      PickerPluralCategory.one => '$count jegy hozzáadása · $price',
+      _ => '$count jegy hozzáadása · $price',
     };
 
 String _continueWithTotalHu(String money) => 'Tovább \u00b7 $money';
@@ -430,6 +453,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   entrance: 'Bejárat',
   resale: 'Viszonteladás',
   resaleHolder: 'Ezt a helyet a tulajdonosa árulja.',
+  howManyTickets: 'Hány jegy?',
+  bookWholeArea: 'A teljes terület foglalása',
+  bookWord: 'Foglalás',
+  addTable: 'Asztal hozzáadása',
+  wholeTable: 'A teljes asztal',
+  removeTable: 'Asztal eltávolítása',
+  changeWord: 'Módosítás',
   accessNeeds: <String, String>{
     'wheelchair': 'Kerekesszékes hely',
     'companion': 'Kísérőhely',
@@ -481,6 +511,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   listMiddle: _listMiddleHu,
   listLast: _listLastHu,
   priceEach: _priceEachHu,
+  perGuestPrice: _perGuestPriceHu,
+  addTableFor: _addTableForHu,
+  atThisTable: _atThisTableHu,
+  wholeTableNote: _wholeTableNoteHu,
+  keepGuests: _keepGuestsHu,
+  changeGuests: _changeGuestsHu,
   ticketCount: _ticketCountHu,
   findBestSeats: _findBestSeatsHu,
   reselectSeats: _reselectSeatsHu,
@@ -503,5 +539,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   addSeats: _addSeatsHu,
   removeSeats: _removeSeatsHu,
   soldTogether: _soldTogetherHu,
+  guestCount: _guestCountHu,
+  addTicketsFor: _addTicketsForHu,
   continueWithTotal: _continueWithTotalHu,
 );

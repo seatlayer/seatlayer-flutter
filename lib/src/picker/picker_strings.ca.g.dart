@@ -80,6 +80,18 @@ String _listLastCa(String first, String second) => '$first i $second';
 
 String _priceEachCa(String price) => '$price per seient';
 
+String _perGuestPriceCa(String price) => '$price per convidat';
+
+String _addTableForCa(int count) => 'Afegeix la taula per a $count';
+
+String _atThisTableCa(int min, int max) => 'De $min a $max en aquesta taula';
+
+String _wholeTableNoteCa(String guests) => '$guests. No hi seu ningú més.';
+
+String _keepGuestsCa(String guests) => 'Conserva $guests';
+
+String _changeGuestsCa(String guests) => 'Canvia a $guests';
+
 String _ticketCountCa(int count) => switch (pickerPluralCategory('ca', count)) {
   PickerPluralCategory.one => '$count entrada',
   PickerPluralCategory.many => '$count entrades',
@@ -249,6 +261,19 @@ String _soldTogetherCa(int count) =>
       PickerPluralCategory.one => 'Aquest $count seient es ven junt.',
       PickerPluralCategory.many => 'Aquests $count seients es venen junts.',
       _ => 'Aquests $count seients es venen junts.',
+    };
+
+String _guestCountCa(int count) => switch (pickerPluralCategory('ca', count)) {
+  PickerPluralCategory.one => '$count convidat',
+  PickerPluralCategory.many => '$count convidats',
+  _ => '$count convidats',
+};
+
+String _addTicketsForCa(int count, String price) =>
+    switch (pickerPluralCategory('ca', count)) {
+      PickerPluralCategory.one => 'Afegeix $count entrada · $price',
+      PickerPluralCategory.many => 'Afegeix $count entrades · $price',
+      _ => 'Afegeix $count entrades · $price',
     };
 
 String _continueWithTotalCa(String money) => 'Continua \u00b7 $money';
@@ -466,6 +491,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   entrance: 'Entrada',
   resale: 'Revenda',
   resaleHolder: 'El titular d’aquest seient el ven.',
+  howManyTickets: 'Quantes entrades?',
+  bookWholeArea: 'Reserva tota la zona',
+  bookWord: 'Reserva',
+  addTable: 'Afegeix la taula',
+  wholeTable: 'Tota la taula',
+  removeTable: 'Elimina la taula',
+  changeWord: 'Canvia',
   accessNeeds: <String, String>{
     'wheelchair': 'Espai per a cadira de rodes',
     'companion': 'Seient d’acompanyant',
@@ -517,6 +549,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   listMiddle: _listMiddleCa,
   listLast: _listLastCa,
   priceEach: _priceEachCa,
+  perGuestPrice: _perGuestPriceCa,
+  addTableFor: _addTableForCa,
+  atThisTable: _atThisTableCa,
+  wholeTableNote: _wholeTableNoteCa,
+  keepGuests: _keepGuestsCa,
+  changeGuests: _changeGuestsCa,
   ticketCount: _ticketCountCa,
   findBestSeats: _findBestSeatsCa,
   reselectSeats: _reselectSeatsCa,
@@ -539,5 +577,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   addSeats: _addSeatsCa,
   removeSeats: _removeSeatsCa,
   soldTogether: _soldTogetherCa,
+  guestCount: _guestCountCa,
+  addTicketsFor: _addTicketsForCa,
   continueWithTotal: _continueWithTotalCa,
 );

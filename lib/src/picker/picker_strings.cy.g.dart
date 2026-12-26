@@ -80,6 +80,19 @@ String _listLastCy(String first, String second) => '$first, a(c) $second';
 
 String _priceEachCy(String price) => '$price yr un';
 
+String _perGuestPriceCy(String price) => '$price y gwestai';
+
+String _addTableForCy(int count) => 'Ychwanegu bwrdd i $count';
+
+String _atThisTableCy(int min, int max) => '$min i $max wrth y bwrdd hwn';
+
+String _wholeTableNoteCy(String guests) =>
+    '$guests. Does neb arall yn eistedd yma.';
+
+String _keepGuestsCy(String guests) => 'Cadw $guests';
+
+String _changeGuestsCy(String guests) => 'Newid i $guests';
+
 String _ticketCountCy(int count) => switch (pickerPluralCategory('cy', count)) {
   PickerPluralCategory.zero => '$count tocyn',
   PickerPluralCategory.one => '$count tocyn',
@@ -327,6 +340,25 @@ String _soldTogetherCy(int count) =>
       _ => 'Gwerthir y $count sedd hyn gyda’i gilydd.',
     };
 
+String _guestCountCy(int count) => switch (pickerPluralCategory('cy', count)) {
+  PickerPluralCategory.zero => '$count gwestai',
+  PickerPluralCategory.one => '$count gwestai',
+  PickerPluralCategory.two => '$count gwestai',
+  PickerPluralCategory.few => '$count gwestai',
+  PickerPluralCategory.many => '$count gwestai',
+  _ => '$count gwestai',
+};
+
+String _addTicketsForCy(int count, String price) =>
+    switch (pickerPluralCategory('cy', count)) {
+      PickerPluralCategory.zero => 'Ychwanegu $count tocyn · $price',
+      PickerPluralCategory.one => 'Ychwanegu $count tocyn · $price',
+      PickerPluralCategory.two => 'Ychwanegu $count docyn · $price',
+      PickerPluralCategory.few => 'Ychwanegu $count tocyn · $price',
+      PickerPluralCategory.many => 'Ychwanegu $count thocyn · $price',
+      _ => 'Ychwanegu $count o docynnau · $price',
+    };
+
 String _continueWithTotalCy(String money) => 'Parhau \u00b7 $money';
 
 /// The `cy` defaults for the native picker chrome.
@@ -544,6 +576,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   entrance: 'Mynedfa',
   resale: 'Ailwerthu',
   resaleHolder: 'Mae deiliad y sedd hon yn ei gwerthu.',
+  howManyTickets: 'Faint o docynnau?',
+  bookWholeArea: 'Archebu’r ardal gyfan',
+  bookWord: 'Archebu',
+  addTable: 'Ychwanegu bwrdd',
+  wholeTable: 'Y bwrdd cyfan',
+  removeTable: 'Tynnu bwrdd',
+  changeWord: 'Newid',
   accessNeeds: <String, String>{
     'wheelchair': 'Lle cadair olwyn',
     'companion': 'Sedd cydymaith',
@@ -595,6 +634,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   listMiddle: _listMiddleCy,
   listLast: _listLastCy,
   priceEach: _priceEachCy,
+  perGuestPrice: _perGuestPriceCy,
+  addTableFor: _addTableForCy,
+  atThisTable: _atThisTableCy,
+  wholeTableNote: _wholeTableNoteCy,
+  keepGuests: _keepGuestsCy,
+  changeGuests: _changeGuestsCy,
   ticketCount: _ticketCountCy,
   findBestSeats: _findBestSeatsCy,
   reselectSeats: _reselectSeatsCy,
@@ -617,5 +662,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
   addSeats: _addSeatsCy,
   removeSeats: _removeSeatsCy,
   soldTogether: _soldTogetherCy,
+  guestCount: _guestCountCy,
+  addTicketsFor: _addTicketsForCy,
   continueWithTotal: _continueWithTotalCy,
 );

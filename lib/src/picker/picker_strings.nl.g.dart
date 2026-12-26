@@ -81,6 +81,18 @@ String _listLastNl(String first, String second) => '$first en $second';
 
 String _priceEachNl(String price) => '$price per plaats';
 
+String _perGuestPriceNl(String price) => '$price per gast';
+
+String _addTableForNl(int count) => 'Tafel voor $count toevoegen';
+
+String _atThisTableNl(int min, int max) => '$min tot $max aan deze tafel';
+
+String _wholeTableNoteNl(String guests) => '$guests. Verder zit hier niemand.';
+
+String _keepGuestsNl(String guests) => '$guests houden';
+
+String _changeGuestsNl(String guests) => 'Wijzigen naar $guests';
+
 String _ticketCountNl(int count) => switch (pickerPluralCategory('nl', count)) {
   PickerPluralCategory.one => '$count ticket',
   _ => '$count tickets',
@@ -225,6 +237,17 @@ String _soldTogetherNl(int count) =>
     switch (pickerPluralCategory('nl', count)) {
       PickerPluralCategory.one => 'Deze $count plaats wordt samen verkocht.',
       _ => 'Deze $count plaatsen worden samen verkocht.',
+    };
+
+String _guestCountNl(int count) => switch (pickerPluralCategory('nl', count)) {
+  PickerPluralCategory.one => '$count gast',
+  _ => '$count gasten',
+};
+
+String _addTicketsForNl(int count, String price) =>
+    switch (pickerPluralCategory('nl', count)) {
+      PickerPluralCategory.one => '$count ticket toevoegen · $price',
+      _ => '$count tickets toevoegen · $price',
     };
 
 String _continueWithTotalNl(String money) => 'Doorgaan \u00b7 $money';
@@ -442,6 +465,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   entrance: 'Ingang',
   resale: 'Doorverkoop',
   resaleHolder: 'De houder van deze plaats verkoopt haar.',
+  howManyTickets: 'Hoeveel tickets?',
+  bookWholeArea: 'Hele gebied boeken',
+  bookWord: 'Boeken',
+  addTable: 'Tafel toevoegen',
+  wholeTable: 'De hele tafel',
+  removeTable: 'Tafel verwijderen',
+  changeWord: 'Wijzigen',
   accessNeeds: <String, String>{
     'wheelchair': 'Rolstoelplaats',
     'companion': 'Begeleidersplaats',
@@ -493,6 +523,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   listMiddle: _listMiddleNl,
   listLast: _listLastNl,
   priceEach: _priceEachNl,
+  perGuestPrice: _perGuestPriceNl,
+  addTableFor: _addTableForNl,
+  atThisTable: _atThisTableNl,
+  wholeTableNote: _wholeTableNoteNl,
+  keepGuests: _keepGuestsNl,
+  changeGuests: _changeGuestsNl,
   ticketCount: _ticketCountNl,
   findBestSeats: _findBestSeatsNl,
   reselectSeats: _reselectSeatsNl,
@@ -515,5 +551,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   addSeats: _addSeatsNl,
   removeSeats: _removeSeatsNl,
   soldTogether: _soldTogetherNl,
+  guestCount: _guestCountNl,
+  addTicketsFor: _addTicketsForNl,
   continueWithTotal: _continueWithTotalNl,
 );

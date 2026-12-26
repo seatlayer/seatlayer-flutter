@@ -141,6 +141,26 @@ class PickerSpotlightGlass extends StatelessWidget {
       );
 }
 
+/// The veil over the whole map, for a card that asks about no one place on it.
+class PickerSpotlightVeil extends StatelessWidget {
+  /// Creates the veil.
+  const PickerSpotlightVeil({super.key});
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: ColoredBox(
+          color: Color.fromRGBO(
+            0,
+            0,
+            0,
+            pickerMapBlurs(context)
+                ? SeatLayerOpacityTokens.confirmScrim
+                : SeatLayerOpacityTokens.confirmScrimFlat,
+          ),
+        ),
+      );
+}
+
 /// The veil itself, clear around [at].
 class PickerSpotlightHole extends StatelessWidget {
   /// Creates the veil with its hole at [at].
@@ -171,16 +191,7 @@ class PickerSpotlightHole extends StatelessWidget {
           colors: const <Color>[Color(0x00000000), Color(0xFF000000)],
           stops: <double>[clear / feather, 1],
         ).createShader(bounds),
-        child: ColoredBox(
-          color: Color.fromRGBO(
-            0,
-            0,
-            0,
-            pickerMapBlurs(context)
-                ? SeatLayerOpacityTokens.confirmScrim
-                : SeatLayerOpacityTokens.confirmScrimFlat,
-          ),
-        ),
+        child: const PickerSpotlightVeil(),
       ),
     );
   }
@@ -196,12 +207,17 @@ class PickerSpotlightBlur extends StatefulWidget {
   const PickerSpotlightBlur({
     super.key,
     required this.at,
+    this.whole = false,
     this.reach = pickerSpotlightOneSeat,
     this.follow,
   });
 
   /// Where the pressed seat is, or null for no blur.
   final Offset? at;
+
+  /// Whether the whole map is blurred where [at] is null, for a card that asks
+  /// about no one place on it.
+  final bool whole;
 
   /// How far the clear circle reaches past the pressed seat's own.
   final PickerSpotlightReach reach;
@@ -214,33 +230,45 @@ class PickerSpotlightBlur extends StatefulWidget {
 }
 
 class _PickerSpotlightBlurState extends State<PickerSpotlightBlur> {
-  /// The circle the blur last had, and its seat, so it can clear in place.
-  ({Offset at, PickerSpotlightReach reach, String? seatId})? _last;
+  /// The circle the blur last had, and its seat, so it can clear in place. A
+  /// blur of the whole map has no `at`.
+  ({Offset? at, PickerSpotlightReach reach, String? seatId})? _last;
 
   @override
   Widget build(BuildContext context) {
-    final at = pickerMapBlurs(context) ? widget.at : null;
-    if (at != null) {
-      _last = (at: at, reach: widget.reach, seatId: widget.follow?.seatId);
+    final up = pickerMapBlurs(context) && (widget.at != null || widget.whole);
+    if (up) {
+      _last = (
+        at: widget.at,
+        reach: widget.reach,
+        seatId: widget.follow?.seatId,
+      );
     }
     return IgnorePointer(
       child: TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0, end: at == null ? 0 : 1),
+        tween: Tween<double>(begin: 0, end: up ? 1 : 0),
         duration: SeatLayerPickerMotion.of(
           context,
-          at == null
-              ? SeatLayerPickerMotion.exit
-              : SeatLayerPickerMotion.cardEnter,
+          up ? SeatLayerPickerMotion.cardEnter : SeatLayerPickerMotion.exit,
         ),
         builder: (context, strength, _) {
           final last = _last;
           if (strength == 0 || last == null) return const SizedBox.expand();
+          final at = last.at;
+          if (at == null) {
+            return ClipRect(
+              child: BackdropFilter(
+                filter: _blur(strength),
+                child: const SizedBox.expand(),
+              ),
+            );
+          }
           return PickerSpotlightCircle(
             // Another seat's card has a circle of its own from the start.
             key: ValueKey<String?>(last.seatId),
-            at: last.at,
+            at: at,
             reach: last.reach,
-            follow: at == null ? null : widget.follow,
+            follow: up ? widget.follow : null,
             // The rings around a seat near the map's edge reach past it. What
             // stands beside the map there, such as the prices, stays sharp.
             builder: (centre, spread) => ClipRect(

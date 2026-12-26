@@ -11,6 +11,7 @@
 **Improved**
 
 - **The cart takes much less room.** The seats of one row share a card: "215 · Row 28" and "4 × €80" once, and each seat as its number with a × of its own. Seats with different prices stand beside theirs, and seats with a note or a view to open are listed one under the other. A ticket alone in its row is one line instead of two. The line under the total says a shared row once as well: "215 · Row 28 · 5, 6, 10".
+- **Standing tickets have the seat card.** It says what the place is and costs, and how many tickets are left, and the button carries the number and the total: "Add 2 tickets · €50". An area that is sold to one party asks for its guests.
 - **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3 tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1` that is one command. In your own cart: `controller.removeCartLines(labels)`.
 - **`SeatLayerPicker.prewarm(configuration: …)` prepares the picker of one event.** With a map page that names `page-prepare-v1` the event's map is there before the buyer opens it. Without a configuration it prepares the page alone, as before.
 - **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the event while it loads, not after it.

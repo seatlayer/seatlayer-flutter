@@ -78,7 +78,11 @@ class SeatLayerConfirmCard extends StatelessWidget {
     final options = SeatLayerPickerScope.optionsOf(context);
     final seat = this.seat ?? controller.state.selection.lastOrNull;
     // No card over a seat nobody can take: a question with no true answer.
-    if (options.readOnly || seat == null || !controller.mayAskAboutSeat(seat)) {
+    // None either where a table prompt asks about the same table.
+    if (options.readOnly ||
+        seat == null ||
+        !controller.mayAskAboutSeat(seat) ||
+        controller.hasTablePrompt(seat)) {
       return const SizedBox.shrink();
     }
     final capabilities =

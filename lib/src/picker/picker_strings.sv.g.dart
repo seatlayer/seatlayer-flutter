@@ -80,6 +80,18 @@ String _listLastSv(String first, String second) => '$first och $second';
 
 String _priceEachSv(String price) => '$price per plats';
 
+String _perGuestPriceSv(String price) => '$price per gäst';
+
+String _addTableForSv(int count) => 'Lägg till bord för $count';
+
+String _atThisTableSv(int min, int max) => '$min till $max vid det här bordet';
+
+String _wholeTableNoteSv(String guests) => '$guests. Ingen annan sitter här.';
+
+String _keepGuestsSv(String guests) => 'Behåll $guests';
+
+String _changeGuestsSv(String guests) => 'Ändra till $guests';
+
 String _ticketCountSv(int count) => switch (pickerPluralCategory('sv', count)) {
   PickerPluralCategory.one => '$count biljett',
   _ => '$count biljetter',
@@ -220,6 +232,17 @@ String _soldTogetherSv(int count) =>
     switch (pickerPluralCategory('sv', count)) {
       PickerPluralCategory.one => 'Den här $count platsen säljs tillsammans.',
       _ => 'De här $count platserna säljs tillsammans.',
+    };
+
+String _guestCountSv(int count) => switch (pickerPluralCategory('sv', count)) {
+  PickerPluralCategory.one => '$count gäst',
+  _ => '$count gäster',
+};
+
+String _addTicketsForSv(int count, String price) =>
+    switch (pickerPluralCategory('sv', count)) {
+      PickerPluralCategory.one => 'Lägg till $count biljett · $price',
+      _ => 'Lägg till $count biljetter · $price',
     };
 
 String _continueWithTotalSv(String money) => 'Fortsätt \u00b7 $money';
@@ -431,6 +454,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   entrance: 'Entré',
   resale: 'Vidareförsäljning',
   resaleHolder: 'Innehavaren av den här platsen säljer den.',
+  howManyTickets: 'Hur många biljetter?',
+  bookWholeArea: 'Boka hela området',
+  bookWord: 'Boka',
+  addTable: 'Lägg till bord',
+  wholeTable: 'Hela bordet',
+  removeTable: 'Ta bort bord',
+  changeWord: 'Ändra',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullstolsplats',
     'companion': 'Ledsagarplats',
@@ -482,6 +512,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   listMiddle: _listMiddleSv,
   listLast: _listLastSv,
   priceEach: _priceEachSv,
+  perGuestPrice: _perGuestPriceSv,
+  addTableFor: _addTableForSv,
+  atThisTable: _atThisTableSv,
+  wholeTableNote: _wholeTableNoteSv,
+  keepGuests: _keepGuestsSv,
+  changeGuests: _changeGuestsSv,
   ticketCount: _ticketCountSv,
   findBestSeats: _findBestSeatsSv,
   reselectSeats: _reselectSeatsSv,
@@ -504,5 +540,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   addSeats: _addSeatsSv,
   removeSeats: _removeSeatsSv,
   soldTogether: _soldTogetherSv,
+  guestCount: _guestCountSv,
+  addTicketsFor: _addTicketsForSv,
   continueWithTotal: _continueWithTotalSv,
 );

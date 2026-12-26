@@ -81,6 +81,19 @@ String _listLastFr(String first, String second) => '$first et $second';
 
 String _priceEachFr(String price) => '$price par place';
 
+String _perGuestPriceFr(String price) => '$price par invité';
+
+String _addTableForFr(int count) => 'Ajouter la table pour $count';
+
+String _atThisTableFr(int min, int max) => 'De $min à $max à cette table';
+
+String _wholeTableNoteFr(String guests) =>
+    '$guests. Personne d’autre ne s’assoit ici.';
+
+String _keepGuestsFr(String guests) => 'Garder $guests';
+
+String _changeGuestsFr(String guests) => 'Passer à $guests';
+
 String _ticketCountFr(int count) => switch (pickerPluralCategory('fr', count)) {
   PickerPluralCategory.one => '$count billet',
   PickerPluralCategory.many => '$count billets',
@@ -253,6 +266,19 @@ String _soldTogetherFr(int count) =>
       PickerPluralCategory.one => 'Cette $count place est vendue ensemble.',
       PickerPluralCategory.many => 'Ces $count places sont vendues ensemble.',
       _ => 'Ces $count places sont vendues ensemble.',
+    };
+
+String _guestCountFr(int count) => switch (pickerPluralCategory('fr', count)) {
+  PickerPluralCategory.one => '$count invité',
+  PickerPluralCategory.many => '$count invités',
+  _ => '$count invités',
+};
+
+String _addTicketsForFr(int count, String price) =>
+    switch (pickerPluralCategory('fr', count)) {
+      PickerPluralCategory.one => 'Ajouter $count billet · $price',
+      PickerPluralCategory.many => 'Ajouter $count billets · $price',
+      _ => 'Ajouter $count billets · $price',
     };
 
 String _continueWithTotalFr(String money) => 'Continuer \u00b7 $money';
@@ -474,6 +500,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   entrance: 'Entrée',
   resale: 'Revente',
   resaleHolder: 'Le détenteur de cette place la revend.',
+  howManyTickets: 'Combien de billets ?',
+  bookWholeArea: 'Réserver toute la zone',
+  bookWord: 'Réserver',
+  addTable: 'Ajouter la table',
+  wholeTable: 'La table entière',
+  removeTable: 'Retirer la table',
+  changeWord: 'Modifier',
   accessNeeds: <String, String>{
     'wheelchair': 'Emplacement fauteuil roulant',
     'companion': 'Place d’accompagnant',
@@ -525,6 +558,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   listMiddle: _listMiddleFr,
   listLast: _listLastFr,
   priceEach: _priceEachFr,
+  perGuestPrice: _perGuestPriceFr,
+  addTableFor: _addTableForFr,
+  atThisTable: _atThisTableFr,
+  wholeTableNote: _wholeTableNoteFr,
+  keepGuests: _keepGuestsFr,
+  changeGuests: _changeGuestsFr,
   ticketCount: _ticketCountFr,
   findBestSeats: _findBestSeatsFr,
   reselectSeats: _reselectSeatsFr,
@@ -547,5 +586,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   addSeats: _addSeatsFr,
   removeSeats: _removeSeatsFr,
   soldTogether: _soldTogetherFr,
+  guestCount: _guestCountFr,
+  addTicketsFor: _addTicketsForFr,
   continueWithTotal: _continueWithTotalFr,
 );

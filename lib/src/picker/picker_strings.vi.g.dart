@@ -79,6 +79,18 @@ String _listLastVi(String first, String second) => '$first và $second';
 
 String _priceEachVi(String price) => '$price mỗi ghế';
 
+String _perGuestPriceVi(String price) => '$price mỗi khách';
+
+String _addTableForVi(int count) => 'Thêm bàn cho $count';
+
+String _atThisTableVi(int min, int max) => '$min đến $max tại bàn này';
+
+String _wholeTableNoteVi(String guests) => '$guests. Không ai khác ngồi ở đây.';
+
+String _keepGuestsVi(String guests) => 'Giữ $guests';
+
+String _changeGuestsVi(String guests) => 'Đổi thành $guests';
+
 String _ticketCountVi(int count) => '$count vé';
 
 String _findBestSeatsVi(int count) => 'Tìm $count ghế tốt nhất';
@@ -127,6 +139,10 @@ String _addSeatsVi(int count) => 'Thêm $count ghế';
 String _removeSeatsVi(int count) => 'Bỏ $count ghế';
 
 String _soldTogetherVi(int count) => '$count ghế này được bán cùng nhau.';
+
+String _guestCountVi(int count) => '$count khách';
+
+String _addTicketsForVi(int count, String price) => 'Thêm $count vé · $price';
 
 String _continueWithTotalVi(String money) => 'Tiếp tục \u00b7 $money';
 
@@ -337,6 +353,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   entrance: 'Lối vào',
   resale: 'Bán lại',
   resaleHolder: 'Người giữ ghế này đang bán lại.',
+  howManyTickets: 'Bạn cần bao nhiêu vé?',
+  bookWholeArea: 'Đặt cả khu vực',
+  bookWord: 'Đặt',
+  addTable: 'Thêm bàn',
+  wholeTable: 'Cả bàn',
+  removeTable: 'Bỏ bàn',
+  changeWord: 'Đổi',
   accessNeeds: <String, String>{
     'wheelchair': 'Chỗ xe lăn',
     'companion': 'Ghế người đi kèm',
@@ -388,6 +411,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   listMiddle: _listMiddleVi,
   listLast: _listLastVi,
   priceEach: _priceEachVi,
+  perGuestPrice: _perGuestPriceVi,
+  addTableFor: _addTableForVi,
+  atThisTable: _atThisTableVi,
+  wholeTableNote: _wholeTableNoteVi,
+  keepGuests: _keepGuestsVi,
+  changeGuests: _changeGuestsVi,
   ticketCount: _ticketCountVi,
   findBestSeats: _findBestSeatsVi,
   reselectSeats: _reselectSeatsVi,
@@ -410,5 +439,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   addSeats: _addSeatsVi,
   removeSeats: _removeSeatsVi,
   soldTogether: _soldTogetherVi,
+  guestCount: _guestCountVi,
+  addTicketsFor: _addTicketsForVi,
   continueWithTotal: _continueWithTotalVi,
 );

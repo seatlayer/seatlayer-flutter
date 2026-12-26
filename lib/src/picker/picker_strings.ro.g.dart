@@ -80,6 +80,19 @@ String _listLastRo(String first, String second) => '$first și $second';
 
 String _priceEachRo(String price) => '$price per loc';
 
+String _perGuestPriceRo(String price) => '$price de invitat';
+
+String _addTableForRo(int count) => 'Adaugă masa pentru $count';
+
+String _atThisTableRo(int min, int max) => 'De la $min la $max la această masă';
+
+String _wholeTableNoteRo(String guests) =>
+    '$guests. Nimeni altcineva nu stă aici.';
+
+String _keepGuestsRo(String guests) => 'Păstrează $guests';
+
+String _changeGuestsRo(String guests) => 'Schimbă la $guests';
+
 String _ticketCountRo(int count) => switch (pickerPluralCategory('ro', count)) {
   PickerPluralCategory.one => '$count bilet',
   PickerPluralCategory.few => '$count bilete',
@@ -246,6 +259,19 @@ String _soldTogetherRo(int count) =>
       PickerPluralCategory.one => 'Acest $count loc se vinde împreună.',
       PickerPluralCategory.few => 'Aceste $count locuri se vând împreună.',
       _ => 'Aceste $count de locuri se vând împreună.',
+    };
+
+String _guestCountRo(int count) => switch (pickerPluralCategory('ro', count)) {
+  PickerPluralCategory.one => '$count invitat',
+  PickerPluralCategory.few => '$count invitați',
+  _ => '$count de invitați',
+};
+
+String _addTicketsForRo(int count, String price) =>
+    switch (pickerPluralCategory('ro', count)) {
+      PickerPluralCategory.one => 'Adaugă $count bilet · $price',
+      PickerPluralCategory.few => 'Adaugă $count bilete · $price',
+      _ => 'Adaugă $count de bilete · $price',
     };
 
 String _continueWithTotalRo(String money) => 'Continuă \u00b7 $money';
@@ -462,6 +488,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   entrance: 'Intrare',
   resale: 'Revânzare',
   resaleHolder: 'Deținătorul acestui loc îl vinde.',
+  howManyTickets: 'Câte bilete?',
+  bookWholeArea: 'Rezervă toată zona',
+  bookWord: 'Rezervă',
+  addTable: 'Adaugă masa',
+  wholeTable: 'Toată masa',
+  removeTable: 'Elimină masa',
+  changeWord: 'Schimbă',
   accessNeeds: <String, String>{
     'wheelchair': 'Spațiu pentru scaun cu rotile',
     'companion': 'Loc pentru însoțitor',
@@ -513,6 +546,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   listMiddle: _listMiddleRo,
   listLast: _listLastRo,
   priceEach: _priceEachRo,
+  perGuestPrice: _perGuestPriceRo,
+  addTableFor: _addTableForRo,
+  atThisTable: _atThisTableRo,
+  wholeTableNote: _wholeTableNoteRo,
+  keepGuests: _keepGuestsRo,
+  changeGuests: _changeGuestsRo,
   ticketCount: _ticketCountRo,
   findBestSeats: _findBestSeatsRo,
   reselectSeats: _reselectSeatsRo,
@@ -535,5 +574,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
   addSeats: _addSeatsRo,
   removeSeats: _removeSeatsRo,
   soldTogether: _soldTogetherRo,
+  guestCount: _guestCountRo,
+  addTicketsFor: _addTicketsForRo,
   continueWithTotal: _continueWithTotalRo,
 );

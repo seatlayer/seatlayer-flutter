@@ -81,6 +81,18 @@ String _listLastKu(String first, String second) => '$first û $second';
 
 String _priceEachKu(String price) => '$price ji bo her cihî';
 
+String _perGuestPriceKu(String price) => '$price ji bo her mêvanekî';
+
+String _addTableForKu(int count) => 'Maseyê ji bo $count zêde bike';
+
+String _atThisTableKu(int min, int max) => 'Li vê maseyê $min heta $max';
+
+String _wholeTableNoteKu(String guests) => '$guests. Kesek din li vir rûnane.';
+
+String _keepGuestsKu(String guests) => '$guests bihêle';
+
+String _changeGuestsKu(String guests) => 'Biguherîne: $guests';
+
 String _ticketCountKu(int count) => switch (pickerPluralCategory('ku', count)) {
   PickerPluralCategory.one => '$count bilêt',
   _ => '$count bilêt',
@@ -220,6 +232,17 @@ String _soldTogetherKu(int count) =>
     switch (pickerPluralCategory('ku', count)) {
       PickerPluralCategory.one => 'Ev $count cih bi hev re tê firotin.',
       _ => 'Ev $count cih bi hev re tên firotin.',
+    };
+
+String _guestCountKu(int count) => switch (pickerPluralCategory('ku', count)) {
+  PickerPluralCategory.one => '$count mêvan',
+  _ => '$count mêvan',
+};
+
+String _addTicketsForKu(int count, String price) =>
+    switch (pickerPluralCategory('ku', count)) {
+      PickerPluralCategory.one => '$count bilêtê zêde bike · $price',
+      _ => '$count bilêtan zêde bike · $price',
     };
 
 String _continueWithTotalKu(String money) => 'Berdewam bike \u00b7 $money';
@@ -435,6 +458,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   entrance: 'Deriyê ketinê',
   resale: 'Firotina ji nû ve',
   resaleHolder: 'Xwediyê vî cihî wî difiroşe.',
+  howManyTickets: 'Çend bilêt?',
+  bookWholeArea: 'Tevahiya herêmê rezerv bike',
+  bookWord: 'Rezerv bike',
+  addTable: 'Maseyê zêde bike',
+  wholeTable: 'Tevahiya maseyê',
+  removeTable: 'Maseyê rake',
+  changeWord: 'Biguherîne',
   accessNeeds: <String, String>{
     'wheelchair': 'Cihê kursiya teker',
     'companion': 'Cihê hevaltiyê',
@@ -486,6 +516,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   listMiddle: _listMiddleKu,
   listLast: _listLastKu,
   priceEach: _priceEachKu,
+  perGuestPrice: _perGuestPriceKu,
+  addTableFor: _addTableForKu,
+  atThisTable: _atThisTableKu,
+  wholeTableNote: _wholeTableNoteKu,
+  keepGuests: _keepGuestsKu,
+  changeGuests: _changeGuestsKu,
   ticketCount: _ticketCountKu,
   findBestSeats: _findBestSeatsKu,
   reselectSeats: _reselectSeatsKu,
@@ -508,5 +544,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
   addSeats: _addSeatsKu,
   removeSeats: _removeSeatsKu,
   soldTogether: _soldTogetherKu,
+  guestCount: _guestCountKu,
+  addTicketsFor: _addTicketsForKu,
   continueWithTotal: _continueWithTotalKu,
 );

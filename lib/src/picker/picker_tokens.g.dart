@@ -479,6 +479,9 @@ abstract final class SeatLayerSizeTokens {
   /// `8`
   static const double confirmViewInset = 8;
 
+  /// `56`
+  static const double confirmTableLight = 56;
+
   /// `44`
   static const double confirmCloseSize = 44;
 

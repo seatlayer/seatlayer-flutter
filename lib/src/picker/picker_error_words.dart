@@ -65,6 +65,16 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
     return value.withActionError(error);
   }
 
+  Object? _onCard;
+
+  /// A card over the map tells the buyer of [error] itself.
+  @internal
+  void saidOnCard(Object error) => _onCard = error;
+
+  /// Whether [error] is told by a card, and by nothing else.
+  @internal
+  bool isSaidOnCard(Object error) => identical(_onCard, error);
+
   /// The action [error] answered, when it answered one.
   @internal
   PickerActionFailure? failureFor(SeatLayerError error) => _failures[error];

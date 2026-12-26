@@ -81,6 +81,19 @@ String _listLastBe(String first, String second) => '$first і $second';
 
 String _priceEachBe(String price) => '$price за месца';
 
+String _perGuestPriceBe(String price) => '$price за госця';
+
+String _addTableForBe(int count) => 'Дадаць стол на $count';
+
+String _atThisTableBe(int min, int max) => 'Ад $min да $max за гэтым сталом';
+
+String _wholeTableNoteBe(String guests) =>
+    '$guests. Больш тут ніхто не сядзіць.';
+
+String _keepGuestsBe(String guests) => 'Пакінуць: $guests';
+
+String _changeGuestsBe(String guests) => 'Змяніць: $guests';
+
 String _ticketCountBe(int count) => switch (pickerPluralCategory('be', count)) {
   PickerPluralCategory.one => '$count білет',
   PickerPluralCategory.few => '$count білеты',
@@ -274,6 +287,21 @@ String _soldTogetherBe(int count) =>
       PickerPluralCategory.few => 'Гэтыя $count месцы прадаюцца разам.',
       PickerPluralCategory.many => 'Гэтыя $count месцаў прадаюцца разам.',
       _ => 'Гэтыя $count месцы прадаюцца разам.',
+    };
+
+String _guestCountBe(int count) => switch (pickerPluralCategory('be', count)) {
+  PickerPluralCategory.one => '$count госць',
+  PickerPluralCategory.few => '$count госці',
+  PickerPluralCategory.many => '$count гасцей',
+  _ => '$count госця',
+};
+
+String _addTicketsForBe(int count, String price) =>
+    switch (pickerPluralCategory('be', count)) {
+      PickerPluralCategory.one => 'Дадаць $count білет · $price',
+      PickerPluralCategory.few => 'Дадаць $count білеты · $price',
+      PickerPluralCategory.many => 'Дадаць $count білетаў · $price',
+      _ => 'Дадаць $count білета · $price',
     };
 
 String _continueWithTotalBe(String money) => 'Працягнуць \u00b7 $money';
@@ -486,6 +514,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   entrance: 'Уваход',
   resale: 'Перапродаж',
   resaleHolder: 'Уладальнік гэтага месца прадае яго.',
+  howManyTickets: 'Колькі білетаў?',
+  bookWholeArea: 'Забраніраваць усю зону',
+  bookWord: 'Забраніраваць',
+  addTable: 'Дадаць стол',
+  wholeTable: 'Увесь стол',
+  removeTable: 'Выдаліць стол',
+  changeWord: 'Змяніць',
   accessNeeds: <String, String>{
     'wheelchair': 'Месца для калянкі',
     'companion': 'Месца суправаджэння',
@@ -537,6 +572,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   listMiddle: _listMiddleBe,
   listLast: _listLastBe,
   priceEach: _priceEachBe,
+  perGuestPrice: _perGuestPriceBe,
+  addTableFor: _addTableForBe,
+  atThisTable: _atThisTableBe,
+  wholeTableNote: _wholeTableNoteBe,
+  keepGuests: _keepGuestsBe,
+  changeGuests: _changeGuestsBe,
   ticketCount: _ticketCountBe,
   findBestSeats: _findBestSeatsBe,
   reselectSeats: _reselectSeatsBe,
@@ -559,5 +600,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   addSeats: _addSeatsBe,
   removeSeats: _removeSeatsBe,
   soldTogether: _soldTogetherBe,
+  guestCount: _guestCountBe,
+  addTicketsFor: _addTicketsForBe,
   continueWithTotal: _continueWithTotalBe,
 );

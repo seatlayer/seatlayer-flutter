@@ -80,6 +80,18 @@ String _listLastDa(String first, String second) => '$first og $second';
 
 String _priceEachDa(String price) => '$price pr. plads';
 
+String _perGuestPriceDa(String price) => '$price pr. gæst';
+
+String _addTableForDa(int count) => 'Tilføj bord til $count';
+
+String _atThisTableDa(int min, int max) => '$min til $max ved dette bord';
+
+String _wholeTableNoteDa(String guests) => '$guests. Ingen andre sidder her.';
+
+String _keepGuestsDa(String guests) => 'Behold $guests';
+
+String _changeGuestsDa(String guests) => 'Skift til $guests';
+
 String _ticketCountDa(int count) => switch (pickerPluralCategory('da', count)) {
   PickerPluralCategory.one => '$count billet',
   _ => '$count billetter',
@@ -219,6 +231,17 @@ String _soldTogetherDa(int count) =>
     switch (pickerPluralCategory('da', count)) {
       PickerPluralCategory.one => 'Denne $count plads sælges samlet.',
       _ => 'Disse $count pladser sælges samlet.',
+    };
+
+String _guestCountDa(int count) => switch (pickerPluralCategory('da', count)) {
+  PickerPluralCategory.one => '$count gæst',
+  _ => '$count gæster',
+};
+
+String _addTicketsForDa(int count, String price) =>
+    switch (pickerPluralCategory('da', count)) {
+      PickerPluralCategory.one => 'Tilføj $count billet · $price',
+      _ => 'Tilføj $count billetter · $price',
     };
 
 String _continueWithTotalDa(String money) => 'Fortsæt \u00b7 $money';
@@ -432,6 +455,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   entrance: 'Indgang',
   resale: 'Videresalg',
   resaleHolder: 'Indehaveren af denne plads sælger den.',
+  howManyTickets: 'Hvor mange billetter?',
+  bookWholeArea: 'Book hele området',
+  bookWord: 'Book',
+  addTable: 'Tilføj bord',
+  wholeTable: 'Hele bordet',
+  removeTable: 'Fjern bord',
+  changeWord: 'Skift',
   accessNeeds: <String, String>{
     'wheelchair': 'Kørestolsplads',
     'companion': 'Ledsagerplads',
@@ -483,6 +513,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   listMiddle: _listMiddleDa,
   listLast: _listLastDa,
   priceEach: _priceEachDa,
+  perGuestPrice: _perGuestPriceDa,
+  addTableFor: _addTableForDa,
+  atThisTable: _atThisTableDa,
+  wholeTableNote: _wholeTableNoteDa,
+  keepGuests: _keepGuestsDa,
+  changeGuests: _changeGuestsDa,
   ticketCount: _ticketCountDa,
   findBestSeats: _findBestSeatsDa,
   reselectSeats: _reselectSeatsDa,
@@ -505,5 +541,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   addSeats: _addSeatsDa,
   removeSeats: _removeSeatsDa,
   soldTogether: _soldTogetherDa,
+  guestCount: _guestCountDa,
+  addTicketsFor: _addTicketsForDa,
   continueWithTotal: _continueWithTotalDa,
 );

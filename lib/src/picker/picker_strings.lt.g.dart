@@ -80,6 +80,18 @@ String _listLastLt(String first, String second) => '$first ir $second';
 
 String _priceEachLt(String price) => '$price už vietą';
 
+String _perGuestPriceLt(String price) => '$price vienam svečiui';
+
+String _addTableForLt(int count) => 'Pridėti stalą, svečių: $count';
+
+String _atThisTableLt(int min, int max) => 'Prie šio stalo: $min–$max';
+
+String _wholeTableNoteLt(String guests) => '$guests. Niekas kitas čia nesėdi.';
+
+String _keepGuestsLt(String guests) => 'Palikti: $guests';
+
+String _changeGuestsLt(String guests) => 'Pakeisti: $guests';
+
 String _ticketCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
   PickerPluralCategory.one => '$count bilietas',
   PickerPluralCategory.few => '$count bilietai',
@@ -271,6 +283,21 @@ String _soldTogetherLt(int count) =>
       PickerPluralCategory.few => 'Kartu parduodamos $count vietos.',
       PickerPluralCategory.many => 'Kartu parduodama $count vietos.',
       _ => 'Kartu parduodama $count vietų.',
+    };
+
+String _guestCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
+  PickerPluralCategory.one => '$count svečias',
+  PickerPluralCategory.few => '$count svečiai',
+  PickerPluralCategory.many => '$count svečio',
+  _ => '$count svečių',
+};
+
+String _addTicketsForLt(int count, String price) =>
+    switch (pickerPluralCategory('lt', count)) {
+      PickerPluralCategory.one => 'Pridėti $count bilietą · $price',
+      PickerPluralCategory.few => 'Pridėti $count bilietus · $price',
+      PickerPluralCategory.many => 'Pridėti $count bilieto · $price',
+      _ => 'Pridėti $count bilietų · $price',
     };
 
 String _continueWithTotalLt(String money) => 'Tęsti \u00b7 $money';
@@ -481,6 +508,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   entrance: 'Įėjimas',
   resale: 'Perpardavimas',
   resaleHolder: 'Šios vietos turėtojas ją parduoda.',
+  howManyTickets: 'Kiek bilietų?',
+  bookWholeArea: 'Rezervuoti visą zoną',
+  bookWord: 'Rezervuoti',
+  addTable: 'Pridėti stalą',
+  wholeTable: 'Visas stalas',
+  removeTable: 'Pašalinti stalą',
+  changeWord: 'Keisti',
   accessNeeds: <String, String>{
     'wheelchair': 'Vieta vežimėliui',
     'companion': 'Palydovo vieta',
@@ -532,6 +566,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   listMiddle: _listMiddleLt,
   listLast: _listLastLt,
   priceEach: _priceEachLt,
+  perGuestPrice: _perGuestPriceLt,
+  addTableFor: _addTableForLt,
+  atThisTable: _atThisTableLt,
+  wholeTableNote: _wholeTableNoteLt,
+  keepGuests: _keepGuestsLt,
+  changeGuests: _changeGuestsLt,
   ticketCount: _ticketCountLt,
   findBestSeats: _findBestSeatsLt,
   reselectSeats: _reselectSeatsLt,
@@ -554,5 +594,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   addSeats: _addSeatsLt,
   removeSeats: _removeSeatsLt,
   soldTogether: _soldTogetherLt,
+  guestCount: _guestCountLt,
+  addTicketsFor: _addTicketsForLt,
   continueWithTotal: _continueWithTotalLt,
 );

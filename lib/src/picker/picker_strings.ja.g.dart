@@ -74,6 +74,18 @@ String _listLastJa(String first, String second) => '$first、$second';
 
 String _priceEachJa(String price) => '1席 $price';
 
+String _perGuestPriceJa(String price) => '1名あたり$price';
+
+String _addTableForJa(int count) => '$count名でテーブルを追加';
+
+String _atThisTableJa(int min, int max) => 'このテーブルは$min〜$max名';
+
+String _wholeTableNoteJa(String guests) => '$guests。ほかの方は座りません。';
+
+String _keepGuestsJa(String guests) => '$guestsのままにする';
+
+String _changeGuestsJa(String guests) => '$guestsに変更';
+
 String _ticketCountJa(int count) => '$count枚';
 
 String _findBestSeatsJa(int count) => 'おすすめの$count席を探す';
@@ -119,6 +131,10 @@ String _addSeatsJa(int count) => '$count席を追加';
 String _removeSeatsJa(int count) => '$count席を削除';
 
 String _soldTogetherJa(int count) => 'この$count席はまとめて販売されます。';
+
+String _guestCountJa(int count) => '$count名';
+
+String _addTicketsForJa(int count, String price) => '$count枚追加 · $price';
 
 String _continueWithTotalJa(String money) => '次へ \u00b7 $money';
 
@@ -315,6 +331,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   entrance: '入口',
   resale: 'リセール',
   resaleHolder: 'この座席の所有者が販売しています。',
+  howManyTickets: 'チケットは何枚？',
+  bookWholeArea: 'エリア全体を予約',
+  bookWord: '予約',
+  addTable: 'テーブルを追加',
+  wholeTable: 'テーブル全体',
+  removeTable: 'テーブルを削除',
+  changeWord: '変更',
   accessNeeds: <String, String>{
     'wheelchair': '車椅子スペース',
     'companion': '同伴者席',
@@ -366,6 +389,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   listMiddle: _listMiddleJa,
   listLast: _listLastJa,
   priceEach: _priceEachJa,
+  perGuestPrice: _perGuestPriceJa,
+  addTableFor: _addTableForJa,
+  atThisTable: _atThisTableJa,
+  wholeTableNote: _wholeTableNoteJa,
+  keepGuests: _keepGuestsJa,
+  changeGuests: _changeGuestsJa,
   ticketCount: _ticketCountJa,
   findBestSeats: _findBestSeatsJa,
   reselectSeats: _reselectSeatsJa,
@@ -388,5 +417,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   addSeats: _addSeatsJa,
   removeSeats: _removeSeatsJa,
   soldTogether: _soldTogetherJa,
+  guestCount: _guestCountJa,
+  addTicketsFor: _addTicketsForJa,
   continueWithTotal: _continueWithTotalJa,
 );

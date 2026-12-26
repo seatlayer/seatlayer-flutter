@@ -80,6 +80,18 @@ String _listLastSl(String first, String second) => '$first in $second';
 
 String _priceEachSl(String price) => '$price na sedež';
 
+String _perGuestPriceSl(String price) => '$price na gosta';
+
+String _addTableForSl(int count) => 'Dodaj mizo za $count';
+
+String _atThisTableSl(int min, int max) => '$min do $max za to mizo';
+
+String _wholeTableNoteSl(String guests) => '$guests. Nihče drug ne sedi tukaj.';
+
+String _keepGuestsSl(String guests) => 'Obdrži: $guests';
+
+String _changeGuestsSl(String guests) => 'Spremeni: $guests';
+
 String _ticketCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
   PickerPluralCategory.one => '$count vstopnica',
   PickerPluralCategory.two => '$count vstopnici',
@@ -276,6 +288,21 @@ String _soldTogetherSl(int count) =>
       PickerPluralCategory.two => 'Ta $count sedeža se prodajata skupaj.',
       PickerPluralCategory.few => 'Ti $count sedeži se prodajajo skupaj.',
       _ => 'Teh $count sedežev se prodaja skupaj.',
+    };
+
+String _guestCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
+  PickerPluralCategory.one => '$count gost',
+  PickerPluralCategory.two => '$count gosta',
+  PickerPluralCategory.few => '$count gostje',
+  _ => '$count gostov',
+};
+
+String _addTicketsForSl(int count, String price) =>
+    switch (pickerPluralCategory('sl', count)) {
+      PickerPluralCategory.one => 'Dodaj $count vstopnico · $price',
+      PickerPluralCategory.two => 'Dodaj $count vstopnici · $price',
+      PickerPluralCategory.few => 'Dodaj $count vstopnice · $price',
+      _ => 'Dodaj $count vstopnic · $price',
     };
 
 String _continueWithTotalSl(String money) => 'Nadaljuj \u00b7 $money';
@@ -488,6 +515,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   entrance: 'Vhod',
   resale: 'Nadaljnja prodaja',
   resaleHolder: 'Imetnik tega sedeža ga prodaja.',
+  howManyTickets: 'Koliko vstopnic?',
+  bookWholeArea: 'Rezerviraj celotno območje',
+  bookWord: 'Rezerviraj',
+  addTable: 'Dodaj mizo',
+  wholeTable: 'Celotna miza',
+  removeTable: 'Odstrani mizo',
+  changeWord: 'Spremeni',
   accessNeeds: <String, String>{
     'wheelchair': 'Mesto za voziček',
     'companion': 'Spremljevalni sedež',
@@ -539,6 +573,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   listMiddle: _listMiddleSl,
   listLast: _listLastSl,
   priceEach: _priceEachSl,
+  perGuestPrice: _perGuestPriceSl,
+  addTableFor: _addTableForSl,
+  atThisTable: _atThisTableSl,
+  wholeTableNote: _wholeTableNoteSl,
+  keepGuests: _keepGuestsSl,
+  changeGuests: _changeGuestsSl,
   ticketCount: _ticketCountSl,
   findBestSeats: _findBestSeatsSl,
   reselectSeats: _reselectSeatsSl,
@@ -561,5 +601,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   addSeats: _addSeatsSl,
   removeSeats: _removeSeatsSl,
   soldTogether: _soldTogetherSl,
+  guestCount: _guestCountSl,
+  addTicketsFor: _addTicketsForSl,
   continueWithTotal: _continueWithTotalSl,
 );

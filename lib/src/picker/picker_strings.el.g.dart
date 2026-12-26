@@ -81,6 +81,19 @@ String _listLastEl(String first, String second) => '$first και $second';
 
 String _priceEachEl(String price) => '$price ανά θέση';
 
+String _perGuestPriceEl(String price) => '$price ανά καλεσμένο';
+
+String _addTableForEl(int count) => 'Προσθήκη τραπεζιού για $count';
+
+String _atThisTableEl(int min, int max) => '$min έως $max σε αυτό το τραπέζι';
+
+String _wholeTableNoteEl(String guests) =>
+    '$guests. Κανείς άλλος δεν κάθεται εδώ.';
+
+String _keepGuestsEl(String guests) => 'Διατήρηση: $guests';
+
+String _changeGuestsEl(String guests) => 'Αλλαγή: $guests';
+
 String _ticketCountEl(int count) => switch (pickerPluralCategory('el', count)) {
   PickerPluralCategory.one => '$count εισιτήριο',
   _ => '$count εισιτήρια',
@@ -222,6 +235,17 @@ String _soldTogetherEl(int count) =>
     switch (pickerPluralCategory('el', count)) {
       PickerPluralCategory.one => 'Αυτή η $count θέση πωλείται μαζί.',
       _ => 'Αυτές οι $count θέσεις πωλούνται μαζί.',
+    };
+
+String _guestCountEl(int count) => switch (pickerPluralCategory('el', count)) {
+  PickerPluralCategory.one => '$count καλεσμένος',
+  _ => '$count καλεσμένοι',
+};
+
+String _addTicketsForEl(int count, String price) =>
+    switch (pickerPluralCategory('el', count)) {
+      PickerPluralCategory.one => 'Προσθήκη $count εισιτηρίου · $price',
+      _ => 'Προσθήκη $count εισιτηρίων · $price',
     };
 
 String _continueWithTotalEl(String money) => 'Συνέχεια \u00b7 $money';
@@ -438,6 +462,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   entrance: 'Είσοδος',
   resale: 'Μεταπώληση',
   resaleHolder: 'Ο κάτοχος αυτής της θέσης την πουλά.',
+  howManyTickets: 'Πόσα εισιτήρια;',
+  bookWholeArea: 'Κράτηση όλου του χώρου',
+  bookWord: 'Κράτηση',
+  addTable: 'Προσθήκη τραπεζιού',
+  wholeTable: 'Ολόκληρο το τραπέζι',
+  removeTable: 'Αφαίρεση τραπεζιού',
+  changeWord: 'Αλλαγή',
   accessNeeds: <String, String>{
     'wheelchair': 'Θέση αμαξιδίου',
     'companion': 'Θέση συνοδού',
@@ -489,6 +520,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   listMiddle: _listMiddleEl,
   listLast: _listLastEl,
   priceEach: _priceEachEl,
+  perGuestPrice: _perGuestPriceEl,
+  addTableFor: _addTableForEl,
+  atThisTable: _atThisTableEl,
+  wholeTableNote: _wholeTableNoteEl,
+  keepGuests: _keepGuestsEl,
+  changeGuests: _changeGuestsEl,
   ticketCount: _ticketCountEl,
   findBestSeats: _findBestSeatsEl,
   reselectSeats: _reselectSeatsEl,
@@ -511,5 +548,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
   addSeats: _addSeatsEl,
   removeSeats: _removeSeatsEl,
   soldTogether: _soldTogetherEl,
+  guestCount: _guestCountEl,
+  addTicketsFor: _addTicketsForEl,
   continueWithTotal: _continueWithTotalEl,
 );

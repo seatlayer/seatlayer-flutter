@@ -93,6 +93,35 @@ class SeatLayerSeatNote {
   int get hashCode => Object.hash(key, iconKey, title, tone, note);
 }
 
+/// What there is to say about a standing [area]: its wheelchair places with how
+/// many of them are left, and the way in.
+List<SeatLayerSeatNote> seatLayerAreaNotes(
+  GAArea area,
+  SeatLayerPickerStrings strings, {
+  bool showEntrance = true,
+}) {
+  final entrance = area.entrance?.trim() ?? '';
+  return <SeatLayerSeatNote>[
+    if ((area.wheelchairPlaces ?? 0) > 0)
+      if (strings.accessNeeds[_wheelchairKey] case final title?)
+        SeatLayerSeatNote(
+          key: 'access:$_wheelchairKey',
+          iconKey: _wheelchairKey,
+          title: title,
+          tone: SeatLayerSeatNoteTone.access,
+          note: strings.seatsLeft(area.wheelchairAvailable ?? 0),
+        ),
+    if (showEntrance && entrance.isNotEmpty)
+      SeatLayerSeatNote(
+        key: 'place:entrance',
+        iconKey: 'entrance',
+        title: strings.entrance,
+        tone: SeatLayerSeatNoteTone.place,
+        note: entrance,
+      ),
+  ];
+}
+
 /// Every row a seat's attributes earn, in reading order.
 ///
 /// The order is fixed and is not discovery order: what kind of booth it is,

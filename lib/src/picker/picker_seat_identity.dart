@@ -31,6 +31,15 @@ int pickerGuestsOf(SelectedSeat seat) {
   return guests < 1 ? 1 : guests;
 }
 
+/// "Table 5" for a table named "5", and for one whose own [name] starts with
+/// the word already.
+String pickerTableName(String name, SeatLayerPickerStrings strings) {
+  final word = strings.tableWord;
+  return name.toLowerCase().startsWith('${word.toLowerCase()} ')
+      ? name
+      : '$word $name';
+}
+
 /// The cells a table booked as one names itself with, after the section:
 /// its party size and its name, "Guests 4 · Table T2", or null for anything
 /// else. A party table gives its range ("Guests 2–6"); in the cart

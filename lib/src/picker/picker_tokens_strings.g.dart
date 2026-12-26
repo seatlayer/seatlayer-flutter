@@ -102,6 +102,57 @@ abstract final class SeatLayerStringTokens {
   /// {price} each
   static const String priceEach = '{price} each';
 
+  /// How many tickets?
+  static const String howManyTickets = 'How many tickets?';
+
+  /// Add {count} ticket · {price}
+  static const String addTicketsForOne = 'Add {count} ticket · {price}';
+
+  /// Add {count} tickets · {price}
+  static const String addTicketsForOther = 'Add {count} tickets · {price}';
+
+  /// Book the whole area
+  static const String bookWholeArea = 'Book the whole area';
+
+  /// Book
+  static const String bookWord = 'Book';
+
+  /// {price} per guest
+  static const String perGuestPrice = '{price} per guest';
+
+  /// Add table
+  static const String addTable = 'Add table';
+
+  /// Add table for {count}
+  static const String addTableFor = 'Add table for {count}';
+
+  /// {min} to {max} at this table
+  static const String atThisTable = '{min} to {max} at this table';
+
+  /// The whole table
+  static const String wholeTable = 'The whole table';
+
+  /// {guests}. Nobody else sits here.
+  static const String wholeTableNote = '{guests}. Nobody else sits here.';
+
+  /// Keep {guests}
+  static const String keepGuests = 'Keep {guests}';
+
+  /// Change to {guests}
+  static const String changeGuests = 'Change to {guests}';
+
+  /// Remove table
+  static const String removeTable = 'Remove table';
+
+  /// Change
+  static const String changeWord = 'Change';
+
+  /// {count} guest
+  static const String guestCountOne = '{count} guest';
+
+  /// {count} guests
+  static const String guestCountOther = '{count} guests';
+
   /// Add {count} seat
   static const String addSeatsOne = 'Add {count} seat';
 

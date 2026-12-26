@@ -269,6 +269,21 @@ class SeatLayerPickerStrings {
     this.lookAround = SeatLayerStringTokens.lookAround,
     this.aisleSeat = SeatLayerStringTokens.aisleSeat,
     this.entrance = SeatLayerStringTokens.entrance,
+    this.howManyTickets = SeatLayerStringTokens.howManyTickets,
+    this.bookWholeArea = SeatLayerStringTokens.bookWholeArea,
+    this.bookWord = SeatLayerStringTokens.bookWord,
+    this.addTable = SeatLayerStringTokens.addTable,
+    this.wholeTable = SeatLayerStringTokens.wholeTable,
+    this.removeTable = SeatLayerStringTokens.removeTable,
+    this.changeWord = SeatLayerStringTokens.changeWord,
+    this.guestCount = _defaultGuestCount,
+    this.addTicketsFor = _defaultAddTicketsFor,
+    this.perGuestPrice = _defaultPerGuestPrice,
+    this.addTableFor = _defaultAddTableFor,
+    this.atThisTable = _defaultAtThisTable,
+    this.wholeTableNote = _defaultWholeTableNote,
+    this.keepGuests = _defaultKeepGuests,
+    this.changeGuests = _defaultChangeGuests,
     this.boothTypes = defaultBoothTypes,
   })  : seatsSecuredOpeningCheckout = seatsSecuredOpeningCheckout ??
             SeatLayerStringTokens.seatsSecuredOpeningCheckout,
@@ -1312,6 +1327,57 @@ class SeatLayerPickerStrings {
 
   /// "Entrance": the word before the name of the way in to a seat.
   final String entrance;
+
+  /// "How many tickets?": the line on the card of a standing area with the
+  /// number the buyer wants.
+  final String howManyTickets;
+
+  /// "Book the whole area": the button for an area that is sold whole.
+  final String bookWholeArea;
+
+  /// "Book": the button for an area that one party takes, with its guests.
+  final String bookWord;
+
+  /// "Add table": the button for a table that is sold whole.
+  final String addTable;
+
+  /// "The whole table": the line over [wholeTableNote].
+  final String wholeTable;
+
+  /// "Remove table": takes a table out of the cart.
+  final String removeTable;
+
+  /// "Change": opens the card of a table in the cart, for another number of
+  /// guests.
+  final String changeWord;
+
+  /// "1 guest" / "4 guests".
+  final String Function(int count) guestCount;
+
+  /// "Add 2 tickets · €50": the button on the card of a standing area, with
+  /// what the tickets cost together.
+  final String Function(int count, String price) addTicketsFor;
+
+  /// "€25 per guest": the price of an area that one party takes.
+  final String Function(String price) perGuestPrice;
+
+  /// "Add table for 4": the button for a table and its guests.
+  final String Function(int count) addTableFor;
+
+  /// "2 to 6 at this table": how many guests a table takes.
+  final String Function(int min, int max) atThisTable;
+
+  /// "6 guests. Nobody else sits here.": what it means that a table is sold
+  /// whole; [guestCount] has the first words.
+  final String Function(String guests) wholeTableNote;
+
+  /// "Keep 4 guests": closes the card of a table in the cart as it was;
+  /// [guestCount] has the number.
+  final String Function(String guests) keepGuests;
+
+  /// "Change to 5 guests": gives a table in the cart another number of guests;
+  /// [guestCount] has the number.
+  final String Function(String guests) changeGuests;
 
   /// What each kind of booth is, by the key the runtime reports it under.
   ///

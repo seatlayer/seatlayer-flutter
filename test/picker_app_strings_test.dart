@@ -61,6 +61,8 @@ final Map<String, String Function(int) Function(SeatLayerPickerStrings)>
   'activeFilters': (s) => s.activeFilters,
   'accessibilityFiltersActive': (s) => s.accessibilityFiltersActive,
   'onlyLeft': (s) => s.onlyLeft,
+  'guestCount': (s) => s.guestCount,
+  'addTicketsFor': (s) => (count) => s.addTicketsFor(count, '{price}'),
 };
 
 const List<String> _probeLocales = <String>['en', 'de', 'pl', 'ar', 'ja'];

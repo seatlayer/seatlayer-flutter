@@ -80,6 +80,18 @@ String _listLastBg(String first, String second) => '$first и $second';
 
 String _priceEachBg(String price) => '$price на място';
 
+String _perGuestPriceBg(String price) => '$price на гост';
+
+String _addTableForBg(int count) => 'Добави маса за $count';
+
+String _atThisTableBg(int min, int max) => 'От $min до $max на тази маса';
+
+String _wholeTableNoteBg(String guests) => '$guests. Никой друг не седи тук.';
+
+String _keepGuestsBg(String guests) => 'Запази $guests';
+
+String _changeGuestsBg(String guests) => 'Промени на $guests';
+
 String _ticketCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
   PickerPluralCategory.one => '$count билет',
   _ => '$count билета',
@@ -220,6 +232,17 @@ String _soldTogetherBg(int count) =>
     switch (pickerPluralCategory('bg', count)) {
       PickerPluralCategory.one => 'Това $count място се продава заедно.',
       _ => 'Тези $count места се продават заедно.',
+    };
+
+String _guestCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
+  PickerPluralCategory.one => '$count гост',
+  _ => '$count гости',
+};
+
+String _addTicketsForBg(int count, String price) =>
+    switch (pickerPluralCategory('bg', count)) {
+      PickerPluralCategory.one => 'Добави $count билет · $price',
+      _ => 'Добави $count билета · $price',
     };
 
 String _continueWithTotalBg(String money) => 'Продължи \u00b7 $money';
@@ -431,6 +454,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   entrance: 'Вход',
   resale: 'Препродажба',
   resaleHolder: 'Притежателят на това място го продава.',
+  howManyTickets: 'Колко билета?',
+  bookWholeArea: 'Резервирай цялата зона',
+  bookWord: 'Резервирай',
+  addTable: 'Добави маса',
+  wholeTable: 'Цялата маса',
+  removeTable: 'Премахни маса',
+  changeWord: 'Промени',
   accessNeeds: <String, String>{
     'wheelchair': 'Място за количка',
     'companion': 'Място за придружител',
@@ -482,6 +512,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   listMiddle: _listMiddleBg,
   listLast: _listLastBg,
   priceEach: _priceEachBg,
+  perGuestPrice: _perGuestPriceBg,
+  addTableFor: _addTableForBg,
+  atThisTable: _atThisTableBg,
+  wholeTableNote: _wholeTableNoteBg,
+  keepGuests: _keepGuestsBg,
+  changeGuests: _changeGuestsBg,
   ticketCount: _ticketCountBg,
   findBestSeats: _findBestSeatsBg,
   reselectSeats: _reselectSeatsBg,
@@ -504,5 +540,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   addSeats: _addSeatsBg,
   removeSeats: _removeSeatsBg,
   soldTogether: _soldTogetherBg,
+  guestCount: _guestCountBg,
+  addTicketsFor: _addTicketsForBg,
   continueWithTotal: _continueWithTotalBg,
 );

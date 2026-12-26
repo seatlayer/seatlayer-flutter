@@ -81,6 +81,19 @@ String _listLastMs(String first, String second) => '$first dan $second';
 
 String _priceEachMs(String price) => '$price setiap tempat duduk';
 
+String _perGuestPriceMs(String price) => '$price seorang';
+
+String _addTableForMs(int count) => 'Tambah meja untuk $count';
+
+String _atThisTableMs(int min, int max) => '$min hingga $max di meja ini';
+
+String _wholeTableNoteMs(String guests) =>
+    '$guests. Tiada orang lain duduk di sini.';
+
+String _keepGuestsMs(String guests) => 'Kekalkan $guests';
+
+String _changeGuestsMs(String guests) => 'Tukar kepada $guests';
+
 String _ticketCountMs(int count) => '$count tiket';
 
 String _findBestSeatsMs(int count) => 'Cari $count tempat duduk terbaik';
@@ -131,6 +144,11 @@ String _addSeatsMs(int count) => 'Tambah $count tempat duduk';
 String _removeSeatsMs(int count) => 'Buang $count tempat duduk';
 
 String _soldTogetherMs(int count) => '$count tempat duduk ini dijual bersama.';
+
+String _guestCountMs(int count) => '$count tetamu';
+
+String _addTicketsForMs(int count, String price) =>
+    'Tambah $count tiket · $price';
 
 String _continueWithTotalMs(String money) => 'Teruskan \u00b7 $money';
 
@@ -349,6 +367,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   entrance: 'Pintu masuk',
   resale: 'Jualan semula',
   resaleHolder: 'Pemegang tempat duduk ini menjualnya.',
+  howManyTickets: 'Berapa tiket?',
+  bookWholeArea: 'Tempah seluruh kawasan',
+  bookWord: 'Tempah',
+  addTable: 'Tambah meja',
+  wholeTable: 'Seluruh meja',
+  removeTable: 'Buang meja',
+  changeWord: 'Tukar',
   accessNeeds: <String, String>{
     'wheelchair': 'Ruang kerusi roda',
     'companion': 'Tempat duduk peneman',
@@ -400,6 +425,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   listMiddle: _listMiddleMs,
   listLast: _listLastMs,
   priceEach: _priceEachMs,
+  perGuestPrice: _perGuestPriceMs,
+  addTableFor: _addTableForMs,
+  atThisTable: _atThisTableMs,
+  wholeTableNote: _wholeTableNoteMs,
+  keepGuests: _keepGuestsMs,
+  changeGuests: _changeGuestsMs,
   ticketCount: _ticketCountMs,
   findBestSeats: _findBestSeatsMs,
   reselectSeats: _reselectSeatsMs,
@@ -422,5 +453,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   addSeats: _addSeatsMs,
   removeSeats: _removeSeatsMs,
   soldTogether: _soldTogetherMs,
+  guestCount: _guestCountMs,
+  addTicketsFor: _addTicketsForMs,
   continueWithTotal: _continueWithTotalMs,
 );

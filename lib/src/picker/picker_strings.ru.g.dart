@@ -80,6 +80,19 @@ String _listLastRu(String first, String second) => '$first и $second';
 
 String _priceEachRu(String price) => '$price за место';
 
+String _perGuestPriceRu(String price) => '$price за гостя';
+
+String _addTableForRu(int count) => 'Добавить стол на $count';
+
+String _atThisTableRu(int min, int max) => 'От $min до $max за этим столом';
+
+String _wholeTableNoteRu(String guests) =>
+    '$guests. Больше здесь никто не сидит.';
+
+String _keepGuestsRu(String guests) => 'Оставить: $guests';
+
+String _changeGuestsRu(String guests) => 'Изменить: $guests';
+
 String _ticketCountRu(int count) => switch (pickerPluralCategory('ru', count)) {
   PickerPluralCategory.one => '$count билет',
   PickerPluralCategory.few => '$count билета',
@@ -267,6 +280,21 @@ String _soldTogetherRu(int count) =>
       PickerPluralCategory.few => 'Эти $count места продаются вместе.',
       PickerPluralCategory.many => 'Эти $count мест продаются вместе.',
       _ => 'Эти $count места продаются вместе.',
+    };
+
+String _guestCountRu(int count) => switch (pickerPluralCategory('ru', count)) {
+  PickerPluralCategory.one => '$count гость',
+  PickerPluralCategory.few => '$count гостя',
+  PickerPluralCategory.many => '$count гостей',
+  _ => '$count гостя',
+};
+
+String _addTicketsForRu(int count, String price) =>
+    switch (pickerPluralCategory('ru', count)) {
+      PickerPluralCategory.one => 'Добавить $count билет · $price',
+      PickerPluralCategory.few => 'Добавить $count билета · $price',
+      PickerPluralCategory.many => 'Добавить $count билетов · $price',
+      _ => 'Добавить $count билета · $price',
     };
 
 String _continueWithTotalRu(String money) => 'Продолжить \u00b7 $money';
@@ -479,6 +507,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   entrance: 'Вход',
   resale: 'Перепродажа',
   resaleHolder: 'Владелец этого места его продаёт.',
+  howManyTickets: 'Сколько билетов?',
+  bookWholeArea: 'Забронировать всю зону',
+  bookWord: 'Забронировать',
+  addTable: 'Добавить стол',
+  wholeTable: 'Весь стол',
+  removeTable: 'Удалить стол',
+  changeWord: 'Изменить',
   accessNeeds: <String, String>{
     'wheelchair': 'Место для коляски',
     'companion': 'Место сопровождающего',
@@ -530,6 +565,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   listMiddle: _listMiddleRu,
   listLast: _listLastRu,
   priceEach: _priceEachRu,
+  perGuestPrice: _perGuestPriceRu,
+  addTableFor: _addTableForRu,
+  atThisTable: _atThisTableRu,
+  wholeTableNote: _wholeTableNoteRu,
+  keepGuests: _keepGuestsRu,
+  changeGuests: _changeGuestsRu,
   ticketCount: _ticketCountRu,
   findBestSeats: _findBestSeatsRu,
   reselectSeats: _reselectSeatsRu,
@@ -552,5 +593,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRu = SeatLayerPickerStrings(
   addSeats: _addSeatsRu,
   removeSeats: _removeSeatsRu,
   soldTogether: _soldTogetherRu,
+  guestCount: _guestCountRu,
+  addTicketsFor: _addTicketsForRu,
   continueWithTotal: _continueWithTotalRu,
 );

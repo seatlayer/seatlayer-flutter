@@ -14,9 +14,25 @@ import 'picker_builders.dart';
 import 'picker_confirm_card.dart';
 import 'picker_prompts.dart';
 import 'picker_seat_confirmation.dart';
+import 'picker_spotlight_reach.dart';
 import 'picker_suite_request_card.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
+
+/// How far the light on the map reaches past [seat], over the others the card
+/// asks about.
+PickerSpotlightReach pickerCardReach(
+  SeatLayerPickerController controller,
+  SelectedSeat? seat, {
+  required bool removing,
+}) {
+  if (seat == null) return pickerSpotlightOneSeat;
+  final asked = controller.askedAbout(seat, removing: removing);
+  return pickerSpotlightReach(
+    pressed: asked.first.screenPoint,
+    asked: asked.map((one) => one.screenPoint),
+  );
+}
 
 /// What stands over the map now, waiting for the buyer's answer.
 class PickerBuyerPrompt {
@@ -24,6 +40,7 @@ class PickerBuyerPrompt {
     this.child, {
     this.cardAtFoot = false,
     this.cardBesideSeat = false,
+    this.area = false,
   });
 
   static const PickerBuyerPrompt _none = PickerBuyerPrompt._(null);
@@ -31,12 +48,16 @@ class PickerBuyerPrompt {
   /// The prompt, or null while nothing is asked.
   final Widget? child;
 
-  /// Whether [child] is a card at the foot of the map: the one prompt that
-  /// arrives as a moment of its own rather than as a dialog.
+  /// Whether [child] is a card at the foot of the map. Any other stands in the
+  /// middle of a wide map, or beside its seat.
   final bool cardAtFoot;
 
   /// Whether [child] is the wide layout's card, which stands beside its seat.
   final bool cardBesideSeat;
+
+  /// Whether [child] asks about a standing area, which has no one place on the
+  /// map to leave clear.
+  final bool area;
 
   /// What to ask in the picker above [context].
   ///
@@ -56,12 +77,18 @@ class PickerBuyerPrompt {
     // The panorama shows one seat's own view: nothing is asked over it, and
     // it stays the buyer's to turn. The question waits under it.
     if (panoramaUp) return _none;
-    if (!options.readOnly && state.generalAdmissionCandidate != null) {
+    if (state.generalAdmissionCandidate case final area?
+        when !options.readOnly) {
       return PickerBuyerPrompt._(
+        area: true,
+        cardAtFoot: !wide,
         pickerPart(
           context,
           builders.generalAdmissionPrompt,
-          const SeatLayerPickerGeneralAdmissionPrompt(),
+          SeatLayerPickerGeneralAdmissionPrompt(
+            key: ValueKey<String>('area:${area.id}'),
+            area: area,
+          ),
         ),
       );
     }
@@ -86,6 +113,7 @@ class PickerBuyerPrompt {
         pendingSeat.suite == null &&
         pendingSeat.bookingMode == 'variable') {
       return PickerBuyerPrompt._(
+        cardAtFoot: !wide,
         pickerPart(
           context,
           builders.tablePrompt,

@@ -851,10 +851,23 @@ class GAArea {
     this.maxOccupancy,
     this.wheelchairPlaces,
     this.wheelchairAvailable,
+    this.displayLabel,
+    this.displayType,
+    this.entrance,
   });
 
   final String id;
   final String? label;
+
+  /// The name buyers read, where it is not [label].
+  final String? displayLabel;
+
+  /// What the chart calls such an area ("Lawn"); null for one without a word
+  /// of its own.
+  final String? displayType;
+
+  /// The way in to the area.
+  final String? entrance;
   final int? capacity;
   final int? available;
   final String? categoryKey;
@@ -891,6 +904,9 @@ class GAArea {
       maxOccupancy: jInt(jGet(v, 'maxOccupancy')),
       wheelchairPlaces: jInt(jGet(v, 'wheelchairPlaces')),
       wheelchairAvailable: jInt(jGet(v, 'wheelchairAvailable')),
+      displayLabel: jStr(jGet(v, 'displayLabel')),
+      displayType: jStr(jGet(v, 'displayType')),
+      entrance: jStr(jGet(v, 'entrance')),
     );
   }
 }

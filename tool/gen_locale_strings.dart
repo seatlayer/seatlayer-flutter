@@ -214,6 +214,14 @@ const List<String> _plainFields = <String>[
   'entrance',
   'resale',
   'resaleHolder',
+  // The card of a standing area and of a table.
+  'howManyTickets',
+  'bookWholeArea',
+  'bookWord',
+  'addTable',
+  'wholeTable',
+  'removeTable',
+  'changeWord',
 ];
 
 /// The wire keys of the twelve accommodations, whose translated names are
@@ -357,12 +365,39 @@ const Map<String, List<_Slot>> _interpolated = <String, List<_Slot>>{
   'priceEach': <_Slot>[
     (parameter: 'price', type: 'String', placeholder: '{price}'),
   ],
+  'perGuestPrice': <_Slot>[
+    (parameter: 'price', type: 'String', placeholder: '{price}'),
+  ],
+  'addTableFor': <_Slot>[
+    (parameter: 'count', type: 'int', placeholder: '{count}'),
+  ],
+  'atThisTable': <_Slot>[
+    (parameter: 'min', type: 'int', placeholder: '{min}'),
+    (parameter: 'max', type: 'int', placeholder: '{max}'),
+  ],
+  'wholeTableNote': <_Slot>[
+    (parameter: 'guests', type: 'String', placeholder: '{guests}'),
+  ],
+  'keepGuests': <_Slot>[
+    (parameter: 'guests', type: 'String', placeholder: '{guests}'),
+  ],
+  'changeGuests': <_Slot>[
+    (parameter: 'guests', type: 'String', placeholder: '{guests}'),
+  ],
 };
 
 /// The slot every counted string fills.
 const List<_Slot> _countSlot = <_Slot>[
   (parameter: 'count', type: 'int', placeholder: '{count}'),
 ];
+
+/// The slots of the counted strings that have more to say than their count.
+const Map<String, List<_Slot>> _pluralSlots = <String, List<_Slot>>{
+  'addTicketsFor': <_Slot>[
+    ..._countSlot,
+    (parameter: 'price', type: 'String', placeholder: '{price}'),
+  ],
+};
 
 /// The plural categories a counted string may carry besides `other`, in the
 /// order the generated `switch` lists them.
@@ -392,6 +427,8 @@ const List<String> _plurals = <String>[
   'addSeats',
   'removeSeats',
   'soldTogether',
+  'guestCount',
+  'addTicketsFor',
 ];
 
 void main(List<String> args) {
@@ -500,6 +537,7 @@ String renderLocale(String locale, Map<String, Object?> values) {
     final other = values['$field.other'] as String?;
     if (other == null) continue;
     final name = '_$field$suffix';
+    final slots = _pluralSlots[field] ?? _countSlot;
     functions[field] = name;
     // Every form the runtime has for this locale, chosen the way the runtime
     // chooses it: by the locale's own plural category. A form the locale's
@@ -512,21 +550,21 @@ String renderLocale(String locale, Map<String, Object?> values) {
     if (forms.isEmpty) {
       buffer
         ..writeln(
-          'String $name(int count) => ${_template(other, _countSlot)};',
+          'String $name(${_parameters(slots)}) => ${_template(other, slots)};',
         )
         ..writeln();
       continue;
     }
     buffer
-      ..writeln('String $name(int count) =>')
+      ..writeln('String $name(${_parameters(slots)}) =>')
       ..writeln("    switch (pickerPluralCategory('$locale', count)) {");
     forms.forEach((form, value) {
       buffer.writeln(
-        '      PickerPluralCategory.$form => ${_template(value, _countSlot)},',
+        '      PickerPluralCategory.$form => ${_template(value, slots)},',
       );
     });
     buffer
-      ..writeln('      _ => ${_template(other, _countSlot)},')
+      ..writeln('      _ => ${_template(other, slots)},')
       ..writeln('    };')
       ..writeln();
   }

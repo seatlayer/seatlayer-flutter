@@ -266,9 +266,10 @@ class PickerCardClose extends StatelessWidget {
   }
 }
 
-/// The way to look at the seat before deciding.
+/// The card's second button: the way to look at the seat before deciding, or
+/// the way to take a table out of the cart.
 typedef PickerCardLook = ({
-  IconData icon,
+  IconData? icon,
   String label,
 
   /// What a screen reader hears, where that is more than [label].
@@ -308,8 +309,10 @@ class PickerCardLookButton extends StatelessWidget {
   /// How wide it is beside the card's answer, with its words on one line.
   static double widthBeside(BuildContext context, PickerCardLook look) =>
       2 * SeatLayerSizeTokens.confirmBodyPadX +
-      SeatLayerSizeTokens.confirmLookIconSize +
-      SeatLayerSizeTokens.confirmLookGap +
+      (look.icon == null
+          ? 0
+          : SeatLayerSizeTokens.confirmLookIconSize +
+              SeatLayerSizeTokens.confirmLookGap) +
       pickerTextWidth(
         context,
         look.label,
@@ -358,12 +361,14 @@ class PickerCardLookButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(
-                    look.icon,
-                    size: SeatLayerSizeTokens.confirmLookIconSize,
-                    color: ink,
-                  ),
-                  const SizedBox(width: SeatLayerSizeTokens.confirmLookGap),
+                  if (look.icon case final icon?) ...<Widget>[
+                    Icon(
+                      icon,
+                      size: SeatLayerSizeTokens.confirmLookIconSize,
+                      color: ink,
+                    ),
+                    const SizedBox(width: SeatLayerSizeTokens.confirmLookGap),
+                  ],
                   Flexible(
                     child: Text(
                       look.label,
@@ -838,20 +843,42 @@ class PickerCardTiers extends StatelessWidget {
   }
 }
 
-/// "Seats together": how many seats next to each other the card asks about.
-class PickerSeatsTogetherRow extends StatelessWidget {
-  /// Counts [count] of at most [most].
-  const PickerSeatsTogetherRow({
+/// A number the buyer sets on the card: seats beside each other, tickets of a
+/// standing area, guests at a table.
+class PickerCardCountRow extends StatelessWidget {
+  /// Counts [count], from [least] to [most].
+  const PickerCardCountRow({
     super.key,
+    required this.title,
+    required this.fewer,
+    required this.more,
     required this.count,
     required this.most,
     required this.onStep,
+    this.least = 1,
+    this.detail,
   });
 
-  /// How many seats there are now.
+  /// What is counted.
+  final String title;
+
+  /// A small line under [title].
+  final String? detail;
+
+  /// What a screen reader calls the minus.
+  final String fewer;
+
+  /// What a screen reader calls the plus.
+  final String more;
+
+  /// The number now.
   final int count;
 
-  /// How many there can be.
+  /// The lowest number.
+  final int least;
+
+  /// The highest number. Where it is [least] too there is nothing to choose,
+  /// and the row has no buttons.
   final int most;
 
   /// Asks for one more (1) or one fewer (-1); null while the picker is busy.
@@ -863,7 +890,6 @@ class PickerSeatsTogetherRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
-    final strings = SeatLayerPickerScope.stringsOf(context);
     TextStyle words(double size, FontWeight weight) => TextStyle(
           color: theme.text,
           fontSize: size,
@@ -876,34 +902,52 @@ class PickerSeatsTogetherRow extends StatelessWidget {
     Widget step(int by) {
       final next = count + by;
       return _Step(
-        name: by > 0 ? strings.moreSeats : strings.fewerSeats,
+        name: by > 0 ? more : fewer,
         icon: by > 0 ? Icons.add_rounded : Icons.remove_rounded,
-        onPressed: onStep == null || next < 1 || next > most
+        onPressed: onStep == null || next < least || next > most
             ? null
             : () => onStep!(by),
       );
     }
 
+    const gap = SizedBox(width: SeatLayerSizeTokens.confirmStepGap);
+    final chosen = least < most;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: strings.seatsTogether,
+      label: title,
       child: Row(
         children: <Widget>[
           Expanded(
-            child: ExcludeSemantics(
-              child: Text(
-                strings.seatsTogether,
-                style: words(
-                  SeatLayerSizeTokens.confirmTogetherFontSize,
-                  FontWeight.w500,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Text(
+                    title,
+                    style: words(
+                      SeatLayerSizeTokens.confirmTogetherFontSize,
+                      FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
+                if (detail case final detail?)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      detail,
+                      style: words(
+                        SeatLayerSizeTokens.confirmMetaFontSize,
+                        FontWeight.w400,
+                      ).copyWith(color: theme.mutedText, height: 1.3),
+                    ),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(width: SeatLayerSizeTokens.confirmStepGap),
-          step(-1),
-          const SizedBox(width: SeatLayerSizeTokens.confirmStepGap),
+          gap,
+          if (chosen) ...<Widget>[step(-1), gap],
           ConstrainedBox(
             constraints: const BoxConstraints(
               minWidth: SeatLayerSizeTokens.confirmTogetherCountWidth,
@@ -922,8 +966,7 @@ class PickerSeatsTogetherRow extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: SeatLayerSizeTokens.confirmStepGap),
-          step(1),
+          if (chosen) ...<Widget>[gap, step(1)],
         ],
       ),
     );

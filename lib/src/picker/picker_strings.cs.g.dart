@@ -81,6 +81,18 @@ String _listLastCs(String first, String second) => '$first a $second';
 
 String _priceEachCs(String price) => '$price za místo';
 
+String _perGuestPriceCs(String price) => '$price za hosta';
+
+String _addTableForCs(int count) => 'Přidat stůl pro $count';
+
+String _atThisTableCs(int min, int max) => '$min až $max u tohoto stolu';
+
+String _wholeTableNoteCs(String guests) => '$guests. Nikdo jiný tu nesedí.';
+
+String _keepGuestsCs(String guests) => 'Ponechat: $guests';
+
+String _changeGuestsCs(String guests) => 'Změnit: $guests';
+
 String _ticketCountCs(int count) => switch (pickerPluralCategory('cs', count)) {
   PickerPluralCategory.one => '$count vstupenka',
   PickerPluralCategory.few => '$count vstupenky',
@@ -274,6 +286,21 @@ String _soldTogetherCs(int count) =>
       PickerPluralCategory.few => 'Tato $count místa se prodávají společně.',
       PickerPluralCategory.many => 'Těchto $count místa se prodává společně.',
       _ => 'Těchto $count míst se prodává společně.',
+    };
+
+String _guestCountCs(int count) => switch (pickerPluralCategory('cs', count)) {
+  PickerPluralCategory.one => '$count host',
+  PickerPluralCategory.few => '$count hosté',
+  PickerPluralCategory.many => '$count hosta',
+  _ => '$count hostů',
+};
+
+String _addTicketsForCs(int count, String price) =>
+    switch (pickerPluralCategory('cs', count)) {
+      PickerPluralCategory.one => 'Přidat $count vstupenku · $price',
+      PickerPluralCategory.few => 'Přidat $count vstupenky · $price',
+      PickerPluralCategory.many => 'Přidat $count vstupenky · $price',
+      _ => 'Přidat $count vstupenek · $price',
     };
 
 String _continueWithTotalCs(String money) => 'Pokračovat \u00b7 $money';
@@ -485,6 +512,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   entrance: 'Vchod',
   resale: 'Přeprodej',
   resaleHolder: 'Držitel tohoto místa ho prodává.',
+  howManyTickets: 'Kolik vstupenek?',
+  bookWholeArea: 'Rezervovat celou zónu',
+  bookWord: 'Rezervovat',
+  addTable: 'Přidat stůl',
+  wholeTable: 'Celý stůl',
+  removeTable: 'Odebrat stůl',
+  changeWord: 'Změnit',
   accessNeeds: <String, String>{
     'wheelchair': 'Místo pro vozík',
     'companion': 'Místo pro doprovod',
@@ -536,6 +570,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   listMiddle: _listMiddleCs,
   listLast: _listLastCs,
   priceEach: _priceEachCs,
+  perGuestPrice: _perGuestPriceCs,
+  addTableFor: _addTableForCs,
+  atThisTable: _atThisTableCs,
+  wholeTableNote: _wholeTableNoteCs,
+  keepGuests: _keepGuestsCs,
+  changeGuests: _changeGuestsCs,
   ticketCount: _ticketCountCs,
   findBestSeats: _findBestSeatsCs,
   reselectSeats: _reselectSeatsCs,
@@ -558,5 +598,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   addSeats: _addSeatsCs,
   removeSeats: _removeSeatsCs,
   soldTogether: _soldTogetherCs,
+  guestCount: _guestCountCs,
+  addTicketsFor: _addTicketsForCs,
   continueWithTotal: _continueWithTotalCs,
 );

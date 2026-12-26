@@ -58,6 +58,15 @@ mixin _PickerStandingPlaces
     });
   }
 
+  /// The buyer leaves the card of a standing area by a press beside it, by
+  /// Back or by Escape. An answer that is on its way is waited for.
+  @internal
+  void leaveStandingArea() {
+    if (value.isBusy) return;
+    _controller.emitHaptic(PickerHapticCue.cardCancelled);
+    dismissGeneralAdmissionCandidate();
+  }
+
   void dismissGeneralAdmissionCandidate() {
     value = value.withGeneralAdmissionCandidate(null);
   }
