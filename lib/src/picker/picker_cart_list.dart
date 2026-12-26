@@ -67,6 +67,7 @@ class SeatLayerTicketLine {
     required this.amountText,
     required this.amount,
     required this.held,
+    this.unheld = false,
     this.seat,
     this.suite,
     this.offer,
@@ -109,8 +110,12 @@ class SeatLayerTicketLine {
   /// Numeric total for this line.
   final double amount;
 
-  /// Whether the line is a server-committed hold rather than a fresh pick.
+  /// Whether the line is on a hold that has been handed to the host.
   final bool held;
+
+  /// Whether the picker keeps other tickets of the cart and not this one: the
+  /// buyer chose it after the hold. It has a dashed outline.
+  final bool unheld;
 }
 
 /// The buyer's tickets, one card each.
@@ -380,7 +385,8 @@ SeatLayerTicketLine _resolveLine(
       amountText:
           price == null ? '' : pickerMoney(context, price, suite.currency),
       amount: price ?? 0,
-      held: state.holdOwner == SeatLayerHoldOwner.host,
+      held: _isHeld(state, item),
+      unheld: _isUnheld(state, item),
     );
   }
   // The line's own address first, the selected seat's second. A line the buyer
@@ -421,9 +427,18 @@ SeatLayerTicketLine _resolveLine(
     categoryColor: pickerColor(category?.color) ?? theme.accent,
     amountText: pickerMoney(context, item.total, item.currency),
     amount: item.total,
-    held: state.holdOwner == SeatLayerHoldOwner.host,
+    held: _isHeld(state, item),
+    unheld: _isUnheld(state, item),
   );
 }
+
+bool _isHeld(SeatLayerPickerState state, SeatLayerCheckoutLineItem item) =>
+    state.holdOwner == SeatLayerHoldOwner.host && item.held != false;
+
+/// With a hold of the host's the lock says which tickets are on it, and the
+/// others need no mark.
+bool _isUnheld(SeatLayerPickerState state, SeatLayerCheckoutLineItem item) =>
+    state.holdOwner != SeatLayerHoldOwner.host && item.held == false;
 
 /// What the cart holds, in one phrase: the page's own words where it has a
 /// whole suite ("1 suite · 12 guests"), else the number of tickets.
@@ -610,7 +625,11 @@ class SeatLayerCartCard extends StatelessWidget {
                   max: SeatLayerTypeScaleTokens.sheet,
                 ),
               ),
-              decoration: pickerCartCardBox(theme, held: line.held),
+              decoration: pickerCartCardBox(
+                theme,
+                held: line.held,
+                dashed: line.unheld,
+              ),
               // At least the minimum, with the lines in the middle of it.
               child: Align(
                 heightFactor: 1,

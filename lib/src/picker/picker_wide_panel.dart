@@ -435,6 +435,7 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
                 label: (context) =>
                     SeatLayerPickerScope.stringsOf(context).holdAndCheckout,
                 ticketCount: controller.confirmedTicketCount,
+                pendingCount: controller.unheldTicketCount,
                 // The gate the phone's button uses: the way to seats is
                 // offered only where the best-seats card can exist.
                 canOfferFind: options.enableBestAvailable && !options.readOnly,

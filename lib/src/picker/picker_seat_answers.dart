@@ -406,6 +406,14 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
       ? (value.snapshot?.ticketCount ?? value.cartLines.length)
       : confirmedCartLines.fold<int>(0, (sum, line) => sum + line.quantity);
 
+  /// How many of [confirmedTicketCount] the buyer chose after the hold that is
+  /// running, which nobody keeps for them yet.
+  int get unheldTicketCount => value.hold == null
+      ? 0
+      : confirmedCartLines
+          .where((line) => line.held == false)
+          .fold<int>(0, (sum, line) => sum + line.quantity);
+
   /// What the buyer has agreed to, in the cart's currency.
   ///
   /// While a card asks about a suite, or about a seat beside one, this is the

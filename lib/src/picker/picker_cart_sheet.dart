@@ -768,6 +768,7 @@ class SeatLayerBookButton extends StatelessWidget {
       // so the button can offer the till rather than offering to hold seats
       // that are already held.
       ticketCount: controller.confirmedTicketCount,
+      pendingCount: controller.unheldTicketCount,
       canOfferFind: canOfferFind,
       onPressed: () => checkoutThroughHost(controller, onCheckout),
       builder: (context, cta, onPressed) => row != null

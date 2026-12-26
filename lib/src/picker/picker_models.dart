@@ -371,6 +371,7 @@ class SeatLayerCheckoutLineItem {
     this.rowLabel,
     this.seatNumber,
     this.suite,
+    this.held,
     String? suiteId,
   }) : _suiteId = suiteId;
 
@@ -415,6 +416,13 @@ class SeatLayerCheckoutLineItem {
   String? get suiteId => _suiteId ?? suite?.id;
   final String? _suiteId;
 
+  /// While a hold runs, whether this line is on it. A seat the buyer chose
+  /// since is not, and nobody keeps it for them until the next hold.
+  ///
+  /// Null without a hold, and with a map page that does not name
+  /// `cart-line-held-v1`: every line counts as held there.
+  final bool? held;
+
   /// Whether the runtime named this line's seat on the line itself.
   ///
   /// Best Available clears the renderer selection before it holds, and a
@@ -452,6 +460,7 @@ class SeatLayerCheckoutLineItem {
       rowLabel: jStr(jGet(value, 'rowLabel')),
       seatNumber: jStr(jGet(value, 'seatNumber')),
       suite: SeatSuite.fromJson(jGet(value, 'suite')),
+      held: jBool(jGet(value, 'held')),
       suiteId: jStr(jGet(value, 'suiteId')),
     );
   }
