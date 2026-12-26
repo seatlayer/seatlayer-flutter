@@ -53,11 +53,12 @@ class SeatLayerPickerAccessibilityFilters extends StatelessWidget {
     // A chart with no access provisions at all has nothing behind this
     // control but how the map is drawn, and the icon says which of the two
     // this is before it is opened: the ISO wheelchair when the venue authors
-    // provisions, a palette when all it offers is colour.
+    // provisions, two sliders when all it offers is how the map looks.
     final provisions = available.accessibility;
     final name = provisions ? strings.accessibility : strings.displayOptions;
-    final icon =
-        provisions ? Icons.accessible_forward_rounded : Icons.palette_outlined;
+    final icon = provisions
+        ? const Icon(Icons.accessible_forward_rounded)
+        : const PickerOptionsIcon();
     if (compact) {
       return PickerMapDisc(
         icon: icon,
@@ -73,7 +74,7 @@ class SeatLayerPickerAccessibilityFilters extends StatelessWidget {
     return OutlinedButton.icon(
       style: seatLayerButtonShape(seatLayerPickerThemeOf(context).buttonRadius),
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
+      icon: IconTheme.merge(data: const IconThemeData(size: 18), child: icon),
       label: Text(
         activeCount == 0 ? name : strings.activeFilters(activeCount),
       ),

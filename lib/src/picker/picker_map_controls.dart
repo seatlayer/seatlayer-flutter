@@ -1028,7 +1028,7 @@ class _ControlButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PickerMapDisc(
-        icon: icon,
+        icon: Icon(icon),
         tooltip: tooltip,
         size: seatLayerPickerThemeOf(context).layout.mapControlSize,
         active: active,

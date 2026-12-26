@@ -90,7 +90,7 @@ void main() {
         await _show(
           tester,
           PickerMapDisc(
-            icon: Icons.accessible_forward_rounded,
+            icon: const Icon(Icons.accessible_forward_rounded),
             tooltip: 'Filters',
             onPressed: () {},
             size: 40,
@@ -102,9 +102,9 @@ void main() {
         final plate = tester
             .widget<AnimatedContainer>(find.byType(AnimatedContainer))
             .decoration! as ShapeDecoration;
-        final glyph = tester
-            .widget<Icon>(find.byIcon(Icons.accessible_forward_rounded))
-            .color!;
+        final glyph = IconTheme.of(
+          tester.element(find.byIcon(Icons.accessible_forward_rounded)),
+        ).color!;
         expect(
           _contrast(glyph, plate.color!),
           greaterThanOrEqualTo(3),
