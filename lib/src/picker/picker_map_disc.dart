@@ -78,7 +78,7 @@ class PickerMapDisc extends StatelessWidget {
   });
 
   /// What the button shows.
-  final IconData icon;
+  final Widget icon;
 
   /// Its name, for a pointer and for a screen reader.
   final String tooltip;
@@ -127,19 +127,21 @@ class PickerMapDisc extends StatelessWidget {
               icon: Badge(
                 isLabelVisible: badge > 0,
                 label: Text('$badge'),
-                child: Icon(
-                  icon,
-                  size: SeatLayerSizeTokens.mapControlIconSize,
-                  // The accent, or the shade of it that can be seen there.
-                  color: active
-                      ? seatLayerAccentTextFor(
-                          theme.accent,
-                          plate.color!,
-                          plate.color!,
-                          theme.text,
-                          floor: 3,
-                        )
-                      : theme.text,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: SeatLayerSizeTokens.mapControlIconSize,
+                    // The accent, or the shade of it that can be seen there.
+                    color: active
+                        ? seatLayerAccentTextFor(
+                            theme.accent,
+                            plate.color!,
+                            plate.color!,
+                            theme.text,
+                            floor: 3,
+                          )
+                        : theme.text,
+                  ),
+                  child: icon,
                 ),
               ),
             ),
@@ -148,4 +150,54 @@ class PickerMapDisc extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Two sliders, one pushed each way: how the map is drawn.
+///
+/// It takes its size and its colour from the [IconTheme], like an [Icon].
+class PickerOptionsIcon extends StatelessWidget {
+  /// Draws the mark.
+  const PickerOptionsIcon({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return ExcludeSemantics(
+      child: CustomPaint(
+        size: Size.square(theme.size ?? _grid),
+        painter: _OptionsPainter(theme.color ?? const Color(0xff000000)),
+      ),
+    );
+  }
+
+  /// The square that the mark is drawn in; every number below is on it.
+  static const double _grid = 24;
+}
+
+class _OptionsPainter extends CustomPainter {
+  const _OptionsPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2.2;
+    canvas.scale(size.shortestSide / PickerOptionsIcon._grid);
+    for (final (y, knob) in const <(double, double)>[
+      (7.2, 15.3),
+      (16.8, 8.7)
+    ]) {
+      canvas
+        ..drawLine(Offset(2.9, y), Offset(knob - 4, y), paint)
+        ..drawCircle(Offset(knob, y), 2.6, paint)
+        ..drawLine(Offset(knob + 4, y), Offset(21.1, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_OptionsPainter old) => old.color != color;
 }

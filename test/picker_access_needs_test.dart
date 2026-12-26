@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_accessibility.dart';
+import 'package:seatlayer/src/picker/picker_map_disc.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_seat_icons.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
@@ -341,6 +342,7 @@ void main() {
 
     expect(find.byTooltip('Display options'), findsOneWidget);
     expect(find.byTooltip('Accessibility and view filters'), findsNothing);
+    expect(find.byType(PickerOptionsIcon), findsOneWidget);
   });
 
   testWidgets('an empty inventory does not invent the static taxonomy', (

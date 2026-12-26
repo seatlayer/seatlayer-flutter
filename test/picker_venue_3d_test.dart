@@ -150,6 +150,53 @@ void main() {
     expect(recentre.right, lessThanOrEqualTo(320));
   }, semanticsEnabled: true);
 
+  // On iOS the blur of a view of the system keeps square corners under any
+  // other shape, and a corner larger than half the height is drawn askew.
+  testWidgets('the glass is cut as a rounded rectangle', (tester) async {
+    Future<RRect> glass({bool circular = false, double? radius}) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: seatLayerImmersiveGlass(
+              circular: circular,
+              radius: radius,
+              child: const SizedBox(width: 120, height: 40),
+            ),
+          ),
+        ),
+      );
+      final clip = tester.widget<ClipRRect>(
+        find.ancestor(
+          of: find.byType(BackdropFilter),
+          matching: find.byType(ClipRRect),
+        ),
+      );
+      return clip.clipper!.getClip(tester.getSize(find.byType(ClipRRect)));
+    }
+
+    const box = Rect.fromLTWH(0, 0, 120, 40);
+    expect(
+      await glass(),
+      RRect.fromRectAndRadius(box, const Radius.circular(20)),
+    );
+    expect(
+      await glass(radius: 8),
+      RRect.fromRectAndRadius(box, const Radius.circular(8)),
+    );
+    expect(
+      await glass(radius: 90),
+      RRect.fromRectAndRadius(box, const Radius.circular(20)),
+    );
+    expect(
+      await glass(circular: true),
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(40, 0, 40, 40),
+        const Radius.circular(20),
+      ),
+    );
+  });
+
   testWidgets('the older gestures bring the rotate and move pair back',
       (tester) async {
     final map = FakePickerMap(bundle: _venueBundle());

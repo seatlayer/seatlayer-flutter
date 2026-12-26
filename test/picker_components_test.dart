@@ -574,6 +574,8 @@ void main() {
 
     await tester.tap(find.text('Add seat'));
     await pumpToRest(tester);
+    // The map waits until the card is out of the way, after it said "Added".
+    await tester.pump(SeatLayerPickerMotion.exit);
 
     expect(find.text('Add seat'), findsNothing);
     expect(mapGate().ignoring, isFalse);

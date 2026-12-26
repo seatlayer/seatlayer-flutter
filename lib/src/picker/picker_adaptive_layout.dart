@@ -495,7 +495,9 @@ class _SeatLayerPickerAdaptiveLayoutState
             pendingSeat == null ? controller.seatAwaitingRemoval : null;
         // A suite the buyer may ask for: a card about no seat of the cart.
         final asked = options.readOnly ? null : controller.suiteRequest;
-        final cardSeat = asked != null ? null : pendingSeat ?? removalSeat;
+        final cardSeat = asked != null
+            ? null
+            : pendingSeat ?? removalSeat ?? controller.addedSeat;
         final removing = removalSeat != null;
         // The sheet never opens itself: a sheet that springs up on every pick
         // covers the map the buyer is still choosing from. It does collapse
@@ -1278,7 +1280,7 @@ class _SeatLayerPickerAdaptiveLayoutState
   Future<void> _confirmSeat(SelectedSeat seat) async {
     if (!mounted) return;
     _picker?.markSeatAnswered(seat.label);
-    _returnFocusToMap();
+    unawaited(_picker?.addedCardGone.then((_) => _returnFocusToMap()));
   }
 
   /// Put the buyer back on the map once the card that took the screen is done.
