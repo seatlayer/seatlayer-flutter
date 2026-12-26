@@ -127,6 +127,18 @@ void main() {
     expect(find.byIcon(Icons.view_list_rounded), findsNothing);
   });
 
+  testWidgets("a tablet's column has no gap for a list the page has not",
+      (tester) async {
+    await _mount(
+      tester,
+      _snapshot(const <String, Object?>{}),
+      bundle: nativeChromeBundle(),
+      surface: _tablet,
+    );
+    expect(find.byType(SeatLayerPickerViewModeButton), findsOneWidget);
+    expect(find.byType(SeatLayerPickerListButton), findsNothing);
+  });
+
   testWidgets('over the list a phone has no zoom and no levels',
       (tester) async {
     final map = await _mount(tester, _snapshot(const <String, Object?>{}));

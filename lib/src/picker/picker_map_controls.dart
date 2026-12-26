@@ -212,7 +212,9 @@ class _RailControls extends StatelessWidget {
               options.enable3D &&
               state.snapshot?.capabilities.contains('venue3d') == true)
             const SeatLayerPickerViewModeButton(),
-          if (chrome.showViewModeControl) const SeatLayerPickerListButton(),
+          if (chrome.showViewModeControl &&
+              SeatLayerPickerScope.controllerOf(context).supportsSeatList)
+            const SeatLayerPickerListButton(),
           if (!sceneHasItsOwn &&
               map?.isVenue3D == true &&
               options.touchNavigation3D == SeatLayer3DTouchNavigation.classic)
