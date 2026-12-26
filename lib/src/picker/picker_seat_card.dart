@@ -23,6 +23,7 @@ import 'picker_seat_card_words.dart';
 import 'picker_seat_identity.dart';
 import 'picker_seat_notes.dart';
 import 'picker_seat_still.dart';
+import 'picker_seats_together.dart';
 import 'picker_strings.dart';
 import 'picker_styles.dart';
 import 'picker_suites.dart';
@@ -117,6 +118,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
   /// Whether the press has been committed and the button says "Added".
   bool _added = false;
 
+  /// What the card asked about when it was pressed. It says that until it is
+  /// gone: the page has let go of the seats beside the pressed one by then.
+  ({List<SelectedSeat> seats, SeatLayerSeatsTogether? together})? _answered;
+
   /// Whether an answer is on its way, so that a second one is ignored: a push
   /// and a press can land in the same frame.
   bool _answering = false;
@@ -143,6 +148,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
 
   /// Every seat the card asks about, the pressed one first.
   List<SelectedSeat> _seats(SeatLayerPickerController controller) =>
+      _answered?.seats ??
       controller.askedAbout(widget.seat, removing: _removing);
 
   @override
@@ -225,7 +231,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         tiers.length > 1 || PickerCardTiers.loneNote(tiers, strings) != null;
     final together = _removing || !shows.showSeatsTogether
         ? null
-        : controller.togetherOn(seat);
+        : _answered?.together ?? controller.togetherOn(seat);
     final own = _ownWords(shows);
     final thumbnails = controller.supportsSeatViewThumbnails;
     // It says how the 3D model was made, so it is said where the model is.
@@ -497,6 +503,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         for (final one in _seats(controller))
           pickerSeatNow(controller.value.selection, one),
       ];
+      if (!still) {
+        _answered = (seats: taken, together: controller.togetherOn(seat));
+        controller.holdAddedCard(seat);
+      }
       for (final one in taken) {
         await widget.onConfirm?.call(one);
         callbacks.onSeatSelected?.call(one);
@@ -512,6 +522,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       _finish();
     } catch (_) {
       _answering = false;
+      _answered = null;
+    } finally {
+      controller.releaseAddedCard(seat);
     }
   }
 
@@ -556,8 +569,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     Offset from,
     List<SelectedSeat> taken,
   ) {
+    // The wide layout has its cart beside the map, and none at the foot.
+    final docked = SeatLayerConfirmCardRoomScope.maybeOf(context)?.docked;
     final overlay = Overlay.maybeOf(context);
-    if (overlay == null) return;
+    if (overlay == null || docked == false) return;
     final screen = MediaQuery.sizeOf(context);
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);

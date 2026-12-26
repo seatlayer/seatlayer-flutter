@@ -14,7 +14,10 @@
 - **In 3D the pressed seat stays in view over its card,** with a map page that names `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again when the buyer comes back from the view of a seat.
 - **The Back button and the edge swipe close the picker of a small hall.** Where all seats show with the whole hall on the screen they did nothing at all.
 - **The Back button and the edge swipe leave 3D before they close the picker.** They go back as the button in 3D does. They close the view from a seat first, with a map page that has `picker.closeSeatView`; `closeSeatView()` does so for a button of your own.
+- **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
+- **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
+- **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.
 
 ## 0.19.0
 

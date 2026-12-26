@@ -98,9 +98,12 @@ class PickerBuyerPrompt {
         ),
       );
     }
-    final seat = pendingSeat ?? controller.seatAwaitingRemoval;
+    final removalSeat =
+        pendingSeat == null ? controller.seatAwaitingRemoval : null;
+    // An answered card says "Added" before it goes.
+    final seat = pendingSeat ?? removalSeat ?? controller.addedSeat;
     if (seat == null || !options.chrome.showConfirmCard) return _none;
-    final removing = pendingSeat == null;
+    final removing = removalSeat != null;
     final capabilities = state.snapshot?.capabilities ?? const <String>{};
     final onViewFromSeat =
         options.enableSeatView && capabilities.contains('seatView')

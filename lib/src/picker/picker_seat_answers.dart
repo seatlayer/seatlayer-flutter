@@ -69,6 +69,38 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// The seat an open confirm card is asking to REMOVE.
   SelectedSeat? _retapSeat;
 
+  /// The seat whose card says "Added" before it goes, and the end of that.
+  ({SelectedSeat seat, Completer<void> gone})? _addedCard;
+
+  /// The seat the open card has just put in the cart, while the card says so.
+  ///
+  /// It is answered: the cart counts it and no question is open. Only the
+  /// layout still asks for it, to leave the card where it is until then.
+  @internal
+  SelectedSeat? get addedSeat => _addedCard?.seat;
+
+  /// Done once no card says "Added" any more.
+  @internal
+  Future<void> get addedCardGone =>
+      _addedCard?.gone.future ?? Future<void>.value();
+
+  /// The card about [seat] is about to put it in the cart, and stays to say so.
+  @internal
+  void holdAddedCard(SelectedSeat seat) {
+    _addedCard?.gone.complete();
+    _addedCard = (seat: seat, gone: Completer<void>());
+  }
+
+  /// The card about [seat] has said it.
+  @internal
+  void releaseAddedCard(SelectedSeat seat) {
+    final card = _addedCard;
+    if (card == null || !identical(card.seat, seat)) return;
+    _addedCard = null;
+    card.gone.complete();
+    if (!_disposed) notifyListeners();
+  }
+
   bool _cartLanding = false;
 
   /// Whether a ticket the buyer just added is still on its way to the footer.

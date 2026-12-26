@@ -256,6 +256,26 @@ void main() {
     expect(told.map((seat) => seat.label), <String>['D-3', 'D-4', 'D-5']);
   }, semanticsEnabled: true);
 
+  testWidgets('the answered card keeps its words while the page lets go',
+      (tester) async {
+    final row = _Row();
+    final picker = await open(tester, row);
+    await press(tester, 'More seats');
+    await tester.tap(find.text('Add 2 seats'));
+    await tester.pump();
+
+    // The page no longer says which seats were asked about together.
+    row.map.emit(_chosen(const <int>[3, 4], revision: ++row.revision));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(picker.confirmedTicketCount, 2);
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.text('Row D, seats 3 and 4'), findsOneWidget);
+    expect(_counted(tester), '2');
+
+    await pumpToRest(tester);
+    expect(_surface, findsNothing);
+  }, semanticsEnabled: true);
+
   testWidgets('an older answer does not change the count the buyer pressed',
       (tester) async {
     final row = _Row();

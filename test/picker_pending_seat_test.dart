@@ -15,6 +15,7 @@ import 'package:seatlayer/src/picker/picker_accessibility.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
 import 'package:seatlayer/src/picker/picker_prompt_presentation.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_primary.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
 import 'package:seatlayer/src/picker/picker_venue_3d.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_controller.dart';
@@ -193,6 +194,43 @@ void main() {
     expect(find.text('1 ticket'), findsOneWidget);
     expect(picker.canCheckout, isTrue);
     expect(_continueButton(tester)?.onPressed, isNotNull);
+  });
+
+  testWidgets('the card says "Added", and then its ticket flies to the cart',
+      (tester) async {
+    final map = FakePickerMap(bundle: nativeChromeBundle());
+    addTearDown(map.dispose);
+    final picker = SeatLayerPickerController(mapController: map);
+    addTearDown(picker.dispose);
+    useFakeWebViewPlatform();
+    usePhoneSurface(tester);
+
+    await tester.pumpWidget(
+      pickerHarness(map, _layout(), controller: picker),
+    );
+    map.emit(pickerSnapshot(sections: pickerSections()));
+    await pumpToRest(tester);
+    final card =
+        find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface'));
+
+    await tester.tap(find.text('Add seat'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // In the cart since the press, and the card is still there to say so.
+    expect(picker.confirmedTicketCount, 1);
+    expect(find.text('Added'), findsOneWidget);
+    expect(find.byType(PickerFlyingSeat), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump();
+    expect(find.byType(PickerFlyingSeat), findsOneWidget);
+    expect(picker.cartLanding, isTrue);
+    expect(picker.addedSeat, isNull);
+
+    await pumpToRest(tester);
+    expect(card, findsNothing);
+    expect(find.byType(PickerFlyingSeat), findsNothing);
+    expect(picker.cartLanding, isFalse);
   });
 
   testWidgets('a second seat under a card leaves the first one counted',
