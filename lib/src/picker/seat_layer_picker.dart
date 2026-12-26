@@ -109,10 +109,12 @@ class SeatLayerPicker extends StatelessWidget {
   /// Start the runtime page now, so a picker opened later mounts onto it.
   ///
   /// **Call this from the screen the buyer is already on** — the event details
-  /// page, the moment it appears — so the picker opens without a delay. There
-  /// is no event and no buyer token involved: only the immutable page is
-  /// loaded, and everything about the session still travels at `init` when the
-  /// picker opens.
+  /// page, the moment it appears — so the picker opens without a delay.
+  ///
+  /// With the [configuration] you will open, the event's map is asked for too,
+  /// where the page names `page-prepare-v1`. That needs a public key. A buyer
+  /// token is never sent before the picker opens. Without a configuration only
+  /// the page is loaded.
   ///
   /// Idempotent, and safe to call from `initState` or a build. Calling it
   /// again for a page that is already warm only refreshes how long it is
@@ -127,13 +129,13 @@ class SeatLayerPicker extends StatelessWidget {
   /// @override
   /// void initState() {
   ///   super.initState();
-  ///   SeatLayerPicker.prewarm();
+  ///   SeatLayerPicker.prewarm(configuration: configuration);
   /// }
   /// ```
   ///
-  /// Pass [configuration] only if you have pointed the SDK somewhere of your
-  /// own with `assetPath`; the default is the renderer this SDK release is
-  /// pinned to. A bundled asset fixture is ignored, having nothing to gain.
+  /// The page is the renderer this SDK release is pinned to, or the one your
+  /// [configuration] names with `assetPath`. A bundled asset fixture is
+  /// ignored, having nothing to gain.
   static void prewarm({
     SeatLayerConfiguration? configuration,
     Duration ttl = seatLayerPrewarmDefaultTtl,
@@ -141,6 +143,7 @@ class SeatLayerPicker extends StatelessWidget {
       SeatLayerRuntimePrewarm.start(
         configuration?.assetPath ?? SeatLayerConfiguration.defaultAssetPath,
         ttl: ttl,
+        event: configuration?.preparePayload,
       );
 
   /// Throw away any page [prewarm] started that nothing has claimed.
