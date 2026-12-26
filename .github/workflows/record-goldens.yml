@@ -19,17 +19,29 @@ jobs:
     # Same runner image and Flutter version as ci.yml's `goldens` job, so the
     # recorded and the compared images come from one environment.
     runs-on: macos-15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.44.0
           channel: stable
           cache: true
-      - run: flutter pub get
-      - run: flutter test --tags golden --update-goldens
-      - uses: actions/upload-artifact@v4
-        with:
-          name: goldens
-          path: test/goldens
-          if-no-files-found: error
+      - run: |
+          git worktree add ../first origin/navin/ticket-flies
+          cd ../first
+          flutter pub get
+          flutter test --tags golden --update-goldens
+          for f in $(git status --porcelain test/goldens | awk '{print $2}'); do
+            [ -d "$f" ] && continue
+            echo "PNGBEGIN first/$f"; base64 -b 4000 -i "$f"; echo; echo "PNGEND first/$f"
+          done
+      - run: |
+          flutter pub get
+          flutter test --tags golden --update-goldens
+          for f in $(git status --porcelain test/goldens | awk '{print $2}'); do
+            [ -d "$f" ] && continue
+            echo "PNGBEGIN $f"; base64 -b 4000 -i "$f"; echo; echo "PNGEND $f"
+          done
