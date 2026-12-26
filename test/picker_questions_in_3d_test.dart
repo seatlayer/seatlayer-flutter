@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
 import 'package:seatlayer/src/picker/picker_confirm_card.dart';
+import 'package:seatlayer/src/picker/seat_layer_picker.dart';
 import 'package:seatlayer/src/picker/picker_models.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_prompt_presentation.dart';
 import 'package:seatlayer/src/picker/picker_prompts.dart';
+import 'package:seatlayer/src/picker/picker_seat_card_placement.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker_controller.dart';
 
 import 'fake_webview_platform.dart';
@@ -50,6 +52,91 @@ Map<String, Object?> _table() {
 }
 
 void main() {
+  group('a seat pressed under its card', () {
+    Future<FakePickerMap> asked(
+      WidgetTester tester, {
+      bool can = true,
+      bool in3D = true,
+      bool wide = false,
+    }) async {
+      final map = FakePickerMap(
+        bundle: nativeChromeBundle(
+          capabilities: <String>[
+            'native-chrome-contract-v1',
+            'viewport-insets-v1',
+            if (can) 'seat-over-card-3d-v1',
+          ],
+          commands: const <String>[
+            'picker.setThemeMode',
+            'picker.setViewportInsets',
+            'picker.frameSeat',
+          ],
+        ),
+      );
+      addTearDown(map.dispose);
+      useFakeWebViewPlatform();
+      usePhoneSurface(tester);
+      if (wide) tester.view.physicalSize = const Size(1180, 820);
+      await tester.pumpWidget(
+        pickerHarness(
+          map,
+          SeatLayerPickerAdaptiveLayout(onCheckout: (_) async {}),
+          options: SeatLayerPickerOptions(
+            layout: wide
+                ? SeatLayerPickerLayoutMode.wide
+                : SeatLayerPickerLayoutMode.compact,
+          ),
+        ),
+      );
+      map.emit(in3D ? _in3D(pickerSnapshot()) : pickerSnapshot());
+      await pumpToRest(tester);
+      // It waits for the map to hold still across two frames.
+      await tester.pump();
+      await pumpToRest(tester);
+      return map;
+    }
+
+    for (final wide in <bool>[false, true]) {
+      testWidgets(
+          'comes out over it: the page hears what the card covers, once, on a ${wide ? 'tablet' : 'phone'}',
+          (tester) async {
+        final map = await asked(tester, wide: wide);
+        final scene = tester.getRect(find.byType(SeatLayerPickerMap));
+        final card = tester.getRect(
+          find.byKey(const ValueKey<String>('seatlayer.confirm-card.surface')),
+        );
+
+        final said = map.callsTo('picker.frameSeat').single.$2;
+        expect(said, <String, Object?>{
+          'seatId': 'seat-a-1',
+          'covered': closeTo(
+            scene.bottom - card.top + seatLayerConfirmCardSeatGap,
+            1,
+          ),
+        });
+
+        // Nothing new to say on a snapshot that changes nothing of it.
+        map.emit(_in3D(pickerSnapshot(revision: 9)));
+        await pumpToRest(tester);
+        expect(map.callsTo('picker.frameSeat'), hasLength(1));
+      });
+    }
+
+    testWidgets('stays where it is on a page that cannot do it',
+        (tester) async {
+      final map = await asked(tester, can: false);
+      expect(map.callsTo('picker.frameSeat'), isEmpty);
+    });
+
+    testWidgets('is lifted by the map on the map', (tester) async {
+      final map = await asked(tester, in3D: false);
+      final said = map.callsTo('picker.frameSeat');
+      expect(said, isNotEmpty);
+      expect(said.every((call) => !(call.$2! as Map).containsKey('covered')),
+          isTrue);
+    });
+  });
+
   for (final wide in <bool>[false, true]) {
     group(wide ? 'on a tablet' : 'on a phone', () {
       late FakePickerMap map;
