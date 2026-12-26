@@ -108,7 +108,8 @@ class PickerCartText extends StatelessWidget {
   /// The place, or nothing for a seat whose card has named it already.
   final String name;
 
-  /// The offer that sets the price: its mark stands after the name.
+  /// The offer that sets the price: its mark stands after the name, or after
+  /// the facts where there is none.
   final SeatLayerPriceOffer? offer;
 
   /// Where in the place.
@@ -125,6 +126,18 @@ class PickerCartText extends StatelessWidget {
       color: theme.text,
       fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
     );
+    final mark = <InlineSpan>[
+      if (offer?.name != null) ...<InlineSpan>[
+        const TextSpan(text: '\u00a0'),
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SeatLayerOfferMark(
+            earlyBird: offer!.earlyBird,
+            color: seatLayerAccentText(theme),
+          ),
+        ),
+      ],
+    ];
     // A word and a short value stay on one line together.
     String kept(String text) => text.replaceAll(' ', '\u00a0');
     return SeatLayerCrossFade(
@@ -134,16 +147,7 @@ class PickerCartText extends StatelessWidget {
         TextSpan(
           children: <InlineSpan>[
             if (name.isNotEmpty) TextSpan(text: name, style: ink),
-            if (offer?.name != null) ...<InlineSpan>[
-              const TextSpan(text: '\u00a0'),
-              WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
-                child: SeatLayerOfferMark(
-                  earlyBird: offer!.earlyBird,
-                  color: seatLayerAccentText(theme),
-                ),
-              ),
-            ],
+            if (name.isNotEmpty) ...mark,
             for (final (index, fact) in facts.indexed) ...<InlineSpan>[
               if (index > 0 || name.isNotEmpty)
                 const TextSpan(text: '\u00a0· '),
@@ -158,6 +162,7 @@ class PickerCartText extends StatelessWidget {
                 TextSpan(text: fact.value, style: ink),
               ],
             ],
+            if (name.isEmpty) ...mark,
           ],
         ),
         style: pickerCartTextStyle(context, theme),
