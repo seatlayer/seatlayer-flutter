@@ -21,6 +21,7 @@ import 'picker_options.dart' show SeatLayerCheckoutCallback;
 import 'picker_availability.dart';
 import 'picker_haptics.dart';
 import 'picker_page_messages.dart';
+import 'picker_refused_press.dart';
 import 'picker_waiting_line.dart';
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
@@ -344,6 +345,7 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
   StreamSubscription<SelectedObjectUnavailableEvent>? _conflicts;
   StreamSubscription<void>? _expiries;
   StreamSubscription<EventSignal>? _messages;
+  StreamSubscription<PickerRefusedPress>? _refusals;
   SeatLayerHoldLapse? _toldAboutLapse;
   bool? _wasSalesClosed;
 
@@ -386,6 +388,7 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
       }
     });
     _messages = controller.mapController.onBridgeEvent.listen(_onBridgeEvent);
+    _refusals = controller.refusedPresses.listen(_onRefusedPress);
     _wasSalesClosed = controller.state.event?.salesClosed;
   }
 
@@ -397,9 +400,11 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
     unawaited(_conflicts?.cancel());
     unawaited(_expiries?.cancel());
     unawaited(_messages?.cancel());
+    unawaited(_refusals?.cancel());
     _conflicts = null;
     _expiries = null;
     _messages = null;
+    _refusals = null;
   }
 
   @override
@@ -486,6 +491,19 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
       _queue?.dismiss();
       _say(toast);
     }
+  }
+
+  void _onRefusedPress(PickerRefusedPress press) {
+    final limit = _controller?.state.snapshot?.maxSelection;
+    if (!mounted || limit == null) return;
+    // As above, a second press starts the same toast again.
+    _queue?.dismiss();
+    _say(
+      SeatLayerPickerToast(
+        press.words(_strings, limit),
+        tone: SeatLayerPickerToastTone.warning,
+      ),
+    );
   }
 
   void _say(SeatLayerPickerToast toast) => _queue?.show(toast);

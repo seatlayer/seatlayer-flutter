@@ -34,6 +34,8 @@
   6 stood there with its row only.
 - **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **A seat given back through its card is told to your app.** A second press on a chosen seat and then "Remove seat" took it out of the cart without a word to `onSeatRemoved`. It is called now, as by the ✕ in the cart, once for each seat that goes.
+- **While sales are closed a press puts nothing in the cart.** The seat is given back and a message says that sales are closed. Before, it stood in a cart that nobody could pay.
+- **A standing area that is sold out, or that the order has no room for, says so.** Its card opened with a 0 and no reason.
 - **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands over it.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.

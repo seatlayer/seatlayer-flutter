@@ -67,10 +67,12 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
 
   /// Select objects by their stable labels through the picker-v2 runtime.
   Future<List<SelectedSeat>> selectObjects(List<String> objects) async {
-    await _controller._inventoryMutation(
-      'picker.selectObjects',
-      <String, Object?>{'objects': List<String>.of(objects)},
-      SeatLayerPickerBusyAction.updatingSelection,
+    await _controller._whileChoosing(
+      () => _controller._inventoryMutation(
+        'picker.selectObjects',
+        <String, Object?>{'objects': List<String>.of(objects)},
+        SeatLayerPickerBusyAction.updatingSelection,
+      ),
     );
     return value.selection;
   }
@@ -87,12 +89,14 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
   Future<List<SelectedSeat>> selectCategories(
     List<String> categoryKeys,
   ) async {
-    await _controller._inventoryMutation(
-      'picker.selectCategories',
-      <String, Object?>{
-        'categoryKeys': List<String>.of(categoryKeys),
-      },
-      SeatLayerPickerBusyAction.updatingSelection,
+    await _controller._whileChoosing(
+      () => _controller._inventoryMutation(
+        'picker.selectCategories',
+        <String, Object?>{
+          'categoryKeys': List<String>.of(categoryKeys),
+        },
+        SeatLayerPickerBusyAction.updatingSelection,
+      ),
     );
     return value.selection;
   }

@@ -9,6 +9,7 @@ BundleInfo placesBundle({
   bool linesTogether = true,
   bool tableQuantity = true,
   bool marksAsked = false,
+  bool waitingLine = false,
 }) =>
     nativeChromeBundle(
       capabilities: <String>[
@@ -17,6 +18,7 @@ BundleInfo placesBundle({
         if (linesTogether) 'cart-lines-remove-v1',
         if (tableQuantity) 'table-quantity-v1',
         if (marksAsked) ...<String>['seats-together-v1', 'table-card-v1'],
+        if (waitingLine) 'waiting-line-v1',
       ],
       commands: <String>[
         'picker.setThemeMode',

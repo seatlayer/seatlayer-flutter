@@ -24,12 +24,12 @@ import 'picker_haptics.dart';
 import 'picker_internal.dart' show pickerSeatNow;
 import 'picker_models.dart';
 import 'picker_options.dart';
+import 'picker_refused_press.dart';
 import 'picker_reload_hold.dart';
 import 'picker_revision_waiters.dart';
 import 'picker_seat_identity.dart' show pickerGuestsOf;
 import 'picker_selection_focus.dart';
 import 'picker_sheet_drag.dart';
-import 'picker_standing_amounts.dart';
 import 'picker_standing_tickets.dart';
 import 'picker_suite_request.dart';
 import 'picker_suites.dart';
@@ -40,6 +40,7 @@ import 'picker_waiting_line.dart';
 import 'seat_layer_picker_theme.dart';
 
 part 'picker_page_reload.dart';
+part 'picker_refused_presses.dart';
 part 'picker_screen_reader.dart';
 part 'picker_seat_answers.dart';
 part 'picker_selection_commands.dart';
@@ -58,6 +59,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         PickerFailureLog,
         _PickerSelectionCommands,
         _PickerStandingPlaces,
+        _PickerRefusedPresses,
         _PickerLineAnswers,
         _PickerScreenReader,
         _PickerSuiteAsking,
@@ -105,14 +107,8 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         .mapController
         .onSelectedObjectsUnavailable
         .listen((event) => _callbacks.onSelectedObjectUnavailable?.call(event));
-    _generalAdmissionSubscription = this.mapController.onGAClick.listen((area) {
-      final live = seatLayerLiveStandingArea(area, value.snapshot);
-      if (!_options.readOnly &&
-          seatLayerStandingAmounts(live, value.snapshot) != null) {
-        _leaveSuiteRequest();
-        value = value.withGeneralAdmissionCandidate(area);
-      }
-    });
+    _generalAdmissionSubscription =
+        this.mapController.onGAClick.listen(_areaPressed);
     _errorSubscription = this.mapController.onError.listen((error) {
       _callbacks.onError?.call(error);
       if (value.phase == SeatLayerPickerPhase.initializing) {
@@ -501,7 +497,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     final previousSelection = value.selection;
     final previousValidity = current?.selectionValidity;
     final previousHold = value.hold;
-    value = _withLineOf(value.applying(snapshot));
+    value = _refusingPresses(_withLineOf(value.applying(snapshot)));
     if (supportsConnectionState) {
       _connection
         ..heard(snapshot.map.connection)
@@ -1472,6 +1468,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
     unawaited(_generalAdmissionSubscription.cancel());
     unawaited(_errorSubscription.cancel());
     unawaited(_chartLoads.close());
+    unawaited(_refusedPresses.close());
     if (_ownsMapController) mapController.dispose();
     super.dispose();
   }
