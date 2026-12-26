@@ -709,7 +709,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                           ),
                                     seatCard: seatCardUp,
                                     beside: seatCardWide
-                                        ? controller.screenPointOf(cardSeat!)
+                                        ? controller.placeOf(cardSeat!)
                                         : null,
                                     follow: seatFollow,
                                     onDismiss: dismissPrompt,

@@ -79,7 +79,7 @@ final class _Picker {
   final List<String> told = <String>[];
 
   late final FakePickerMap map = FakePickerMap(
-    bundle: placesBundle(tableQuantity: knowsParties),
+    bundle: placesBundle(tableQuantity: knowsParties, marksAsked: true),
     handler: (command, payload) async {
       switch (command) {
         case 'picker.setTableQuantity':
@@ -118,6 +118,13 @@ final class _Picker {
   Iterable<Object?> get asked => map
       .callsTo('picker.setTableQuantity')
       .map((call) => (call.$2! as Map<String, Object?>)['quantity']);
+
+  /// The chairs the page was asked to mark, by how many guests come; null for
+  /// the word that no card is up.
+  Iterable<Object?> get marked => map
+      .callsTo('picker.setSelectionFocus')
+      .map((call) => call.$2! as Map<String, Object?>)
+      .map((sent) => sent['seatId'] == null ? null : sent['count']);
 
   Future<void> open(
     WidgetTester tester, {
@@ -351,6 +358,28 @@ void main() {
       expect(picker.controller.confirmedTicketCount, 4);
       // It neither came nor went.
       expect(picker.told, isEmpty);
+    });
+
+    testWidgets('has as many chairs marked as guests come', (tester) async {
+      final picker = _Picker();
+      await picker.open(tester);
+      await _press(tester, _more);
+      await _press(tester, _more);
+      expect(picker.marked, <int>[2, 3, 4]);
+      await _press(tester, _button);
+      expect(picker.marked, <int?>[2, 3, 4, null]);
+
+      picker.map.calls.clear();
+      await picker.pressAgain(tester);
+      await _press(tester, _fewer);
+      expect(picker.marked.last, 3);
+      await _press(tester, find.byKey(_close));
+      expect(picker.marked.last, isNull);
+      // The next card starts with what the cart has.
+      picker.map.calls.clear();
+      await picker.pressAgain(tester);
+      expect(picker.marked, isNot(contains(3)));
+      expect(picker.marked.last, 4);
     });
 
     testWidgets('says "Change" until the card is gone', (tester) async {

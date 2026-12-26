@@ -536,20 +536,26 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// it, and by a retap of a different seat — one card, one question.
   SelectedSeat? get seatAwaitingRemoval => _retapSeat;
 
-  /// Where the runtime drew [seat] when it last built a snapshot.
+  /// Where the runtime drew [seat] when it last built a snapshot, and how much
+  /// of the map it takes there where it is a table.
   ///
   /// `seat.retap` reports its seat without a `screenPoint`, so the seat a
   /// remove card asks about carries none of its own. It is still in the
   /// selection, and its entry there, found by id, does.
   @internal
-  Offset? screenPointOf(SelectedSeat seat) {
-    final own = seat.screenPoint;
-    if (own != null) return own;
-    for (final selected in value.selection) {
-      if (selected.id == seat.id) return selected.screenPoint;
+  PickerSeatPlace? placeOf(SelectedSeat seat) {
+    for (final drawn in <SelectedSeat>[seat, ...value.selection]) {
+      final at = drawn.screenPoint;
+      if (drawn.id == seat.id && at != null) {
+        return (at: at, table: drawn.screenSize);
+      }
     }
     return null;
   }
+
+  /// The centre of [placeOf].
+  @internal
+  Offset? screenPointOf(SelectedSeat seat) => placeOf(seat)?.at;
 
   /// Take a `seat.retap` event off the bridge.
   ///
@@ -629,13 +635,19 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (focused != null &&
         focused.id == _focusedSeatId &&
         !live.contains(focused.label)) {
-      _focusedSeatId = null;
+      forgetSelectionFocus();
     }
     _syncSelectionFocus();
   }
 
   /// The seat id the runtime is currently painting as the candidate.
   String? _focusedSeatId;
+
+  /// How many guests the runtime was told of for the table with that id.
+  int? _focusedGuests;
+
+  /// The newest word of a card about a table, see [setGuestsAsked].
+  ({String tableId, int guests})? _guestsAsked;
 
   /// Where the runtime reports the candidate seat on screen, on a runtime with
   /// `seat-focus-point-v1`; the glass behind the seat card follows it.
@@ -667,24 +679,42 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// publishes state, and a controller that notified its listeners from inside
   /// a build would be rebuilding them mid-frame.
   void _syncSelectionFocus() {
-    final next = _disposed ? null : (_confirmCardSeat ?? _retapSeat)?.id;
-    if (next == _focusedSeatId) return;
+    final seat = _disposed ? null : _confirmCardSeat ?? _retapSeat;
+    final next = seat?.id;
+    if (_guestsAsked?.tableId != next) _guestsAsked = null;
+    final guests = seat == null || !_controller.asksForParty(seat)
+        ? null
+        : _guestsAsked?.guests ?? pickerGuestsOf(seat);
+    if (next == _focusedSeatId && guests == _focusedGuests) return;
+    if (next != null && next != _focusedSeatId) _focusPoint.focus(next);
     _focusedSeatId = next;
-    if (next != null) _focusPoint.focus(next);
+    _focusedGuests = guests;
     if (_disposed) return;
     scheduleMicrotask(() {
       // A later change has already claimed the paint, or the picker is gone.
       if (_disposed || _focusedSeatId != next) return;
+      if (_focusedGuests != guests) return;
       if (value.phase == SeatLayerPickerPhase.closed) return;
-      // A card that asks to add a seat also asks how many there can be.
+      // A card that asks to add a seat also asks how many there can be. The
+      // one of a table says how many guests come.
       final adds = next != null && next == _confirmCardSeat?.id;
       unawaited(
         _controller.setSelectionFocus(
           next,
-          count: adds && _options.seatCard.showSeatsTogether ? 1 : null,
+          count: guests ??
+              (adds && _options.seatCard.showSeatsTogether ? 1 : null),
         ),
       );
     });
+  }
+
+  /// The card about the table [tableId] says that [guests] come: the runtime
+  /// lights as many of its chairs.
+  @internal
+  void setGuestsAsked(String tableId, int guests) {
+    if ((_confirmCardSeat ?? _retapSeat)?.id != tableId) return;
+    _guestsAsked = (tableId: tableId, guests: guests);
+    _syncSelectionFocus();
   }
 
   /// Forget which seat the runtime is painting, without repainting it.
@@ -694,7 +724,10 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// down would fail where the buyer could do nothing about it. The runtime
   /// drops the candidate with the session anyway.
   @internal
-  void forgetSelectionFocus() => _focusedSeatId = null;
+  void forgetSelectionFocus() {
+    _focusedSeatId = null;
+    _focusedGuests = null;
+  }
 
   @override
   void dispose() {
