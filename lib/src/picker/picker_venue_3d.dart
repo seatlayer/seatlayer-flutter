@@ -7,6 +7,7 @@ import '../payloads.dart';
 import 'picker_internal.dart';
 import 'picker_map_controls.dart';
 import 'picker_camera_actions.dart';
+import 'picker_pressed_through_card.dart';
 import 'picker_strings.dart';
 import 'picker_models.dart';
 import 'picker_venue_places.dart';
@@ -112,6 +113,15 @@ class SeatLayerVenue3D extends StatelessWidget {
     final targeted = map?.view3DTargetSeatId != null;
     final theme = seatLayerPickerThemeOf(context).immersive;
     final strings = SeatLayerPickerScope.stringsOf(context);
+    final back = state.isBusy
+        ? null
+        : onBackToVenue ??
+            () => ignorePickerAction(
+                  controller.setBuyerView(
+                    SeatLayerBuyerView.venue3D,
+                    resetView: true,
+                  ),
+                );
 
     return IgnorePointer(
       ignoring: !active,
@@ -140,17 +150,12 @@ class SeatLayerVenue3D extends StatelessWidget {
                           LayoutId(
                             id: _SceneTopSlot.back,
                             child: SeatLayerTypeScale.rail(
-                              child: _BackPill(
-                                label: strings.backToVenue,
-                                onPressed: state.isBusy
-                                    ? null
-                                    : onBackToVenue ??
-                                        () => ignorePickerAction(
-                                              controller.setBuyerView(
-                                                SeatLayerBuyerView.venue3D,
-                                                resetView: true,
-                                              ),
-                                            ),
+                              child: PickerPressedThroughCard(
+                                onPressed: back,
+                                child: _BackPill(
+                                  label: strings.backToVenue,
+                                  onPressed: back,
+                                ),
                               ),
                             ),
                           ),
@@ -161,9 +166,7 @@ class SeatLayerVenue3D extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (targeted ||
-                      showSceneControls ||
-                      map?.scenePlaces == null)
+                  if (targeted || showSceneControls || map?.scenePlaces == null)
                     Positioned(
                       left: 0,
                       right: 0,

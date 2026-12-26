@@ -115,6 +115,9 @@ extension SeatLayerPickerBlockedRegions on SeatLayerPickerController {
       true;
 }
 
+/// Where such a control stands, and what pressing it does.
+typedef PickerThroughCard = ({BuildContext context, VoidCallback press});
+
 /// Collects the rectangles every [SeatLayerMapChromeRegion] measures and hands
 /// the runtime the whole list, once per frame, only when it has changed.
 ///
@@ -142,6 +145,9 @@ class SeatLayerBlockedRegionRegistry {
 
   /// See [defaultLinger].
   final Duration linger;
+
+  /// The control that is pressed through a card's backdrop, if one is up.
+  PickerThroughCard? pressedThroughCard;
 
   final Map<Object, SeatLayerBlockedRegion> _rects =
       <Object, SeatLayerBlockedRegion>{};
