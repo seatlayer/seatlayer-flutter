@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_internal.dart';
+import 'picker_list_view.dart';
 import 'picker_map_controls.dart';
 import 'picker_camera_actions.dart';
 import 'picker_pressed_through_card.dart';
@@ -111,17 +112,20 @@ class SeatLayerVenue3D extends StatelessWidget {
     final active =
         (map?.isVenue3D ?? false) && controller.seatView?.hasContent != true;
     final targeted = map?.view3DTargetSeatId != null;
+    final returnsTo = map?.view3DReturnsTo;
     final theme = seatLayerPickerThemeOf(context).immersive;
     final strings = SeatLayerPickerScope.stringsOf(context);
     final back = state.isBusy
         ? null
         : onBackToVenue ??
-            () => ignorePickerAction(
-                  controller.setBuyerView(
-                    SeatLayerBuyerView.venue3D,
-                    resetView: true,
-                  ),
-                );
+            (returnsTo != null
+                ? controller.stepBackInView
+                : () => ignorePickerAction(
+                      controller.setBuyerView(
+                        SeatLayerBuyerView.venue3D,
+                        resetView: true,
+                      ),
+                    ));
 
     return IgnorePointer(
       ignoring: !active,
@@ -153,7 +157,9 @@ class SeatLayerVenue3D extends StatelessWidget {
                               child: PickerPressedThroughCard(
                                 onPressed: back,
                                 child: _BackPill(
-                                  label: strings.backToVenue,
+                                  label: returnsTo == null
+                                      ? strings.backToVenue
+                                      : strings.back,
                                   onPressed: back,
                                 ),
                               ),

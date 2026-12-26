@@ -407,6 +407,12 @@ abstract final class SeatLayerStringTokens {
   /// Venue view
   static const String venueView = 'Venue view';
 
+  /// List
+  static const String listView = 'List';
+
+  /// Choose seats from a list
+  static const String chooseFromList = 'Choose seats from a list';
+
   /// Ticket removed
   static const String seatRemoved = 'Ticket removed';
 
@@ -835,6 +841,9 @@ abstract final class SeatLayerStringTokens {
 
   /// Back to map
   static const String backToMap = 'Back to map';
+
+  /// Back
+  static const String back = 'Back';
 
   /// The seat map didn’t load
   static const String mapDidNotLoad = 'The seat map didn’t load';

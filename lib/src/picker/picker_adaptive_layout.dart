@@ -33,6 +33,7 @@ import 'picker_header.dart';
 import 'picker_hold_lapse.dart';
 import 'picker_layout.dart';
 import 'picker_legend.dart';
+import 'picker_list_view.dart';
 import 'picker_map_controls.dart';
 import 'picker_venue_3d.dart';
 import 'picker_venue_places.dart';
@@ -366,7 +367,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             !venue3DUp &&
             !wide &&
             screen.width > screen.height &&
-            PickerPhoneTop.fitsOneLine(
+            PickerPhoneTop.levelsFitOneLine(
               width: constraints.maxWidth,
               badge: state.isTestEvent ? _badgeWidth : 0,
               control: viewModeControlUp ? _controlWidth : 0,
@@ -627,7 +628,8 @@ class _SeatLayerPickerAdaptiveLayoutState
           final lineTop = PickerWideScene.top(backPill: backPillUp);
           // The wide composition puts its chrome beside the map rather than
           // on it, so the runtime frames against the whole surface again.
-          _reportViewportInsets(SeatLayerViewportInsets.zero);
+          _reportViewportInsets(
+              pickerWideInsets(state, Directionality.of(context)));
           _liftWide(
             asked != null && !venue3DUp ? asked.seatId : null,
             revision: state.revision,
@@ -834,7 +836,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         // the test badge and the dock are not — they are stacked on the map —
         // so a section framed to the whole surface lands partly underneath
         // them unless the runtime is told.
-        final topBand = PickerPhoneTop.topBand(
+        final (band: topBand, :badgeTop) = PickerPhoneTop.top(
           panorama: panoramaUp,
           testBadge: state.isTestEvent,
           venue3D: venue3DUp,
@@ -843,6 +845,11 @@ class _SeatLayerPickerAdaptiveLayoutState
           viewModeControl: viewModeControlUp,
           floorStrip: floorStripBelow,
           floorStripHeight: floorStripHeight,
+          topLine: (
+            map: constraints.maxWidth,
+            badge: _badgeWidth,
+            control: _controlWidth,
+          ),
         );
         final bottomBand = PickerPhoneTop.bottomBand(
           chrome: chrome,
@@ -909,14 +916,6 @@ class _SeatLayerPickerAdaptiveLayoutState
         // Chrome that moved without rebuilding — a column riding up as the
         // dock arrives — reports where it is now.
         _regions.remeasureAfterFrame();
-        final badgeTop = PickerPhoneTop.testBadgeTop(
-          venue3D: venue3DUp,
-          backPill: backPillUp,
-          backPillInset: immersiveTopInset,
-          viewModeControl: viewModeControlUp,
-          floorStrip: floorStripBelow,
-          floorStripHeight: floorStripHeight,
-        );
         // One reading order for the whole phone picker. The Column already
         // reads top to bottom, but the Stack in the middle does not: its paint
         // order puts the dock between two halves of the map's own chrome and
@@ -1206,7 +1205,8 @@ class _SeatLayerPickerAdaptiveLayoutState
   bool _ownsBackGesture(SeatLayerPickerState state) =>
       _sheetExpanded ||
       _hasOpenPrompt(state) ||
-      state.snapshot?.map.rung == 'seats';
+      _picker?.hasViewStep == true ||
+      _picker?.hasMapStep == true;
 
   bool _hasOpenPrompt(SeatLayerPickerState state) {
     if (SeatLayerPickerScope.optionsOf(context).readOnly) return false;
@@ -1225,6 +1225,7 @@ class _SeatLayerPickerAdaptiveLayoutState
       _setSheetExpanded(false);
       return;
     }
+    if (controller.hasSeatViewStep) return controller.stepBackInView();
     if (_hasOpenPrompt(state)) {
       final pending = controller.seatAwaitingConfirmation;
       if (state.generalAdmissionCandidate != null) {
@@ -1246,7 +1247,8 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
     }
-    if (state.snapshot?.map.rung == 'seats') {
+    if (controller.hasViewStep) return controller.stepBackInView();
+    if (controller.hasMapStep) {
       // Keep the web rung ladder: seats -> section -> venue, one Back gesture
       // at a time. The next snapshot decides whether another rung remains.
       ignorePickerAction(controller.zoomOut());

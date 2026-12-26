@@ -129,7 +129,7 @@ class SeatLayerPickerFloorSelector extends StatelessWidget {
   ) {
     final places = map.scenePlaces;
     if (places == null) {
-      if (map.floors.length < 2) return null;
+      if (map.floors.length < 2 || map.isList) return null;
       return (
         strings.floorWord,
         map.showsAllFloors

@@ -39,7 +39,8 @@ abstract final class PickerPhoneTop {
   /// rare case, it is what every integration sees first. In the immersive
   /// scene `‹ Back to venue` takes the strip's place, and only while the scene
   /// is aimed at a seat.
-  static double topBand({
+  /// [topLine] is what the badge and the control are wide, on that map.
+  static ({double band, double badgeTop}) top({
     required bool panorama,
     required bool testBadge,
     required bool venue3D,
@@ -48,8 +49,8 @@ abstract final class PickerPhoneTop {
     required bool viewModeControl,
     required bool floorStrip,
     required double floorStripHeight,
+    required ({double map, double badge, double control}) topLine,
   }) {
-    if (panorama) return 0;
     // The Map/3D control shares the map's top line with the badge, so the
     // band is whichever of the two reaches lower.
     final control =
@@ -62,17 +63,23 @@ abstract final class PickerPhoneTop {
       floorStrip: floorStrip,
       floorStripHeight: floorStripHeight,
     );
-    if (!testBadge) return above > control ? above : control;
-    final badge = testBadgeTop(
-          venue3D: venue3D,
-          backPill: backPill,
-          backPillInset: backPillInset,
-          viewModeControl: viewModeControl,
-          floorStrip: floorStrip,
-          floorStripHeight: floorStripHeight,
-        ) +
-        SeatLayerPickerTestModeIndicator.compactHeight;
-    return badge > control ? badge : control;
+    final badgeTop = _testBadgeTop(
+      above: above,
+      underControl: testBadge &&
+          viewModeControl &&
+          !fitsOneLine(
+            width: topLine.map,
+            badge: topLine.badge,
+            control: topLine.control,
+          ),
+    );
+    final lowest = testBadge
+        ? badgeTop + SeatLayerPickerTestModeIndicator.compactHeight
+        : above;
+    return (
+      band: panorama ? 0 : math.max(lowest, control),
+      badgeTop: badgeTop,
+    );
   }
 
   /// Where the immersive scene's own chrome starts.
@@ -111,24 +118,17 @@ abstract final class PickerPhoneTop {
           : railTop;
 
   /// Where the test-mode badge sits, which is one line under whatever is
-  /// above it — or at the map's own top corner when nothing is.
-  static double testBadgeTop({
-    required bool venue3D,
-    required bool backPill,
-    required double backPillInset,
-    required bool viewModeControl,
-    required bool floorStrip,
-    required double floorStripHeight,
+  /// above it, or at the map's own top corner when nothing is. On a map too
+  /// narrow for the badge and the Map/3D control side by side it goes under
+  /// the control.
+  static double _testBadgeTop({
+    required double above,
+    required bool underControl,
   }) {
-    final above = aboveBadgeBand(
-      venue3D: venue3D,
-      backPill: backPill,
-      backPillInset: backPillInset,
-      viewModeControl: viewModeControl,
-      floorStrip: floorStrip,
-      floorStripHeight: floorStripHeight,
-    );
-    return above == 0 ? railTop : above + gap;
+    if (above > 0) return above + gap;
+    return underControl
+        ? railTop + SeatLayerPickerViewModeControl.height + gap
+        : railTop;
   }
 
   /// Where the connection status stands: on the test badge's line at
@@ -203,7 +203,7 @@ abstract final class PickerPhoneTop {
   /// Whether a [pill] of levels fits on the map's top line, between the
   /// [badge] at the start and the [control] at the end, on a map [width]
   /// wide. A width of 0 is a piece that is not there, or not measured yet.
-  static bool fitsOneLine({
+  static bool levelsFitOneLine({
     required double width,
     required double badge,
     required double control,
@@ -215,6 +215,15 @@ abstract final class PickerPhoneTop {
         (control > 0 ? control + gap : 0);
     return pill <= width - used;
   }
+
+  /// Whether the [badge] and the [control] stand side by side on a map
+  /// [width] wide. They do until both are measured.
+  static bool fitsOneLine({
+    required double width,
+    required double badge,
+    required double control,
+  }) =>
+      badge <= 0 || control <= 0 || inset * 2 + badge + gap + control <= width;
 }
 
 /// Reports the width its child is laid out at, after the frame.

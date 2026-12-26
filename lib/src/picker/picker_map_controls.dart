@@ -14,6 +14,7 @@ import 'picker_map_disc.dart';
 import 'picker_accessibility_popover.dart';
 import 'picker_tokens.g.dart';
 import 'picker_venue_places.dart';
+import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 import 'picker_a11y.dart';
@@ -211,6 +212,9 @@ class _RailControls extends StatelessWidget {
               options.enable3D &&
               state.snapshot?.capabilities.contains('venue3d') == true)
             const SeatLayerPickerViewModeButton(),
+          if (chrome.showViewModeControl &&
+              SeatLayerPickerScope.controllerOf(context).supportsSeatList)
+            const SeatLayerPickerListButton(),
           if (!sceneHasItsOwn &&
               map?.isVenue3D == true &&
               options.touchNavigation3D == SeatLayer3DTouchNavigation.classic)
@@ -221,7 +225,8 @@ class _RailControls extends StatelessWidget {
               child: owner.accessibilityControl ??
                   const SeatLayerPickerAccessibilityFilters(compact: true),
             ),
-          if (chrome.zoomControlsFor(phone: false)) ...<Widget>[
+          if (chrome.zoomControlsFor(phone: false) &&
+              map?.isList != true) ...<Widget>[
             const SeatLayerPickerZoomInButton(),
             const SeatLayerPickerZoomOutButton(),
           ],
@@ -255,10 +260,10 @@ class _CornerControls extends StatelessWidget {
     final chrome = options.chrome;
     final inset = owner.edgeInset;
     final bottom = inset + owner.bottomInset;
-    final has3D = owner.includeViewModeControl &&
+    final hasViews = owner.includeViewModeControl &&
         chrome.showViewModeControl &&
-        options.enable3D &&
-        state.snapshot?.capabilities.contains('venue3d') == true;
+        _hasViews(SeatLayerPickerScope.controllerOf(context),
+            enable3D: options.enable3D);
     // Over the immersive scene SeatLayerVenue3D owns that corner and only the
     // way back stays, unless the page names the scene's places: then the same
     // column stands there as on the map.
@@ -276,6 +281,9 @@ class _CornerControls extends StatelessWidget {
     // `−` and the whole-venue disc do not duplicate each other. `−` is the
     // ladder, one rung at a time; the disc is the venue immediately, however
     // deep the buyer went.
+    //
+    // Over the list of seats there is no camera, and only ♿ stays.
+    final zoomsUp = columnUp && map?.isList != true;
     final zoomColumn = <Widget>[
       // THE ♿ DISC HEADS THE COLUMN. It stood alone in the opposite corner
       // until 2026-09-06 — one control facing a stack of them, in the corner
@@ -303,9 +311,9 @@ class _CornerControls extends StatelessWidget {
       // sometimes worked. Pinch steps out; the disc below goes home.
       // "+" stays in its place and dims once the buyer is among the seats or
       // at the zoom ceiling: there is nothing more to step in to.
-      if (columnUp && chrome.zoomControlsFor(phone: true))
+      if (zoomsUp && chrome.zoomControlsFor(phone: true))
         const SeatLayerPickerZoomInButton._phone(),
-      if (columnUp && chrome.zoomToFitControlFor(phone: true))
+      if (zoomsUp && chrome.zoomToFitControlFor(phone: true))
         const SeatLayerPickerShowWholeVenueButton(),
     ];
     final bottomLeftColumn = <Widget>[
@@ -318,10 +326,10 @@ class _CornerControls extends StatelessWidget {
     final under3D = inset +
         SeatLayerPickerViewModeControl.height +
         SeatLayerSizeTokens.mapAnchorGap;
-    if (has3D && under3D > ceiling) ceiling = under3D;
+    if (hasViews && under3D > ceiling) ceiling = under3D;
     return LayoutBuilder(
       builder: (context, constraints) => _cornerStack(
-        has3D: has3D,
+        hasViews: hasViews,
         onMap: onMap,
         inset: inset,
         bottom: bottom,
@@ -336,7 +344,7 @@ class _CornerControls extends StatelessWidget {
   }
 
   Widget _cornerStack({
-    required bool has3D,
+    required bool hasViews,
     required bool onMap,
     required double inset,
     required double bottom,
@@ -347,7 +355,7 @@ class _CornerControls extends StatelessWidget {
   }) {
     return Stack(
       children: <Widget>[
-        if (has3D)
+        if (hasViews)
           PositionedDirectional(
             top: inset,
             end: inset,
@@ -463,12 +471,22 @@ class _AnchorColumn extends StatelessWidget {
       );
 }
 
-/// Map or 3D, as one segmented control.
+/// Whether the buyer has more than the map to look at.
+bool _hasViews(
+  SeatLayerPickerController controller, {
+  bool enable3D = true,
+}) =>
+    controller.supportsSeatList ||
+    (enable3D &&
+        controller.state.snapshot?.capabilities.contains('venue3d') == true);
+
+/// Map, 3D or List, as one segmented control.
 ///
-/// Two labelled halves say what the other state is; a single icon button only
-/// says that something will change.
+/// Labelled parts say what the other views are; a single icon button only says
+/// that something will change. 3D is there where the venue has it, and List
+/// where the page does.
 class SeatLayerPickerViewModeControl extends StatelessWidget {
-  /// Creates the Map / 3D segmented control.
+  /// Creates the Map / 3D / List segmented control.
   const SeatLayerPickerViewModeControl({super.key});
 
   /// How tall the control is; the segments are built to this.
@@ -478,20 +496,32 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final state = controller.state;
-    if (state.snapshot?.capabilities.contains('venue3d') != true) {
-      return const SizedBox.shrink();
-    }
+    if (!_hasViews(controller)) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final is3D = state.snapshot?.map.isVenue3D ?? false;
-    // A track with the two halves inside it: the pill the buyer is in is
-    // filled, the one they can move to is quiet, and the plate under both says
-    // the pair is one control rather than two buttons that happen to touch.
+    final map = state.snapshot?.map;
+    final up = map?.isVenue3D == true
+        ? SeatLayerBuyerView.venue3D
+        : map?.isList == true
+            ? SeatLayerBuyerView.list
+            : SeatLayerBuyerView.map;
+    Widget segment(SeatLayerBuyerView view, String label, String tooltip) =>
+        _Segment(
+          label: label,
+          tooltip: tooltip,
+          selected: view == up,
+          onPressed: state.isBusy || view == up
+              ? null
+              : () => ignorePickerAction(controller.setBuyerView(view)),
+        );
+    // A track with the parts inside it: the pill the buyer is in is filled,
+    // the ones they can move to are quiet, and the plate under all of them
+    // says it is one control rather than buttons that happen to touch.
     return Semantics(
       container: true,
       label: strings.venueView,
       // A Container, not a DecoratedBox: the hairline is part of the track's
-      // measured height, the way a border-box is on the web, so the pair
+      // measured height, the way a border-box is on the web, so the control
       // stands exactly as tall as the layout reserves for it.
       child: Container(
         // The track floats on the venue like the round buttons, so it stands on
@@ -500,28 +530,25 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
         padding: const EdgeInsets.all(3),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          spacing: 2,
           children: <Widget>[
-            _Segment(
-              label: strings.mapView,
-              tooltip: strings.flat2dMap,
-              selected: !is3D,
-              onPressed: state.isBusy || !is3D
-                  ? null
-                  : () => ignorePickerAction(
-                        controller.setBuyerView(SeatLayerBuyerView.map),
-                      ),
+            segment(
+              SeatLayerBuyerView.map,
+              strings.mapView,
+              strings.flat2dMap,
             ),
-            const SizedBox(width: 2),
-            _Segment(
-              label: strings.venue3D,
-              tooltip: strings.interactive3dVenueView,
-              selected: is3D,
-              onPressed: state.isBusy || is3D
-                  ? null
-                  : () => ignorePickerAction(
-                        controller.setBuyerView(SeatLayerBuyerView.venue3D),
-                      ),
-            ),
+            if (state.snapshot?.capabilities.contains('venue3d') == true)
+              segment(
+                SeatLayerBuyerView.venue3D,
+                strings.venue3D,
+                strings.interactive3dVenueView,
+              ),
+            if (controller.supportsSeatList)
+              segment(
+                SeatLayerBuyerView.list,
+                strings.listView,
+                strings.chooseFromList,
+              ),
           ],
         ),
       ),
@@ -745,6 +772,33 @@ class SeatLayerPickerViewModeButton extends StatelessWidget {
           ? null
           : () => controller.setBuyerView(
                 is3D ? SeatLayerBuyerView.map : SeatLayerBuyerView.venue3D,
+              ),
+    );
+  }
+}
+
+/// A standalone Map / List toggle for custom picker compositions.
+///
+/// The list has the sections, the rows of the one that is open, and a button
+/// for every free seat. Nothing is drawn where the page has no list.
+class SeatLayerPickerListButton extends StatelessWidget {
+  /// Creates the Map / List toggle.
+  const SeatLayerPickerListButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = SeatLayerPickerScope.controllerOf(context);
+    if (!controller.supportsSeatList) return const SizedBox.shrink();
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    final isList = controller.state.snapshot?.map.isList ?? false;
+    return _ControlButton(
+      icon: isList ? Icons.map_outlined : Icons.view_list_rounded,
+      tooltip: isList ? strings.backToSeatMap : strings.chooseFromList,
+      active: isList,
+      onPressed: controller.state.isBusy
+          ? null
+          : () => controller.setBuyerView(
+                isList ? SeatLayerBuyerView.map : SeatLayerBuyerView.list,
               ),
     );
   }

@@ -1003,7 +1003,12 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
         SeatLayerPickerBusyAction.updatingSelection,
       );
 
-  /// Switch between the flat map and SeatLayer's real interactive venue 3D.
+  /// Whether the page has the seats as a list too, [SeatLayerBuyerView.list].
+  bool get supportsSeatList =>
+      mapController.bundleInfo?.supportsCapability('seat-list-v1') ?? false;
+
+  /// Switch between the flat map, SeatLayer's real interactive venue 3D, and
+  /// the seats as a list.
   ///
   /// [flyToSeatId] enters 3D at a specific seat (or retargets the existing
   /// scene) without rebuilding it. This is distinct from [setViewMode], which

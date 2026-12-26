@@ -162,6 +162,16 @@ class SeatLayerBridgeProfile {
       });
     }
 
+    // An older page refuses to start in the list. One that does has no use for
+    // the venue's shape before it.
+    if (currentConfig['initialBuyerView'] == 'list') {
+      if (bundle?.supportsCapability('first-view-list-v1') ?? false) {
+        currentConfig.remove('venueSketch');
+      } else {
+        currentConfig['initialBuyerView'] = 'map';
+      }
+    }
+
     return <String, Object?>{
       ...payload,
       'surface': surface,

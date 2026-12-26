@@ -137,6 +137,8 @@ class SeatLayerPickerStrings {
     this.flat2dMap = SeatLayerStringTokens.flat2dMap,
     this.interactive3dVenueView = SeatLayerStringTokens.interactive3dVenueView,
     this.venueView = SeatLayerStringTokens.venueView,
+    this.listView = SeatLayerStringTokens.listView,
+    this.chooseFromList = SeatLayerStringTokens.chooseFromList,
     this.seatRemoved = SeatLayerStringTokens.seatRemoved,
     this.loading = SeatLayerStringTokens.loading,
     this.errorMessage = SeatLayerStringTokens.errorMessage,
@@ -205,6 +207,7 @@ class SeatLayerPickerStrings {
     this.allSetTitle = SeatLayerStringTokens.allSetTitle,
     this.confirmedAndOnWay = SeatLayerStringTokens.confirmedAndOnWay,
     this.backToMap = SeatLayerStringTokens.backToMap,
+    this.back = SeatLayerStringTokens.back,
     this.mapDidNotLoad = SeatLayerStringTokens.mapDidNotLoad,
     this.checkConnection = SeatLayerStringTokens.checkConnection,
     this.offline = SeatLayerStringTokens.offline,
@@ -794,6 +797,13 @@ class SeatLayerPickerStrings {
   /// What the Map/3D control as a whole is called to a screen reader.
   final String venueView;
 
+  /// The half of the view switch that shows the sections, rows and seats as a
+  /// list.
+  final String listView;
+
+  /// What that half is called to a screen reader.
+  final String chooseFromList;
+
   /// Message announced after a ticket is removed.
   final String seatRemoved;
 
@@ -1078,6 +1088,9 @@ class SeatLayerPickerStrings {
 
   /// "Back to map" — the way out of the booked overlay.
   final String backToMap;
+
+  /// The way back from a look in 3D to the list it began on.
+  final String back;
 
   /// "The seat map didn’t load" — the failure card's title.
   final String mapDidNotLoad;

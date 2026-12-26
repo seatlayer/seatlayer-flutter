@@ -2,10 +2,18 @@
 
 ## Unreleased
 
+**Added**
+
+- **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
+- **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
+
 **Fixed**
 
 - **A message on a phone's map stands over the level button.** It covered the button's words.
+- **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again when the buyer comes back from the view of a seat.
+- **The Back button and the edge swipe close the picker of a small hall.** Where all seats show with the whole hall on the screen they did nothing at all.
+- **The Back button and the edge swipe leave 3D before they close the picker.** They go back as the button in 3D does. They close the view from a seat first, with a map page that has `picker.closeSeatView`; `closeSeatView()` does so for a button of your own.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 
 ## 0.19.0

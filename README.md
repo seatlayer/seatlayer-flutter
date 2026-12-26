@@ -334,6 +334,12 @@ filters work as on the map. While the buyer looks at the map the page makes 3D
 ready, so that it opens at once; `prepare3D: false` waits for the press and saves
 a download of about 330 kB for buyers who never open it.
 
+**Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D
+control has a third part, List: the sections, the rows of the one that is open,
+and a button for every free seat. `setBuyerView(SeatLayerBuyerView.list)` opens it
+from a button of your own, and `initialBuyerView: SeatLayerInitialBuyerView.list`
+opens the picker in it, with a page that names `first-view-list-v1`.
+
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.
 
@@ -438,7 +444,9 @@ await picker.setMaxSelection(4);
 await picker.focusSection('section-a');
 await picker.setFloor('mezzanine');     // or picker.showAllFloors()
 await picker.showSeatIn3D(seat);        // enter or retarget without remounting
+await picker.setBuyerView(SeatLayerBuyerView.list); // where supportsSeatList
 await picker.openSeatView(seat);        // authored 360° or drawn preview
+await picker.closeSeatView();           // where supportsSeatViewClose
 await picker.seatStill(seat.id);        // that view as a JPEG, on the map and in 3D
 await picker.setViewportInsets(insets); // frame clear of your own chrome
 ```
@@ -600,7 +608,7 @@ scope.
 | `SeatLayerPickerFloorSelector` | The level button and its list on a multi-floor venue; in 3D also the zones |
 | `SeatLayerFloorStrip` | Floor chips on a multi-floor venue |
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
-| `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D in the corners |
+| `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D/List in the corners |
 | `SeatLayerConfirmCard` | The phone's one-seat decision card |
 | `SeatLayerSuiteRequestCard` | A suite sold on request, and the form that asks for it |
 | `SeatLayerCartSheet` | Peek bar and content-height cart |
@@ -619,7 +627,7 @@ scope.
 | `SeatLayerRunPicker` / `SeatLayerRunView` | The run picker, and its page alone |
 
 The individual corner controls (`…ZoomInButton`, `…ZoomToFitButton`,
-`…ViewModeControl`, `…ColorblindButton`, `…OverviewButton`,
+`…ViewModeControl`, `…ListButton`, `…ColorblindButton`, `…OverviewButton`,
 `…3DNavigationModeButton`), the status views (`…LoadingView`, `…ErrorView`,
 `…EmptyView`, `…ActionError`) and the seat inspection buttons
 (`…SeatViewButton`, `…Seat3DButton`) are exported too, all prefixed
