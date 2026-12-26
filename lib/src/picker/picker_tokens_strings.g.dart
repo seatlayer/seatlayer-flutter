@@ -742,6 +742,38 @@ abstract final class SeatLayerStringTokens {
   /// Sales are closed for this event.
   static const String salesClosedToast = 'Sales are closed for this event.';
 
+  /// Sales haven’t opened yet
+  static const String salesNotOpenPill = 'Sales haven’t opened yet';
+
+  /// Tickets for this event aren’t on sale yet.
+  static const String salesNotOpenCopy =
+      'Tickets for this event aren’t on sale yet.';
+
+  /// Online sales have closed
+  static const String salesCloseTitle = 'Online sales have closed';
+
+  /// You can still buy tickets at the venue box office.
+  static const String salesCloseVenue =
+      'You can still buy tickets at the venue box office.';
+
+  /// Your {count} seat is still held for you. Finish paying to keep it.
+  static const String salesCloseHeldOne =
+      'Your {count} seat is still held for you. Finish paying to keep it.';
+
+  /// Your {count} seats are still held for you. Finish paying to keep them.
+  static const String salesCloseHeldOther =
+      'Your {count} seats are still held for you. Finish paying to keep them.';
+
+  /// Online sales just closed. The seat map is now view-only.
+  static const String salesCloseSwitch =
+      'Online sales just closed. The seat map is now view-only.';
+
+  /// This event has ended
+  static const String eventEndedTitle = 'This event has ended';
+
+  /// This event has ended.
+  static const String eventEndedToast = 'This event has ended.';
+
   /// This event
   static const String soldOutEyebrow = 'This event';
 

@@ -297,6 +297,20 @@ String _guestCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
   _ => '$count gostov',
 };
 
+String _salesCloseHeldSl(int count) => switch (pickerPluralCategory(
+  'sl',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Vaš $count sedež je še vedno zadržan za vas. Dokončajte plačilo, da ga obdržite.',
+  PickerPluralCategory.two =>
+    'Vaša $count sedeža sta še vedno zadržana za vas. Dokončajte plačilo, da ju obdržite.',
+  PickerPluralCategory.few =>
+    'Vaši $count sedeži so še vedno zadržani za vas. Dokončajte plačilo, da jih obdržite.',
+  _ =>
+    'Vaših $count sedežev je še vedno zadržanih za vas. Dokončajte plačilo, da jih obdržite.',
+};
+
 String _addTicketsForSl(int count, String price) =>
     switch (pickerPluralCategory('sl', count)) {
       PickerPluralCategory.one => 'Dodaj $count vstopnico · $price',
@@ -404,6 +418,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   salesClosed: 'Prodaja je zaprta',
   salesClosedCopy: 'Prodaja vstopnic za ta dogodek se je končala.',
   salesClosedToast: 'Prodaja za ta dogodek je zaprta.',
+  salesNotOpenPill: 'Prodaja se še ni začela',
+  salesNotOpenCopy: 'Vstopnice za ta dogodek še niso v prodaji.',
+  salesCloseTitle: 'Spletna prodaja je zaprta',
+  salesCloseVenue: 'Vstopnice lahko še vedno kupite na blagajni prizorišča.',
+  salesCloseSwitch:
+      'Spletna prodaja se je pravkar zaprla. Načrt sedežev je zdaj samo za ogled.',
+  eventEndedTitle: 'Ta dogodek se je končal',
+  eventEndedToast: 'Ta dogodek se je končal.',
   soldOutEyebrow: 'Ta dogodek',
   soldOutTitle: 'Razprodano',
   soldOutCopy: 'Za ta dogodek trenutno ni prostih oštevilčenih sedežev.',
@@ -602,6 +624,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   removeSeats: _removeSeatsSl,
   soldTogether: _soldTogetherSl,
   guestCount: _guestCountSl,
+  salesCloseHeld: _salesCloseHeldSl,
   addTicketsFor: _addTicketsForSl,
   continueWithTotal: _continueWithTotalSl,
 );

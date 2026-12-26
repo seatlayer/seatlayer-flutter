@@ -267,6 +267,12 @@ String _defaultGuestCount(int count) => _english(
       SeatLayerStringTokens.guestCountOther,
     );
 
+String _defaultSalesCloseHeld(int count) => _english(
+      count,
+      SeatLayerStringTokens.salesCloseHeldOne,
+      SeatLayerStringTokens.salesCloseHeldOther,
+    );
+
 String _defaultAddTicketsFor(int count, String price) => _english(
       count,
       SeatLayerStringTokens.addTicketsForOne,

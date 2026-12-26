@@ -147,6 +147,9 @@ String _soldTogetherMs(int count) => '$count tempat duduk ini dijual bersama.';
 
 String _guestCountMs(int count) => '$count tetamu';
 
+String _salesCloseHeldMs(int count) =>
+    '$count tempat duduk anda masih ditahan untuk anda. Selesaikan pembayaran untuk mengekalkannya.';
+
 String _addTicketsForMs(int count, String price) =>
     'Tambah $count tiket · $price';
 
@@ -250,6 +253,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   salesClosed: 'Jualan ditutup',
   salesClosedCopy: 'Jualan tiket untuk acara ini sudah tamat.',
   salesClosedToast: 'Jualan untuk acara ini sudah ditutup.',
+  salesNotOpenPill: 'Jualan belum dibuka',
+  salesNotOpenCopy: 'Tiket untuk acara ini belum dijual.',
+  salesCloseTitle: 'Jualan dalam talian telah ditutup',
+  salesCloseVenue:
+      'Anda masih boleh membeli tiket di kaunter tiket tempat acara.',
+  salesCloseSwitch:
+      'Jualan dalam talian baru sahaja ditutup. Peta tempat duduk kini untuk dilihat sahaja.',
+  eventEndedTitle: 'Acara ini telah tamat',
+  eventEndedToast: 'Acara ini telah tamat.',
   soldOutEyebrow: 'Acara ini',
   soldOutTitle: 'Habis dijual',
   soldOutCopy:
@@ -454,6 +466,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
   removeSeats: _removeSeatsMs,
   soldTogether: _soldTogetherMs,
   guestCount: _guestCountMs,
+  salesCloseHeld: _salesCloseHeldMs,
   addTicketsFor: _addTicketsForMs,
   continueWithTotal: _continueWithTotalMs,
 );

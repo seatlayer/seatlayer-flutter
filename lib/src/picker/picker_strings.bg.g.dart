@@ -239,6 +239,16 @@ String _guestCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
   _ => '$count гости',
 };
 
+String _salesCloseHeldBg(int count) => switch (pickerPluralCategory(
+  'bg',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Вашето $count място все още е запазено за вас. Завършете плащането, за да го запазите.',
+  _ =>
+    'Вашите $count места все още са запазени за вас. Завършете плащането, за да ги запазите.',
+};
+
 String _addTicketsForBg(int count, String price) =>
     switch (pickerPluralCategory('bg', count)) {
       PickerPluralCategory.one => 'Добави $count билет · $price',
@@ -343,6 +353,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   salesClosed: 'Продажбите са затворени',
   salesClosedCopy: 'Продажбата на билети за това събитие приключи.',
   salesClosedToast: 'Продажбите за това събитие са затворени.',
+  salesNotOpenPill: 'Продажбите още не са започнали',
+  salesNotOpenCopy: 'Билетите за това събитие още не са в продажба.',
+  salesCloseTitle: 'Онлайн продажбите са затворени',
+  salesCloseVenue: 'Все още можете да купите билети от касата на мястото.',
+  salesCloseSwitch:
+      'Онлайн продажбите току-що бяха затворени. Схемата на местата вече е само за преглед.',
+  eventEndedTitle: 'Това събитие приключи',
+  eventEndedToast: 'Това събитие приключи.',
   soldOutEyebrow: 'Това събитие',
   soldOutTitle: 'Изчерпано',
   soldOutCopy: 'В момента няма свободни номерирани места за това събитие.',
@@ -541,6 +559,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   removeSeats: _removeSeatsBg,
   soldTogether: _soldTogetherBg,
   guestCount: _guestCountBg,
+  salesCloseHeld: _salesCloseHeldBg,
   addTicketsFor: _addTicketsForBg,
   continueWithTotal: _continueWithTotalBg,
 );

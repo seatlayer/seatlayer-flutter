@@ -40,6 +40,7 @@ import 'picker_venue_places.dart';
 import 'picker_venue_sketch.dart';
 import 'picker_price_lines.dart';
 import 'picker_price_list.dart';
+import 'picker_waiting_line.dart';
 import 'picker_wide_panel.dart';
 import 'picker_wide_scene.dart';
 import 'picker_dock_bar.dart';
@@ -771,8 +772,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                                           child: floorStrip,
                                         ),
                                       sections,
-                                      SeatLayerWidePanelHeading.seats(
-                                          strings.yourSeats),
+                                      if (!state.saysSalesClosed ||
+                                          controller.confirmedTicketCount > 0)
+                                        SeatLayerWidePanelHeading.seats(
+                                            strings.yourSeats),
                                       // The card is the empty cart's way to
                                       // seats: a ticket takes its place.
                                       if (controller.confirmedTicketCount == 0)

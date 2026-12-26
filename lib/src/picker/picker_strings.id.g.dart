@@ -145,6 +145,9 @@ String _soldTogetherId(int count) => '$count kursi ini dijual bersama.';
 
 String _guestCountId(int count) => '$count tamu';
 
+String _salesCloseHeldId(int count) =>
+    '$count kursi Anda masih ditahan untuk Anda. Selesaikan pembayaran agar tetap menjadi milik Anda.';
+
 String _addTicketsForId(int count, String price) =>
     'Tambah $count tiket · $price';
 
@@ -248,6 +251,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   salesClosed: 'Penjualan ditutup',
   salesClosedCopy: 'Penjualan tiket untuk acara ini sudah berakhir.',
   salesClosedToast: 'Penjualan untuk acara ini sudah ditutup.',
+  salesNotOpenPill: 'Penjualan belum dibuka',
+  salesNotOpenCopy: 'Tiket untuk acara ini belum dijual.',
+  salesCloseTitle: 'Penjualan online telah ditutup',
+  salesCloseVenue: 'Anda masih bisa membeli tiket di loket tiket tempat acara.',
+  salesCloseSwitch:
+      'Penjualan online baru saja ditutup. Peta kursi sekarang hanya untuk dilihat.',
+  eventEndedTitle: 'Acara ini telah berakhir',
+  eventEndedToast: 'Acara ini telah berakhir.',
   soldOutEyebrow: 'Acara ini',
   soldOutTitle: 'Terjual habis',
   soldOutCopy:
@@ -447,6 +458,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   removeSeats: _removeSeatsId,
   soldTogether: _soldTogetherId,
   guestCount: _guestCountId,
+  salesCloseHeld: _salesCloseHeldId,
   addTicketsFor: _addTicketsForId,
   continueWithTotal: _continueWithTotalId,
 );

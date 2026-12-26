@@ -117,6 +117,13 @@ const List<String> _plainFields = <String>[
   'salesClosed',
   'salesClosedCopy',
   'salesClosedToast',
+  'salesNotOpenPill',
+  'salesNotOpenCopy',
+  'salesCloseTitle',
+  'salesCloseVenue',
+  'salesCloseSwitch',
+  'eventEndedTitle',
+  'eventEndedToast',
   'soldOutEyebrow',
   'soldOutTitle',
   'soldOutCopy',
@@ -428,6 +435,7 @@ const List<String> _plurals = <String>[
   'removeSeats',
   'soldTogether',
   'guestCount',
+  'salesCloseHeld',
   'addTicketsFor',
 ];
 

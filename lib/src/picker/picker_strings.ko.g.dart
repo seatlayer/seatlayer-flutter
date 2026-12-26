@@ -140,6 +140,9 @@ String _soldTogetherKo(int count) => '이 $count석은 함께 판매됩니다.';
 
 String _guestCountKo(int count) => '$count명';
 
+String _salesCloseHeldKo(int count) =>
+    '좌석 $count개가 아직 회원님을 위해 확보되어 있습니다. 좌석을 유지하려면 결제를 완료하세요.';
+
 String _addTicketsForKo(int count, String price) => '티켓 $count매 추가 · $price';
 
 String _continueWithTotalKo(String money) => '계속 \u00b7 $money';
@@ -239,6 +242,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   salesClosed: '판매 종료',
   salesClosedCopy: '이 공연의 티켓 판매가 종료됐어요.',
   salesClosedToast: '이 공연은 판매가 종료됐어요.',
+  salesNotOpenPill: '판매 오픈 전',
+  salesNotOpenCopy: '이 공연은 아직 티켓 판매 전이에요.',
+  salesCloseTitle: '온라인 판매가 종료되었습니다',
+  salesCloseVenue: '현장 매표소에서는 아직 티켓을 구매할 수 있습니다.',
+  salesCloseSwitch: '온라인 판매가 방금 종료되었습니다. 이제 좌석 배치도는 보기만 할 수 있습니다.',
+  eventEndedTitle: '이 이벤트는 종료되었습니다',
+  eventEndedToast: '이 이벤트는 종료되었습니다.',
   soldOutEyebrow: '이 공연',
   soldOutTitle: '매진',
   soldOutCopy: '현재 이 공연에 예매 가능한 지정석이 없어요.',
@@ -427,6 +437,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   removeSeats: _removeSeatsKo,
   soldTogether: _soldTogetherKo,
   guestCount: _guestCountKo,
+  salesCloseHeld: _salesCloseHeldKo,
   addTicketsFor: _addTicketsForKo,
   continueWithTotal: _continueWithTotalKo,
 );

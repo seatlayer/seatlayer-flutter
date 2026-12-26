@@ -238,6 +238,16 @@ String _guestCountEt(int count) => switch (pickerPluralCategory('et', count)) {
   _ => '$count külalist',
 };
 
+String _salesCloseHeldEt(int count) => switch (pickerPluralCategory(
+  'et',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Sinu $count koht on endiselt sinu jaoks hoitud. Lõpeta makse, et see endale jätta.',
+  _ =>
+    'Sinu $count kohta on endiselt sinu jaoks hoitud. Lõpeta makse, et need endale jätta.',
+};
+
 String _addTicketsForEt(int count, String price) =>
     switch (pickerPluralCategory('et', count)) {
       PickerPluralCategory.one => 'Lisa $count pilet · $price',
@@ -342,6 +352,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   salesClosed: 'Müük on suletud',
   salesClosedCopy: 'Selle sündmuse piletimüük on lõppenud.',
   salesClosedToast: 'Selle sündmuse müük on suletud.',
+  salesNotOpenPill: 'Müük pole veel alanud',
+  salesNotOpenCopy: 'Selle sündmuse piletid ei ole veel müügil.',
+  salesCloseTitle: 'Veebimüük on lõppenud',
+  salesCloseVenue: 'Pileteid saab endiselt osta toimumiskoha kassast.',
+  salesCloseSwitch:
+      'Veebimüük lõppes just. Saaliplaani saab nüüd ainult vaadata.',
+  eventEndedTitle: 'See sündmus on lõppenud',
+  eventEndedToast: 'See sündmus on lõppenud.',
   soldOutEyebrow: 'See sündmus',
   soldOutTitle: 'Välja müüdud',
   soldOutCopy: 'Selle sündmuse jaoks pole praegu vabu nummerdatud kohti.',
@@ -538,6 +556,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   removeSeats: _removeSeatsEt,
   soldTogether: _soldTogetherEt,
   guestCount: _guestCountEt,
+  salesCloseHeld: _salesCloseHeldEt,
   addTicketsFor: _addTicketsForEt,
   continueWithTotal: _continueWithTotalEt,
 );

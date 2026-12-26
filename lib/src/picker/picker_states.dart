@@ -18,6 +18,7 @@ import 'picker_layout.dart';
 import 'picker_line_note.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
+import 'picker_sales_closed.dart';
 import 'picker_standing_tickets.dart';
 import 'picker_status_views.dart';
 import 'picker_strings.dart';
@@ -69,7 +70,8 @@ bool pickerNothingLeft(SeatLayerPickerState state) {
       areas.every((area) => (area.available ?? 1) <= 0);
 }
 
-/// "Sales are closed", said once, where the tickets would have been.
+/// Why tickets can not be bought now, said once, where the tickets would have
+/// been, with the event's own date under it.
 ///
 /// Neutral by design: an accent-coloured panel reads as something to act on,
 /// and there is nothing here to act on.
@@ -83,11 +85,17 @@ class SeatLayerPickerSalesClosedStatement extends StatelessWidget {
     if (!state.saysSalesClosed) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
-    final when = state.event?.venue;
+    final words = PickerSalesClosedWords.of(
+      state,
+      strings,
+      held: SeatLayerPickerScope.controllerOf(context).confirmedTicketCount,
+    );
+    final event = state.event;
+    final when = event?.startsAtLabel ?? event?.venue;
     return SeatLayerStatementCard(
       theme: theme,
-      heading: strings.salesClosed,
-      sentence: strings.salesClosedCopy,
+      heading: words.title,
+      sentence: words.sentence,
       child: when == null || when.isEmpty
           ? null
           : Padding(

@@ -238,6 +238,16 @@ String _guestCountDa(int count) => switch (pickerPluralCategory('da', count)) {
   _ => '$count gæster',
 };
 
+String _salesCloseHeldDa(int count) => switch (pickerPluralCategory(
+  'da',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Din $count plads er stadig reserveret til dig. Gennemfør betalingen for at beholde den.',
+  _ =>
+    'Dine $count pladser er stadig reserveret til dig. Gennemfør betalingen for at beholde dem.',
+};
+
 String _addTicketsForDa(int count, String price) =>
     switch (pickerPluralCategory('da', count)) {
       PickerPluralCategory.one => 'Tilføj $count billet · $price',
@@ -344,6 +354,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   salesClosed: 'Salget er lukket',
   salesClosedCopy: 'Billetsalget til dette arrangement er slut.',
   salesClosedToast: 'Salget til dette arrangement er lukket.',
+  salesNotOpenPill: 'Salget er ikke åbnet endnu',
+  salesNotOpenCopy: 'Billetter til dette arrangement er ikke til salg endnu.',
+  salesCloseTitle: 'Onlinesalget er lukket',
+  salesCloseVenue: 'Du kan stadig købe billetter i billetkontoret på stedet.',
+  salesCloseSwitch: 'Onlinesalget er lige lukket. Salsplanen kan nu kun ses.',
+  eventEndedTitle: 'Denne begivenhed er slut',
+  eventEndedToast: 'Denne begivenhed er slut.',
   soldOutEyebrow: 'Dette arrangement',
   soldOutTitle: 'Udsolgt',
   soldOutCopy:
@@ -542,6 +559,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   removeSeats: _removeSeatsDa,
   soldTogether: _soldTogetherDa,
   guestCount: _guestCountDa,
+  salesCloseHeld: _salesCloseHeldDa,
   addTicketsFor: _addTicketsForDa,
   continueWithTotal: _continueWithTotalDa,
 );

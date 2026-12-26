@@ -239,6 +239,16 @@ String _guestCountNo(int count) => switch (pickerPluralCategory('no', count)) {
   _ => '$count gjester',
 };
 
+String _salesCloseHeldNo(int count) => switch (pickerPluralCategory(
+  'no',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Din $count plass er fortsatt holdt av til deg. Fullfør betalingen for å beholde den.',
+  _ =>
+    'Dine $count plasser er fortsatt holdt av til deg. Fullfør betalingen for å beholde dem.',
+};
+
 String _addTicketsForNo(int count, String price) =>
     switch (pickerPluralCategory('no', count)) {
       PickerPluralCategory.one => 'Legg til $count billett · $price',
@@ -344,6 +354,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   salesClosed: 'Salget er stengt',
   salesClosedCopy: 'Billettsalget til dette arrangementet er avsluttet.',
   salesClosedToast: 'Salget til dette arrangementet er stengt.',
+  salesNotOpenPill: 'Salget har ikke åpnet ennå',
+  salesNotOpenCopy:
+      'Billetter til dette arrangementet er ikke lagt ut for salg ennå.',
+  salesCloseTitle: 'Nettsalget er stengt',
+  salesCloseVenue: 'Du kan fortsatt kjøpe billetter i billettluken på stedet.',
+  salesCloseSwitch:
+      'Nettsalget ble akkurat stengt. Salkartet er nå bare til visning.',
+  eventEndedTitle: 'Dette arrangementet er over',
+  eventEndedToast: 'Dette arrangementet er over.',
   soldOutEyebrow: 'Dette arrangementet',
   soldOutTitle: 'Utsolgt',
   soldOutCopy:
@@ -541,6 +560,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   removeSeats: _removeSeatsNo,
   soldTogether: _soldTogetherNo,
   guestCount: _guestCountNo,
+  salesCloseHeld: _salesCloseHeldNo,
   addTicketsFor: _addTicketsForNo,
   continueWithTotal: _continueWithTotalNo,
 );

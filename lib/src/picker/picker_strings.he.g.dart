@@ -258,6 +258,17 @@ String _guestCountHe(int count) => switch (pickerPluralCategory('he', count)) {
   _ => '$count אורחים',
 };
 
+String _salesCloseHeldHe(int count) => switch (pickerPluralCategory(
+  'he',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'המושב שלך ($count) עדיין שמור עבורך. השלם את התשלום כדי לשמור עליו.',
+  PickerPluralCategory.two =>
+    '$count המושבים שלך עדיין שמורים עבורך. השלם את התשלום כדי לשמור עליהם.',
+  _ => '$count המושבים שלך עדיין שמורים עבורך. השלם את התשלום כדי לשמור עליהם.',
+};
+
 String _addTicketsForHe(int count, String price) =>
     switch (pickerPluralCategory('he', count)) {
       PickerPluralCategory.one => 'הוספת $count כרטיס · $price',
@@ -363,6 +374,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   salesClosed: 'המכירה נסגרה',
   salesClosedCopy: 'מכירת הכרטיסים לאירוע הזה הסתיימה.',
   salesClosedToast: 'המכירה לאירוע הזה סגורה.',
+  salesNotOpenPill: 'המכירה עדיין לא נפתחה',
+  salesNotOpenCopy: 'הכרטיסים לאירוע הזה עדיין לא נמכרים.',
+  salesCloseTitle: 'המכירה המקוונת נסגרה',
+  salesCloseVenue: 'עדיין אפשר לקנות כרטיסים בקופה במקום.',
+  salesCloseSwitch:
+      'המכירה המקוונת נסגרה עכשיו. מפת המושבים מוצגת לצפייה בלבד.',
+  eventEndedTitle: 'האירוע הזה הסתיים',
+  eventEndedToast: 'האירוע הזה הסתיים.',
   soldOutEyebrow: 'האירוע הזה',
   soldOutTitle: 'אזל',
   soldOutCopy: 'אין כרגע מושבים שמורים פנויים לאירוע הזה.',
@@ -555,6 +574,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   removeSeats: _removeSeatsHe,
   soldTogether: _soldTogetherHe,
   guestCount: _guestCountHe,
+  salesCloseHeld: _salesCloseHeldHe,
   addTicketsFor: _addTicketsForHe,
   continueWithTotal: _continueWithTotalHe,
 );

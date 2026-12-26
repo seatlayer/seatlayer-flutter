@@ -296,6 +296,20 @@ String _guestCountBe(int count) => switch (pickerPluralCategory('be', count)) {
   _ => '$count госця',
 };
 
+String _salesCloseHeldBe(int count) => switch (pickerPluralCategory(
+  'be',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваша $count месца яшчэ трымаецца для вас. Завяршыце аплату, каб захаваць яго.',
+  PickerPluralCategory.few =>
+    'Вашы $count месцы яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+  PickerPluralCategory.many =>
+    'Вашы $count месцаў яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+  _ =>
+    'Вашы $count месца яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+};
+
 String _addTicketsForBe(int count, String price) =>
     switch (pickerPluralCategory('be', count)) {
       PickerPluralCategory.one => 'Дадаць $count білет · $price',
@@ -403,6 +417,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   salesClosed: 'Продаж закрыты',
   salesClosedCopy: 'Продаж білетаў на гэтую падзею завершаны.',
   salesClosedToast: 'Продаж на гэтую падзею закрыты.',
+  salesNotOpenPill: 'Продаж яшчэ не пачаўся',
+  salesNotOpenCopy: 'Білеты на гэтую падзею яшчэ не паступілі ў продаж.',
+  salesCloseTitle: 'Онлайн-продаж завершаны',
+  salesCloseVenue: 'Квіткі яшчэ можна купіць у касе на месцы.',
+  salesCloseSwitch:
+      'Онлайн-продаж толькі што завершаны. Схема залы цяпер толькі для прагляду.',
+  eventEndedTitle: 'Гэта падзея завяршылася',
+  eventEndedToast: 'Гэта падзея завяршылася.',
   soldOutEyebrow: 'Гэтая падзея',
   soldOutTitle: 'Усё прададзена',
   soldOutCopy: 'Зараз на гэтую падзею няма вольных нумараваных месцаў.',
@@ -601,6 +623,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   removeSeats: _removeSeatsBe,
   soldTogether: _soldTogetherBe,
   guestCount: _guestCountBe,
+  salesCloseHeld: _salesCloseHeldBe,
   addTicketsFor: _addTicketsForBe,
   continueWithTotal: _continueWithTotalBe,
 );

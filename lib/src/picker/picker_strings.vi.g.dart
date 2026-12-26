@@ -142,6 +142,9 @@ String _soldTogetherVi(int count) => '$count ghế này được bán cùng nhau
 
 String _guestCountVi(int count) => '$count khách';
 
+String _salesCloseHeldVi(int count) =>
+    '$count ghế của bạn vẫn đang được giữ cho bạn. Hãy hoàn tất thanh toán để giữ ghế.';
+
 String _addTicketsForVi(int count, String price) => 'Thêm $count vé · $price';
 
 String _continueWithTotalVi(String money) => 'Tiếp tục \u00b7 $money';
@@ -243,6 +246,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   salesClosed: 'Đã ngừng bán vé',
   salesClosedCopy: 'Sự kiện này đã ngừng bán vé.',
   salesClosedToast: 'Sự kiện này đã ngừng bán vé.',
+  salesNotOpenPill: 'Chưa mở bán',
+  salesNotOpenCopy: 'Vé của sự kiện này chưa được mở bán.',
+  salesCloseTitle: 'Đã đóng bán vé trực tuyến',
+  salesCloseVenue: 'Bạn vẫn có thể mua vé tại quầy vé của địa điểm.',
+  salesCloseSwitch: 'Vừa đóng bán vé trực tuyến. Sơ đồ ghế giờ chỉ để xem.',
+  eventEndedTitle: 'Sự kiện này đã kết thúc',
+  eventEndedToast: 'Sự kiện này đã kết thúc.',
   soldOutEyebrow: 'Sự kiện này',
   soldOutTitle: 'Hết vé',
   soldOutCopy: 'Hiện không còn ghế có số nào cho sự kiện này.',
@@ -440,6 +450,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   removeSeats: _removeSeatsVi,
   soldTogether: _soldTogetherVi,
   guestCount: _guestCountVi,
+  salesCloseHeld: _salesCloseHeldVi,
   addTicketsFor: _addTicketsForVi,
   continueWithTotal: _continueWithTotalVi,
 );

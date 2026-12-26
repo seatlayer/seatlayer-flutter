@@ -239,6 +239,16 @@ String _guestCountSv(int count) => switch (pickerPluralCategory('sv', count)) {
   _ => '$count gäster',
 };
 
+String _salesCloseHeldSv(int count) => switch (pickerPluralCategory(
+  'sv',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Din $count plats hålls fortfarande åt dig. Slutför betalningen för att behålla den.',
+  _ =>
+    'Dina $count platser hålls fortfarande åt dig. Slutför betalningen för att behålla dem.',
+};
+
 String _addTicketsForSv(int count, String price) =>
     switch (pickerPluralCategory('sv', count)) {
       PickerPluralCategory.one => 'Lägg till $count biljett · $price',
@@ -344,6 +354,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   salesClosedCopy:
       'Biljettförsäljningen för det här evenemanget har avslutats.',
   salesClosedToast: 'Försäljningen för det här evenemanget är stängd.',
+  salesNotOpenPill: 'Försäljningen har inte öppnat än',
+  salesNotOpenCopy: 'Biljetter till det här evenemanget har inte släppts än.',
+  salesCloseTitle: 'Onlineförsäljningen har stängt',
+  salesCloseVenue:
+      'Du kan fortfarande köpa biljetter i biljettkassan på plats.',
+  salesCloseSwitch:
+      'Onlineförsäljningen har just stängt. Platskartan är nu bara för visning.',
+  eventEndedTitle: 'Det här evenemanget är över',
+  eventEndedToast: 'Det här evenemanget är över.',
   soldOutEyebrow: 'Det här evenemanget',
   soldOutTitle: 'Slutsålt',
   soldOutCopy:
@@ -541,6 +560,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
   removeSeats: _removeSeatsSv,
   soldTogether: _soldTogetherSv,
   guestCount: _guestCountSv,
+  salesCloseHeld: _salesCloseHeldSv,
   addTicketsFor: _addTicketsForSv,
   continueWithTotal: _continueWithTotalSv,
 );

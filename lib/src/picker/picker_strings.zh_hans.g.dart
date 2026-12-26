@@ -131,6 +131,8 @@ String _soldTogetherZhHans(int count) => '这 $count 个座位一起出售。';
 
 String _guestCountZhHans(int count) => '$count 位宾客';
 
+String _salesCloseHeldZhHans(int count) => '你的 $count 个座位仍为你保留。完成付款即可保住座位。';
+
 String _addTicketsForZhHans(int count, String price) => '添加 $count 张 · $price';
 
 String _continueWithTotalZhHans(String money) => '继续 \u00b7 $money';
@@ -231,6 +233,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       salesClosed: '已停止售票',
       salesClosedCopy: '本场活动的售票已结束。',
       salesClosedToast: '本场活动已停止售票。',
+      salesNotOpenPill: '尚未开始售票',
+      salesNotOpenCopy: '本场活动的门票尚未开售。',
+      salesCloseTitle: '在线售票已结束',
+      salesCloseVenue: '你仍可在场馆售票处购票。',
+      salesCloseSwitch: '在线售票刚刚结束。座位图现在仅供查看。',
+      eventEndedTitle: '本活动已结束',
+      eventEndedToast: '本活动已结束。',
       soldOutEyebrow: '本场活动',
       soldOutTitle: '已售罄',
       soldOutCopy: '本场活动目前没有可售的对号座位。',
@@ -413,6 +422,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       removeSeats: _removeSeatsZhHans,
       soldTogether: _soldTogetherZhHans,
       guestCount: _guestCountZhHans,
+      salesCloseHeld: _salesCloseHeldZhHans,
       addTicketsFor: _addTicketsForZhHans,
       continueWithTotal: _continueWithTotalZhHans,
     );

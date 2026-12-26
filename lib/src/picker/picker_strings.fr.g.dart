@@ -274,6 +274,18 @@ String _guestCountFr(int count) => switch (pickerPluralCategory('fr', count)) {
   _ => '$count invités',
 };
 
+String _salesCloseHeldFr(int count) => switch (pickerPluralCategory(
+  'fr',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Votre $count place est toujours réservée pour vous. Terminez le paiement pour la garder.',
+  PickerPluralCategory.many =>
+    'Vos $count places sont toujours réservées pour vous. Terminez le paiement pour les garder.',
+  _ =>
+    'Vos $count places sont toujours réservées pour vous. Terminez le paiement pour les garder.',
+};
+
 String _addTicketsForFr(int count, String price) =>
     switch (pickerPluralCategory('fr', count)) {
       PickerPluralCategory.one => 'Ajouter $count billet · $price',
@@ -382,6 +394,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   salesClosed: 'Les ventes sont closes',
   salesClosedCopy: 'La vente de billets pour cet événement est terminée.',
   salesClosedToast: 'Les ventes sont closes pour cet événement.',
+  salesNotOpenPill: 'La vente n’a pas encore commencé',
+  salesNotOpenCopy:
+      'Les billets pour cet événement ne sont pas encore en vente.',
+  salesCloseTitle: 'La vente en ligne est fermée',
+  salesCloseVenue:
+      'Vous pouvez encore acheter des billets à la billetterie du lieu.',
+  salesCloseSwitch:
+      'La vente en ligne vient de fermer. Le plan de salle est désormais en consultation seule.',
+  eventEndedTitle: 'Cet événement est terminé',
+  eventEndedToast: 'Cet événement est terminé.',
   soldOutEyebrow: 'Cet événement',
   soldOutTitle: 'Complet',
   soldOutCopy:
@@ -587,6 +609,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFr = SeatLayerPickerStrings(
   removeSeats: _removeSeatsFr,
   soldTogether: _soldTogetherFr,
   guestCount: _guestCountFr,
+  salesCloseHeld: _salesCloseHeldFr,
   addTicketsFor: _addTicketsForFr,
   continueWithTotal: _continueWithTotalFr,
 );

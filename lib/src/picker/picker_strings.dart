@@ -172,6 +172,13 @@ class SeatLayerPickerStrings {
     this.salesClosed = SeatLayerStringTokens.salesClosed,
     this.salesClosedCopy = SeatLayerStringTokens.salesClosedCopy,
     this.salesClosedToast = SeatLayerStringTokens.salesClosedToast,
+    this.salesNotOpenPill = SeatLayerStringTokens.salesNotOpenPill,
+    this.salesNotOpenCopy = SeatLayerStringTokens.salesNotOpenCopy,
+    this.salesCloseTitle = SeatLayerStringTokens.salesCloseTitle,
+    this.salesCloseVenue = SeatLayerStringTokens.salesCloseVenue,
+    this.salesCloseSwitch = SeatLayerStringTokens.salesCloseSwitch,
+    this.eventEndedTitle = SeatLayerStringTokens.eventEndedTitle,
+    this.eventEndedToast = SeatLayerStringTokens.eventEndedToast,
     this.soldOutEyebrow = SeatLayerStringTokens.soldOutEyebrow,
     this.soldOutTitle = SeatLayerStringTokens.soldOutTitle,
     this.soldOutCopy = SeatLayerStringTokens.soldOutCopy,
@@ -277,6 +284,7 @@ class SeatLayerPickerStrings {
     this.removeTable = SeatLayerStringTokens.removeTable,
     this.changeWord = SeatLayerStringTokens.changeWord,
     this.guestCount = _defaultGuestCount,
+    this.salesCloseHeld = _defaultSalesCloseHeld,
     this.addTicketsFor = _defaultAddTicketsFor,
     this.perGuestPrice = _defaultPerGuestPrice,
     this.addTableFor = _defaultAddTableFor,
@@ -992,6 +1000,31 @@ class SeatLayerPickerStrings {
   /// changed the cart.
   final String salesClosedToast;
 
+  /// "Sales haven't opened yet": an event whose sale is still to come.
+  final String salesNotOpenPill;
+
+  /// "Tickets for this event aren't on sale yet.": the sentence under it.
+  final String salesNotOpenCopy;
+
+  /// "Online sales have closed": an event that is still to come but no longer
+  /// sold online.
+  final String salesCloseTitle;
+
+  /// "You can still buy tickets at the venue box office.": the sentence under
+  /// it, where the box office sells on.
+  final String salesCloseVenue;
+
+  /// "Online sales just closed. The seat map is now view-only.": said once,
+  /// when it happens while the picker is open.
+  final String salesCloseSwitch;
+
+  /// "This event has ended": over the event's own date.
+  final String eventEndedTitle;
+
+  /// "This event has ended.": said once, when it happens while the picker is
+  /// open.
+  final String eventEndedToast;
+
   /// "This event" — the sold-out overlay's eyebrow, when the chart names no
   /// brand or event of its own.
   final String soldOutEyebrow;
@@ -1353,6 +1386,10 @@ class SeatLayerPickerStrings {
 
   /// "1 guest" / "4 guests".
   final String Function(int count) guestCount;
+
+  /// "Your 2 seats are still held for you. Finish paying to keep them.": under
+  /// [salesCloseTitle], for a buyer who holds seats.
+  final String Function(int count) salesCloseHeld;
 
   /// "Add 2 tickets · €50": the button on the card of a standing area, with
   /// what the tickets cost together.
