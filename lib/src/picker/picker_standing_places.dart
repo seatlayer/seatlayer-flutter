@@ -75,6 +75,9 @@ mixin _PickerStandingPlaces
   }
 
   void dismissGeneralAdmissionCandidate() {
-    value = value.withGeneralAdmissionCandidate(null);
+    final error = value.error;
+    final left = value.withGeneralAdmissionCandidate(null);
+    // The card's own sentence goes with it.
+    value = error != null && isSaidOnCard(error) ? left.withoutError() : left;
   }
 }

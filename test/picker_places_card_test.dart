@@ -333,6 +333,22 @@ void main() {
         expect(picker.held, isEmpty);
         expect(picker.map.callsTo('picker.removeCartLine'), isEmpty);
       });
+
+      testWidgets('takes a refusal along with $name', (tester) async {
+        final picker = _Picker(
+          refuse: const SeatLayerError.bridge(
+            BridgeErrorPayload(code: 'hold_quantity_exceeded', message: 'no'),
+          ),
+        );
+        await picker.open(tester, _floor);
+        await tester.tap(find.text('Add 1 ticket · €25'));
+        await pumpToRest(tester);
+        expect(picker.controller.state.error, isNotNull);
+        await leave(tester);
+        await pumpToRest(tester);
+        expect(_card, findsNothing);
+        expect(picker.controller.state.error, isNull);
+      });
     }
 
     testWidgets('reads out what it is', (tester) async {

@@ -345,14 +345,17 @@ class _PickerPlacesCardState extends State<PickerPlacesCard> {
     }
   }
 
-  Future<bool> _close() => _run(() async {
-        final told = _refused;
-        await widget.onClose();
-        // The sentence goes with the card that said it.
-        if (told != null && identical(_controller.value.error, told)) {
-          _controller.dismissError();
-        }
-      }, PickerHapticCue.cardCancelled);
+  Future<bool> _close() {
+    // Read before [_run], which clears it.
+    final told = _refused;
+    return _run(() async {
+      await widget.onClose();
+      // The sentence goes with the card that said it.
+      if (told != null && identical(_controller.value.error, told)) {
+        _controller.dismissError();
+      }
+    }, PickerHapticCue.cardCancelled);
+  }
 
   /// What the page's refusal says, or null where a message over the map says
   /// it: a lost line, or a fault of the server.
