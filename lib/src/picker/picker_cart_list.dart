@@ -189,10 +189,11 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final locate = _seatViewOpener(context, controller);
     VoidCallback? tap(SeatLayerTicketLine line) =>
         line.seat == null ? null : () => _showSeat(controller, line.seat!);
-    VoidCallback? change(SeatLayerTicketLine line) =>
-        widget.changesGuests && removable && _asksForGuests(controller, line)
-            ? () => controller.askAgain(controller.seatNow(line.seat!))
-            : null;
+    VoidCallback? change(SeatLayerTicketLine line) => widget.changesGuests &&
+            removable &&
+            controller.partyOf(line.seat) != null
+        ? () => controller.askAgain(controller.seatNow(line.seat!))
+        : null;
     final still = SeatLayerPickerMotion.reduced(context);
     final cards = _places.of(pickerCartCards(lines), still: still);
     void closed(String key, [SeatLayerTicketLine? line]) =>
@@ -263,17 +264,6 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         ],
       ),
     );
-  }
-
-  /// Whether another party could sit at the table of [line].
-  static bool _asksForGuests(
-    SeatLayerPickerController controller,
-    SeatLayerTicketLine line,
-  ) {
-    final seat = line.seat;
-    if (seat == null || !controller.asksForParty(seat)) return false;
-    final range = pickerPartyRange(controller.value.snapshot, seat);
-    return range.least < range.chairs;
   }
 
   /// Remove immediately.

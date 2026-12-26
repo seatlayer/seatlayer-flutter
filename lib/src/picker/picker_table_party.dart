@@ -70,4 +70,15 @@ extension PickerTableParty on SeatLayerPickerController {
             false) &&
         (bundle?.supportsCommand('picker.setTableQuantity') ?? false);
   }
+
+  /// The guests to choose between at [seat], or null where there is nothing to
+  /// choose: it is no such table, or only one number fits it.
+  ///
+  /// The table itself decides, not what the rest of the order leaves of it: at
+  /// the order's limit its fewest guests are asked for all the same.
+  PickerPartyRange? partyOf(SelectedSeat? seat) {
+    if (seat == null || !asksForParty(seat)) return null;
+    final range = pickerPartyRange(value.snapshot, seat);
+    return range.least < range.chairs ? range : null;
+  }
 }

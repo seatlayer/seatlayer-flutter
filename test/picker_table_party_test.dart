@@ -449,6 +449,30 @@ void main() {
       expect(_card, findsNothing);
     });
 
+    testWidgets('is asked about its guests where the order is full',
+        (tester) async {
+      final picker = _Picker(
+        others: <Map<String, Object?>>[
+          for (var number = 1; number <= 8; number++) standingTicket(number),
+        ],
+      );
+      await picker.buy(tester, 2);
+      await picker.change(tester);
+      expect(_said('Guests'), findsOneWidget);
+      expect(_said('The whole table'), findsNothing);
+      expect(
+        _said('You can select up to 10 tickets for this order.'),
+        findsOneWidget,
+      );
+      expect(tester.getSemantics(_more), isNot(_enabled));
+      expect(tester.getSemantics(_fewer), isNot(_enabled));
+      expect(_said('Remove table'), findsOneWidget);
+      expect(_answer(tester), 'Keep 2 guests');
+      await _press(tester, _button);
+      expect(picker.guests, 2);
+      expect(_card, findsNothing);
+    });
+
     testWidgets('goes with the second answer', (tester) async {
       final picker = _Picker();
       await picker.buy(tester, 3);

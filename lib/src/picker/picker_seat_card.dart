@@ -172,12 +172,8 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
 
   /// The guests that the buyer may ask for at the table, or null where the card
   /// is about something else or there is only one number.
-  PickerPartyRange? _party(SeatLayerPickerController controller) {
-    final seat = controller.seatNow(widget.seat);
-    if (!controller.asksForParty(seat)) return null;
-    final range = pickerPartyRange(controller.value.snapshot, seat);
-    return range.least < range.most ? range : null;
-  }
+  PickerPartyRange? _party(SeatLayerPickerController controller) =>
+      controller.partyOf(controller.seatNow(widget.seat));
 
   /// How many guests the card is about: those the buyer has set, or else those
   /// the table has.
@@ -410,6 +406,8 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
             count: guests,
             least: party.least,
             most: party.most,
+            // Off, and still there, where the order leaves no room for more.
+            steps: true,
             onStep: busy ? null : (by) => _stepGuests(controller, by),
           ),
         if (together != null && together.most > 1 && !together.whole)

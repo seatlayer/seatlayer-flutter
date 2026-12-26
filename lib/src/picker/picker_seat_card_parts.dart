@@ -857,6 +857,7 @@ class PickerCardCountRow extends StatelessWidget {
     required this.onStep,
     this.least = 1,
     this.detail,
+    this.steps,
   });
 
   /// What is counted.
@@ -877,9 +878,12 @@ class PickerCardCountRow extends StatelessWidget {
   /// The lowest number.
   final int least;
 
-  /// The highest number. Where it is [least] too there is nothing to choose,
-  /// and the row has no buttons.
+  /// The highest number.
   final int most;
+
+  /// Whether the row has its buttons. Null leaves them out where [most] is
+  /// [least] too, and there is nothing to choose.
+  final bool? steps;
 
   /// Asks for one more (1) or one fewer (-1); null while the picker is busy.
   ///
@@ -911,7 +915,7 @@ class PickerCardCountRow extends StatelessWidget {
     }
 
     const gap = SizedBox(width: SeatLayerSizeTokens.confirmStepGap);
-    final chosen = least < most;
+    final chosen = steps ?? least < most;
     return Semantics(
       container: true,
       explicitChildNodes: true,

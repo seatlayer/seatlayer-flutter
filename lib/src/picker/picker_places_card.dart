@@ -236,6 +236,7 @@ class PickerPlacesCard extends StatefulWidget {
     required this.onAnswer,
     required this.onClose,
     this.guests = false,
+    this.steps,
     this.tiers,
     this.onRemove,
     this.answered = false,
@@ -267,6 +268,9 @@ class PickerPlacesCard extends StatefulWidget {
 
   /// Whether guests are counted, and not tickets.
   final bool guests;
+
+  /// Whether the number has its buttons, see [PickerCardCountRow.steps].
+  final bool? steps;
 
   /// The ticket types, or null where there is nothing to say about them.
   final Widget? tiers;
@@ -437,6 +441,7 @@ class _PickerPlacesCardState extends State<PickerPlacesCard> {
           count: widget.count,
           least: widget.least,
           most: widget.most,
+          steps: widget.steps,
           onStep: busy ? null : widget.onStep,
         ),
         if (refusal != null)
