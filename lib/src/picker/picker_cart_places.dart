@@ -69,6 +69,9 @@ class PickerCartPlaces {
     return _drawn = drawn;
   }
 
+  /// Nothing is left to close: the list is empty, or another cart's.
+  void clear() => _drawn = const <PickerCartPlaceCard>[];
+
   /// The place of [line] has closed, or with no [line] that of the whole card.
   void closed(String key, [SeatLayerTicketLine? line]) {
     _drawn = <PickerCartPlaceCard>[

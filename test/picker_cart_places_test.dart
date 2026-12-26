@@ -213,6 +213,26 @@ void main() {
     expect(_height(tester), 0);
   });
 
+  testWidgets('a ticket from before the list was empty does not come back',
+      (tester) async {
+    final map = await _pump(tester, <String>['A 1']);
+    await _change(tester, map, _cart(<String>[], revision: 3));
+    await tester.pumpAndSettle();
+    await _change(tester, map, _cart(<String>['B 1'], revision: 4));
+    expect(find.byType(SeatLayerCartCard), findsOneWidget);
+  });
+
+  testWidgets('a ticket of another event does not close beside the new ones',
+      (tester) async {
+    final map = await _pump(tester, <String>['A 1', 'B 1']);
+    await _change(
+      tester,
+      map,
+      _cart(<String>['C 1'], revision: 1)..['sessionId'] = 'session-2',
+    );
+    expect(find.byType(SeatLayerCartCard), findsOneWidget);
+  });
+
   testWidgets('with less movement the place is closed at once', (tester) async {
     final map = await _pump(tester, <String>['A 1', 'B 1'], still: true);
 
