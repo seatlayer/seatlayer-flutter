@@ -22,12 +22,16 @@ enum PickerRefusedPress {
   /// The order has no room for what the standing area is sold for.
   orderLimit;
 
-  /// What the buyer is told, on an order of at most [limit] tickets.
-  String words(SeatLayerPickerStrings strings, int limit) => switch (this) {
+  /// What the buyer is told.
+  String words(SeatLayerPickerState state, SeatLayerPickerStrings strings) =>
+      switch (this) {
         salesClosed => strings.salesClosedToast,
         soldOut => strings.soldOutTitle,
         inCheckout => strings.holdInCheckoutTitle,
-        orderLimit => pickerOrderLimitWords(limit, strings),
+        orderLimit => pickerOrderLimitWords(
+            state.snapshot?.maxSelection ?? 10,
+            strings,
+          ),
       };
 }
 

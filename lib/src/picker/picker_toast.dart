@@ -21,11 +21,11 @@ import 'picker_options.dart' show SeatLayerCheckoutCallback;
 import 'picker_availability.dart';
 import 'picker_haptics.dart';
 import 'picker_page_messages.dart';
-import 'picker_refused_press.dart';
 import 'picker_waiting_line.dart';
 import 'picker_a11y.dart';
 import 'picker_internal.dart';
 import 'picker_motion.dart';
+import 'picker_refused_press.dart';
 import 'picker_strings.dart';
 import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
@@ -494,13 +494,13 @@ class _SeatLayerPickerToastLayerState extends State<SeatLayerPickerToastLayer> {
   }
 
   void _onRefusedPress(PickerRefusedPress press) {
-    final limit = _controller?.state.snapshot?.maxSelection;
-    if (!mounted || limit == null) return;
+    final state = _controller?.state;
+    if (!mounted || state == null) return;
     // As above, a second press starts the same toast again.
     _queue?.dismiss();
     _say(
       SeatLayerPickerToast(
-        press.words(_strings, limit),
+        press.words(state, _strings),
         tone: SeatLayerPickerToastTone.warning,
       ),
     );
