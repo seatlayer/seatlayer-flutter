@@ -112,15 +112,17 @@ SeatLayerConfiguration(
 Never ship a SeatLayer secret in the app binary.
 
 **Prepare the picker in advance (optional).** Call `SeatLayerPicker.prewarm()`
-when the event screen appears. It is safe to call on every build; an unused one
-is released after a few minutes or on memory pressure, and
-`SeatLayerPicker.cancelPrewarm()` releases it early.
+when the event screen appears. With the `configuration` you will open, the event's
+map comes in advance too, for an event with a public key and with a page that names
+`page-prepare-v1`. It is safe to call on every build; an unused one is released after
+a few minutes or on memory pressure, and `SeatLayerPicker.cancelPrewarm()` releases
+it early.
 
 ```dart
 @override
 void initState() {
   super.initState();
-  SeatLayerPicker.prewarm();
+  SeatLayerPicker.prewarm(configuration: configuration);
 }
 ```
 

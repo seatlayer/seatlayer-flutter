@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import 'bridge/bridge_client.dart';
 import 'bridge/bridge_protocol.dart';
 import 'open_enums.dart';
@@ -212,6 +214,20 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
       'host': host,
       'chrome': {'seatTooltip': showsWebSeatTooltip},
       'config': config,
+    };
+  }
+
+  /// What the page can ask for before `init`: the event of a public key. Null
+  /// for one opened with a buyer's own access, which has to wait for that.
+  @internal
+  Map<String, Object?>? get preparePayload {
+    if (publicKey == null || publicKey!.isEmpty || usesPrivateAccess) {
+      return null;
+    }
+    return <String, Object?>{
+      'event': event,
+      'publicKey': publicKey,
+      if (apiBase != null) 'apiBase': apiBase,
     };
   }
 

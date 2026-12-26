@@ -169,22 +169,9 @@ class SeatLayerController
     return null;
   }
 
-  /// The event of a public key. One opened with a buyer's own access has to
-  /// wait for `init`.
   @override
-  Map<String, Object?>? preparePayload(SeatLayerConfiguration configuration) {
-    final publicKey = configuration.publicKey;
-    if (publicKey == null ||
-        publicKey.isEmpty ||
-        configuration.usesPrivateAccess) {
-      return null;
-    }
-    return _compact({
-      'event': configuration.event,
-      'publicKey': publicKey,
-      'apiBase': configuration.apiBase,
-    });
-  }
+  Map<String, Object?>? preparePayload(SeatLayerConfiguration configuration) =>
+      configuration.preparePayload;
 
   // MARK: - Commands
 

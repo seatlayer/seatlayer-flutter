@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -373,16 +372,5 @@ class _RunJavaScriptChannel implements BridgeChannel {
   final WebViewController _web;
 
   @override
-  Future<void> send(Envelope envelope) async {
-    final wire = jsonEncode(envelope.toJson());
-    final literal = jsonEncode(wire); // → a quoted, escaped JS string literal.
-    try {
-      await _web.runJavaScript(
-        'window.__slBridge && window.__slBridge.recv($literal);',
-      );
-    } catch (_) {
-      // A transport hiccup (page torn down mid-send) must never escape; the
-      // command layer's timeout is the backstop.
-    }
-  }
+  Future<void> send(Envelope envelope) => seatLayerSendToPage(_web, envelope);
 }
