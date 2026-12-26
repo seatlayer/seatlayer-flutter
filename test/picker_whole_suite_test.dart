@@ -387,8 +387,10 @@ void main() {
     testWidgets('shows a suite as one line among the others', (tester) async {
       final (map, _) = await pumpList(tester, _cart(seat: true));
       expect(find.byType(SeatLayerCartCard), findsNWidgets(2));
-      expect(find.text('Stalls D'), findsOneWidget);
-      expect(find.text('8 guests\u00a0· Whole suite'), findsOneWidget);
+      expect(
+        find.text('Stalls D\u00a0· 8 guests\u00a0· Whole suite'),
+        findsOneWidget,
+      );
       expect(find.text('Rows D–E, seats 1–4'), findsOneWidget);
       expect(find.text('€600'), findsOneWidget);
       expect(find.text('€75'), findsNothing);
@@ -454,7 +456,10 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await pumpList(tester, _cart(described: false));
       expect(find.byType(SeatLayerCartCard), findsOneWidget);
-      expect(find.text('${_english.guestsWord} 8'), findsOneWidget);
+      expect(
+        find.textContaining('\u00a0· ${_english.guestsWord} 8'),
+        findsOneWidget,
+      );
       expect(find.text('€75'), findsNothing);
     });
 

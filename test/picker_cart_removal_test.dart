@@ -274,19 +274,18 @@ void main() {
     map.emit(_runSnapshot());
     await tester.pumpAndSettle();
 
-    // One card per ticket, each with its own place and its own price.
-    expect(_cellTokens(tester), contains('Row A · Seat 1'));
-    expect(_cellTokens(tester), contains('Row A · Seat 2'));
+    // The row is named once, and each of its seats has its number.
+    expect(_cellTokens(tester), containsAll(<String>['1', '2']));
     expect(_inList(AnimatedSwitcher), findsWidgets);
 
     map.emit(_afterRemovalSnapshot(revision: 2));
     await tester.pumpAndSettle();
 
-    // The card that stayed keeps its own words; the one that went took its
-    // cells with it. The cells are keyed on the words rather than on the
-    // widget, so a card that restates a fact cross-fades it.
-    expect(_cellTokens(tester), contains('Row A · Seat 2'));
-    expect(_cellTokens(tester), isNot(contains('Row A · Seat 1')));
+    // The seat that stayed says the whole of its place now; the one that went
+    // took its cells with it. The cells are keyed on the words rather than on
+    // the widget, so a card that restates a fact cross-fades it.
+    expect(_cellTokens(tester), contains(endsWith('Row A · Seat 2')));
+    expect(_cellTokens(tester), isNot(contains('1')));
   });
 
   testWidgets('a viewer who asked for less movement gets no switcher', (

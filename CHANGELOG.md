@@ -7,8 +7,14 @@
 - **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
 - **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
 
+**Improved**
+
+- **The cart takes much less room.** The seats of one row share a card: "215 · Row 28" and "4 × €80" once, and each seat as its number with a × of its own. Seats with different prices stand beside theirs, and seats with a note or a view to open are listed one under the other. A ticket alone in its row is one line instead of two. The line under the total says a shared row once as well: "215 · Row 28 · 5, 6, 10".
+
 **Fixed**
 
+- **A cart card says the seat's number in a section of the same name.** Seat 6 in section
+  6 stood there with its row only.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again when the buyer comes back from the view of a seat.
@@ -17,6 +23,7 @@
 - **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
+- **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.
 
 ## 0.19.0

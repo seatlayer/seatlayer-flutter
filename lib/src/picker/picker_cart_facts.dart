@@ -1,13 +1,16 @@
-/// The second line of a cart card: where in its place a ticket is.
+/// The words of a cart card: the place, and where in it a ticket is.
 /// Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../open_enums.dart';
+import '../payloads.dart';
 import 'picker_a11y.dart';
 import 'picker_cart_list.dart';
+import 'picker_header.dart' show seatLayerAccentText;
 import 'picker_motion.dart';
+import 'picker_offer_banner.dart';
 import 'picker_seat_card_words.dart' show pickerFactSeparator;
 import 'picker_seat_identity.dart';
 import 'picker_strings.dart';
@@ -72,8 +75,10 @@ List<PickerCartFact> pickerCartFacts(
     place = <PickerCartFact>[
       if (line.rowLabel.isNotEmpty)
         (word: seatLayerSpokenWord(rowWord), value: line.rowLabel),
-      // A label that is not a seat number stands without the word for a seat.
-      if (line.seatLabel.isNotEmpty && line.seatLabel != line.section)
+      // A label that is not a seat number stands without the word for a seat,
+      // and not at all where the card is named after it.
+      if (line.seatLabel.isNotEmpty &&
+          (numbered || line.seatLabel != line.section))
         (
           word: numbered ? seatLayerSpokenWord(seatWord) : '',
           value: line.seatLabel,
@@ -86,59 +91,95 @@ List<PickerCartFact> pickerCartFacts(
   ];
 }
 
-/// The facts as one line of words. The words are quiet and the values are in
-/// the ink. A line too long for its card wraps between two facts, and a value
-/// is never cut.
-class PickerCartFactsLine extends StatelessWidget {
-  /// Draws [facts].
-  const PickerCartFactsLine({super.key, required this.facts});
+/// What a card says, as one run of text: "**Stalls B** · Row **D** · Seat **4**".
+///
+/// The words are quiet, and the place and the values are in the ink. A text too
+/// long for its card wraps between two facts, and nothing is cut.
+class PickerCartText extends StatelessWidget {
+  /// Draws [name] and then [facts].
+  const PickerCartText({
+    super.key,
+    this.name = '',
+    this.offer,
+    this.facts = const <PickerCartFact>[],
+    this.plain = false,
+  });
 
-  /// What the line says.
+  /// The place, or nothing for a seat whose card has named it already.
+  final String name;
+
+  /// The offer that sets the price: its mark stands after the name, or after
+  /// the facts where there is none.
+  final SeatLayerPriceOffer? offer;
+
+  /// Where in the place.
   final List<PickerCartFact> facts;
+
+  /// Whether the words are in the ink too, as the heading of a row's card.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
-    if (facts.isEmpty) return const SizedBox.shrink();
+    if (name.isEmpty && facts.isEmpty) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
-    final value = TextStyle(
+    final ink = TextStyle(
       color: theme.text,
       fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
     );
+    final mark = <InlineSpan>[
+      if (offer?.name != null) ...<InlineSpan>[
+        const TextSpan(text: '\u00a0'),
+        WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SeatLayerOfferMark(
+            earlyBird: offer!.earlyBird,
+            color: seatLayerAccentText(theme),
+          ),
+        ),
+      ],
+    ];
     // A word and a short value stay on one line together.
     String kept(String text) => text.replaceAll(' ', '\u00a0');
     return SeatLayerCrossFade(
-      token: facts.map(pickerCartFactText).join(pickerFactSeparator),
+      token: <String>[name, ...facts.map(pickerCartFactText)]
+          .join(pickerFactSeparator),
       child: Text.rich(
         TextSpan(
           children: <InlineSpan>[
+            if (name.isNotEmpty) TextSpan(text: name, style: ink),
+            if (name.isNotEmpty) ...mark,
             for (final (index, fact) in facts.indexed) ...<InlineSpan>[
-              if (index > 0) const TextSpan(text: '\u00a0· '),
+              if (index > 0 || name.isNotEmpty)
+                const TextSpan(text: '\u00a0· '),
               if (fact.value.isEmpty)
-                TextSpan(text: fact.word)
+                TextSpan(text: fact.word, style: plain ? ink : null)
               else ...<InlineSpan>[
                 if (fact.word.isNotEmpty)
-                  TextSpan(text: '${kept(fact.word)}\u00a0'),
-                TextSpan(text: fact.value, style: value),
+                  TextSpan(
+                    text: '${kept(fact.word)}\u00a0',
+                    style: plain ? ink : null,
+                  ),
+                TextSpan(text: fact.value, style: ink),
               ],
             ],
+            if (name.isEmpty) ...mark,
           ],
         ),
-        // design/tokens.json › type.cartCardPosition and cartCardValue.
-        style: pickerCartFactStyle(context, theme),
+        style: pickerCartTextStyle(context, theme),
       ),
     );
   }
 }
 
-/// The style of the words on a cart card's second line.
-TextStyle pickerCartFactStyle(
+/// The style of the words on a cart card: design/tokens.json › type.cartText.
+TextStyle pickerCartTextStyle(
   BuildContext context,
   SeatLayerResolvedPickerTheme theme,
 ) =>
     TextStyle(
       color: theme.mutedText,
-      fontSize: 13,
-      height: SeatLayerSizeTokens.cartFactLineHeight / 13,
+      fontSize: 14,
+      height: SeatLayerSizeTokens.cartLineHeight / 14,
       letterSpacing: 0,
       fontWeight: seatLayerBoldWeight(context, FontWeight.w500),
       fontFamily: theme.fontFamily,

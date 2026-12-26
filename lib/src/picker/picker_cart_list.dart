@@ -27,12 +27,14 @@ import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_buyer_asset_loader.dart';
 import 'picker_cart_facts.dart';
+import 'picker_cart_parts.dart';
+import 'picker_cart_places.dart';
+import 'picker_cart_rows.dart';
 import 'picker_internal.dart';
 import 'picker_money.dart';
 import 'picker_models.dart';
-import 'picker_header.dart' show seatLayerAccentText;
-import 'picker_offer_banner.dart';
 import 'picker_seat_card_parts.dart' show PickerFirstLine;
+import 'picker_seat_identity.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
 import 'picker_cart_removal.dart';
@@ -129,6 +131,7 @@ class SeatLayerCartList extends StatefulWidget {
 
 class _SeatLayerCartListState extends State<SeatLayerCartList> {
   final Set<String> _seenKeys = <String>{};
+  final PickerCartPlaces _places = PickerCartPlaces();
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +162,15 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     // that refusal is drawn as a state with a way out by the action bar.
     final removable = !SeatLayerPickerScope.optionsOf(context).readOnly;
     final locate = _seatViewOpener(context, controller);
+    VoidCallback? tap(SeatLayerTicketLine line) =>
+        line.seat == null ? null : () => _showSeat(controller, line.seat!);
+    final still = SeatLayerPickerMotion.reduced(context);
+    final cards = _places.of(pickerCartCards(lines), still: still);
+    void closed(String key, [SeatLayerTicketLine? line]) =>
+        setState(() => _places.closed(key, line));
+    // The first card that stays has no gap over it, also while the one that
+    // stood over it goes.
+    final top = cards.indexWhere((card) => !card.isGone);
 
     // The cards are rebuilt on the removals as well as on the snapshot: the
     // press that starts a removal changes how a card is drawn a second or more
@@ -169,22 +181,53 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (var index = 0; index < lines.length; index++) ...<Widget>[
-            if (index > 0) SizedBox(height: theme.layout.cartCardGap),
-            _ArrivalPop(
-              index: arrivals.indexOf(lines[index].item.lineKey),
-              child: SeatLayerCartCard(
-                line: lines[index],
-                removable: removable,
-                removing: removals.isRemoving(lines[index].item.label),
-                onRemove: () => _remove(controller, lines[index]),
-                onLocate: locate(lines[index]),
-                onTap: lines[index].seat == null
-                    ? null
-                    : () => _showSeat(controller, lines[index].seat!),
+          for (final (index, card) in cards.indexed)
+            PickerCartPlace(
+              key: ValueKey<String>(card.key),
+              gone: card.isGone,
+              onClosed: () => closed(card.key),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  top: index > top ? theme.layout.cartCardGap : 0,
+                  bottom: index < top ? theme.layout.cartCardGap : 0,
+                ),
+                child: _Resized(
+                  still: still,
+                  child: card.lines.length > 1
+                      ? PickerCartRowCard(
+                          lines: card.lines,
+                          removable: removable,
+                          isRemoving: (line) =>
+                              card.hasGone(line) ||
+                              removals.isRemoving(line.item.label),
+                          hasGone: (line) => !card.isGone && card.hasGone(line),
+                          onClosed: (line) => closed(card.key, line),
+                          onRemove: (line) => _remove(controller, line),
+                          onLocate: locate,
+                          onTap: tap,
+                          arriving: (line, child) => _ArrivalPop(
+                            index: arrivals.indexOf(line.item.lineKey),
+                            child: child,
+                          ),
+                        )
+                      : _ArrivalPop(
+                          index:
+                              arrivals.indexOf(card.lines.single.item.lineKey),
+                          child: SeatLayerCartCard(
+                            line: card.lines.single,
+                            removable: removable,
+                            removing: card.isGone ||
+                                removals
+                                    .isRemoving(card.lines.single.item.label),
+                            onRemove: () =>
+                                _remove(controller, card.lines.single),
+                            onLocate: locate(card.lines.single),
+                            onTap: tap(card.lines.single),
+                          ),
+                        ),
+                ),
               ),
             ),
-          ],
         ],
       ),
     );
@@ -395,33 +438,59 @@ String seatLayerCartCountWords(
 
 /// The seats under the count, as the hosted map writes them: the section once
 /// when every ticket shares it, then each seat as row-seat ("Dress Circle ·
-/// C-6, C-7"). A table booked as one, a booth or a standing area is its own
-/// name, and the same place stands once.
+/// C-6, C-7"). Seats that share their row too say it once as well ("Dress
+/// Circle · Row C · 6, 7"). A table booked as one, a booth or a standing area
+/// is its own name, and the same place stands once.
 String seatLayerCartSeatsLine(
   List<SeatLayerCheckoutLineItem> lines,
   SeatLayerPickerState state,
+  SeatLayerPickerStrings strings,
 ) {
-  final named = <(String, String)>[
-    for (final line in lines) _placeOf(line, state),
+  final places = <_CartPlace>[
+    for (final line in lines) _placeOf(line, state, strings),
   ];
-  final sections = <String>{for (final (section, _) in named) section};
+  final sections = <String>{for (final place in places) place.section};
   final one = sections.length == 1 ? sections.first : '';
-  final places = <String>{
-    for (final (section, place) in named)
-      if (place.isNotEmpty)
-        one.isNotEmpty || section.isEmpty ? place : '$section $place',
+  final rows = <String>{for (final place in places) place.rowText};
+  if (places.length > 1 &&
+      sections.length == 1 &&
+      rows.length == 1 &&
+      rows.first.isNotEmpty &&
+      places.every((place) => place.seat.isNotEmpty)) {
+    final seats = <String>[for (final place in places) place.seat]
+      ..sort(pickerCompareSeats);
+    return <String>[if (one.isNotEmpty) one, rows.first, seats.join(', ')]
+        .join(' · ');
+  }
+  final names = <String>{
+    for (final place in places)
+      if (place.name.isNotEmpty)
+        one.isNotEmpty || place.section.isEmpty
+            ? place.name
+            : '${place.section} ${place.name}',
   };
-  if (places.isEmpty) return '';
-  return '${one.isEmpty ? '' : '$one · '}${places.join(', ')}';
+  if (names.isEmpty) return '';
+  return '${one.isEmpty ? '' : '$one · '}${names.join(', ')}';
 }
 
-/// The section a ticket is in, and its place there. A whole suite is its own
-/// name, once for all of its seats.
-(String, String) _placeOf(
+/// Where a ticket is: its section, its row with its word, its seat, and its
+/// place in the section as one name.
+typedef _CartPlace = ({
+  String section,
+  String rowText,
+  String seat,
+  String name,
+});
+
+/// Where [item] is. A whole suite is its own name, once for all of its seats.
+_CartPlace _placeOf(
   SeatLayerCheckoutLineItem item,
   SeatLayerPickerState state,
+  SeatLayerPickerStrings strings,
 ) {
-  if (state.suiteOfLine(item) case final suite?) return ('', suite.name);
+  if (state.suiteOfLine(item) case final suite?) {
+    return (section: '', rowText: '', seat: '', name: suite.name);
+  }
   final seat = _seatBehind(state.selection, item);
   final section = _first(item.sectionLabel, seat?.sectionLabel);
   final row = pickerRowLabel(
@@ -429,14 +498,20 @@ String seatLayerCartSeatsLine(
     section,
     sectionCode: pickerSectionCode(state, section),
   );
-  final number = _first(item.seatNumber, seat?.seatNumber);
+  final number = _first(item.seatNumber, seat?.seatNumber) ?? '';
+  final word = seatLayerSpokenWord(
+    seat == null ? strings.rowWord : pickerRowWord(seat, strings),
+  );
   final place = <String>[
     if (row.isNotEmpty) row,
-    if (number != null) number,
+    if (number.isNotEmpty) number,
   ].join('-');
   return (
-    section ?? '',
-    place.isNotEmpty ? place : _first(item.displayLabel, item.label) ?? '',
+    section: section ?? '',
+    rowText: row.isEmpty ? '' : '$word $row',
+    seat: number,
+    name:
+        place.isNotEmpty ? place : _first(item.displayLabel, item.label) ?? '',
   );
 }
 
@@ -518,20 +593,15 @@ class SeatLayerCartCard extends StatelessWidget {
         for (final note in notes) note.spoken,
       ].join(', '),
       child: _SwipeToRemove(
-        enabled: removable && !line.held && !removing,
+        enabled: removable && !line.held,
+        removing: removing,
         onRemove: onRemove,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           excludeFromSemantics: true,
           onTap: onTap,
-          child: AnimatedOpacity(
-            // The one beat that says the press landed. It is not a departure —
-            // the card is still there — so it fades to a state rather than out.
-            opacity: removing ? SeatLayerOpacityTokens.removing : 1,
-            duration: SeatLayerPickerMotion.of(
-              context,
-              SeatLayerPickerMotion.crossfade,
-            ),
+          child: _Asked(
+            removing: removing,
             child: Container(
               constraints: BoxConstraints(
                 minHeight: seatLayerScaledExtent(
@@ -540,23 +610,7 @@ class SeatLayerCartCard extends StatelessWidget {
                   max: SeatLayerTypeScaleTokens.sheet,
                 ),
               ),
-              decoration: BoxDecoration(
-                // A held card is inventory the server has already set aside. A
-                // wash of the accent and a warmer border say so without spending
-                // a column on a word.
-                color: line.held
-                    ? Color.alphaBlend(
-                        pickerAlpha(theme.accent, .07), theme.surface)
-                    : theme.surface,
-                border: Border.all(
-                  color: line.held
-                      ? Color.alphaBlend(
-                          pickerAlpha(theme.accent, .45), theme.divider)
-                      : theme.divider,
-                ),
-                borderRadius:
-                    BorderRadius.circular(SeatLayerSizeTokens.cartCardRadius),
-              ),
+              decoration: pickerCartCardBox(theme, held: line.held),
               // At least the minimum, with the lines in the middle of it.
               child: Align(
                 heightFactor: 1,
@@ -565,18 +619,18 @@ class SeatLayerCartCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    _CardLines(
+                    _CardLine(
                       line: line,
                       facts: facts,
                       actions: <Widget>[
                         if (onLocate != null)
-                          _CardAction(
+                          PickerCartAction(
                             icon: Icons.visibility_outlined,
                             label: strings.viewFromHere,
                             onPressed: onLocate,
                           ),
                         if (removable)
-                          _CardAction(
+                          PickerCartAction(
                             icon: Icons.close_rounded,
                             label: removeWords.trimRight(),
                             // Inert, not gone: a target that disappears under
@@ -591,13 +645,13 @@ class SeatLayerCartCard extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                             SeatLayerSizeTokens.cartCardPadX +
-                                _CardMark.widthOf(line) +
+                                PickerCartMark.widthOf(line) +
                                 SeatLayerSizeTokens.cartCardMarkGap,
                             0,
                             SeatLayerSizeTokens.cartCardPadX,
                             SeatLayerSizeTokens.cartCardPadY,
                           ),
-                          child: _CardNotes(notes: notes),
+                          child: PickerCartNotes(notes: notes),
                         ),
                       ),
                   ],
@@ -611,14 +665,11 @@ class SeatLayerCartCard extends StatelessWidget {
   }
 }
 
-/// The two lines of a card: its name, then where in it the ticket is with the
-/// price and the actions at the end.
+/// What a card of one ticket says, with the price and the actions at the end.
 ///
-/// The actions stand over the lines, not between them: each is a whole touch
-/// target, which is taller than a line, and in the row it would set the row's
-/// height.
-class _CardLines extends StatelessWidget {
-  const _CardLines({
+/// The actions are whole touch targets, and they set the card's height.
+class _CardLine extends StatelessWidget {
+  const _CardLine({
     required this.line,
     required this.facts,
     required this.actions,
@@ -631,230 +682,53 @@ class _CardLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = seatLayerPickerThemeOf(context);
-    // design/tokens.json › type.cartCardName.
-    final name = TextStyle(
-      color: theme.text,
-      fontSize: 15,
-      height: SeatLayerSizeTokens.cartNameLineHeight / 15,
-      letterSpacing: 0,
-      fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
-      fontFamily: theme.fontFamily,
-    );
     final place = line.suite?.placeText;
-    return Stack(
+    return Row(
       children: <Widget>[
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              SeatLayerSizeTokens.cartCardPadX,
-              SeatLayerSizeTokens.cartCardPadY,
-              0,
-              SeatLayerSizeTokens.cartCardPadY,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                PickerFirstLine(style: name, child: _CardMark(line: line)),
-                const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          end: SeatLayerSizeTokens.cartCardPadX,
-                        ),
-                        child: Text.rich(
-                          TextSpan(
-                            text: line.section,
-                            children: <InlineSpan>[
-                              if (line.offer?.name != null) ...<InlineSpan>[
-                                const TextSpan(text: '\u00a0'),
-                                WidgetSpan(
-                                  alignment: PlaceholderAlignment.middle,
-                                  child: SeatLayerOfferMark(
-                                    earlyBird: line.offer!.earlyBird,
-                                    color: seatLayerAccentText(theme),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          style: name,
-                        ),
-                      ),
-                      const SizedBox(
-                          height: SeatLayerSizeTokens.cartCardLineGap),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          Expanded(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                PickerCartFactsLine(facts: facts),
-                                if (place != null)
-                                  PickerCartFactsLine(
-                                    facts: <PickerCartFact>[
-                                      (word: place, value: ''),
-                                    ],
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          _CardAmount(text: line.amountText),
-                          SizedBox(
-                            width: actions.isEmpty
-                                ? SeatLayerSizeTokens.cartCardPadX
-                                : actions.length *
-                                    SeatLayerSizeTokens.minimumHitTarget,
-                          ),
-                        ],
-                      ),
-                    ],
+        Expanded(
+          child: ExcludeSemantics(
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                SeatLayerSizeTokens.cartCardPadX,
+                SeatLayerSizeTokens.cartCardPadY,
+                SeatLayerSizeTokens.cartCardMarkGap,
+                SeatLayerSizeTokens.cartCardPadY,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  PickerFirstLine(
+                    style: pickerCartTextStyle(context, theme),
+                    child: PickerCartMark(line: line),
                   ),
-                ),
-              ],
+                  const SizedBox(width: SeatLayerSizeTokens.cartCardMarkGap),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        PickerCartText(
+                          name: line.section,
+                          offer: line.offer,
+                          facts: facts,
+                        ),
+                        if (place != null)
+                          PickerCartText(
+                            facts: <PickerCartFact>[(word: place, value: '')],
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        if (actions.isNotEmpty)
-          PositionedDirectional(
-            end: 0,
-            bottom: 0,
-            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
-          ),
+        ExcludeSemantics(child: PickerCartAmount(text: line.amountText)),
+        if (actions.isEmpty)
+          const SizedBox(width: SeatLayerSizeTokens.cartCardPadX),
+        ...actions,
       ],
-    );
-  }
-}
-
-/// The price at the end of the second line. It is never cut.
-class _CardAmount extends StatelessWidget {
-  const _CardAmount({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    return SeatLayerCrossFade(
-      token: text,
-      child: Text(
-        text,
-        softWrap: false,
-        // design/tokens.json › type.cartCardAmount.
-        style: TextStyle(
-          color: theme.text,
-          fontSize: 15,
-          height: SeatLayerSizeTokens.cartFactLineHeight / 15,
-          letterSpacing: 0,
-          fontWeight: seatLayerBoldWeight(context, FontWeight.w800),
-          fontFamily: theme.fontFamily,
-          fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-        ),
-      ),
-    );
-  }
-}
-
-/// What stands at the head of a card: the category colour, or the lock of a
-/// seat the server has already set aside.
-///
-/// A lock is not a colour: a held seat gets a mark that survives being read in
-/// greyscale, because it is the one state with consequences.
-class _CardMark extends StatelessWidget {
-  const _CardMark({required this.line});
-
-  final SeatLayerTicketLine line;
-
-  static const double _dot = 9;
-  static const double _lock = 17;
-
-  /// How wide the mark of [line] is.
-  static double widthOf(SeatLayerTicketLine line) => line.held ? _lock : _dot;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    if (line.held) {
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(
-            pickerAlpha(theme.accent, .18),
-            theme.surface,
-          ),
-          shape: BoxShape.circle,
-        ),
-        child: SizedBox.square(
-          dimension: _lock,
-          child: Icon(Icons.lock_rounded, size: 10, color: theme.accent),
-        ),
-      );
-    }
-    // The same hairline the confirm card's band dot carries, for the same
-    // reason: a pale category on the panel's own surface is otherwise a disc
-    // you cannot find.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: line.categoryColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: pickerAlpha(theme.text, .22)),
-      ),
-      child: const SizedBox.square(dimension: _dot),
-    );
-  }
-}
-
-/// One of the card's two actions: the glyph stays small, the target does not.
-///
-/// The target ends at the card's own edge, and the glyph stands in it on the
-/// middle of the card's last line.
-class _CardAction extends StatelessWidget {
-  const _CardAction({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    const target = SeatLayerSizeTokens.minimumHitTarget;
-    // The middle of the last line, from the bottom of the target.
-    final middle = SeatLayerSizeTokens.cartCardPadY +
-        MediaQuery.textScalerOf(context).scale(13) *
-            SeatLayerSizeTokens.cartFactLineHeight /
-            13 /
-            2;
-    // A TIGHT BOX, not a minimum. Material pads an icon button out to its own
-    // 48-point tap target whatever the style asks for, and the two targets
-    // stand side by side: the box is the touch floor exactly.
-    return SizedBox.square(
-      dimension: SeatLayerSizeTokens.minimumHitTarget,
-      child: IconButton(
-        tooltip: label,
-        onPressed: onPressed,
-        padding: EdgeInsets.only(top: math.max(0, target - 2 * middle)),
-        constraints: const BoxConstraints.tightFor(
-          width: SeatLayerSizeTokens.minimumHitTarget,
-          height: SeatLayerSizeTokens.minimumHitTarget,
-        ),
-        color: theme.mutedText,
-        style: IconButton.styleFrom(
-          minimumSize: const Size.square(SeatLayerSizeTokens.minimumHitTarget),
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        icon: Icon(icon, size: SeatLayerSizeTokens.cartActionIconSize),
-      ),
     );
   }
 }
@@ -899,70 +773,6 @@ List<SeatLayerCartNoteLine> seatLayerCartNoteLines(
   ]);
 }
 
-/// The notes, as a footnote under the line they belong to.
-class _CardNotes extends StatelessWidget {
-  const _CardNotes({required this.notes});
-
-  final List<SeatLayerCartNoteLine> notes;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = seatLayerPickerThemeOf(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: SeatLayerSizeTokens.cartNotePadTop),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: pickerAlpha(theme.divider, .72)),
-          ),
-        ),
-        child: Padding(
-          padding:
-              const EdgeInsets.only(top: SeatLayerSizeTokens.cartNotePadTop),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              for (var index = 0; index < notes.length; index++) ...<Widget>[
-                if (index > 0)
-                  const SizedBox(height: SeatLayerSizeTokens.cartNoteGap),
-                Text.rich(
-                  TextSpan(
-                    children: <InlineSpan>[
-                      TextSpan(
-                        text: notes[index].title,
-                        // design/tokens.json › type.cartNoteTitle.
-                        style: TextStyle(
-                          color: theme.text,
-                          fontWeight:
-                              seatLayerBoldWeight(context, FontWeight.w800),
-                        ),
-                      ),
-                      if (notes[index].note case final String note)
-                        TextSpan(
-                          text: ' $note',
-                          style: TextStyle(color: theme.mutedText),
-                        ),
-                    ],
-                  ),
-                  // design/tokens.json › type.cartNoteText.
-                  style: TextStyle(
-                    color: theme.mutedText,
-                    fontSize: 10,
-                    height: 1.35,
-                    fontWeight: seatLayerBoldWeight(context, FontWeight.w600),
-                    fontFamily: theme.fontFamily,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 /// A ticket the buyer can push out of the list.
 ///
 /// The native way out, beside the × rather than instead of it: the card follows
@@ -971,13 +781,13 @@ class _CardNotes extends StatelessWidget {
 /// is the same instruction given faster. Everything the × does afterwards, a
 /// swipe does too.
 ///
-/// It is deliberately not a [Dismissible]: that widget owns the removal,
-/// animates the gap closed itself, and needs a key per row; here the cart is
-/// the source of truth and the card disappears because the snapshot no longer
-/// has it.
+/// It is deliberately not a [Dismissible]: that widget owns the removal; here
+/// the cart is the source of truth. The card stays out of sight until the
+/// snapshot no longer has it, and comes back if the ticket stays in the cart.
 class _SwipeToRemove extends StatefulWidget {
   const _SwipeToRemove({
     required this.enabled,
+    required this.removing,
     required this.onRemove,
     required this.child,
   });
@@ -985,6 +795,9 @@ class _SwipeToRemove extends StatefulWidget {
   /// Whether this card may be swiped at all. A held card never is: those seats
   /// belong to a hold the host owns, and the card says so with a lock.
   final bool enabled;
+
+  /// Whether the buyer has asked for this ticket to go, by a swipe or by its ×.
+  final bool removing;
 
   /// Called once the swipe has committed — the same callback the × uses.
   final VoidCallback onRemove;
@@ -1003,7 +816,10 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 
   double _raw = 0;
   double _width = 0;
-  bool _committed = false;
+
+  /// Where the finger let go of the card it threw out, or null for a card that
+  /// is here.
+  double? _thrownFrom;
 
   @override
   void initState() {
@@ -1015,6 +831,12 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
   }
 
   @override
+  void didUpdateWidget(_SwipeToRemove old) {
+    super.didUpdateWidget(old);
+    if (old.removing && !widget.removing) _comeBack();
+  }
+
+  @override
   void dispose() {
     _slide.dispose();
     super.dispose();
@@ -1022,17 +844,22 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 
   bool get _reversed => Directionality.of(context) == TextDirection.rtl;
 
+  bool get _still => widget.removing || _thrownFrom != null;
+
   void _onStart(DragStartDetails details) {
+    if (_still) return;
     _slide.stop();
     _raw = _slide.value;
   }
 
   void _onUpdate(DragUpdateDetails details) {
+    if (_still) return;
     _raw += _reversed ? details.delta.dx : -details.delta.dx;
     _slide.value = pickerRubberBand(_raw, 0, _width);
   }
 
   void _onEnd(DragEndDetails details) {
+    if (_still) return;
     final velocity = _reversed
         ? details.velocity.pixelsPerSecond.dx
         : -details.velocity.pixelsPerSecond.dx;
@@ -1058,28 +885,47 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
   }
 
   void _commit(double velocity) {
-    if (_committed) return;
-    _committed = true;
-    if (SeatLayerPickerMotion.reduced(context)) {
-      _finish();
-      return;
-    }
-    // Out of the plate first, then gone: a card that vanishes under the finger
+    _raw = 0;
+    // Out first, then its place closes: a card that vanishes under the finger
     // leaves the buyer unsure which ticket they removed.
-    _slide
-        .animateWith(
-          SpringSimulation(pickerSheetSpring, _slide.value, _width, velocity),
-        )
-        .whenComplete(_finish);
+    if (SeatLayerPickerMotion.reduced(context)) {
+      _slide.value = 0;
+    } else {
+      _thrownFrom = math.min(_slide.value, _width - 1);
+      _slide.animateWith(
+        SpringSimulation(pickerSheetSpring, _slide.value, _width, velocity),
+      );
+    }
+    widget.onRemove();
+    // Nobody took it out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !widget.removing) _comeBack();
+    });
   }
 
-  void _finish() {
-    if (!mounted) return;
-    _committed = false;
-    _raw = 0;
-    _slide.value = 0;
-    widget.onRemove();
+  /// Back the way it went, and there again once it is home.
+  void _comeBack() {
+    if (_thrownFrom == null) return;
+    _slide.removeStatusListener(_home);
+    if (SeatLayerPickerMotion.reduced(context)) {
+      _thrownFrom = null;
+    } else {
+      _slide.addStatusListener(_home);
+    }
+    _returnHome(0);
   }
+
+  void _home(AnimationStatus status) {
+    if (status.isAnimating) return;
+    _slide.removeStatusListener(_home);
+    if (mounted && !widget.removing) setState(() => _thrownFrom = null);
+  }
+
+  /// The card and the red under it fade out while the card leaves.
+  double get _seen => switch (_thrownFrom) {
+        null => 1,
+        final from => 1 - ((_slide.value - from) / (_width - from)).clamp(0, 1),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -1095,48 +941,109 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
           onHorizontalDragStart: _onStart,
           onHorizontalDragUpdate: _onUpdate,
           onHorizontalDragEnd: _onEnd,
-          child: Stack(
-            children: [
-              // The plate is only drawn while there is something to see, so a
-              // list at rest is the same list it has always been.
-              if (travelled > 0)
-                Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      SeatLayerSizeTokens.cartCardRadius,
-                    ),
-                    child: ColoredBox(
-                      // The one place in the picker that is never the accent: a
-                      // brand colour that happens to be red would make every
-                      // other swipe look like a warning, and a brand colour that
-                      // happens to be green would make this one look safe.
-                      color: theme.error,
-                      child: const Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(end: 14),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            size: 16,
-                            // The same ink the inline error bar puts on this
-                            // same red.
-                            color: Colors.white,
+          child: Opacity(
+            opacity: _seen,
+            child: Stack(
+              children: [
+                // The plate is only drawn while there is something to see, so a
+                // list at rest is the same list it has always been.
+                if (travelled > 0)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        SeatLayerSizeTokens.cartCardRadius,
+                      ),
+                      child: ColoredBox(
+                        // The one place in the picker that is never the accent: a
+                        // brand colour that happens to be red would make every
+                        // other swipe look like a warning, and a brand colour that
+                        // happens to be green would make this one look safe.
+                        color: theme.error,
+                        child: const Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: Padding(
+                            padding: EdgeInsetsDirectional.only(end: 14),
+                            child: Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
+                              // The same ink the inline error bar puts on this
+                              // same red.
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
+                Transform.translate(
+                  offset: Offset(_reversed ? travelled : -travelled, 0),
+                  child: _SwipedAway(
+                    out: _thrownFrom != null,
+                    child: widget.child,
+                  ),
                 ),
-              Transform.translate(
-                offset: Offset(_reversed ? travelled : -travelled, 0),
-                child: widget.child,
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
   }
+}
+
+/// A card whose ticket has been asked for, by its × or by a swipe.
+///
+/// The one beat that says the press landed. It is not a departure, the card is
+/// still there, so it fades to a state rather than out. A card swiped away keeps
+/// its ink: the red under it would show through.
+class _Asked extends StatelessWidget {
+  const _Asked({required this.removing, required this.child});
+
+  final bool removing;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedOpacity(
+        opacity: removing && !_SwipedAway.of(context)
+            ? SeatLayerOpacityTokens.removing
+            : 1,
+        duration: SeatLayerPickerMotion.of(
+          context,
+          SeatLayerPickerMotion.crossfade,
+        ),
+        child: child,
+      );
+}
+
+/// Tells the card in it whether a swipe has thrown it out.
+class _SwipedAway extends InheritedWidget {
+  const _SwipedAway({required this.out, required super.child});
+
+  final bool out;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SwipedAway>()?.out ?? false;
+
+  @override
+  bool updateShouldNotify(_SwipedAway old) => old.out != out;
+}
+
+/// A card whose height goes with the number of its tickets.
+class _Resized extends StatelessWidget {
+  const _Resized({required this.still, required this.child});
+
+  final bool still;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => still
+      ? child
+      : AnimatedSize(
+          duration: SeatLayerPickerMotion.sheet,
+          curve: SeatLayerPickerMotion.easeEnter,
+          alignment: Alignment.topCenter,
+          child: child,
+        );
 }
 
 /// A newly arrived card settling in, one after the next.
@@ -1145,20 +1052,30 @@ class _SwipeToRemoveState extends State<_SwipeToRemove>
 /// together reads as a page redraw, landing them in sequence reads as seats
 /// being found. The whole set is bounded, so a large result never turns the
 /// arrival into a wait.
-class _ArrivalPop extends StatelessWidget {
+class _ArrivalPop extends StatefulWidget {
   const _ArrivalPop({required this.index, required this.child});
 
+  /// Its turn among the cards that arrive with it, or -1 for one that was here.
   final int index;
 
   final Widget child;
 
   @override
+  State<_ArrivalPop> createState() => _ArrivalPopState();
+}
+
+class _ArrivalPopState extends State<_ArrivalPop> {
+  /// Kept from the first frame: a card that has arrived stays the same card.
+  late final int _index = widget.index;
+
+  @override
   Widget build(BuildContext context) {
-    if (index < 0 || SeatLayerPickerMotion.reduced(context)) return child;
-    final delay = SeatLayerPickerMotion.stagger * index;
+    if (_index < 0 || SeatLayerPickerMotion.reduced(context)) {
+      return widget.child;
+    }
+    final delay = SeatLayerPickerMotion.stagger * _index;
     final total = SeatLayerPickerMotion.pop + delay;
     return TweenAnimationBuilder<double>(
-      key: ValueKey<int>(index),
       tween: Tween<double>(begin: 0, end: 1),
       duration:
           total > SeatLayerPickerMotion.fly ? SeatLayerPickerMotion.fly : total,
@@ -1173,11 +1090,11 @@ class _ArrivalPop extends StatelessWidget {
         opacity: value,
         child: Transform.scale(
           scale: .94 + (.06 * value),
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: inner,
         ),
       ),
-      child: child,
+      child: widget.child,
     );
   }
 }
