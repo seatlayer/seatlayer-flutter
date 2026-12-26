@@ -17,6 +17,7 @@ import 'picker_buyer_prompt.dart';
 import 'picker_cart_list.dart';
 import 'seat_layer_picker.dart';
 import 'picker_seat_lift.dart';
+import 'picker_seat_over_card_3d.dart';
 import 'picker_spotlight_reach.dart';
 import 'picker_states.dart';
 import 'picker_status_views.dart';
@@ -170,6 +171,12 @@ class _SeatLayerPickerAdaptiveLayoutState
     // against where the seat is NOW. See [_spotlightAnchor].
     onChanged: () => mounted ? setState(() {}) : null,
     page: () => _picker?.framingPage,
+  );
+
+  /// The same in 3D, where the view brings the seat out over its card.
+  late final PickerSeatOver3D _seatOver3D = PickerSeatOver3D(
+    (seatId, covered) async =>
+        _picker?.seatOverCard3D(seatId, covered: covered),
   );
 
   /// Where the glass behind the seat card leaves the map clear.
@@ -517,6 +524,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         final seatCardWide = prompt.cardBesideSeat;
         // The same card over the scene, in its own dimensions.
         final seatCard3D = seatCardUp && venue3DUp;
+        final seat3D = seatCard3D ? asked?.seatId ?? cardSeat?.id : null;
         final venue3D = panoramaUp
             ? const SizedBox.shrink()
             : pickerPart(
@@ -621,6 +629,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             asked != null && !venue3DUp ? asked.seatId : null,
             revision: state.revision,
           );
+          _tellScene(seat3D, 0);
           _regions.remeasureAfterFrame();
           return SeatLayerBlockedRegionScope(
             registry: _regions,
@@ -704,7 +713,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                         : null,
                                     follow: seatFollow,
                                     onDismiss: dismissSeatCard,
-                                    onCardTop: asked != null && !venue3DUp
+                                    onCardTop: asked != null || seatCard3D
                                         ? _measuredCardTop
                                         : null,
                                     child: buyerPrompt,
@@ -847,8 +856,8 @@ class _SeatLayerPickerAdaptiveLayoutState
             ? PickerPhoneLevels.reach(context, lift: bottomBand)
             : bottomBand;
         // The card stands at the foot, and the MAP is what moves out from under
-        // it. In 3D the scene frames itself and the card rests over the
-        // picture.
+        // it. In 3D the view is told what the card covers, and brings a seat
+        // out from under it.
         //
         // Where the runtime can PAN a seat into place (`picker.frameSeat`), the
         // card is deliberately NOT reported as an inset: an inset re-frames the
@@ -882,6 +891,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             revision: state.revision,
           );
         }
+        _tellScene(seat3D, topBand);
         // Keep building while the map is still changing size under the card, or
         // while the lift is waiting for it to hold still: the cart collapsing to
         // peek is an animation, and each frame of it changes the height the card
@@ -1407,6 +1417,7 @@ class _SeatLayerPickerAdaptiveLayoutState
     // The map is not put back: the runtime either goes with this layout or
     // is re-framed by whatever mounts next.
     _seatLift.forget();
+    _seatOver3D.forget();
     _regions.dispose();
     super.dispose();
   }
@@ -1459,6 +1470,13 @@ class _SeatLayerPickerAdaptiveLayoutState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  /// What the card about [seatId] covers of the 3D view.
+  void _tellScene(String? seatId, double topInset) {
+    final height = _mapBox()?.size.height ?? 0;
+    final covered = _cardBand(height, topInset);
+    _seatOver3D.sync(seatId: seatId, mapHeight: height, covered: covered);
   }
 
   Future<void> _removeSeat(
