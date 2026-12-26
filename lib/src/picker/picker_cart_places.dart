@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_rows.dart';
 import 'picker_motion.dart';
+import 'picker_standing_tickets.dart';
 
 /// One card of the list: its tickets, and which of them have gone.
 class PickerCartPlaceCard {
@@ -91,7 +92,7 @@ class PickerCartPlaces {
     final first = lines.first;
     final key = pickerCartHasRow(first)
         ? 'row ${first.section}\n${first.rowLabel}'
-        : 'line ${first.item.label}';
+        : 'line ${seatLayerStandingKey(first.item) ?? first.item.label}';
     // Two cards of one row, one of them held.
     var own = key;
     for (var again = 2; !taken.add(own); again++) {

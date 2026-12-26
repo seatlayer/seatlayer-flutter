@@ -18,6 +18,7 @@ import 'picker_layout.dart';
 import 'picker_line_note.dart';
 import 'picker_models.dart';
 import 'picker_motion.dart';
+import 'picker_standing_tickets.dart';
 import 'picker_status_views.dart';
 import 'picker_strings.dart';
 import 'picker_toast.dart';
@@ -826,11 +827,14 @@ class _BookedSeatList extends StatelessWidget {
   final SeatLayerCheckoutHandoff handoff;
   final SeatLayerResolvedPickerTheme theme;
 
-  /// The booked lines, with the first of each suite's standing for them all.
+  /// The booked lines, with the first of each suite's standing for them all,
+  /// and the first of the standing tickets that are the same.
   Iterable<SeatLayerCheckoutLineItem> get _lines {
     final suites = <String>{};
-    return handoff.lineItems.where(
-      (line) => line.suite == null || suites.add(line.suite!.id),
+    return seatLayerStandingTogether(
+      handoff.lineItems.where(
+        (line) => line.suite == null || suites.add(line.suite!.id),
+      ),
     );
   }
 

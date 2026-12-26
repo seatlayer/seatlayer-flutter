@@ -45,7 +45,10 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
   @internal
   SeatLayerPickerState failed(Object error, String command, [Object? payload]) {
     if (error is SeatLayerError) {
-      final label = jStr(jGet(payload, 'label'));
+      final labels = jGet(payload, 'labels');
+      final label = jStr(
+        labels is List ? labels.firstOrNull : jGet(payload, 'label'),
+      );
       final line = value.cartLines
           .where((item) => label != null && item.label == label)
           .firstOrNull;

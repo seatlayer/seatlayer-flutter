@@ -37,6 +37,7 @@ import 'picker_seat_card_parts.dart' show PickerFirstLine;
 import 'picker_seat_identity.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_notes.dart';
+import 'picker_standing_tickets.dart';
 import 'picker_cart_removal.dart';
 import 'picker_suites.dart';
 import 'picker_haptics.dart';
@@ -71,14 +72,20 @@ class SeatLayerTicketLine {
     this.seat,
     this.suite,
     this.offer,
+    this.tierName,
   });
 
   /// The ticket offer that sets the price of the ticket, or null. The card has
   /// its mark after the name.
   final SeatLayerPriceOffer? offer;
 
+  /// The ticket type, where the buyer had one to choose and [seat] does not
+  /// know it: a standing ticket has no seat behind it.
+  final String? tierName;
+
   /// The cart line this stands for; [SeatLayerCheckoutLineItem.label] is the
-  /// inventory identity used for removal.
+  /// inventory identity used for removal. Standing tickets that are the same
+  /// have the line of the first, with the number of them all.
   final SeatLayerCheckoutLineItem item;
 
   /// The whole suite this stands for, or null for a ticket of its own. [item]
@@ -135,7 +142,7 @@ class SeatLayerCartList extends StatefulWidget {
 }
 
 class _SeatLayerCartListState extends State<SeatLayerCartList> {
-  final Set<String> _seenKeys = <String>{};
+  final Set<Object> _seenKeys = <Object>{};
   final PickerCartPlaces _places = PickerCartPlaces();
 
   @override
@@ -153,13 +160,14 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
       return const SizedBox.shrink();
     }
 
-    final arrivals = <String>[
+    final arrivals = <Object>[
       for (final line in lines)
-        if (!_seenKeys.contains(line.item.lineKey)) line.item.lineKey,
+        if (!_seenKeys.contains(seatLayerCartLineKey(line.item)))
+          seatLayerCartLineKey(line.item),
     ];
     _seenKeys
       ..clear()
-      ..addAll(lines.map((line) => line.item.lineKey));
+      ..addAll(lines.map((line) => seatLayerCartLineKey(line.item)));
 
     // The × stays on a card even while the host owns the hold:
     // hiding it left a buyer back from checkout with a washed
@@ -211,13 +219,15 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
                           onLocate: locate,
                           onTap: tap,
                           arriving: (line, child) => _ArrivalPop(
-                            index: arrivals.indexOf(line.item.lineKey),
+                            index: arrivals
+                                .indexOf(seatLayerCartLineKey(line.item)),
                             child: child,
                           ),
                         )
                       : _ArrivalPop(
-                          index:
-                              arrivals.indexOf(card.lines.single.item.lineKey),
+                          index: arrivals.indexOf(
+                            seatLayerCartLineKey(card.lines.single.item),
+                          ),
                           child: SeatLayerCartCard(
                             line: card.lines.single,
                             removable: removable,
@@ -268,9 +278,12 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
     final removals = seatLayerCartRemovalsOf(controller);
     final label = line.item.label;
-    // Seats that are sold only together leave together.
+    // Standing tickets of one line leave together, and so do seats that are
+    // sold only together.
+    final standing =
+        seatLayerStandingLabels(line.item, controller.value.cartLines);
     final leaving = <String>[
-      label,
+      ...standing,
       if (line.seat case final seat?)
         for (final one
             in seatLayerSoldTogether(controller.value.selection, seat))
@@ -287,12 +300,25 @@ class _SeatLayerCartListState extends State<SeatLayerCartList> {
     // The FAILURE path below keeps its telling: a removal that did not happen
     // is the one case the tray cannot show by itself.
     try {
-      await controller.removeObject(label);
+      if (standing.length > 1) {
+        await controller.removeCartLines(standing);
+      } else {
+        await controller.removeObject(label);
+      }
     } catch (_) {
       // The controller has already published the typed failure, which the
       // sheet's inline action error draws. What is owed here is the card: it
       // was faded in the same frame as the press, and it comes back.
       leaving.forEach(removals.restore);
+      // Standing tickets that a page takes off one by one may have gone in part.
+      if (standing.length > 1) {
+        final left = <String>{
+          for (final item in controller.value.cartLines) item.label,
+        };
+        standing
+            .where((gone) => !left.contains(gone))
+            .forEach((gone) => callbacks.onSeatRemoved?.call(gone));
+      }
       return;
     }
     // A reply that left the line standing is not a removal, however it was
@@ -343,12 +369,16 @@ List<SeatLayerTicketLine> _resolveLines(
   // yes shows them a ticket they have not taken.
   final confirmed =
       SeatLayerPickerScope.controllerOf(context).confirmedCartLines;
-  // The lines of one suite are one card, where the first of them stood.
+  // The lines of one suite are one card, where the first of them stood. So are
+  // the standing tickets that are the same.
   final suites = <String>{};
   return <SeatLayerTicketLine>[
-    for (final item in confirmed)
-      if (item.suiteId == null || suites.add(item.suiteId!))
-        _resolveLine(context, state, item, theme),
+    for (final item in seatLayerStandingTogether(
+      confirmed.where(
+        (item) => item.suiteId == null || suites.add(item.suiteId!),
+      ),
+    ))
+      _resolveLine(context, state, item, theme),
   ];
 }
 
@@ -408,6 +438,12 @@ SeatLayerTicketLine _resolveLine(
     item: item,
     seat: seat,
     offer: state.priceOfferOf(item.categoryKey, tierId: item.tierId),
+    tierName: (category?.tiers.length ?? 0) < 2
+        ? null
+        : category!.tiers
+            .where((tier) => tier.id == item.tierId)
+            .firstOrNull
+            ?.name,
     section: table
         ? '${strings.tableWord} '
             '${row ?? _first(item.displayLabel, seat?.displayLabel) ?? item.buyerFacingLabel}'
@@ -590,6 +626,8 @@ class SeatLayerCartCard extends StatelessWidget {
     final together = line.seat?.resale?.seatIds.length ?? 0;
     final removeWords = switch (suite?.removeText ?? '') {
       '' when together > 1 => strings.removeSeats(together),
+      '' when line.item.objectType == ObjectType.ga =>
+        '${strings.removeTickets(line.item.quantity)} ${line.section}',
       '' => '${strings.removeSeat} ${line.section} ${line.seatLabel}',
       final words => '$words ${line.section} ${line.seatLabel}',
     };

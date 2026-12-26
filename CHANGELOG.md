@@ -11,6 +11,7 @@
 **Improved**
 
 - **The cart takes much less room.** The seats of one row share a card: "215 · Row 28" and "4 × €80" once, and each seat as its number with a × of its own. Seats with different prices stand beside theirs, and seats with a note or a view to open are listed one under the other. A ticket alone in its row is one line instead of two. The line under the total says a shared row once as well: "215 · Row 28 · 5, 6, 10".
+- **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3 tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1` that is one command. In your own cart: `controller.removeCartLines(labels)`.
 - **`SeatLayerPicker.prewarm(configuration: …)` prepares the picker of one event.** With a map page that names `page-prepare-v1` the event's map is there before the buyer opens it. Without a configuration it prepares the page alone, as before.
 - **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the event while it loads, not after it.
 - **A ticket added after the seats were held looks like one.** Its outline is dashed, and the button says "Secure 2 more & checkout". Where your app has the hold, only the seats on it have the lock, and the new ones can be taken out of the cart again. It needs a map page that names `cart-line-held-v1`. In your own cart: `held` on a cart line, and `unheldTicketCount`.

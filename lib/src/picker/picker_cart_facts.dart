@@ -45,13 +45,16 @@ List<PickerCartFact> pickerCartFacts(
       if (suite.kindText.isNotEmpty) (word: suite.kindText, value: ''),
     ];
   }
-  final tier = seat == null || (seat.tiers?.length ?? 0) < 2
-      ? null
-      : seat.tiers!
-          .where((tier) => tier.id == (item.tierId ?? seat.tierId))
-          .firstOrNull
-          ?.name
-          .trim();
+  final tiers = seat?.tiers;
+  final tier = (tiers == null
+          ? line.tierName
+          : tiers.length < 2
+              ? null
+              : tiers
+                  .where((tier) => tier.id == (item.tierId ?? seat!.tierId))
+                  .firstOrNull
+                  ?.name)
+      ?.trim();
   final List<PickerCartFact> place;
   if (item.objectType == ObjectType.ga) {
     place = <PickerCartFact>[
