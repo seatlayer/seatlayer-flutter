@@ -913,7 +913,7 @@ class _CardNotes extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: pickerAlpha(theme.divider, .72)),
+            top: BorderSide(color: theme.divider),
           ),
         ),
         child: Padding(

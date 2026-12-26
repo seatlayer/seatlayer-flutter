@@ -187,7 +187,8 @@ void main() {
   });
 
   testWidgets('a second press asks to give all of them back', (tester) async {
-    final (map, picker) = await open(tester);
+    final given = <String>[];
+    final (map, picker) = await open(tester, given: given);
     map.emit(_chosen(<int>[7, 8], soldWith: <int>[7, 8], revision: 2));
     picker.markSeatAnswered('D-7');
     await pumpToRest(tester);
@@ -200,6 +201,10 @@ void main() {
     expect(_onCard('Row D, seats 7 and 8'), findsOneWidget);
     expect(_onCard('Remove 2 seats'), findsOneWidget);
     expect(_onCard('These 2 seats are sold together.'), findsOneWidget);
+
+    await tester.tap(_onCard('Remove 2 seats'));
+    await pumpToRest(tester);
+    expect(given, <String>['D-8', 'D-7'], reason: 'the host hears of each');
   });
 
   testWidgets('one cross in the cart takes both lines', (tester) async {

@@ -199,7 +199,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
       if (suite != null)
         suite.price
       else
-        for (final one in seats) seatLayerPickerSelectedPrice(one, tierId),
+        for (final one in seats)
+          // A table that is sold whole costs its price for each guest.
+          for (var guest = 0; guest < pickerGuestsOf(one); guest++)
+            seatLayerPickerSelectedPrice(one, tierId),
     ];
     final currency =
         suite?.currency ?? seatLayerPickerSelectedCurrency(seat, tierId);
@@ -466,11 +469,21 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     if (_answering) return;
     _answering = true;
     if (!widget.wide) controller.emitHaptic(PickerHapticCue.ticketRemoved);
+    final callbacks = SeatLayerPickerScope.callbacksOf(context);
+    // Read before the seat goes: seats that are sold only together leave
+    // together, and the host hears of each, as from the cart's ✕.
+    final leaving = seatLayerSoldTogether(
+      controller.value.selection,
+      widget.seat,
+    );
     try {
       if (widget.onConfirm case final confirm?) {
         await confirm(widget.seat);
       } else {
         await controller.removeObject(widget.seat.label);
+      }
+      for (final gone in leaving) {
+        callbacks.onSeatRemoved?.call(gone.label);
       }
       _finish();
     } catch (_) {

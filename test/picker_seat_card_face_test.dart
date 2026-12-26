@@ -41,6 +41,25 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
+  testWidgets('a table sold whole costs its price for each guest',
+      (tester) async {
+    await show(
+      tester,
+      seat: <String, Object?>{
+        'objectType': 'table',
+        'bookingMode': 'whole',
+        'capacity': 6,
+        'quantity': 6,
+        'rowLabel': 'V7',
+        'seatNumber': null,
+      },
+    );
+
+    expect(find.text('Table V7'), findsOneWidget);
+    expect(find.text('€150'), findsOneWidget);
+    expect(find.text('€25 each'), findsOneWidget);
+  });
+
   testWidgets('the seat is the headline, and its place a small line over it',
       (tester) async {
     await show(tester);

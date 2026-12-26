@@ -20,6 +20,17 @@ String pickerRowWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
 String pickerSeatWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
     seat.objectType == ObjectType.booth ? strings.placeWord : strings.seatWord;
 
+/// How many guests [seat] is paid for: a table booked as one has its price for
+/// each of them, and everything else is one ticket.
+int pickerGuestsOf(SelectedSeat seat) {
+  final mode = seat.bookingMode?.trim() ?? '';
+  if (seat.objectType != ObjectType.table || mode.isEmpty) return 1;
+  final guests = seat.quantity ??
+      (mode == 'variable' ? seat.minOccupancy : seat.capacity) ??
+      1;
+  return guests < 1 ? 1 : guests;
+}
+
 /// The cells a table booked as one names itself with, after the section:
 /// its party size and its name, "Guests 4 · Table T2", or null for anything
 /// else. A party table gives its range ("Guests 2–6"); in the cart
