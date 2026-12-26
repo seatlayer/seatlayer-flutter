@@ -4,6 +4,7 @@ library;
 import '../payloads.dart';
 import 'picker_models.dart';
 import 'picker_places_card.dart' show pickerOrderLimitWords;
+import 'picker_sales_closed.dart';
 import 'picker_standing_amounts.dart';
 import 'picker_strings.dart';
 import 'picker_waiting_line.dart';
@@ -25,7 +26,7 @@ enum PickerRefusedPress {
   /// What the buyer is told.
   String words(SeatLayerPickerState state, SeatLayerPickerStrings strings) =>
       switch (this) {
-        salesClosed => strings.salesClosedToast,
+        salesClosed => PickerSalesClosedWords.of(state, strings).toast,
         soldOut => strings.soldOutTitle,
         inCheckout => strings.holdInCheckoutTitle,
         orderLimit => pickerOrderLimitWords(

@@ -61,6 +61,7 @@ const Map<String, Object?> _table = <String, Object?>{
 final class _Page {
   _Page({
     this.closed = false,
+    this.salesState,
     this.area = _floor,
     this.maxSelection = 10,
     this.owner,
@@ -70,6 +71,7 @@ final class _Page {
   });
 
   bool closed;
+  final String? salesState;
   Map<String, Object?> area;
   final int maxSelection;
 
@@ -133,6 +135,7 @@ final class _Page {
       'event': <String, Object?>{
         ...raw['event']! as Map<String, Object?>,
         'salesClosed': closed,
+        'salesState': salesState,
       },
       'hold': <String, Object?>{
         'active': owner != null,
@@ -267,6 +270,15 @@ void main() {
         await pumpToRest(tester);
       });
     }
+
+    testWidgets('an event that is over says so', (tester) async {
+      final page = _Page(closed: true, salesState: 'ended');
+      await page.open(tester);
+      await page.press(tester, _seat(1));
+      await _settle(tester);
+      expect(find.text(_en.eventEndedToast), findsOneWidget);
+      await pumpToRest(tester);
+    });
 
     testWidgets('the reason is said once for each press', (tester) async {
       final page = _Page(closed: true);
