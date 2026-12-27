@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_cart_bar.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/picker/picker_connection.dart';
 
 import 'fake_webview_platform.dart';
 import 'picker_test_fixture.dart';

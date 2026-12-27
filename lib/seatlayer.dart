@@ -12,44 +12,34 @@
 /// detail and may change without a major version.
 library seatlayer;
 
-export 'src/bridge/bridge_client.dart'
-    show BridgeChannel, BridgeSignal, HelloSignal, EventSignal, UnhandledSignal;
+export 'src/bridge/bridge_client.dart' show EventSignal;
 export 'src/bridge/bridge_protocol.dart'
-    show
-        ProtocolRange,
-        Negotiation,
-        NegotiationAgreed,
-        NegotiationIncompatible,
-        negotiate,
-        seatLayerProtocolMin,
-        seatLayerProtocolMax,
-        BridgeErrorCode,
-        BridgeErrorPayload,
-        HoldConflict;
-export 'src/bridge/envelope.dart'
-    show Envelope, EnvelopeKind, EnvelopeKindUnknown;
-export 'src/open_enums.dart';
-export 'src/payloads.dart';
+    show ProtocolRange, BridgeErrorCode, BridgeErrorPayload, HoldConflict;
+export 'src/open_enums.dart'
+    hide
+        eventModeOrNull,
+        transportNameOrNull,
+        objectTypeOrNull,
+        seatStatusOrNull;
+export 'src/payloads.dart'
+    hide
+        seatLayerSeatViewChromeCapability,
+        seatLayerNativeChromeContractCapability,
+        seatLayerViewportInsetsCapability,
+        seatLayerFloorStackCapability,
+        seatLayerChartLoadTraceCapability,
+        seatLayerSeatViewThumbnailCapability,
+        seatLayerAccessibilityFocusCapability,
+        seatLayerSectionAccessCountsCapability;
 export 'src/picker/picker_camera_actions.dart' show SeatLayerPickerCamera;
 export 'src/picker/picker_accessibility.dart'
     show SeatLayerPickerAccessibilityFilters, SeatLayerPickerAccessibleStepper;
 export 'src/picker/picker_accessibility_focus.dart'
-    show
-        SeatLayerAccessibleTour,
-        SeatLayerPickerAccessibilityFocus,
-        seatLayerAccessibleSectionCount,
-        seatLayerAccessibleTourOf,
-        seatLayerSectionAccessibleFree;
+    show SeatLayerPickerAccessibilityFocus;
 export 'src/picker/picker_adaptive_layout.dart'
     show SeatLayerPickerAdaptiveLayout;
 export 'src/picker/picker_availability.dart'
-    show
-        SeatLayerAvailabilityRefresh,
-        SeatLayerHoldLapse,
-        SeatLayerRecovery,
-        seatLayerAccessNeedsCapability,
-        seatLayerAvailabilityRefreshCapability,
-        seatLayerHoldSelectionCapability;
+    show SeatLayerAvailabilityRefresh, SeatLayerHoldLapse, SeatLayerRecovery;
 export 'src/picker/picker_best_seats.dart' show SeatLayerBestSeatsForm;
 export 'src/picker/picker_builders.dart'
     show
@@ -66,16 +56,14 @@ export 'src/picker/picker_cart_list.dart'
         SeatLayerCartCard,
         SeatLayerCartList,
         SeatLayerCartNoteLine,
-        SeatLayerTicketLine,
-        seatLayerCartNoteLines;
+        SeatLayerTicketLine;
 export 'src/picker/picker_cart_sheet.dart'
     show SeatLayerBookButton, SeatLayerCartSheet;
 export 'src/picker/picker_checkout_cta.dart'
     show
         SeatLayerCheckoutCta,
         SeatLayerCheckoutCtaLabel,
-        SeatLayerCheckoutCtaState,
-        seatLayerCheckoutCtaState;
+        SeatLayerCheckoutCtaState;
 export 'src/picker/picker_chart_load.dart'
     show SeatLayerChartLoad, SeatLayerChartLoadTrace;
 export 'src/picker/picker_confirm_card.dart'
@@ -88,9 +76,7 @@ export 'src/picker/picker_header.dart'
     show
         SeatLayerPickerHeader,
         SeatLayerPickerHoldCountdown,
-        SeatLayerPickerSalesClosedPill,
-        seatLayerAccentText,
-        seatLayerPickerNow;
+        SeatLayerPickerSalesClosedPill;
 export 'src/picker/picker_hold_lapse.dart' show SeatLayerHoldLapseNotice;
 export 'src/picker/picker_layout.dart' show SeatLayerPickerLayout;
 export 'src/picker/picker_sheet_drag.dart' show SeatLayerSheetDetent;
@@ -110,16 +96,13 @@ export 'src/picker/picker_map_controls.dart'
         SeatLayerPickerZoomOutButton,
         SeatLayerPickerZoomToFitButton;
 export 'src/picker/picker_connection.dart'
-    show
-        SeatLayerConnectionShown,
-        SeatLayerConnectionState,
-        seatLayerConnectionStateCapability;
-export 'src/picker/picker_mark_booked.dart'
-    show SeatLayerPickerMarkBooked, seatLayerMarkBookedCapability;
-export 'src/picker/picker_models.dart';
+    show SeatLayerConnectionShown, SeatLayerConnectionState;
+export 'src/picker/picker_mark_booked.dart' show SeatLayerPickerMarkBooked;
+export 'src/picker/picker_models.dart'
+    hide checkoutLinesOf, pickerSameSelection, pickerSameValidity;
 export 'src/picker/picker_motion.dart' show SeatLayerPickerMotion;
 export 'src/picker/picker_offer_banner.dart' show SeatLayerPickerOfferBanner;
-export 'src/picker/picker_options.dart';
+export 'src/picker/picker_options.dart' hide seatLayerHostPricingCapability;
 export 'src/picker/picker_prompts.dart'
     show SeatLayerPickerGeneralAdmissionPrompt, SeatLayerPickerTablePrompt;
 export 'src/picker/picker_seat_confirmation.dart'
@@ -137,15 +120,12 @@ export 'src/picker/picker_section_navigator.dart'
     show SeatLayerPickerSectionNavigator;
 export 'src/picker/picker_states.dart'
     show
-        SeatLayerAccessTelling,
         SeatLayerPickerAccessPanel,
         SeatLayerPickerBookedOverlay,
         SeatLayerPickerExtendHoldPrompt,
         SeatLayerPickerSalesClosedStatement,
         SeatLayerPickerSoldOutOverlay,
         SeatLayerPickerStateLayer,
-        seatLayerAccessTelling,
-        seatLayerHoldExtendThreshold,
         seatLayerPickerIsSoldOut;
 export 'src/picker/picker_status_views.dart'
     show
@@ -169,10 +149,9 @@ export 'src/picker/picker_toast.dart'
         SeatLayerPickerToastLayer,
         SeatLayerPickerToastQueue,
         SeatLayerPickerToastTone,
-        seatLayerPickerToasts,
-        seatLayerToastDwell;
+        seatLayerPickerToasts;
 export 'src/picker/picker_styles.dart'
-    show SeatLayerPickerStyles, SeatLayerSurfaceStyle, seatLayerStyleRole;
+    show SeatLayerPickerStyles, SeatLayerSurfaceStyle;
 export 'src/picker/picker_system_overlay.dart' show seatLayerPickerOverlayStyle;
 export 'src/picker/picker_venue_3d.dart' show SeatLayerVenue3D;
 export 'src/picker/seat_layer_picker.dart'
@@ -188,15 +167,17 @@ export 'src/picker/seat_layer_picker_theme.dart'
         SeatLayerPickerThemeData,
         SeatLayerResolvedPickerTheme,
         SeatLayerThemeMode,
-        resolveSeatLayerMapTheme,
-        seatLayerAuthoredMapTheme,
         resolveSeatLayerPickerTheme,
-        resolveSeatLayerThemeBrightness,
         seatLayerPickerThemeOf;
-export 'src/seat_layer_configuration.dart';
-export 'src/seat_layer_controller.dart';
+export 'src/seat_layer_configuration.dart'
+    hide
+        seatLayerLegacyFixtureWebVersion,
+        seatLayerBundledRuntimeSourceCommit,
+        seatLayerBundledRuntimeSha256,
+        seatLayerBundledRuntimeByteLength;
+export 'src/seat_layer_controller.dart'
+    hide jGetLocal, jStrLocal, jBoolLocal, jIntLocal;
 export 'src/seat_layer_error.dart';
-export 'src/seat_layer_prewarm.dart' show seatLayerPrewarmDefaultTtl;
 export 'src/seat_layer_view.dart';
 export 'src/run/run_configuration.dart'
     show SeatLayerRunConfiguration, seatLayerRunPageUrl;

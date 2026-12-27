@@ -2,6 +2,7 @@
 // and the picker says it.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/picker/picker_toast.dart';
 import 'package:seatlayer/src/picker/picker_page_messages.dart';
 
 import 'page_fixture.dart';
