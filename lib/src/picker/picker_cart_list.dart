@@ -458,10 +458,7 @@ SeatLayerTicketLine _resolveLine(
   final section = _first(item.sectionLabel, seat?.sectionLabel);
   final row = _first(item.rowLabel, seat?.rowLabel);
   final number = _first(item.seatNumber, seat?.seatNumber);
-  // A table booked as one has no row or seat: its name is both. The web's
-  // cart names it "Table T2", with how many guests it is for under it.
-  final table = item.objectType == ObjectType.table &&
-      (seat?.bookingMode?.trim() ?? '').isNotEmpty;
+  final table = _isWholeTable(item, seat);
   final strings = SeatLayerPickerScope.stringsOf(context);
   return SeatLayerTicketLine(
     item: item,
@@ -474,12 +471,7 @@ SeatLayerTicketLine _resolveLine(
             .firstOrNull
             ?.name,
     section: table
-        ? pickerTableName(
-            row ??
-                _first(item.displayLabel, seat?.displayLabel) ??
-                item.buyerFacingLabel,
-            strings,
-          )
+        ? _tableName(item, seat, strings)
         // A standing area is a place of its own, and the line names it.
         : item.objectType == ObjectType.ga
             ? item.buyerFacingLabel
@@ -519,6 +511,25 @@ String seatLayerCartCountWords(
   if (count == 0) return strings.noSeatsSelected;
   return controller.confirmedCountText ?? strings.ticketCount(count);
 }
+
+/// Whether [item] is a table booked as one. It has no row and no seat, only a
+/// name.
+bool _isWholeTable(SeatLayerCheckoutLineItem item, SelectedSeat? seat) =>
+    item.objectType == ObjectType.table &&
+    (seat?.bookingMode?.trim() ?? '').isNotEmpty;
+
+/// "Table T2", for a table booked as one.
+String _tableName(
+  SeatLayerCheckoutLineItem item,
+  SelectedSeat? seat,
+  SeatLayerPickerStrings strings,
+) =>
+    pickerTableName(
+      _first(item.rowLabel, seat?.rowLabel) ??
+          _first(item.displayLabel, seat?.displayLabel) ??
+          item.buyerFacingLabel,
+      strings,
+    );
 
 /// The seats under the count, as the hosted map writes them: the section once
 /// when every ticket shares it, then each seat as row-seat ("Dress Circle ·
@@ -582,6 +593,14 @@ _CartPlace _placeOf(
     section,
     sectionCode: pickerSectionCode(state, section),
   );
+  if (_isWholeTable(item, seat)) {
+    return (
+      section: section ?? '',
+      rowText: '',
+      seat: '',
+      name: _tableName(item, seat, strings),
+    );
+  }
   final number = _first(item.seatNumber, seat?.seatNumber) ?? '';
   final word = seatLayerSpokenWord(
     seat == null ? strings.rowWord : pickerRowWord(seat, strings),

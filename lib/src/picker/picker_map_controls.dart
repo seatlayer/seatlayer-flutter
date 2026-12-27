@@ -240,7 +240,7 @@ class _RailControls extends StatelessWidget {
               state.snapshot?.capabilities.contains('venue3d') == true)
             const SeatLayerPickerViewModeButton(),
           if (chrome.showViewModeControl &&
-              SeatLayerPickerScope.controllerOf(context).supportsSeatList)
+              _offersList(SeatLayerPickerScope.controllerOf(context), options))
             const SeatLayerPickerListButton(),
           if (!sceneHasItsOwn &&
               map?.isVenue3D == true &&
@@ -289,8 +289,7 @@ class _CornerControls extends StatelessWidget {
     final bottom = inset + owner.bottomInset;
     final hasViews = owner.includeViewModeControl &&
         chrome.showViewModeControl &&
-        _hasViews(SeatLayerPickerScope.controllerOf(context),
-            enable3D: options.enable3D);
+        _hasViews(SeatLayerPickerScope.controllerOf(context), options);
     // Over the immersive scene SeatLayerVenue3D owns that corner and only the
     // way back stays, unless the page names the scene's places: then the same
     // column stands there as on the map.
@@ -498,13 +497,22 @@ class _AnchorColumn extends StatelessWidget {
       );
 }
 
+/// Whether the buyer is offered the list. One that is up always is, so that
+/// they can leave a list the app has opened.
+bool _offersList(
+  SeatLayerPickerController controller,
+  SeatLayerPickerOptions options,
+) =>
+    controller.supportsSeatList &&
+    (options.enableList || controller.state.snapshot?.map.isList == true);
+
 /// Whether the buyer has more than the map to look at.
 bool _hasViews(
-  SeatLayerPickerController controller, {
-  bool enable3D = true,
-}) =>
-    controller.supportsSeatList ||
-    (enable3D &&
+  SeatLayerPickerController controller,
+  SeatLayerPickerOptions options,
+) =>
+    _offersList(controller, options) ||
+    (options.enable3D &&
         controller.state.snapshot?.capabilities.contains('venue3d') == true);
 
 /// Map, 3D or List, as one segmented control.
@@ -522,8 +530,9 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
+    final options = SeatLayerPickerScope.optionsOf(context);
     final state = controller.state;
-    if (!_hasViews(controller)) return const SizedBox.shrink();
+    if (!_hasViews(controller, options)) return const SizedBox.shrink();
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final map = state.snapshot?.map;
@@ -570,7 +579,7 @@ class SeatLayerPickerViewModeControl extends StatelessWidget {
                 strings.venue3D,
                 strings.interactive3dVenueView,
               ),
-            if (controller.supportsSeatList)
+            if (_offersList(controller, options))
               segment(
                 SeatLayerBuyerView.list,
                 strings.listView,
@@ -699,9 +708,9 @@ class SeatLayerPickerZoomInButton extends StatelessWidget {
 
 /// A standalone zoom-out control for custom picker compositions.
 ///
-/// Dims where the ladder has no rung left — `map.canStepBack`, which is the
-/// runtime's fit pose where it reports one and its older, coarser
-/// `canZoomOut` where it does not.
+/// Live while the seats show, and only then. The runtime reports its fit pose
+/// with a change of rung, and a hall whose seats show from the start is zoomed
+/// in without one, so that pose is not asked here.
 class SeatLayerPickerZoomOutButton extends StatelessWidget {
   /// Creates the zoom-out control.
   const SeatLayerPickerZoomOutButton({super.key});
@@ -716,8 +725,7 @@ class SeatLayerPickerZoomOutButton extends StatelessWidget {
       // Live only once the buyer is in among the seats: at a section's own
       // frame the only step back is the whole venue, and that is the disc
       // below this one. Two discs for one move read as a puzzle.
-      onPressed: map?.scenePlaces == null &&
-              (map?.canStepBack == false || map?.rung != 'seats')
+      onPressed: map?.scenePlaces == null && map?.rung != 'seats'
           ? null
           : controller.zoomOut,
     );

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
+import 'package:seatlayer/src/picker/seat_layer_picker_scope.dart';
 
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
@@ -83,6 +84,14 @@ void main() {
     expect(
       find.bySemanticsLabel(RegExp(r'Table T2 · 4 guests')),
       findsOneWidget,
+    );
+    // The line under the count and the total names it too.
+    final context = tester.element(find.byType(SeatLayerCartList));
+    final state = SeatLayerPickerScope.controllerOf(context).state;
+    final strings = SeatLayerPickerScope.stringsOf(context);
+    expect(
+      seatLayerCartSeatsLine(state.snapshot!.cartLines, state, strings),
+      'Table T2',
     );
     semantics.dispose();
   });

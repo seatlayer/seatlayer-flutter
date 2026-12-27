@@ -78,6 +78,7 @@ Future<FakePickerMap> _corner(
   WidgetTester tester, {
   required Map<String, Object?> snapshot,
   SeatLayerPickerOptions options = const SeatLayerPickerOptions(),
+  bool compact = true,
 }) async {
   final map = FakePickerMap();
   addTearDown(map.dispose);
@@ -85,7 +86,7 @@ Future<FakePickerMap> _corner(
   await tester.pumpWidget(
     pickerHarness(
       map,
-      const SeatLayerPickerMapControls(compact: true),
+      SeatLayerPickerMapControls(compact: compact),
       options: options,
     ),
   );
@@ -143,6 +144,26 @@ void main() {
     );
 
     expect(_enabled(tester, SeatLayerPickerShowWholeVenueButton), isTrue);
+  });
+
+  testWidgets('beside the cart a small hall zoomed in can be zoomed out again',
+      (tester) async {
+    // Its seats show from the start, so the page reports no change of rung and
+    // the fit pose stays as it was before the press.
+    for (final (rung, live) in const [('seats', true), ('sections', false)]) {
+      await _corner(
+        tester,
+        compact: false,
+        snapshot: pickerSnapshot(
+          withSelection: false,
+          rung: rung,
+          atVenueFit: true,
+        ),
+      );
+
+      expect(_enabled(tester, SeatLayerPickerZoomOutButton), live,
+          reason: rung);
+    }
   });
 
   testWidgets('a pinched camera between the venue and the seats is not home',
