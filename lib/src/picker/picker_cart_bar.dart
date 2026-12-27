@@ -768,10 +768,10 @@ class _PickerCartSwellState extends State<PickerCartSwell>
       _last = widget.token;
       if (!SeatLayerPickerMotion.reduced(context)) _onLanding = true;
     }
-    // On the chip's LANDING, not on the press: while a chip is still flying
-    // the number holds still, and the controller rebuilds this the moment the
-    // flight is over.
-    if (_onLanding && !controller.cartLanding) {
+    // On the chip's LANDING, not on the press: while the card says "Added" and
+    // its chip is still flying the number holds still, and the controller
+    // rebuilds this the moment the flight is over.
+    if (_onLanding && !controller.cartLanding && controller.addedSeat == null) {
       _onLanding = false;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _bump.forward(from: 0);
