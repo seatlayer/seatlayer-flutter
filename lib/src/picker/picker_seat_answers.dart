@@ -63,6 +63,44 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
         final suite => _answeredSuites.contains(suite.id),
       };
 
+  /// Whether [seat] is in the cart, and not only asked about.
+  @internal
+  bool isInCart(SelectedSeat seat) =>
+      seatNow(seat).status == SeatStatus.held || _isAnswered(seat);
+
+  /// [seat] as the page has it now.
+  @internal
+  SelectedSeat seatNow(SelectedSeat seat) =>
+      pickerSeatNow(value.selection, seat);
+
+  /// The table prompts that are up, and the label of the table each asks about.
+  final Map<Object, String> _tablePrompts = <Object, String>{};
+
+  /// Whether a table prompt of its own asks about [seat], so that no seat card
+  /// does.
+  @internal
+  bool hasTablePrompt(SelectedSeat seat) =>
+      _tablePrompts.containsValue(seat.label);
+
+  /// [prompt] asks about the table [label] from now on.
+  @internal
+  void tablePromptUp(Object prompt, String label) {
+    _tablePrompts[prompt] = label;
+    _tellAfterFrame();
+  }
+
+  /// [prompt] has gone.
+  @internal
+  void tablePromptGone(Object prompt) {
+    if (_tablePrompts.remove(prompt) != null) _tellAfterFrame();
+  }
+
+  /// A prompt comes and goes while widgets are built, where nothing may be
+  /// told to build again.
+  void _tellAfterFrame() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed) notifyListeners();
+      });
+
   /// The seat an open confirm card is asking to ADD.
   SelectedSeat? _confirmCardSeat;
 
@@ -99,6 +137,28 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     _addedCard = null;
     card.gone.complete();
     if (!_disposed) notifyListeners();
+  }
+
+  int _answersUnderWay = 0;
+
+  /// Whether an answer about a seat, a table or a standing area is on its way
+  /// to the page, or its card still says "Added". Nothing beside that card
+  /// takes the answer back.
+  ///
+  /// Counted here and not read from [SeatLayerPickerState.isBusy], which any
+  /// snapshot that comes meanwhile clears.
+  @internal
+  bool get isAnswering => _answersUnderWay > 0;
+
+  /// Runs [answer], and counts it as [isAnswering] until it is done.
+  @internal
+  Future<T> whileAnswering<T>(Future<T> Function() answer) async {
+    _answersUnderWay += 1;
+    try {
+      return await answer();
+    } finally {
+      _answersUnderWay -= 1;
+    }
   }
 
   bool _cartLanding = false;
@@ -149,13 +209,25 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
 
   /// The seat the picker would ask about next, if it asks at all.
   ///
-  /// Null for a read-only session, for `confirmSelection: false`, once a hold
-  /// exists, and when every selected seat has been answered for.
+  /// Null for a read-only session, for `confirmSelection: false`, while sales
+  /// are closed, and when every selected seat has been answered for. A table that
+  /// is sold as one to a party of any size is asked about without confirmation
+  /// too: nobody else knows how many come.
   ///
   /// A whole suite is one question: the first of its new seats stands for it.
   @internal
   SelectedSeat? get unansweredSeat {
-    if (_options.readOnly || !_options.confirmSelection) return null;
+    if (_options.readOnly || value.saysSalesClosed) return null;
+    if (!_options.confirmSelection) {
+      return value.selection.reversed
+          .where(
+            (seat) =>
+                _controller.asksForParty(seat) &&
+                !_isAnswered(seat) &&
+                mayAskAboutSeat(seat),
+          )
+          .firstOrNull;
+    }
     // Several seats on one card are one question, asked of the pressed one.
     final together = value.snapshot?.together;
     if (together != null) {
@@ -188,6 +260,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
 
   /// Whether a card may be raised over [seat] at all.
   ///
+  /// Not over one that is on its way back, see [_PickerRefusedPresses].
   ///
   /// A seat the buyer cannot take is INERT. The engine stopped reporting taps
   /// on one — no pinned card with a reason, no state card in the scene — and
@@ -203,6 +276,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// a held seat belongs to someone else.
   @internal
   bool mayAskAboutSeat(SelectedSeat seat) => switch (seat.status) {
+        _ when _controller._returning.contains(seat.label) => false,
         null => true,
         SeatStatus.booked || SeatStatus.blocked => false,
         SeatStatus.held => value.snapshot?.hold.active ?? false,
@@ -383,14 +457,24 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// Use it — and [confirmedTicketCount], [confirmedCountText] and
   /// [confirmedCartTotal] — for anything the buyer reads as a commitment.
   List<SeatLayerCheckoutLineItem> get confirmedCartLines {
-    final pending = seatAwaitingConfirmation;
-    if (pending == null) return value.cartLines;
+    if (_allAgreed) return value.cartLines;
     return List<SeatLayerCheckoutLineItem>.unmodifiable(
-      value.cartLines.where((line) => !_isPending(line, pending)),
+      value.cartLines.where((line) => !_isPending(line)),
     );
   }
 
-  bool _isPending(
+  /// Whether the cart is what the page says: no card is asking about a part of
+  /// it, and no press is on its way back.
+  bool get _allAgreed =>
+      seatAwaitingConfirmation == null && _controller._returning.isEmpty;
+
+  bool _isPending(SeatLayerCheckoutLineItem line) {
+    final pending = seatAwaitingConfirmation;
+    return _controller._returning.contains(line.label) ||
+        pending != null && _isAskedAbout(line, pending);
+  }
+
+  bool _isAskedAbout(
     SeatLayerCheckoutLineItem line,
     SelectedSeat pending,
   ) =>
@@ -402,9 +486,17 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
           : line.seatId == pending.id);
 
   /// How many tickets the buyer has agreed to.
-  int get confirmedTicketCount => seatAwaitingConfirmation == null
+  int get confirmedTicketCount => _allAgreed
       ? (value.snapshot?.ticketCount ?? value.cartLines.length)
       : confirmedCartLines.fold<int>(0, (sum, line) => sum + line.quantity);
+
+  /// How many of [confirmedTicketCount] the buyer chose after the hold that is
+  /// running, which nobody keeps for them yet.
+  int get unheldTicketCount => value.hold == null
+      ? 0
+      : confirmedCartLines
+          .where((line) => line.held == false)
+          .fold<int>(0, (sum, line) => sum + line.quantity);
 
   /// What the buyer has agreed to, in the cart's currency.
   ///
@@ -412,9 +504,8 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// page's own total less what the card asks about: the page alone says what
   /// a suite costs.
   double get confirmedCartTotal {
-    final pending = seatAwaitingConfirmation;
     final total = value.snapshot?.cartTotal;
-    if (pending == null) {
+    if (_allAgreed) {
       return total ??
           value.cartLines.fold<double>(0, (sum, line) => sum + line.total);
     }
@@ -424,9 +515,9 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
         value.cartLines.every((line) => line.suiteId == null)) {
       return confirmed.fold<double>(0, (sum, line) => sum + line.total);
     }
-    final asked = value.suiteOf(pending.suite?.id)?.price ??
+    final asked = value.suiteOf(seatAwaitingConfirmation?.suite?.id)?.price ??
         value.cartLines
-            .where((line) => _isPending(line, pending))
+            .where(_isPending)
             .fold<double>(0, (sum, line) => sum + line.total);
     return total - asked;
   }
@@ -438,7 +529,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// The page counts the suite an open card asks about. Until the buyer has
   /// answered, these are the words from before the card.
   String? get confirmedCountText {
-    if (seatAwaitingConfirmation == null) return value.snapshot?.cartCountText;
+    if (_allAgreed) return value.snapshot?.cartCountText;
     final lines = confirmedCartLines;
     return _agreed.labels.length == lines.length &&
             lines.every((line) => _agreed.labels.contains(line.label))
@@ -459,7 +550,7 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
 
   /// Called before a new snapshot takes the place of this one.
   void _rememberAgreedCart() {
-    if (unansweredSeat != null) return;
+    if (unansweredSeat != null || _controller._returning.isNotEmpty) return;
     _agreed = (
       words: value.snapshot?.cartCountText,
       labels: <String>{for (final line in value.cartLines) line.label},
@@ -478,20 +569,26 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// it, and by a retap of a different seat — one card, one question.
   SelectedSeat? get seatAwaitingRemoval => _retapSeat;
 
-  /// Where the runtime drew [seat] when it last built a snapshot.
+  /// Where the runtime drew [seat] when it last built a snapshot, and how much
+  /// of the map it takes there where it is a table.
   ///
   /// `seat.retap` reports its seat without a `screenPoint`, so the seat a
   /// remove card asks about carries none of its own. It is still in the
   /// selection, and its entry there, found by id, does.
   @internal
-  Offset? screenPointOf(SelectedSeat seat) {
-    final own = seat.screenPoint;
-    if (own != null) return own;
-    for (final selected in value.selection) {
-      if (selected.id == seat.id) return selected.screenPoint;
+  PickerSeatPlace? placeOf(SelectedSeat seat) {
+    for (final drawn in <SelectedSeat>[seat, ...value.selection]) {
+      final at = drawn.screenPoint;
+      if (drawn.id == seat.id && at != null) {
+        return (at: at, table: drawn.screenSize);
+      }
     }
     return null;
   }
+
+  /// The centre of [placeOf].
+  @internal
+  Offset? screenPointOf(SelectedSeat seat) => placeOf(seat)?.at;
 
   /// Take a `seat.retap` event off the bridge.
   ///
@@ -505,6 +602,24 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (seat == null || seatLayerSameTicket(seat, _confirmCardSeat)) return;
     // The same rule the add card follows: no card over a seat nobody can take.
     if (!mayAskAboutSeat(seat)) return;
+    _raiseRemoval(seat);
+  }
+
+  /// Raises the card about [seat], which is in the cart, from beside the map,
+  /// as a second press on the seat does.
+  @internal
+  void askAgain(SelectedSeat seat) {
+    // A seat that is not in the cart yet is asked about first.
+    if (_disposed || _options.readOnly || _confirmCardSeat != null) return;
+    if (!mayAskAboutSeat(seat)) return;
+    if (value.generalAdmissionCandidate != null) {
+      if (isAnswering) return;
+      _controller.dismissGeneralAdmissionCandidate();
+    }
+    _raiseRemoval(seat);
+  }
+
+  void _raiseRemoval(SelectedSeat seat) {
     _controller._leaveSuiteRequest();
     if (_retapSeat?.label == seat.label && _retapSeat == seat) return;
     _retapSeat = seat;
@@ -553,13 +668,19 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     if (focused != null &&
         focused.id == _focusedSeatId &&
         !live.contains(focused.label)) {
-      _focusedSeatId = null;
+      forgetSelectionFocus();
     }
     _syncSelectionFocus();
   }
 
   /// The seat id the runtime is currently painting as the candidate.
   String? _focusedSeatId;
+
+  /// How many guests the runtime was told of for the table with that id.
+  int? _focusedGuests;
+
+  /// The newest word of a card about a table, see [setGuestsAsked].
+  ({String tableId, int guests})? _guestsAsked;
 
   /// Where the runtime reports the candidate seat on screen, on a runtime with
   /// `seat-focus-point-v1`; the glass behind the seat card follows it.
@@ -591,24 +712,42 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// publishes state, and a controller that notified its listeners from inside
   /// a build would be rebuilding them mid-frame.
   void _syncSelectionFocus() {
-    final next = _disposed ? null : (_confirmCardSeat ?? _retapSeat)?.id;
-    if (next == _focusedSeatId) return;
+    final seat = _disposed ? null : _confirmCardSeat ?? _retapSeat;
+    final next = seat?.id;
+    if (_guestsAsked?.tableId != next) _guestsAsked = null;
+    final guests = seat == null || !_controller.asksForParty(seat)
+        ? null
+        : _guestsAsked?.guests ?? pickerGuestsOf(seat);
+    if (next == _focusedSeatId && guests == _focusedGuests) return;
+    if (next != null && next != _focusedSeatId) _focusPoint.focus(next);
     _focusedSeatId = next;
-    if (next != null) _focusPoint.focus(next);
+    _focusedGuests = guests;
     if (_disposed) return;
     scheduleMicrotask(() {
       // A later change has already claimed the paint, or the picker is gone.
       if (_disposed || _focusedSeatId != next) return;
+      if (_focusedGuests != guests) return;
       if (value.phase == SeatLayerPickerPhase.closed) return;
-      // A card that asks to add a seat also asks how many there can be.
+      // A card that asks to add a seat also asks how many there can be. The
+      // one of a table says how many guests come.
       final adds = next != null && next == _confirmCardSeat?.id;
       unawaited(
         _controller.setSelectionFocus(
           next,
-          count: adds && _options.seatCard.showSeatsTogether ? 1 : null,
+          count: guests ??
+              (adds && _options.seatCard.showSeatsTogether ? 1 : null),
         ),
       );
     });
+  }
+
+  /// The card about the table [tableId] says that [guests] come: the runtime
+  /// lights as many of its chairs.
+  @internal
+  void setGuestsAsked(String tableId, int guests) {
+    if ((_confirmCardSeat ?? _retapSeat)?.id != tableId) return;
+    _guestsAsked = (tableId: tableId, guests: guests);
+    _syncSelectionFocus();
   }
 
   /// Forget which seat the runtime is painting, without repainting it.
@@ -618,7 +757,10 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   /// down would fail where the buyer could do nothing about it. The runtime
   /// drops the candidate with the session anyway.
   @internal
-  void forgetSelectionFocus() => _focusedSeatId = null;
+  void forgetSelectionFocus() {
+    _focusedSeatId = null;
+    _focusedGuests = null;
+  }
 
   @override
   void dispose() {

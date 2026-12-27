@@ -72,6 +72,18 @@ String _listLastZhHans(String first, String second) => '$first和$second';
 
 String _priceEachZhHans(String price) => '每个 $price';
 
+String _perGuestPriceZhHans(String price) => '每位 $price';
+
+String _addTableForZhHans(int count) => '添加 $count 人餐桌';
+
+String _atThisTableZhHans(int min, int max) => '本桌可坐 $min 至 $max 人';
+
+String _wholeTableNoteZhHans(String guests) => '$guests。不会有其他人同桌。';
+
+String _keepGuestsZhHans(String guests) => '保留 $guests';
+
+String _changeGuestsZhHans(String guests) => '改为 $guests';
+
 String _ticketCountZhHans(int count) => '$count 张票';
 
 String _findBestSeatsZhHans(int count) => '查找 $count 个最佳座位';
@@ -116,6 +128,12 @@ String _addSeatsZhHans(int count) => '添加 $count 个座位';
 String _removeSeatsZhHans(int count) => '移除 $count 个座位';
 
 String _soldTogetherZhHans(int count) => '这 $count 个座位一起出售。';
+
+String _guestCountZhHans(int count) => '$count 位宾客';
+
+String _salesCloseHeldZhHans(int count) => '你的 $count 个座位仍为你保留。完成付款即可保住座位。';
+
+String _addTicketsForZhHans(int count, String price) => '添加 $count 张 · $price';
 
 String _continueWithTotalZhHans(String money) => '继续 \u00b7 $money';
 
@@ -215,6 +233,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       salesClosed: '已停止售票',
       salesClosedCopy: '本场活动的售票已结束。',
       salesClosedToast: '本场活动已停止售票。',
+      salesNotOpenPill: '尚未开始售票',
+      salesNotOpenCopy: '本场活动的门票尚未开售。',
+      salesCloseTitle: '在线售票已结束',
+      salesCloseVenue: '你仍可在场馆售票处购票。',
+      salesCloseSwitch: '在线售票刚刚结束。座位图现在仅供查看。',
+      salesCloseTap: '无法选座：在线售票已结束',
+      eventEndedTitle: '本活动已结束',
+      eventEndedToast: '本活动已结束。',
       soldOutEyebrow: '本场活动',
       soldOutTitle: '已售罄',
       soldOutCopy: '本场活动目前没有可售的对号座位。',
@@ -310,6 +336,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       entrance: '入口',
       resale: '转售',
       resaleHolder: '此座位由其持有人转售。',
+      howManyTickets: '需要几张票？',
+      bookWholeArea: '预订整个区域',
+      bookWord: '预订',
+      addTable: '添加餐桌',
+      wholeTable: '整张餐桌',
+      removeTable: '移除餐桌',
+      changeWord: '更改',
       accessNeeds: <String, String>{
         'wheelchair': '轮椅席位',
         'companion': '陪同席位',
@@ -361,6 +394,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       listMiddle: _listMiddleZhHans,
       listLast: _listLastZhHans,
       priceEach: _priceEachZhHans,
+      perGuestPrice: _perGuestPriceZhHans,
+      addTableFor: _addTableForZhHans,
+      atThisTable: _atThisTableZhHans,
+      wholeTableNote: _wholeTableNoteZhHans,
+      keepGuests: _keepGuestsZhHans,
+      changeGuests: _changeGuestsZhHans,
       ticketCount: _ticketCountZhHans,
       findBestSeats: _findBestSeatsZhHans,
       reselectSeats: _reselectSeatsZhHans,
@@ -383,5 +422,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       addSeats: _addSeatsZhHans,
       removeSeats: _removeSeatsZhHans,
       soldTogether: _soldTogetherZhHans,
+      guestCount: _guestCountZhHans,
+      salesCloseHeld: _salesCloseHeldZhHans,
+      addTicketsFor: _addTicketsForZhHans,
       continueWithTotal: _continueWithTotalZhHans,
     );

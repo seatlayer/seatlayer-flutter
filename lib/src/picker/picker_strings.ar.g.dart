@@ -80,6 +80,18 @@ String _listLastAr(String first, String second) => '$first و$second';
 
 String _priceEachAr(String price) => '$price للمقعد';
 
+String _perGuestPriceAr(String price) => '$price لكل ضيف';
+
+String _addTableForAr(int count) => 'إضافة الطاولة لـ $count';
+
+String _atThisTableAr(int min, int max) => 'من $min إلى $max على هذه الطاولة';
+
+String _wholeTableNoteAr(String guests) => '$guests. لن يجلس هنا أحد غيركم.';
+
+String _keepGuestsAr(String guests) => 'الإبقاء على $guests';
+
+String _changeGuestsAr(String guests) => 'التغيير إلى $guests';
+
 String _ticketCountAr(int count) => switch (pickerPluralCategory('ar', count)) {
   PickerPluralCategory.zero => '$count تذكرة',
   PickerPluralCategory.one => '$count تذكرة',
@@ -318,6 +330,40 @@ String _soldTogetherAr(int count) =>
       _ => 'تُباع هذه المقاعد معًا ($count).',
     };
 
+String _guestCountAr(int count) => switch (pickerPluralCategory('ar', count)) {
+  PickerPluralCategory.zero => '$count ضيف',
+  PickerPluralCategory.one => '$count ضيف',
+  PickerPluralCategory.two => '$count ضيف',
+  PickerPluralCategory.few => '$count ضيوف',
+  PickerPluralCategory.many => '$count ضيفًا',
+  _ => '$count ضيف',
+};
+
+String _salesCloseHeldAr(int count) =>
+    switch (pickerPluralCategory('ar', count)) {
+      PickerPluralCategory.zero =>
+        'مقاعدك ($count) لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      PickerPluralCategory.one =>
+        'مقعدك ($count) لا يزال محجوزًا لك. أكمل الدفع للاحتفاظ به.',
+      PickerPluralCategory.two =>
+        'مقعداك ($count) لا يزالان محجوزين لك. أكمل الدفع للاحتفاظ بهما.',
+      PickerPluralCategory.few =>
+        'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      PickerPluralCategory.many =>
+        'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+      _ => 'مقاعدك الـ$count لا تزال محجوزة لك. أكمل الدفع للاحتفاظ بها.',
+    };
+
+String _addTicketsForAr(int count, String price) =>
+    switch (pickerPluralCategory('ar', count)) {
+      PickerPluralCategory.zero => 'أضف $count تذكرة · $price',
+      PickerPluralCategory.one => 'أضف $count تذكرة · $price',
+      PickerPluralCategory.two => 'أضف $count تذكرتين · $price',
+      PickerPluralCategory.few => 'أضف $count تذاكر · $price',
+      PickerPluralCategory.many => 'أضف $count تذكرة · $price',
+      _ => 'أضف $count تذكرة · $price',
+    };
+
 String _continueWithTotalAr(String money) => 'متابعة \u00b7 $money';
 
 /// The `ar` defaults for the native picker chrome.
@@ -416,6 +462,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   salesClosed: 'أُغلق البيع',
   salesClosedCopy: 'انتهى بيع تذاكر هذه الفعالية.',
   salesClosedToast: 'البيع مغلق لهذه الفعالية.',
+  salesNotOpenPill: 'لم يبدأ بيع التذاكر بعد',
+  salesNotOpenCopy: 'لم تُطرح تذاكر هذه الفعالية للبيع بعد.',
+  salesCloseTitle: 'أُغلقت المبيعات عبر الإنترنت',
+  salesCloseVenue: 'لا يزال بإمكانك شراء التذاكر من شباك التذاكر في المكان.',
+  salesCloseSwitch:
+      'أُغلقت المبيعات عبر الإنترنت للتو. أصبحت خريطة المقاعد للعرض فقط.',
+  salesCloseTap: 'لا يمكن اختيار المقاعد: أُغلقت المبيعات عبر الإنترنت',
+  eventEndedTitle: 'انتهت هذه الفعالية',
+  eventEndedToast: 'انتهت هذه الفعالية.',
   soldOutEyebrow: 'هذه الفعالية',
   soldOutTitle: 'نفدت التذاكر',
   soldOutCopy: 'لا توجد حاليًا مقاعد مرقّمة متاحة لهذه الفعالية.',
@@ -523,6 +578,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   entrance: 'المدخل',
   resale: 'إعادة بيع',
   resaleHolder: 'صاحب هذا المقعد يعرضه للبيع.',
+  howManyTickets: 'كم تذكرة؟',
+  bookWholeArea: 'احجز المنطقة بأكملها',
+  bookWord: 'احجز',
+  addTable: 'إضافة الطاولة',
+  wholeTable: 'الطاولة بأكملها',
+  removeTable: 'إزالة الطاولة',
+  changeWord: 'تغيير',
   accessNeeds: <String, String>{
     'wheelchair': 'مكان لكرسي متحرك',
     'companion': 'مقعد مرافق',
@@ -574,6 +636,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   listMiddle: _listMiddleAr,
   listLast: _listLastAr,
   priceEach: _priceEachAr,
+  perGuestPrice: _perGuestPriceAr,
+  addTableFor: _addTableForAr,
+  atThisTable: _atThisTableAr,
+  wholeTableNote: _wholeTableNoteAr,
+  keepGuests: _keepGuestsAr,
+  changeGuests: _changeGuestsAr,
   ticketCount: _ticketCountAr,
   findBestSeats: _findBestSeatsAr,
   reselectSeats: _reselectSeatsAr,
@@ -596,5 +664,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   addSeats: _addSeatsAr,
   removeSeats: _removeSeatsAr,
   soldTogether: _soldTogetherAr,
+  guestCount: _guestCountAr,
+  salesCloseHeld: _salesCloseHeldAr,
+  addTicketsFor: _addTicketsForAr,
   continueWithTotal: _continueWithTotalAr,
 );

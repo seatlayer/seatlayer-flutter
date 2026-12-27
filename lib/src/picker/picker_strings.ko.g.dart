@@ -78,6 +78,18 @@ String _listLastKo(String first, String second) => '$first 및 $second';
 
 String _priceEachKo(String price) => '좌석당 $price';
 
+String _perGuestPriceKo(String price) => '1인 $price';
+
+String _addTableForKo(int count) => '$count명 테이블 추가';
+
+String _atThisTableKo(int min, int max) => '이 테이블은 $min~$max명';
+
+String _wholeTableNoteKo(String guests) => '$guests. 다른 사람은 앉지 않습니다.';
+
+String _keepGuestsKo(String guests) => '$guests 유지';
+
+String _changeGuestsKo(String guests) => '$guests으로 변경';
+
 String _ticketCountKo(int count) => '티켓 $count매';
 
 String _findBestSeatsKo(int count) => '추천 좌석 $count석 찾기';
@@ -125,6 +137,13 @@ String _addSeatsKo(int count) => '좌석 $count개 추가';
 String _removeSeatsKo(int count) => '좌석 $count개 삭제';
 
 String _soldTogetherKo(int count) => '이 $count석은 함께 판매됩니다.';
+
+String _guestCountKo(int count) => '$count명';
+
+String _salesCloseHeldKo(int count) =>
+    '좌석 $count개가 아직 회원님을 위해 확보되어 있습니다. 좌석을 유지하려면 결제를 완료하세요.';
+
+String _addTicketsForKo(int count, String price) => '티켓 $count매 추가 · $price';
 
 String _continueWithTotalKo(String money) => '계속 \u00b7 $money';
 
@@ -223,6 +242,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   salesClosed: '판매 종료',
   salesClosedCopy: '이 공연의 티켓 판매가 종료됐어요.',
   salesClosedToast: '이 공연은 판매가 종료됐어요.',
+  salesNotOpenPill: '판매 오픈 전',
+  salesNotOpenCopy: '이 공연은 아직 티켓 판매 전이에요.',
+  salesCloseTitle: '온라인 판매가 종료되었습니다',
+  salesCloseVenue: '현장 매표소에서는 아직 티켓을 구매할 수 있습니다.',
+  salesCloseSwitch: '온라인 판매가 방금 종료되었습니다. 이제 좌석 배치도는 보기만 할 수 있습니다.',
+  salesCloseTap: '좌석을 선택할 수 없습니다: 온라인 판매가 종료되었습니다',
+  eventEndedTitle: '이 이벤트는 종료되었습니다',
+  eventEndedToast: '이 이벤트는 종료되었습니다.',
   soldOutEyebrow: '이 공연',
   soldOutTitle: '매진',
   soldOutCopy: '현재 이 공연에 예매 가능한 지정석이 없어요.',
@@ -324,6 +351,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   entrance: '입구',
   resale: '재판매',
   resaleHolder: '이 좌석의 소유자가 판매합니다.',
+  howManyTickets: '몇 매 예매할까요?',
+  bookWholeArea: '구역 전체 예약',
+  bookWord: '예약',
+  addTable: '테이블 추가',
+  wholeTable: '테이블 전체',
+  removeTable: '테이블 삭제',
+  changeWord: '변경',
   accessNeeds: <String, String>{
     'wheelchair': '휠체어석',
     'companion': '동반자석',
@@ -375,6 +409,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   listMiddle: _listMiddleKo,
   listLast: _listLastKo,
   priceEach: _priceEachKo,
+  perGuestPrice: _perGuestPriceKo,
+  addTableFor: _addTableForKo,
+  atThisTable: _atThisTableKo,
+  wholeTableNote: _wholeTableNoteKo,
+  keepGuests: _keepGuestsKo,
+  changeGuests: _changeGuestsKo,
   ticketCount: _ticketCountKo,
   findBestSeats: _findBestSeatsKo,
   reselectSeats: _reselectSeatsKo,
@@ -397,5 +437,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   addSeats: _addSeatsKo,
   removeSeats: _removeSeatsKo,
   soldTogether: _soldTogetherKo,
+  guestCount: _guestCountKo,
+  salesCloseHeld: _salesCloseHeldKo,
+  addTicketsFor: _addTicketsForKo,
   continueWithTotal: _continueWithTotalKo,
 );

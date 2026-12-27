@@ -7,6 +7,7 @@ import 'package:seatlayer/src/seat_layer_error.dart';
 import 'package:seatlayer/src/bridge/bridge_protocol.dart';
 import 'package:seatlayer/src/picker/picker_best_seats.dart';
 import 'package:seatlayer/src/picker/picker_cart_list.dart';
+import 'package:seatlayer/src/picker/picker_cart_rows.dart';
 import 'package:seatlayer/src/picker/picker_cart_sheet.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_toast.dart';
@@ -719,7 +720,7 @@ void main() {
     expect(find.byType(FilledButton), findsNothing);
   });
 
-  testWidgets('six seats are six cards, and the sixth is scrolled to', (
+  testWidgets('six seats of one row are one card', (
     tester,
   ) async {
     final map = FakePickerMap();
@@ -735,10 +736,12 @@ void main() {
     map.emit(snapshotWithTicketCount(6));
     await tester.pumpAndSettle();
 
-    // One card per ticket — no folding, no `6 × €25` multiplier — and the
-    // total is said once, on the foot's own line.
-    expect(find.byType(SeatLayerCartCard), findsNWidgets(6));
-    expect(find.text('6 × €25'), findsNothing);
+    // The row is named once, every seat keeps a × of its own, and the total is
+    // said once, on the foot's own line.
+    expect(find.byType(PickerCartRowCard), findsOneWidget);
+    expect(find.byType(SeatLayerCartCard), findsNothing);
+    expect(find.byIcon(Icons.close_rounded), findsNWidgets(6));
+    expect(find.text('6\u00a0×\u00a0€25'), findsOneWidget);
     expect(find.text('€150'), findsOneWidget);
   });
 

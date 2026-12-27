@@ -8,6 +8,7 @@ import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 import 'picker_a11y.dart';
+import 'picker_waiting_line.dart';
 
 /// "Find me somewhere good", in one short track of controls.
 ///
@@ -48,6 +49,8 @@ class _SeatLayerBestSeatsFormState extends State<SeatLayerBestSeatsForm> {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final snapshot = controller.state.snapshot;
     if (snapshot == null) return const SizedBox.shrink();
+    // There are no seats to find while sales are closed.
+    if (controller.state.saysSalesClosed) return const SizedBox.shrink();
 
     _adoptSession(snapshot);
     final theme = seatLayerPickerThemeOf(context);

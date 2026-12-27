@@ -123,7 +123,7 @@ void main() {
     expect(
         toast!.message,
         'Your hold ended while you were away. '
-        'Those seats are still free.');
+        'Those seats are still available.');
     expect(toast.tone, SeatLayerPickerToastTone.warning);
     expect(toast.actionLabel, 'Select them again');
   });

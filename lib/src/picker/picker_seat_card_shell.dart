@@ -42,6 +42,7 @@ class PickerCardShell extends StatefulWidget {
     required this.answer,
     required this.answerLabels,
     this.look,
+    this.other,
     this.view,
     this.wide = false,
     this.overMap = true,
@@ -76,6 +77,10 @@ class PickerCardShell extends StatefulWidget {
 
   /// The way to look first: on the view, or beside [answer] without one.
   final PickerCardLook? look;
+
+  /// A second answer, which stands beside [answer] whether or not the card has
+  /// a view, and in the place of [look].
+  final PickerCardLook? other;
 
   /// The view from the seat, or null for a card without one.
   final Widget? view;
@@ -321,7 +326,7 @@ class _PickerCardShellState extends State<PickerCardShell> {
         answer: widget.answer,
         answerLabels: widget.answerLabels,
         answerStyle: theme.styles.primaryButtonStyle,
-        look: viewUp ? null : widget.look,
+        look: widget.other ?? (viewUp ? null : widget.look),
         bottom: docked ? MediaQuery.paddingOf(context).bottom : 0,
       ),
     );

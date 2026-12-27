@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import 'bridge/bridge_client.dart';
 import 'bridge/bridge_protocol.dart';
 import 'open_enums.dart';
@@ -8,7 +10,7 @@ import 'seat_layer_surface_configuration.dart';
 const String seatLayerSdkVersion = '0.20.0';
 
 /// The SeatLayer renderer version this SDK release is pinned to.
-const String seatLayerHostedWebVersion = '1.7.18';
+const String seatLayerHostedWebVersion = '1.7.19';
 
 /// Renderer version retained only for the example app's offline fixture.
 ///
@@ -55,6 +57,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
     this.buyerAccessTokenProvider,
     this.selectedObjects,
     this.selectableObjects,
+    this.unselectableAsUnavailable = false,
     this.numberOfPlacesToSelect,
     this.selectionValidators,
     this.telemetry,
@@ -137,6 +140,12 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
 
   final List<String>? selectedObjects;
   final List<String>? selectableObjects;
+
+  /// Whether the free seats left out of [selectableObjects] show as unavailable.
+  ///
+  /// They look free otherwise, and a press on one does nothing. Needs a page
+  /// that names `unselectable-unavailable-v1`; an older one does nothing.
+  final bool unselectableAsUnavailable;
   final int? numberOfPlacesToSelect;
   final List<SelectionValidator>? selectionValidators;
 
@@ -199,6 +208,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
     if (selectableObjects != null) {
       config['selectableObjects'] = selectableObjects;
     }
+    if (unselectableAsUnavailable) config['unselectableAsUnavailable'] = true;
     if (numberOfPlacesToSelect != null) {
       config['numberOfPlacesToSelect'] = numberOfPlacesToSelect;
     }
@@ -212,6 +222,20 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
       'host': host,
       'chrome': {'seatTooltip': showsWebSeatTooltip},
       'config': config,
+    };
+  }
+
+  /// What the page can ask for before `init`: the event of a public key. Null
+  /// for one opened with a buyer's own access, which has to wait for that.
+  @internal
+  Map<String, Object?>? get preparePayload {
+    if (publicKey == null || publicKey!.isEmpty || usesPrivateAccess) {
+      return null;
+    }
+    return <String, Object?>{
+      'event': event,
+      'publicKey': publicKey,
+      if (apiBase != null) 'apiBase': apiBase,
     };
   }
 
@@ -250,6 +274,7 @@ class SeatLayerConfiguration implements SeatLayerSurfaceConfiguration {
           (other.buyerAccessTokenProvider == null) &&
       _deepEquals(selectedObjects, other.selectedObjects) &&
       _deepEquals(selectableObjects, other.selectableObjects) &&
+      unselectableAsUnavailable == other.unselectableAsUnavailable &&
       numberOfPlacesToSelect == other.numberOfPlacesToSelect &&
       telemetry == other.telemetry &&
       _deepEquals(

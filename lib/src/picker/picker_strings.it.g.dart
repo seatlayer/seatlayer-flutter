@@ -80,6 +80,19 @@ String _listLastIt(String first, String second) => '$first e $second';
 
 String _priceEachIt(String price) => '$price a posto';
 
+String _perGuestPriceIt(String price) => '$price a ospite';
+
+String _addTableForIt(int count) => 'Aggiungi tavolo per $count';
+
+String _atThisTableIt(int min, int max) => 'Da $min a $max a questo tavolo';
+
+String _wholeTableNoteIt(String guests) =>
+    '$guests. Qui non si siede nessun altro.';
+
+String _keepGuestsIt(String guests) => 'Mantieni $guests';
+
+String _changeGuestsIt(String guests) => 'Passa a $guests';
+
 String _ticketCountIt(int count) => switch (pickerPluralCategory('it', count)) {
   PickerPluralCategory.one => '$count biglietto',
   PickerPluralCategory.many => '$count biglietti',
@@ -249,6 +262,31 @@ String _soldTogetherIt(int count) =>
       _ => 'Questi $count posti si vendono insieme.',
     };
 
+String _guestCountIt(int count) => switch (pickerPluralCategory('it', count)) {
+  PickerPluralCategory.one => '$count ospite',
+  PickerPluralCategory.many => '$count ospiti',
+  _ => '$count ospiti',
+};
+
+String _salesCloseHeldIt(int count) => switch (pickerPluralCategory(
+  'it',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Il tuo $count posto è ancora riservato per te. Completa il pagamento per tenerlo.',
+  PickerPluralCategory.many =>
+    'I tuoi $count posti sono ancora riservati per te. Completa il pagamento per tenerli.',
+  _ =>
+    'I tuoi $count posti sono ancora riservati per te. Completa il pagamento per tenerli.',
+};
+
+String _addTicketsForIt(int count, String price) =>
+    switch (pickerPluralCategory('it', count)) {
+      PickerPluralCategory.one => 'Aggiungi $count biglietto · $price',
+      PickerPluralCategory.many => 'Aggiungi $count biglietti · $price',
+      _ => 'Aggiungi $count biglietti · $price',
+    };
+
 String _continueWithTotalIt(String money) => 'Continua \u00b7 $money';
 
 /// The `it` defaults for the native picker chrome.
@@ -350,6 +388,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   salesClosed: 'Vendite chiuse',
   salesClosedCopy: 'La vendita dei biglietti per questo evento è terminata.',
   salesClosedToast: 'Le vendite per questo evento sono chiuse.',
+  salesNotOpenPill: 'La vendita non è ancora iniziata',
+  salesNotOpenCopy: 'I biglietti per questo evento non sono ancora in vendita.',
+  salesCloseTitle: 'La vendita online è chiusa',
+  salesCloseVenue:
+      'Puoi ancora acquistare i biglietti al botteghino del luogo.',
+  salesCloseSwitch:
+      'La vendita online è appena stata chiusa. La mappa dei posti ora è solo da consultare.',
+  salesCloseTap: 'Non è possibile scegliere posti: la vendita online è chiusa',
+  eventEndedTitle: 'Questo evento è terminato',
+  eventEndedToast: 'Questo evento è terminato.',
   soldOutEyebrow: 'Questo evento',
   soldOutTitle: 'Esaurito',
   soldOutCopy:
@@ -464,6 +512,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   entrance: 'Ingresso',
   resale: 'Rivendita',
   resaleHolder: 'Chi ha questo posto lo rivende.',
+  howManyTickets: 'Quanti biglietti?',
+  bookWholeArea: 'Prenota l’intera area',
+  bookWord: 'Prenota',
+  addTable: 'Aggiungi tavolo',
+  wholeTable: 'Tutto il tavolo',
+  removeTable: 'Rimuovi tavolo',
+  changeWord: 'Modifica',
   accessNeeds: <String, String>{
     'wheelchair': 'Spazio per sedia a rotelle',
     'companion': 'Posto per accompagnatore',
@@ -515,6 +570,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   listMiddle: _listMiddleIt,
   listLast: _listLastIt,
   priceEach: _priceEachIt,
+  perGuestPrice: _perGuestPriceIt,
+  addTableFor: _addTableForIt,
+  atThisTable: _atThisTableIt,
+  wholeTableNote: _wholeTableNoteIt,
+  keepGuests: _keepGuestsIt,
+  changeGuests: _changeGuestsIt,
   ticketCount: _ticketCountIt,
   findBestSeats: _findBestSeatsIt,
   reselectSeats: _reselectSeatsIt,
@@ -537,5 +598,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsIt = SeatLayerPickerStrings(
   addSeats: _addSeatsIt,
   removeSeats: _removeSeatsIt,
   soldTogether: _soldTogetherIt,
+  guestCount: _guestCountIt,
+  salesCloseHeld: _salesCloseHeldIt,
+  addTicketsFor: _addTicketsForIt,
   continueWithTotal: _continueWithTotalIt,
 );

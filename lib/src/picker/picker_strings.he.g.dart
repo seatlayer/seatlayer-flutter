@@ -80,6 +80,18 @@ String _listLastHe(String first, String second) => '$first ו-$second';
 
 String _priceEachHe(String price) => '$price למושב';
 
+String _perGuestPriceHe(String price) => '$price לאורח';
+
+String _addTableForHe(int count) => 'הוספת שולחן ל-$count';
+
+String _atThisTableHe(int min, int max) => '$min עד $max בשולחן הזה';
+
+String _wholeTableNoteHe(String guests) => '$guests. אף אחד אחר לא יושב כאן.';
+
+String _keepGuestsHe(String guests) => 'להשאיר $guests';
+
+String _changeGuestsHe(String guests) => 'שינוי ל-$guests';
+
 String _ticketCountHe(int count) => switch (pickerPluralCategory('he', count)) {
   PickerPluralCategory.one => '$count כרטיס',
   PickerPluralCategory.two => '$count כרטיסים',
@@ -240,6 +252,30 @@ String _soldTogetherHe(int count) =>
       _ => '$count המושבים האלה נמכרים יחד.',
     };
 
+String _guestCountHe(int count) => switch (pickerPluralCategory('he', count)) {
+  PickerPluralCategory.one => '$count אורח',
+  PickerPluralCategory.two => '$count אורחים',
+  _ => '$count אורחים',
+};
+
+String _salesCloseHeldHe(int count) => switch (pickerPluralCategory(
+  'he',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'המושב שלך ($count) עדיין שמור עבורך. השלם את התשלום כדי לשמור עליו.',
+  PickerPluralCategory.two =>
+    '$count המושבים שלך עדיין שמורים עבורך. השלם את התשלום כדי לשמור עליהם.',
+  _ => '$count המושבים שלך עדיין שמורים עבורך. השלם את התשלום כדי לשמור עליהם.',
+};
+
+String _addTicketsForHe(int count, String price) =>
+    switch (pickerPluralCategory('he', count)) {
+      PickerPluralCategory.one => 'הוספת $count כרטיס · $price',
+      PickerPluralCategory.two => 'הוספת $count כרטיסים · $price',
+      _ => 'הוספת $count כרטיסים · $price',
+    };
+
 String _continueWithTotalHe(String money) => 'המשך \u00b7 $money';
 
 /// The `he` defaults for the native picker chrome.
@@ -338,6 +374,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   salesClosed: 'המכירה נסגרה',
   salesClosedCopy: 'מכירת הכרטיסים לאירוע הזה הסתיימה.',
   salesClosedToast: 'המכירה לאירוע הזה סגורה.',
+  salesNotOpenPill: 'המכירה עדיין לא נפתחה',
+  salesNotOpenCopy: 'הכרטיסים לאירוע הזה עדיין לא נמכרים.',
+  salesCloseTitle: 'המכירה המקוונת נסגרה',
+  salesCloseVenue: 'עדיין אפשר לקנות כרטיסים בקופה במקום.',
+  salesCloseSwitch:
+      'המכירה המקוונת נסגרה עכשיו. מפת המושבים מוצגת לצפייה בלבד.',
+  salesCloseTap: 'אי אפשר לבחור מושבים: המכירה המקוונת נסגרה',
+  eventEndedTitle: 'האירוע הזה הסתיים',
+  eventEndedToast: 'האירוע הזה הסתיים.',
   soldOutEyebrow: 'האירוע הזה',
   soldOutTitle: 'אזל',
   soldOutCopy: 'אין כרגע מושבים שמורים פנויים לאירוע הזה.',
@@ -443,6 +488,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   entrance: 'כניסה',
   resale: 'מכירה חוזרת',
   resaleHolder: 'בעל המושב הזה מוכר אותו.',
+  howManyTickets: 'כמה כרטיסים?',
+  bookWholeArea: 'הזמנת האזור כולו',
+  bookWord: 'הזמנה',
+  addTable: 'הוספת שולחן',
+  wholeTable: 'השולחן כולו',
+  removeTable: 'הסרת שולחן',
+  changeWord: 'שינוי',
   accessNeeds: <String, String>{
     'wheelchair': 'מקום לכיסא גלגלים',
     'companion': 'מושב מלווה',
@@ -494,6 +546,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   listMiddle: _listMiddleHe,
   listLast: _listLastHe,
   priceEach: _priceEachHe,
+  perGuestPrice: _perGuestPriceHe,
+  addTableFor: _addTableForHe,
+  atThisTable: _atThisTableHe,
+  wholeTableNote: _wholeTableNoteHe,
+  keepGuests: _keepGuestsHe,
+  changeGuests: _changeGuestsHe,
   ticketCount: _ticketCountHe,
   findBestSeats: _findBestSeatsHe,
   reselectSeats: _reselectSeatsHe,
@@ -516,5 +574,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   addSeats: _addSeatsHe,
   removeSeats: _removeSeatsHe,
   soldTogether: _soldTogetherHe,
+  guestCount: _guestCountHe,
+  salesCloseHeld: _salesCloseHeldHe,
+  addTicketsFor: _addTicketsForHe,
   continueWithTotal: _continueWithTotalHe,
 );

@@ -6,6 +6,7 @@ import 'package:flutter/physics.dart';
 
 import 'picker_a11y.dart';
 import 'picker_best_seats.dart';
+import 'picker_builders.dart';
 import 'picker_cart_bar.dart';
 import 'picker_cart_bar_rule.dart';
 import 'picker_cart_list.dart';
@@ -587,7 +588,10 @@ class _CartRegion extends StatelessWidget {
                         SeatLayerSizeTokens.cartTrayPadX,
                         PickerCartBarSize.listPadBottom,
                       ),
-                      child: cartList ?? const SeatLayerCartList(),
+                      child: cartList ??
+                          SeatLayerCartList(
+                            changesGuests: pickerSeatCardAsksAgain(context),
+                          ),
                     )
                   : const SizedBox.shrink(),
             ),
@@ -768,6 +772,7 @@ class SeatLayerBookButton extends StatelessWidget {
       // so the button can offer the till rather than offering to hold seats
       // that are already held.
       ticketCount: controller.confirmedTicketCount,
+      pendingCount: controller.unheldTicketCount,
       canOfferFind: canOfferFind,
       onPressed: () => checkoutThroughHost(controller, onCheckout),
       builder: (context, cta, onPressed) => row != null

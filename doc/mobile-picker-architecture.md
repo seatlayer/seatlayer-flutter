@@ -137,6 +137,9 @@ the number the buyer chose. `snapshot.together` (`SeatLayerSeatsTogether`)
 names the seats in row order and the most the card can offer. None of them is in
 the cart until the answer: `null` takes them all, and giving the pressed seat
 back gives them all back.
+For a table that is sold to a party the `count` is its guests, and a page that
+names `table-card-v1` marks as many of its chairs. `SelectedSeat.screenSize` is
+what the table takes of the map round its `screenPoint`.
 A seat being asked about for removal stays in `confirmedCartLines`,
 `confirmedTicketCount` and `confirmedCartTotal` — it is still in the cart until
 the buyer says otherwise.

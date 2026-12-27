@@ -2,7 +2,7 @@
 
 ## 0.20.0
 
-**The map: 1.7.16 to 1.7.18**
+**The map: 1.7.16 to 1.7.19**
 
 **Added**
 
@@ -11,11 +11,38 @@
 - **3D opens at once from the map.** The venue is drawn behind the map while the buyer looks at it, and again when they come back to the app.
 - **A Season or a run opens with the seat card of any event:** the view from the seat, the price for the dates chosen, the ticket types and seats together. The dates open in the card, and a press on one leaves it out.
 - **A very large hall opens sooner in a Season or a run.**
+- **`open3DFromSeats: 500` opens a large hall in 3D,** where the chart's author left "Opens in" on Automatic, with a map page that names `first-view-by-size-v1`. A smaller hall opens in the map, as every such chart did.
+- **`leaveSlow3D: true` leaves 3D where the device draws it too slowly,** with a map page that names `leave-slow-3d-v1`. A picker that opened in 3D goes back to the map and a message says why. A buyer who pressed 3D, or chose a seat in it, stays.
+- **`SeatLayerConfiguration(unselectableAsUnavailable: true)` shows the seats left out of `selectableObjects` as unavailable,** on the map, in 3D and in the list, with a map page that names `unselectable-unavailable-v1`. They looked free, and a press on one did nothing.
+
+**Improved**
+
+- **The cart takes much less room.** The seats of one row share a card: "215 · Row 28" and "4 × €80" once, and each seat as its number with a × of its own. Seats with different prices stand beside theirs, and seats with a note or a view to open are listed one under the other. A ticket alone in its row is one line instead of two. The line under the total says a shared row once as well: "215 · Row 28 · 5, 6, 10".
+- **Standing tickets have the seat card.** It says what the place is and costs, and how many tickets are left, and the button carries the number and the total: "Add 2 tickets · €50". An area that is sold to one party asks for its guests.
+- **A table that is sold as one has the whole seat card,** with the view from it. "Guests" asks how many come, "2 to 6 at this table", the price is the one of them all, and the button says "Add table for 4". A table sold whole says that nobody else sits there.
+- **The guests of a table can be changed in the cart.** "Table V6 · 4 guests · Change" opens the card again, with "Keep 4 guests", "Change to 5 guests" and "Remove table"; a second press on the table does the same. In a cart of your own, `changesGuests` of `SeatLayerCartList` puts "Change" there where `SeatLayerConfirmCard` stands too. It needs a map page that names `table-quantity-v1`.
+- **The map goes with the card of a table,** with a map page that names `table-card-v1`. As many chairs are marked as guests come, a table at the edge of the screen comes into sight as a whole, and on a wide screen the card leaves its chairs free. For a card of your own: `setSelectionFocus(table.id, count: guests)`, and `screenSize` of the table.
+- **`SeatLayerConfirmCard` asks about a table of any size.** A layout of your own needs no `SeatLayerPickerTablePrompt` beside it, and where that is up, the card leaves the table to it. Where your layout asks for the guests in a way of its own, set `asksForGuests: false` on the card. The ready-made picker uses the prompt where you replace the seat card, switch it or the confirmation off, or give a `tablePrompt`, which goes now once it has called `setTableQuantity`.
+- **Standing tickets that are the same are one line in the cart,** "Dance Floor · 3 tickets", and one × takes them off. With a map page that names `cart-lines-remove-v1` that is one command. In your own cart: `controller.removeCartLines(labels)`.
+- **`SeatLayerPicker.prewarm(configuration: …)` prepares the picker of one event.** With a map page that names `page-prepare-v1` the event's map is there before the buyer opens it. Without a configuration it prepares the page alone, as before.
+- **The map comes sooner,** with a map page that names `page-prepare-v1`. It asks for the event while it loads, not after it.
+- **A ticket added after the seats were held looks like one.** Its outline is dashed, and the button says "Secure 2 more & checkout". Where your app has the hold, only the seats on it have the lock, and the new ones can be taken out of the cart again. It needs a map page that names `cart-line-held-v1`. In your own cart: `held` on a cart line, and `unheldTicketCount`.
 
 **Fixed**
 
+- **A seat nobody has is "available" in English, never "free".** "Free" is the word for a price of 0. It stood beside the kinds of seat in the accessibility list, and in the words after a hold has ended.
+- **The number of seats in the accessibility list is never cut.** Longer words, Greek ones for example, take their room from the name beside them, and in large type the number stands under the name.
+- **The picker says why tickets can not be bought.** An event that has not opened yet reads "Sales haven't opened yet", one whose online sales are over "Online sales have closed" with the box office where it sells on, and a past one "This event has ended" with its date. All three read as an event that had ended. It needs a map page that sends `event.salesState`; an older page keeps the words it had. New: `SeatLayerPickerEventDetails.salesState` and `venueSelling`.
+- The card about closed sales shows the event's date, and the venue only where there is no date.
+- "Find seats together" is not drawn while sales are closed, and the side panel of a tablet says why tickets can not be bought.
+- Long words about closed sales leave the event's name its half of the header.
+- **A cart card says the seat's number in a section of the same name.** Seat 6 in section
+  6 stood there with its row only.
+- **A ticket that leaves the cart closes its place.** The cards under it jumped up, and a swiped card came back for a moment before it was gone.
 - **A seat given back through its card is told to your app.** A second press on a chosen seat and then "Remove seat" took it out of the cart without a word to `onSeatRemoved`. It is called now, as by the ✕ in the cart, once for each seat that goes.
-- **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands under it.
+- **While sales are closed a press puts nothing in the cart.** The seat is given back and a message says that sales are closed. Before, it stood in a cart that nobody could pay.
+- **A standing area that is sold out, or that the order has no room for, says so.** Its card opened with a 0 and no reason.
+- **The card of a table that is sold whole says what all of its guests cost.** It gave the price of one guest, and the cart then the whole amount. The price of one stands over it.
 - **A message on a phone's map stands over the level button.** It covered the button's words.
 - **The test badge never runs into the Map | 3D control.** On a very narrow phone with large text it goes under the control.
 - **In 3D the pressed seat stays in view over its card,** with a map page that names `seat-over-card-3d-v1`. A seat low in the view was covered by its own card. For a card of your own there is `seatOverCard3D()` with `supportsSeatOverCard3D`. It is so again when the buyer comes back from the view of a seat.

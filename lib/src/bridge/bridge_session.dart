@@ -113,6 +113,10 @@ abstract class SeatLayerBridgeSession<
   ) =>
       null;
 
+  /// What the page can ask for before `init`, or null when it has to wait.
+  @protected
+  Map<String, Object?>? preparePayload(C configuration) => null;
+
   /// Reports an out-of-band failure on [onError].
   @protected
   void emitError(SeatLayerError error) {
@@ -306,6 +310,11 @@ abstract class SeatLayerBridgeSession<
 
   void _handleEvent(String name, Object? payload) {
     switch (name) {
+      case 'page.opening':
+        // Its scripts are still coming. The chart can come beside them.
+        final config = _configuration;
+        final payload = config == null ? null : preparePayload(config);
+        if (payload != null) unawaited(_client?.sendPrepare(payload));
       case 'sys.ready':
         _finishHandshake(
           ReadyInfo.fromJson(

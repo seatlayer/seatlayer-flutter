@@ -81,6 +81,18 @@ String _listLastCs(String first, String second) => '$first a $second';
 
 String _priceEachCs(String price) => '$price za místo';
 
+String _perGuestPriceCs(String price) => '$price za hosta';
+
+String _addTableForCs(int count) => 'Přidat stůl pro $count';
+
+String _atThisTableCs(int min, int max) => '$min až $max u tohoto stolu';
+
+String _wholeTableNoteCs(String guests) => '$guests. Nikdo jiný tu nesedí.';
+
+String _keepGuestsCs(String guests) => 'Ponechat: $guests';
+
+String _changeGuestsCs(String guests) => 'Změnit: $guests';
+
 String _ticketCountCs(int count) => switch (pickerPluralCategory('cs', count)) {
   PickerPluralCategory.one => '$count vstupenka',
   PickerPluralCategory.few => '$count vstupenky',
@@ -276,6 +288,35 @@ String _soldTogetherCs(int count) =>
       _ => 'Těchto $count míst se prodává společně.',
     };
 
+String _guestCountCs(int count) => switch (pickerPluralCategory('cs', count)) {
+  PickerPluralCategory.one => '$count host',
+  PickerPluralCategory.few => '$count hosté',
+  PickerPluralCategory.many => '$count hosta',
+  _ => '$count hostů',
+};
+
+String _salesCloseHeldCs(int count) => switch (pickerPluralCategory(
+  'cs',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Vaše $count místo je pro vás stále drženo. Dokončete platbu, abyste o něj nepřišli.',
+  PickerPluralCategory.few =>
+    'Vaše $count místa jsou pro vás stále držena. Dokončete platbu, abyste o ně nepřišli.',
+  PickerPluralCategory.many =>
+    'Vašich $count místa je pro vás stále drženo. Dokončete platbu, abyste o ně nepřišli.',
+  _ =>
+    'Vašich $count míst je pro vás stále drženo. Dokončete platbu, abyste o ně nepřišli.',
+};
+
+String _addTicketsForCs(int count, String price) =>
+    switch (pickerPluralCategory('cs', count)) {
+      PickerPluralCategory.one => 'Přidat $count vstupenku · $price',
+      PickerPluralCategory.few => 'Přidat $count vstupenky · $price',
+      PickerPluralCategory.many => 'Přidat $count vstupenky · $price',
+      _ => 'Přidat $count vstupenek · $price',
+    };
+
 String _continueWithTotalCs(String money) => 'Pokračovat \u00b7 $money';
 
 /// The `cs` defaults for the native picker chrome.
@@ -374,6 +415,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   salesClosed: 'Prodej ukončen',
   salesClosedCopy: 'Prodej vstupenek na tuto akci skončil.',
   salesClosedToast: 'Prodej na tuto akci je ukončen.',
+  salesNotOpenPill: 'Prodej ještě nezačal',
+  salesNotOpenCopy: 'Vstupenky na tuto akci zatím nejsou v prodeji.',
+  salesCloseTitle: 'Online prodej je ukončen',
+  salesCloseVenue: 'Vstupenky stále můžete koupit na pokladně v místě konání.',
+  salesCloseSwitch:
+      'Online prodej byl právě ukončen. Plánek sálu je teď jen pro prohlížení.',
+  salesCloseTap: 'Místa nelze vybrat: online prodej je ukončen',
+  eventEndedTitle: 'Tato akce skončila',
+  eventEndedToast: 'Tato akce skončila.',
   soldOutEyebrow: 'Tato akce',
   soldOutTitle: 'Vyprodáno',
   soldOutCopy: 'Na tuto akci nejsou momentálně dostupná žádná číslovaná místa.',
@@ -485,6 +535,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   entrance: 'Vchod',
   resale: 'Přeprodej',
   resaleHolder: 'Držitel tohoto místa ho prodává.',
+  howManyTickets: 'Kolik vstupenek?',
+  bookWholeArea: 'Rezervovat celou zónu',
+  bookWord: 'Rezervovat',
+  addTable: 'Přidat stůl',
+  wholeTable: 'Celý stůl',
+  removeTable: 'Odebrat stůl',
+  changeWord: 'Změnit',
   accessNeeds: <String, String>{
     'wheelchair': 'Místo pro vozík',
     'companion': 'Místo pro doprovod',
@@ -536,6 +593,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   listMiddle: _listMiddleCs,
   listLast: _listLastCs,
   priceEach: _priceEachCs,
+  perGuestPrice: _perGuestPriceCs,
+  addTableFor: _addTableForCs,
+  atThisTable: _atThisTableCs,
+  wholeTableNote: _wholeTableNoteCs,
+  keepGuests: _keepGuestsCs,
+  changeGuests: _changeGuestsCs,
   ticketCount: _ticketCountCs,
   findBestSeats: _findBestSeatsCs,
   reselectSeats: _reselectSeatsCs,
@@ -558,5 +621,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   addSeats: _addSeatsCs,
   removeSeats: _removeSeatsCs,
   soldTogether: _soldTogetherCs,
+  guestCount: _guestCountCs,
+  salesCloseHeld: _salesCloseHeldCs,
+  addTicketsFor: _addTicketsForCs,
   continueWithTotal: _continueWithTotalCs,
 );

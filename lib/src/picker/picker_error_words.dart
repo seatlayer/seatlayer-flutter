@@ -45,7 +45,10 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
   @internal
   SeatLayerPickerState failed(Object error, String command, [Object? payload]) {
     if (error is SeatLayerError) {
-      final label = jStr(jGet(payload, 'label'));
+      final labels = jGet(payload, 'labels');
+      final label = jStr(
+        labels is List ? labels.firstOrNull : jGet(payload, 'label'),
+      );
       final line = value.cartLines
           .where((item) => label != null && item.label == label)
           .firstOrNull;
@@ -61,6 +64,16 @@ mixin PickerFailureLog on ValueNotifier<SeatLayerPickerState> {
     }
     return value.withActionError(error);
   }
+
+  Object? _onCard;
+
+  /// A card over the map tells the buyer of [error] itself.
+  @internal
+  void saidOnCard(Object error) => _onCard = error;
+
+  /// Whether [error] is told by a card, and by nothing else.
+  @internal
+  bool isSaidOnCard(Object error) => identical(_onCard, error);
 
   /// The action [error] answered, when it answered one.
   @internal

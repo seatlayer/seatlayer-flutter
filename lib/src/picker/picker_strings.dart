@@ -172,6 +172,14 @@ class SeatLayerPickerStrings {
     this.salesClosed = SeatLayerStringTokens.salesClosed,
     this.salesClosedCopy = SeatLayerStringTokens.salesClosedCopy,
     this.salesClosedToast = SeatLayerStringTokens.salesClosedToast,
+    this.salesNotOpenPill = SeatLayerStringTokens.salesNotOpenPill,
+    this.salesNotOpenCopy = SeatLayerStringTokens.salesNotOpenCopy,
+    this.salesCloseTitle = SeatLayerStringTokens.salesCloseTitle,
+    this.salesCloseVenue = SeatLayerStringTokens.salesCloseVenue,
+    this.salesCloseSwitch = SeatLayerStringTokens.salesCloseSwitch,
+    this.salesCloseTap = SeatLayerStringTokens.salesCloseTap,
+    this.eventEndedTitle = SeatLayerStringTokens.eventEndedTitle,
+    this.eventEndedToast = SeatLayerStringTokens.eventEndedToast,
     this.soldOutEyebrow = SeatLayerStringTokens.soldOutEyebrow,
     this.soldOutTitle = SeatLayerStringTokens.soldOutTitle,
     this.soldOutCopy = SeatLayerStringTokens.soldOutCopy,
@@ -269,6 +277,22 @@ class SeatLayerPickerStrings {
     this.lookAround = SeatLayerStringTokens.lookAround,
     this.aisleSeat = SeatLayerStringTokens.aisleSeat,
     this.entrance = SeatLayerStringTokens.entrance,
+    this.howManyTickets = SeatLayerStringTokens.howManyTickets,
+    this.bookWholeArea = SeatLayerStringTokens.bookWholeArea,
+    this.bookWord = SeatLayerStringTokens.bookWord,
+    this.addTable = SeatLayerStringTokens.addTable,
+    this.wholeTable = SeatLayerStringTokens.wholeTable,
+    this.removeTable = SeatLayerStringTokens.removeTable,
+    this.changeWord = SeatLayerStringTokens.changeWord,
+    this.guestCount = _defaultGuestCount,
+    this.salesCloseHeld = _defaultSalesCloseHeld,
+    this.addTicketsFor = _defaultAddTicketsFor,
+    this.perGuestPrice = _defaultPerGuestPrice,
+    this.addTableFor = _defaultAddTableFor,
+    this.atThisTable = _defaultAtThisTable,
+    this.wholeTableNote = _defaultWholeTableNote,
+    this.keepGuests = _defaultKeepGuests,
+    this.changeGuests = _defaultChangeGuests,
     this.boothTypes = defaultBoothTypes,
   })  : seatsSecuredOpeningCheckout = seatsSecuredOpeningCheckout ??
             SeatLayerStringTokens.seatsSecuredOpeningCheckout,
@@ -931,7 +955,8 @@ class SeatLayerPickerStrings {
   /// it counts in every locale.
   final String Function(int count) onlyLeft;
 
-  /// "74 seats" — a section with nothing sold yet.
+  /// "74 seats" — a section with nothing sold yet, and the seats of one row in
+  /// the cart.
   final String Function(int count) seatsFree;
 
   /// "From $45".
@@ -975,6 +1000,35 @@ class SeatLayerPickerStrings {
   /// "Sales are closed for this event." — the answer to a tap that would have
   /// changed the cart.
   final String salesClosedToast;
+
+  /// "Sales haven't opened yet": an event whose sale is still to come.
+  final String salesNotOpenPill;
+
+  /// "Tickets for this event aren't on sale yet.": the sentence under it.
+  final String salesNotOpenCopy;
+
+  /// "Online sales have closed": an event that is still to come but no longer
+  /// sold online.
+  final String salesCloseTitle;
+
+  /// "You can still buy tickets at the venue box office.": the sentence under
+  /// it, where the box office sells on.
+  final String salesCloseVenue;
+
+  /// "Online sales just closed. The seat map is now view-only.": said once,
+  /// when it happens while the picker is open.
+  final String salesCloseSwitch;
+
+  /// "Seats can’t be picked: online sales have closed": a press on the map is
+  /// given back.
+  final String salesCloseTap;
+
+  /// "This event has ended": over the event's own date.
+  final String eventEndedTitle;
+
+  /// "This event has ended.": said once, when it happens while the picker is
+  /// open.
+  final String eventEndedToast;
 
   /// "This event" — the sold-out overlay's eyebrow, when the chart names no
   /// brand or event of its own.
@@ -1311,6 +1365,61 @@ class SeatLayerPickerStrings {
 
   /// "Entrance": the word before the name of the way in to a seat.
   final String entrance;
+
+  /// "How many tickets?": the line on the card of a standing area with the
+  /// number the buyer wants.
+  final String howManyTickets;
+
+  /// "Book the whole area": the button for an area that is sold whole.
+  final String bookWholeArea;
+
+  /// "Book": the button for an area that one party takes, with its guests.
+  final String bookWord;
+
+  /// "Add table": the button for a table that is sold whole.
+  final String addTable;
+
+  /// "The whole table": the line over [wholeTableNote].
+  final String wholeTable;
+
+  /// "Remove table": takes a table out of the cart.
+  final String removeTable;
+
+  /// "Change": opens the card of a table in the cart, for another number of
+  /// guests.
+  final String changeWord;
+
+  /// "1 guest" / "4 guests".
+  final String Function(int count) guestCount;
+
+  /// "Your 2 seats are still held for you. Finish paying to keep them.": under
+  /// [salesCloseTitle], for a buyer who holds seats.
+  final String Function(int count) salesCloseHeld;
+
+  /// "Add 2 tickets · €50": the button on the card of a standing area, with
+  /// what the tickets cost together.
+  final String Function(int count, String price) addTicketsFor;
+
+  /// "€25 per guest": the price of an area that one party takes.
+  final String Function(String price) perGuestPrice;
+
+  /// "Add table for 4": the button for a table and its guests.
+  final String Function(int count) addTableFor;
+
+  /// "2 to 6 at this table": how many guests a table takes.
+  final String Function(int min, int max) atThisTable;
+
+  /// "6 guests. Nobody else sits here.": what it means that a table is sold
+  /// whole; [guestCount] has the first words.
+  final String Function(String guests) wholeTableNote;
+
+  /// "Keep 4 guests": closes the card of a table in the cart as it was;
+  /// [guestCount] has the number.
+  final String Function(String guests) keepGuests;
+
+  /// "Change to 5 guests": gives a table in the cart another number of guests;
+  /// [guestCount] has the number.
+  final String Function(String guests) changeGuests;
 
   /// What each kind of booth is, by the key the runtime reports it under.
   ///

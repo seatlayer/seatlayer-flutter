@@ -25,6 +25,13 @@ mixin _PickerStandingPlaces
     }
     final rejected = _controller._rejectReadOnly<void>('picker.holdGA');
     if (rejected != null) return rejected;
+    return _controller.whileAnswering(() => _holdPlaces(areaId, requested));
+  }
+
+  Future<void> _holdPlaces(
+    String areaId,
+    List<MapEntry<String?, int>> requested,
+  ) {
     return _controller._serialize(() async {
       value = value.withBusy(SeatLayerPickerBusyAction.creatingHold);
       try {
@@ -58,7 +65,19 @@ mixin _PickerStandingPlaces
     });
   }
 
+  /// The buyer leaves the card of a standing area by a press beside it, by
+  /// Back or by Escape. An answer that is on its way is waited for.
+  @internal
+  void leaveStandingArea() {
+    if (_controller.isAnswering) return;
+    _controller.emitHaptic(PickerHapticCue.cardCancelled);
+    dismissGeneralAdmissionCandidate();
+  }
+
   void dismissGeneralAdmissionCandidate() {
-    value = value.withGeneralAdmissionCandidate(null);
+    final error = value.error;
+    final left = value.withGeneralAdmissionCandidate(null);
+    // The card's own sentence goes with it.
+    value = error != null && isSaidOnCard(error) ? left.withoutError() : left;
   }
 }

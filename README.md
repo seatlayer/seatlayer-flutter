@@ -68,7 +68,7 @@ SeatLayerPicker(
 ```
 
 That is the whole flow: live inventory, price and accessibility filters, section
-and floor navigation, seat confirmation, GA and table prompts, Best Available,
+and floor navigation, one card for seats, tables and standing tickets, Best Available,
 the cart, a hold with its countdown, real venue 3D, the seat-view panorama and
 the checkout handoff. It fills the bounded space its parent gives it, so do not
 nest it in a gesture-driven `ListView` or `SingleChildScrollView`.
@@ -112,15 +112,17 @@ SeatLayerConfiguration(
 Never ship a SeatLayer secret in the app binary.
 
 **Prepare the picker in advance (optional).** Call `SeatLayerPicker.prewarm()`
-when the event screen appears. It is safe to call on every build; an unused one
-is released after a few minutes or on memory pressure, and
-`SeatLayerPicker.cancelPrewarm()` releases it early.
+when the event screen appears. With the `configuration` you will open, the event's
+map comes in advance too, for an event with a public key and with a page that names
+`page-prepare-v1`. It is safe to call on every build; an unused one is released after
+a few minutes or on memory pressure, and `SeatLayerPicker.cancelPrewarm()` releases
+it early.
 
 ```dart
 @override
 void initState() {
   super.initState();
-  SeatLayerPicker.prewarm();
+  SeatLayerPicker.prewarm(configuration: configuration);
 }
 ```
 
@@ -328,11 +330,15 @@ seats; on a touch screen the default is 30,000 unless you set this option.
 `touchNavigation3D: SeatLayer3DTouchNavigation.classic` keeps the 0.12 gestures.
 A chart whose author chose "Opens in 3D" in the Designer opens in 3D. Set
 `initialBuyerView: SeatLayerInitialBuyerView.map` or `.venue3D` to decide it in
-the app. Where 3D cannot be shown the map stays. Over the 3D venue the level
+the app. `open3DFromSeats: 500` opens a chart left on Automatic in 3D from 500
+seats on; it needs a page that names `first-view-by-size-v1`. Where 3D cannot be
+shown the map stays. Over the 3D venue the level
 button lists the levels and the zones to go to, and the accessibility and price
 filters work as on the map. While the buyer looks at the map the page makes 3D
 ready, so that it opens at once; `prepare3D: false` waits for the press and saves
-a download of about 330 kB for buyers who never open it.
+a download of about 330 kB for buyers who never open it. `leaveSlow3D: true`
+takes a picker that opened in 3D back to the map, with a message, on a device that
+draws 3D too slowly; it needs a page that names `leave-slow-3d-v1`.
 
 **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D
 control has a third part, List: the sections, the rows of the one that is open,
@@ -342,6 +348,11 @@ opens the picker in it, with a page that names `first-view-list-v1`.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.
+
+**Only some seats.** `SeatLayerConfiguration(selectableObjects: ['A-1', 'A-2'])`
+lets this buyer choose those seats and no others, a guest's own for example.
+`unselectableAsUnavailable: true` shows the others as unavailable, with a map page
+that names `unselectable-unavailable-v1`.
 
 **Levels.** `SelectedSeat.levelName` names a seat's level on a chart with two or
 more levels.
@@ -375,7 +386,8 @@ replace it, and return an empty widget to remove it.
 | `venue3D`, `seatViewChrome` | yes | yes | The controls over the 3D venue and over the view from a seat |
 | `confirmCard` | yes | no | The card that asks about a seat |
 | `seatConfirmation` | without `confirmCard` | yes | The same beside the seat |
-| `generalAdmissionPrompt`, `tablePrompt`, `suiteRequest` | yes | yes | How many tickets, how many guests, and a suite sold on request |
+| `generalAdmissionPrompt`, `suiteRequest` | yes | yes | How many standing tickets, and a suite sold on request |
+| `tablePrompt` | yes | yes | How many guests at a table. The ready-made seat card asks it itself; this is for a card of your own, which ends with `setTableQuantity` |
 | `cartSheet` | yes | no | The whole cart, with the five parts below in it |
 | `selectionTray` | yes | yes | The tickets in the cart |
 | `bestAvailable` | yes | yes | The best-seats form |
@@ -609,7 +621,7 @@ scope.
 | `SeatLayerFloorStrip` | Floor chips on a multi-floor venue |
 | `SeatLayerDockBar` | Focused section, seats left, prev/next, Venue (off in the drop-in picker) |
 | `SeatLayerPickerMapControls` | Accessibility, fit, Map/3D/List in the corners |
-| `SeatLayerConfirmCard` | The phone's one-seat decision card |
+| `SeatLayerConfirmCard` | The phone's one-seat decision card. It asks for a table's guests too; `asksForGuests: false` where you do |
 | `SeatLayerSuiteRequestCard` | A suite sold on request, and the form that asks for it |
 | `SeatLayerCartSheet` | Peek bar and content-height cart |
 | `SeatLayerCartList` | The dense ticket list with run folding |
@@ -620,7 +632,8 @@ scope.
 | `SeatLayerVenue3D` | Caption, seat stepper and exits over the 3D scene |
 | `SeatLayerSeatViewChrome` | Caption strip and badge over the panorama |
 | `SeatLayerPickerAccessibilityFilters` | Access needs, colourblind palette |
-| `SeatLayerPickerTablePrompt` / `…GeneralAdmissionPrompt` | Quantity prompts |
+| `SeatLayerPickerGeneralAdmissionPrompt` | How many tickets of a standing area |
+| `SeatLayerPickerTablePrompt` | How many guests at a table, where there is no `SeatLayerConfirmCard`, which asks it itself |
 | `SeatLayerPickerSectionNavigator` | Section list and stepping |
 | `SeatLayerPickerTestModeIndicator` | The one test-event badge |
 | `SeatLayerSeasonPicker` / `SeatLayerSeasonView` | The Season picker, and its page alone |

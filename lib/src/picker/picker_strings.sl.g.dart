@@ -80,6 +80,18 @@ String _listLastSl(String first, String second) => '$first in $second';
 
 String _priceEachSl(String price) => '$price na sedež';
 
+String _perGuestPriceSl(String price) => '$price na gosta';
+
+String _addTableForSl(int count) => 'Dodaj mizo za $count';
+
+String _atThisTableSl(int min, int max) => '$min do $max za to mizo';
+
+String _wholeTableNoteSl(String guests) => '$guests. Nihče drug ne sedi tukaj.';
+
+String _keepGuestsSl(String guests) => 'Obdrži: $guests';
+
+String _changeGuestsSl(String guests) => 'Spremeni: $guests';
+
 String _ticketCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
   PickerPluralCategory.one => '$count vstopnica',
   PickerPluralCategory.two => '$count vstopnici',
@@ -278,6 +290,35 @@ String _soldTogetherSl(int count) =>
       _ => 'Teh $count sedežev se prodaja skupaj.',
     };
 
+String _guestCountSl(int count) => switch (pickerPluralCategory('sl', count)) {
+  PickerPluralCategory.one => '$count gost',
+  PickerPluralCategory.two => '$count gosta',
+  PickerPluralCategory.few => '$count gostje',
+  _ => '$count gostov',
+};
+
+String _salesCloseHeldSl(int count) => switch (pickerPluralCategory(
+  'sl',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Vaš $count sedež je še vedno zadržan za vas. Dokončajte plačilo, da ga obdržite.',
+  PickerPluralCategory.two =>
+    'Vaša $count sedeža sta še vedno zadržana za vas. Dokončajte plačilo, da ju obdržite.',
+  PickerPluralCategory.few =>
+    'Vaši $count sedeži so še vedno zadržani za vas. Dokončajte plačilo, da jih obdržite.',
+  _ =>
+    'Vaših $count sedežev je še vedno zadržanih za vas. Dokončajte plačilo, da jih obdržite.',
+};
+
+String _addTicketsForSl(int count, String price) =>
+    switch (pickerPluralCategory('sl', count)) {
+      PickerPluralCategory.one => 'Dodaj $count vstopnico · $price',
+      PickerPluralCategory.two => 'Dodaj $count vstopnici · $price',
+      PickerPluralCategory.few => 'Dodaj $count vstopnice · $price',
+      _ => 'Dodaj $count vstopnic · $price',
+    };
+
 String _continueWithTotalSl(String money) => 'Nadaljuj \u00b7 $money';
 
 /// The `sl` defaults for the native picker chrome.
@@ -377,6 +418,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   salesClosed: 'Prodaja je zaprta',
   salesClosedCopy: 'Prodaja vstopnic za ta dogodek se je končala.',
   salesClosedToast: 'Prodaja za ta dogodek je zaprta.',
+  salesNotOpenPill: 'Prodaja se še ni začela',
+  salesNotOpenCopy: 'Vstopnice za ta dogodek še niso v prodaji.',
+  salesCloseTitle: 'Spletna prodaja je zaprta',
+  salesCloseVenue: 'Vstopnice lahko še vedno kupite na blagajni prizorišča.',
+  salesCloseSwitch:
+      'Spletna prodaja se je pravkar zaprla. Načrt sedežev je zdaj samo za ogled.',
+  salesCloseTap: 'Sedežev ni mogoče izbrati: spletna prodaja je zaprta',
+  eventEndedTitle: 'Ta dogodek se je končal',
+  eventEndedToast: 'Ta dogodek se je končal.',
   soldOutEyebrow: 'Ta dogodek',
   soldOutTitle: 'Razprodano',
   soldOutCopy: 'Za ta dogodek trenutno ni prostih oštevilčenih sedežev.',
@@ -488,6 +538,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   entrance: 'Vhod',
   resale: 'Nadaljnja prodaja',
   resaleHolder: 'Imetnik tega sedeža ga prodaja.',
+  howManyTickets: 'Koliko vstopnic?',
+  bookWholeArea: 'Rezerviraj celotno območje',
+  bookWord: 'Rezerviraj',
+  addTable: 'Dodaj mizo',
+  wholeTable: 'Celotna miza',
+  removeTable: 'Odstrani mizo',
+  changeWord: 'Spremeni',
   accessNeeds: <String, String>{
     'wheelchair': 'Mesto za voziček',
     'companion': 'Spremljevalni sedež',
@@ -539,6 +596,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   listMiddle: _listMiddleSl,
   listLast: _listLastSl,
   priceEach: _priceEachSl,
+  perGuestPrice: _perGuestPriceSl,
+  addTableFor: _addTableForSl,
+  atThisTable: _atThisTableSl,
+  wholeTableNote: _wholeTableNoteSl,
+  keepGuests: _keepGuestsSl,
+  changeGuests: _changeGuestsSl,
   ticketCount: _ticketCountSl,
   findBestSeats: _findBestSeatsSl,
   reselectSeats: _reselectSeatsSl,
@@ -561,5 +624,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   addSeats: _addSeatsSl,
   removeSeats: _removeSeatsSl,
   soldTogether: _soldTogetherSl,
+  guestCount: _guestCountSl,
+  salesCloseHeld: _salesCloseHeldSl,
+  addTicketsFor: _addTicketsForSl,
   continueWithTotal: _continueWithTotalSl,
 );

@@ -102,6 +102,57 @@ abstract final class SeatLayerStringTokens {
   /// {price} each
   static const String priceEach = '{price} each';
 
+  /// How many tickets?
+  static const String howManyTickets = 'How many tickets?';
+
+  /// Add {count} ticket · {price}
+  static const String addTicketsForOne = 'Add {count} ticket · {price}';
+
+  /// Add {count} tickets · {price}
+  static const String addTicketsForOther = 'Add {count} tickets · {price}';
+
+  /// Book the whole area
+  static const String bookWholeArea = 'Book the whole area';
+
+  /// Book
+  static const String bookWord = 'Book';
+
+  /// {price} per guest
+  static const String perGuestPrice = '{price} per guest';
+
+  /// Add table
+  static const String addTable = 'Add table';
+
+  /// Add table for {count}
+  static const String addTableFor = 'Add table for {count}';
+
+  /// {min} to {max} at this table
+  static const String atThisTable = '{min} to {max} at this table';
+
+  /// The whole table
+  static const String wholeTable = 'The whole table';
+
+  /// {guests}. Nobody else sits here.
+  static const String wholeTableNote = '{guests}. Nobody else sits here.';
+
+  /// Keep {guests}
+  static const String keepGuests = 'Keep {guests}';
+
+  /// Change to {guests}
+  static const String changeGuests = 'Change to {guests}';
+
+  /// Remove table
+  static const String removeTable = 'Remove table';
+
+  /// Change
+  static const String changeWord = 'Change';
+
+  /// {count} guest
+  static const String guestCountOne = '{count} guest';
+
+  /// {count} guests
+  static const String guestCountOther = '{count} guests';
+
   /// Add {count} seat
   static const String addSeatsOne = 'Add {count} seat';
 
@@ -358,8 +409,8 @@ abstract final class SeatLayerStringTokens {
   /// Display options
   static const String displayOptions = 'Display options';
 
-  /// {count} free
-  static const String accessFreeCount = '{count} free';
+  /// {count} available
+  static const String accessFreeCount = '{count} available';
 
   /// {index} of {total}
   static const String accessibleStep = '{index} of {total}';
@@ -691,6 +742,42 @@ abstract final class SeatLayerStringTokens {
   /// Sales are closed for this event.
   static const String salesClosedToast = 'Sales are closed for this event.';
 
+  /// Sales haven’t opened yet
+  static const String salesNotOpenPill = 'Sales haven’t opened yet';
+
+  /// Tickets for this event aren’t on sale yet.
+  static const String salesNotOpenCopy =
+      'Tickets for this event aren’t on sale yet.';
+
+  /// Online sales have closed
+  static const String salesCloseTitle = 'Online sales have closed';
+
+  /// You can still buy tickets at the venue box office.
+  static const String salesCloseVenue =
+      'You can still buy tickets at the venue box office.';
+
+  /// Your {count} seat is still held for you. Finish paying to keep it.
+  static const String salesCloseHeldOne =
+      'Your {count} seat is still held for you. Finish paying to keep it.';
+
+  /// Your {count} seats are still held for you. Finish paying to keep them.
+  static const String salesCloseHeldOther =
+      'Your {count} seats are still held for you. Finish paying to keep them.';
+
+  /// Online sales just closed. The seat map is now view-only.
+  static const String salesCloseSwitch =
+      'Online sales just closed. The seat map is now view-only.';
+
+  /// Seats can’t be picked: online sales have closed
+  static const String salesCloseTap =
+      'Seats can’t be picked: online sales have closed';
+
+  /// This event has ended
+  static const String eventEndedTitle = 'This event has ended';
+
+  /// This event has ended.
+  static const String eventEndedToast = 'This event has ended.';
+
   /// This event
   static const String soldOutEyebrow = 'This event';
 
@@ -705,21 +792,21 @@ abstract final class SeatLayerStringTokens {
   static const String holdExpired =
       'Your hold expired and the seats were released. Pick again.';
 
-  /// Your hold ended while you were away. That seat is still free.
+  /// Your hold ended while you were away. That seat is still available.
   static const String holdLapsedStillFreeOne =
-      'Your hold ended while you were away. That seat is still free.';
+      'Your hold ended while you were away. That seat is still available.';
 
-  /// Your hold ended while you were away. Those seats are still free.
+  /// Your hold ended while you were away. Those seats are still available.
   static const String holdLapsedStillFreeOther =
-      'Your hold ended while you were away. Those seats are still free.';
+      'Your hold ended while you were away. Those seats are still available.';
 
-  /// Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.
+  /// Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.
   static const String holdLapsedSomeTakenOne =
-      'Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.';
+      'Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.';
 
-  /// Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.
+  /// Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.
   static const String holdLapsedSomeTakenOther =
-      'Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.';
+      'Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.';
 
   /// Your hold ended while you were away, and that seat has been taken.
   static const String holdLapsedAllTakenOne =

@@ -11,6 +11,7 @@ import 'package:seatlayer/src/picker/picker_builders.dart';
 import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_map_controls.dart';
 import 'package:seatlayer/src/picker/picker_options.dart';
+import 'package:seatlayer/src/picker/picker_states.dart';
 import 'package:seatlayer/src/picker/picker_price_list.dart';
 import 'package:seatlayer/src/picker/picker_strings.dart';
 import 'package:seatlayer/src/picker/picker_tokens.g.dart';
@@ -482,6 +483,13 @@ void main() {
         findsOneWidget,
       );
       expect(tester.widget<FilledButton>(button()).onPressed, isNull);
+      // Why, over the button; and no heading over an empty cart.
+      expect(
+        tester.getRect(find.byType(SeatLayerPickerSalesClosedStatement)).bottom,
+        lessThan(tester.getRect(button()).top),
+      );
+      expect(find.text('Your seats'), findsNothing);
+      expect(find.byType(SeatLayerBestSeatsForm).hitTestable(), findsNothing);
     });
   });
 }

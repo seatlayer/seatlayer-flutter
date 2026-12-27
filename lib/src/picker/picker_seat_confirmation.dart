@@ -29,6 +29,7 @@ class SeatLayerPickerSeatConfirmation extends StatelessWidget {
     this.onShow3D,
     this.showSeatView = true,
     this.show3D = true,
+    this.asksForGuests = true,
   });
 
   /// The seat being decided on; defaults to the most recent selection.
@@ -59,16 +60,22 @@ class SeatLayerPickerSeatConfirmation extends StatelessWidget {
   /// Whether the capability-gated real venue-3D action may be shown.
   final bool show3D;
 
+  /// Whether the card asks how many guests come to a table that is sold as one
+  /// to a party of any size. Switch it off where your layout asks that itself.
+  final bool asksForGuests;
+
   @override
   Widget build(BuildContext context) {
     final controller = SeatLayerPickerScope.controllerOf(context);
     final seat = this.seat ?? controller.state.selection.lastOrNull;
     final map = controller.state.snapshot?.map;
     // No card over a seat nobody can take, and none over the seat's own view
-    // or the venue in 3D, where the phone's card asks.
+    // or the venue in 3D, where the phone's card asks. A table prompt asks
+    // about its own table.
     if (seat == null ||
         SeatLayerPickerScope.optionsOf(context).readOnly ||
-        !controller.mayAskAboutSeat(seat)) {
+        !controller.mayAskAboutSeat(seat) ||
+        controller.hasTablePrompt(seat)) {
       return const SizedBox.shrink();
     }
     final capabilities =
@@ -97,6 +104,7 @@ class SeatLayerPickerSeatConfirmation extends StatelessWidget {
               (capabilities.contains('venue3d')
                   ? controller.showSeatIn3D
                   : null),
+      asksForGuests: asksForGuests,
     );
   }
 }

@@ -8,15 +8,53 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-import '../open_enums.dart';
 import '../payloads.dart';
 import 'picker_builders.dart';
 import 'picker_confirm_card.dart';
+import 'picker_options.dart';
 import 'picker_prompts.dart';
 import 'picker_seat_confirmation.dart';
+import 'picker_spotlight_reach.dart';
 import 'picker_suite_request_card.dart';
+import 'picker_table_party.dart';
+import 'picker_tokens.g.dart';
 import 'seat_layer_picker_controller.dart';
 import 'seat_layer_picker_scope.dart';
+
+/// How far the light on the map reaches past [seat], over the others the card
+/// asks about.
+PickerSpotlightReach pickerCardReach(
+  SeatLayerPickerController controller,
+  SelectedSeat? seat, {
+  required bool removing,
+}) {
+  if (seat == null) return pickerSpotlightOneSeat;
+  // A table that is sold as one stands round its point, with its chairs.
+  if (pickerIsWholeTable(seat)) {
+    return const (
+      offset: Offset.zero,
+      spread: SeatLayerSizeTokens.confirmTableLight,
+    );
+  }
+  final asked = controller.askedAbout(seat, removing: removing);
+  return pickerSpotlightReach(
+    pressed: asked.first.screenPoint,
+    asked: asked.map((one) => one.screenPoint),
+  );
+}
+
+/// Whether [seat] stays out of the cart until its card is answered.
+///
+/// Not where no card asks about it, and not where a table prompt of the host's
+/// does: the cart beside that one has the table already.
+bool pickerAsksFirst(
+  SeatLayerPickerOptions options,
+  SeatLayerPickerBuilders builders,
+  SelectedSeat? seat,
+) =>
+    pickerIsPartyTable(seat)
+        ? builders.tablePrompt == null
+        : options.chrome.showConfirmCard;
 
 /// What stands over the map now, waiting for the buyer's answer.
 class PickerBuyerPrompt {
@@ -24,6 +62,7 @@ class PickerBuyerPrompt {
     this.child, {
     this.cardAtFoot = false,
     this.cardBesideSeat = false,
+    this.area = false,
   });
 
   static const PickerBuyerPrompt _none = PickerBuyerPrompt._(null);
@@ -31,12 +70,16 @@ class PickerBuyerPrompt {
   /// The prompt, or null while nothing is asked.
   final Widget? child;
 
-  /// Whether [child] is a card at the foot of the map: the one prompt that
-  /// arrives as a moment of its own rather than as a dialog.
+  /// Whether [child] is a card at the foot of the map. Any other stands in the
+  /// middle of a wide map, or beside its seat.
   final bool cardAtFoot;
 
   /// Whether [child] is the wide layout's card, which stands beside its seat.
   final bool cardBesideSeat;
+
+  /// Whether [child] asks about a standing area, which has no one place on the
+  /// map to leave clear.
+  final bool area;
 
   /// What to ask in the picker above [context].
   ///
@@ -56,12 +99,20 @@ class PickerBuyerPrompt {
     // The panorama shows one seat's own view: nothing is asked over it, and
     // it stays the buyer's to turn. The question waits under it.
     if (panoramaUp) return _none;
-    if (!options.readOnly && state.generalAdmissionCandidate != null) {
+    if (state.generalAdmissionCandidate case final area?
+        when !options.readOnly) {
       return PickerBuyerPrompt._(
+        area: true,
+        // A part of the host's has the whole room over the map, and places
+        // itself in it.
+        cardAtFoot: !wide && builders.generalAdmissionPrompt == null,
         pickerPart(
           context,
           builders.generalAdmissionPrompt,
-          const SeatLayerPickerGeneralAdmissionPrompt(),
+          SeatLayerPickerGeneralAdmissionPrompt(
+            key: ValueKey<String>('area:${area.id}'),
+            area: area,
+          ),
         ),
       );
     }
@@ -81,11 +132,16 @@ class PickerBuyerPrompt {
       );
     }
     final pendingSeat = controller.unansweredSeat;
+    // The seat card asks for the guests at a table as well. A card of the
+    // host's own knows nothing of that, and a table cannot be bought without a
+    // number: it keeps its own card there, where there is no seat card, and
+    // where the host draws it.
     if (pendingSeat != null &&
-        pendingSeat.objectType == ObjectType.table &&
-        pendingSeat.suite == null &&
-        pendingSeat.bookingMode == 'variable') {
+        pickerIsPartyTable(pendingSeat) &&
+        (!options.confirmSelection ||
+            !pickerSeatCardIsReadyMade(options, builders))) {
       return PickerBuyerPrompt._(
+        cardAtFoot: !wide && builders.tablePrompt == null,
         pickerPart(
           context,
           builders.tablePrompt,
@@ -140,6 +196,7 @@ class PickerBuyerPrompt {
                 onCancel: onSecondary,
                 onViewFromSeat: onViewFromSeat,
                 onShow3D: onShow3D,
+                asksForGuests: builders.tablePrompt == null,
               ),
             )
           : pickerPart(
@@ -160,6 +217,7 @@ class PickerBuyerPrompt {
                 onCancel: onSecondary,
                 onViewFromSeat: onViewFromSeat,
                 onShow3D: onShow3D,
+                asksForGuests: builders.tablePrompt == null,
               ),
             ),
     );

@@ -2,9 +2,14 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import 'bridge/envelope.dart';
+import 'json.dart';
+import 'seat_layer_surface_configuration.dart' show seatLayerSameValue;
 
 /// The JavaScript channel name the web bundle probes for. MUST match the one
 /// [SeatLayerView] installs — a warmed page keeps the channel it was created
@@ -26,6 +31,27 @@ const Duration seatLayerPrewarmDefaultTtl = Duration(minutes: 5);
 /// runtime's own limit, so a claim landing at the edge of the window still has
 /// time to send `init`.
 const Duration seatLayerPrewarmHandshakeWindow = Duration(seconds: 6);
+
+/// The capability of a page that can ask for its event before `init`, and that
+/// waits for `init` as long as the app keeps it.
+const String seatLayerPagePrepareCapability = 'page-prepare-v1';
+
+/// Hand [envelope] to the page in [web].
+Future<void> seatLayerSendToPage(
+  WebViewController web,
+  Envelope envelope,
+) async {
+  final wire = jsonEncode(envelope.toJson());
+  final literal = jsonEncode(wire); // → a quoted, escaped JS string literal.
+  try {
+    await web.runJavaScript(
+      'window.__slBridge && window.__slBridge.recv($literal);',
+    );
+  } catch (_) {
+    // A transport hiccup (page torn down mid-send) must never escape; the
+    // command layer's timeout is the backstop.
+  }
+}
 
 /// Whether [error] is the answer to the request for the page itself.
 ///
@@ -59,14 +85,22 @@ class SeatLayerWarmPage {
   bool _claimed = false;
   bool _discarded = false;
 
+  /// The event to ask for beforehand, or null when only the page is prepared.
+  Map<String, Object?>? _event;
+
+  /// The page has said hello, and waits for `init` until it is let go.
+  bool _waits = false;
+
   /// Whether this page's own handshake is still worth adopting.
   ///
   /// False once the runtime's host timeout is close enough to matter; see
-  /// [seatLayerPrewarmHandshakeWindow]. A claimant that reads false re-loads
+  /// [seatLayerPrewarmHandshakeWindow]. A page that was told to wait has no
+  /// such timeout. A claimant that reads false re-loads
   /// the document on the warm controller instead of replaying its greeting.
   bool get hasLiveHandshake {
     final loadedAt = _loadedAt;
     if (loadedAt == null || _failed) return false;
+    if (_waits) return true;
     return SeatLayerRuntimePrewarm.now().difference(loadedAt) <
         seatLayerPrewarmHandshakeWindow;
   }
@@ -77,11 +111,45 @@ class SeatLayerWarmPage {
 
   void _receive(String message) {
     final sink = _sink;
-    if (sink == null) {
-      _buffered.add(message);
+    if (sink != null) {
+      sink(message);
       return;
     }
-    sink(message);
+    final envelope = Envelope.decode(message);
+    if (envelope?.type == 'page.opening') {
+      // Its scripts are still coming, and the event can come beside them. The
+      // claimant has nothing to answer to it any more.
+      if (_event != null) _prepare();
+      return;
+    }
+    _buffered.add(message);
+    final capabilities = envelope?.kind == EnvelopeKind.hello
+        ? jGet(envelope?.payload, 'capabilities')
+        : null;
+    if (capabilities is List &&
+        capabilities.contains(seatLayerPagePrepareCapability)) {
+      // Said once more, now to the page itself: from here on it waits.
+      _waits = true;
+      _prepare();
+    }
+  }
+
+  void _prepare() => unawaited(
+        seatLayerSendToPage(
+          controller,
+          Envelope(
+            kind: EnvelopeKind.cmd,
+            type: 'page.prepare',
+            payload: _event ?? const <String, Object?>{},
+          ),
+        ),
+      );
+
+  /// Ask for another event than the one named before.
+  void _prepareFor(Map<String, Object?>? event) {
+    if (event == null || seatLayerSameValue(event, _event)) return;
+    _event = event;
+    if (_waits) _prepare();
   }
 
   /// Deliver this page's messages to [sink] from now on.
@@ -132,13 +200,20 @@ abstract final class SeatLayerRuntimePrewarm {
   /// Idempotent: calling it again for a page that is already warm only
   /// refreshes how long it is kept. Non-http documents are ignored — a
   /// bundled fixture loads from disk and has nothing to gain.
-  static void start(String url, {Duration ttl = seatLayerPrewarmDefaultTtl}) {
+  ///
+  /// With [event], a page that can asks for that event too.
+  static void start(
+    String url, {
+    Duration ttl = seatLayerPrewarmDefaultTtl,
+    Map<String, Object?>? event,
+  }) {
     final uri = Uri.tryParse(url);
     if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) return;
 
     final existing = _pages[url];
     if (existing != null && !existing.isFailed) {
       _arm(existing, ttl);
+      existing._prepareFor(event);
       return;
     }
 
@@ -173,7 +248,7 @@ abstract final class SeatLayerRuntimePrewarm {
           },
         ),
       );
-    page = SeatLayerWarmPage._(url, controller);
+    page = SeatLayerWarmPage._(url, controller).._event = event;
     _pages[url] = page;
     _arm(page, ttl);
     unawaited(_load(page, uri));

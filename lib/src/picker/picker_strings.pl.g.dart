@@ -81,6 +81,18 @@ String _listLastPl(String first, String second) => '$first i $second';
 
 String _priceEachPl(String price) => '$price za miejsce';
 
+String _perGuestPricePl(String price) => '$price za gościa';
+
+String _addTableForPl(int count) => 'Dodaj stolik dla $count';
+
+String _atThisTablePl(int min, int max) => 'Od $min do $max przy tym stoliku';
+
+String _wholeTableNotePl(String guests) => '$guests. Nikt inny tu nie siedzi.';
+
+String _keepGuestsPl(String guests) => 'Zachowaj: $guests';
+
+String _changeGuestsPl(String guests) => 'Zmień na: $guests';
+
 String _ticketCountPl(int count) => switch (pickerPluralCategory('pl', count)) {
   PickerPluralCategory.one => '$count bilet',
   PickerPluralCategory.few => '$count bilety',
@@ -276,6 +288,35 @@ String _soldTogetherPl(int count) =>
       _ => 'Te $count miejsca sprzedaje się razem.',
     };
 
+String _guestCountPl(int count) => switch (pickerPluralCategory('pl', count)) {
+  PickerPluralCategory.one => '$count gość',
+  PickerPluralCategory.few => '$count gości',
+  PickerPluralCategory.many => '$count gości',
+  _ => '$count gościa',
+};
+
+String _salesCloseHeldPl(int count) => switch (pickerPluralCategory(
+  'pl',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Twoje $count miejsce jest nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+  PickerPluralCategory.few =>
+    'Twoje $count miejsca są nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+  PickerPluralCategory.many =>
+    'Twoich $count miejsc jest nadal dla Ciebie zarezerwowanych. Dokończ płatność, aby je zatrzymać.',
+  _ =>
+    'Twoje $count miejsca są nadal dla Ciebie zarezerwowane. Dokończ płatność, aby je zatrzymać.',
+};
+
+String _addTicketsForPl(int count, String price) =>
+    switch (pickerPluralCategory('pl', count)) {
+      PickerPluralCategory.one => 'Dodaj $count bilet · $price',
+      PickerPluralCategory.few => 'Dodaj $count bilety · $price',
+      PickerPluralCategory.many => 'Dodaj $count biletów · $price',
+      _ => 'Dodaj $count biletu · $price',
+    };
+
 String _continueWithTotalPl(String money) => 'Dalej \u00b7 $money';
 
 /// The `pl` defaults for the native picker chrome.
@@ -376,6 +417,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   salesClosed: 'Sprzedaż zamknięta',
   salesClosedCopy: 'Sprzedaż biletów na to wydarzenie została zakończona.',
   salesClosedToast: 'Sprzedaż na to wydarzenie jest zamknięta.',
+  salesNotOpenPill: 'Sprzedaż jeszcze się nie rozpoczęła',
+  salesNotOpenCopy: 'Bilety na to wydarzenie nie są jeszcze w sprzedaży.',
+  salesCloseTitle: 'Sprzedaż online została zamknięta',
+  salesCloseVenue: 'Bilety nadal można kupić w kasie na miejscu.',
+  salesCloseSwitch:
+      'Sprzedaż online właśnie została zamknięta. Plan sali jest teraz tylko do podglądu.',
+  salesCloseTap: 'Nie można wybrać miejsc: sprzedaż online została zamknięta',
+  eventEndedTitle: 'To wydarzenie się zakończyło',
+  eventEndedToast: 'To wydarzenie się zakończyło.',
   soldOutEyebrow: 'To wydarzenie',
   soldOutTitle: 'Wyprzedane',
   soldOutCopy:
@@ -488,6 +538,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   entrance: 'Wejście',
   resale: 'Odsprzedaż',
   resaleHolder: 'Posiadacz tego miejsca je sprzedaje.',
+  howManyTickets: 'Ile biletów?',
+  bookWholeArea: 'Zarezerwuj całą strefę',
+  bookWord: 'Zarezerwuj',
+  addTable: 'Dodaj stolik',
+  wholeTable: 'Cały stolik',
+  removeTable: 'Usuń stolik',
+  changeWord: 'Zmień',
   accessNeeds: <String, String>{
     'wheelchair': 'Miejsce dla wózka',
     'companion': 'Miejsce dla opiekuna',
@@ -539,6 +596,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   listMiddle: _listMiddlePl,
   listLast: _listLastPl,
   priceEach: _priceEachPl,
+  perGuestPrice: _perGuestPricePl,
+  addTableFor: _addTableForPl,
+  atThisTable: _atThisTablePl,
+  wholeTableNote: _wholeTableNotePl,
+  keepGuests: _keepGuestsPl,
+  changeGuests: _changeGuestsPl,
   ticketCount: _ticketCountPl,
   findBestSeats: _findBestSeatsPl,
   reselectSeats: _reselectSeatsPl,
@@ -561,5 +624,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   addSeats: _addSeatsPl,
   removeSeats: _removeSeatsPl,
   soldTogether: _soldTogetherPl,
+  guestCount: _guestCountPl,
+  salesCloseHeld: _salesCloseHeldPl,
+  addTicketsFor: _addTicketsForPl,
   continueWithTotal: _continueWithTotalPl,
 );

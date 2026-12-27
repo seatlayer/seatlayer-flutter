@@ -80,6 +80,18 @@ String _listLastBg(String first, String second) => '$first и $second';
 
 String _priceEachBg(String price) => '$price на място';
 
+String _perGuestPriceBg(String price) => '$price на гост';
+
+String _addTableForBg(int count) => 'Добави маса за $count';
+
+String _atThisTableBg(int min, int max) => 'От $min до $max на тази маса';
+
+String _wholeTableNoteBg(String guests) => '$guests. Никой друг не седи тук.';
+
+String _keepGuestsBg(String guests) => 'Запази $guests';
+
+String _changeGuestsBg(String guests) => 'Промени на $guests';
+
 String _ticketCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
   PickerPluralCategory.one => '$count билет',
   _ => '$count билета',
@@ -222,6 +234,27 @@ String _soldTogetherBg(int count) =>
       _ => 'Тези $count места се продават заедно.',
     };
 
+String _guestCountBg(int count) => switch (pickerPluralCategory('bg', count)) {
+  PickerPluralCategory.one => '$count гост',
+  _ => '$count гости',
+};
+
+String _salesCloseHeldBg(int count) => switch (pickerPluralCategory(
+  'bg',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Вашето $count място все още е запазено за вас. Завършете плащането, за да го запазите.',
+  _ =>
+    'Вашите $count места все още са запазени за вас. Завършете плащането, за да ги запазите.',
+};
+
+String _addTicketsForBg(int count, String price) =>
+    switch (pickerPluralCategory('bg', count)) {
+      PickerPluralCategory.one => 'Добави $count билет · $price',
+      _ => 'Добави $count билета · $price',
+    };
+
 String _continueWithTotalBg(String money) => 'Продължи \u00b7 $money';
 
 /// The `bg` defaults for the native picker chrome.
@@ -320,6 +353,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   salesClosed: 'Продажбите са затворени',
   salesClosedCopy: 'Продажбата на билети за това събитие приключи.',
   salesClosedToast: 'Продажбите за това събитие са затворени.',
+  salesNotOpenPill: 'Продажбите още не са започнали',
+  salesNotOpenCopy: 'Билетите за това събитие още не са в продажба.',
+  salesCloseTitle: 'Онлайн продажбите са затворени',
+  salesCloseVenue: 'Все още можете да купите билети от касата на мястото.',
+  salesCloseSwitch:
+      'Онлайн продажбите току-що бяха затворени. Схемата на местата вече е само за преглед.',
+  salesCloseTap:
+      'Местата не могат да бъдат избрани: онлайн продажбите са затворени',
+  eventEndedTitle: 'Това събитие приключи',
+  eventEndedToast: 'Това събитие приключи.',
   soldOutEyebrow: 'Това събитие',
   soldOutTitle: 'Изчерпано',
   soldOutCopy: 'В момента няма свободни номерирани места за това събитие.',
@@ -431,6 +474,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   entrance: 'Вход',
   resale: 'Препродажба',
   resaleHolder: 'Притежателят на това място го продава.',
+  howManyTickets: 'Колко билета?',
+  bookWholeArea: 'Резервирай цялата зона',
+  bookWord: 'Резервирай',
+  addTable: 'Добави маса',
+  wholeTable: 'Цялата маса',
+  removeTable: 'Премахни маса',
+  changeWord: 'Промени',
   accessNeeds: <String, String>{
     'wheelchair': 'Място за количка',
     'companion': 'Място за придружител',
@@ -482,6 +532,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   listMiddle: _listMiddleBg,
   listLast: _listLastBg,
   priceEach: _priceEachBg,
+  perGuestPrice: _perGuestPriceBg,
+  addTableFor: _addTableForBg,
+  atThisTable: _atThisTableBg,
+  wholeTableNote: _wholeTableNoteBg,
+  keepGuests: _keepGuestsBg,
+  changeGuests: _changeGuestsBg,
   ticketCount: _ticketCountBg,
   findBestSeats: _findBestSeatsBg,
   reselectSeats: _reselectSeatsBg,
@@ -504,5 +560,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBg = SeatLayerPickerStrings(
   addSeats: _addSeatsBg,
   removeSeats: _removeSeatsBg,
   soldTogether: _soldTogetherBg,
+  guestCount: _guestCountBg,
+  salesCloseHeld: _salesCloseHeldBg,
+  addTicketsFor: _addTicketsForBg,
   continueWithTotal: _continueWithTotalBg,
 );

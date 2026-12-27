@@ -80,6 +80,18 @@ String _listLastEt(String first, String second) => '$first ja $second';
 
 String _priceEachEt(String price) => '$price koht';
 
+String _perGuestPriceEt(String price) => '$price külalise kohta';
+
+String _addTableForEt(int count) => 'Lisa laud, külalisi: $count';
+
+String _atThisTableEt(int min, int max) => 'Selles lauas $min kuni $max';
+
+String _wholeTableNoteEt(String guests) => '$guests. Keegi teine siin ei istu.';
+
+String _keepGuestsEt(String guests) => 'Jäta alles $guests';
+
+String _changeGuestsEt(String guests) => 'Muuda: $guests';
+
 String _ticketCountEt(int count) => switch (pickerPluralCategory('et', count)) {
   PickerPluralCategory.one => '$count pilet',
   _ => '$count piletit',
@@ -221,6 +233,27 @@ String _soldTogetherEt(int count) =>
       _ => 'Need $count kohta müüakse koos.',
     };
 
+String _guestCountEt(int count) => switch (pickerPluralCategory('et', count)) {
+  PickerPluralCategory.one => '$count külaline',
+  _ => '$count külalist',
+};
+
+String _salesCloseHeldEt(int count) => switch (pickerPluralCategory(
+  'et',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Sinu $count koht on endiselt sinu jaoks hoitud. Lõpeta makse, et see endale jätta.',
+  _ =>
+    'Sinu $count kohta on endiselt sinu jaoks hoitud. Lõpeta makse, et need endale jätta.',
+};
+
+String _addTicketsForEt(int count, String price) =>
+    switch (pickerPluralCategory('et', count)) {
+      PickerPluralCategory.one => 'Lisa $count pilet · $price',
+      _ => 'Lisa $count piletit · $price',
+    };
+
 String _continueWithTotalEt(String money) => 'Jätka \u00b7 $money';
 
 /// The `et` defaults for the native picker chrome.
@@ -319,6 +352,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   salesClosed: 'Müük on suletud',
   salesClosedCopy: 'Selle sündmuse piletimüük on lõppenud.',
   salesClosedToast: 'Selle sündmuse müük on suletud.',
+  salesNotOpenPill: 'Müük pole veel alanud',
+  salesNotOpenCopy: 'Selle sündmuse piletid ei ole veel müügil.',
+  salesCloseTitle: 'Veebimüük on lõppenud',
+  salesCloseVenue: 'Pileteid saab endiselt osta toimumiskoha kassast.',
+  salesCloseSwitch:
+      'Veebimüük lõppes just. Saaliplaani saab nüüd ainult vaadata.',
+  salesCloseTap: 'Kohti ei saa valida: veebimüük on lõppenud',
+  eventEndedTitle: 'See sündmus on lõppenud',
+  eventEndedToast: 'See sündmus on lõppenud.',
   soldOutEyebrow: 'See sündmus',
   soldOutTitle: 'Välja müüdud',
   soldOutCopy: 'Selle sündmuse jaoks pole praegu vabu nummerdatud kohti.',
@@ -428,6 +470,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   entrance: 'Sissepääs',
   resale: 'Edasimüük',
   resaleHolder: 'Selle koha omanik müüb seda.',
+  howManyTickets: 'Mitu piletit?',
+  bookWholeArea: 'Broneeri kogu ala',
+  bookWord: 'Broneeri',
+  addTable: 'Lisa laud',
+  wholeTable: 'Terve laud',
+  removeTable: 'Eemalda laud',
+  changeWord: 'Muuda',
   accessNeeds: <String, String>{
     'wheelchair': 'Ratastoolikoht',
     'companion': 'Saatjakoht',
@@ -479,6 +528,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   listMiddle: _listMiddleEt,
   listLast: _listLastEt,
   priceEach: _priceEachEt,
+  perGuestPrice: _perGuestPriceEt,
+  addTableFor: _addTableForEt,
+  atThisTable: _atThisTableEt,
+  wholeTableNote: _wholeTableNoteEt,
+  keepGuests: _keepGuestsEt,
+  changeGuests: _changeGuestsEt,
   ticketCount: _ticketCountEt,
   findBestSeats: _findBestSeatsEt,
   reselectSeats: _reselectSeatsEt,
@@ -501,5 +556,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   addSeats: _addSeatsEt,
   removeSeats: _removeSeatsEt,
   soldTogether: _soldTogetherEt,
+  guestCount: _guestCountEt,
+  salesCloseHeld: _salesCloseHeldEt,
+  addTicketsFor: _addTicketsForEt,
   continueWithTotal: _continueWithTotalEt,
 );

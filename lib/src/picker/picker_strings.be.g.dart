@@ -81,6 +81,19 @@ String _listLastBe(String first, String second) => '$first і $second';
 
 String _priceEachBe(String price) => '$price за месца';
 
+String _perGuestPriceBe(String price) => '$price за госця';
+
+String _addTableForBe(int count) => 'Дадаць стол на $count';
+
+String _atThisTableBe(int min, int max) => 'Ад $min да $max за гэтым сталом';
+
+String _wholeTableNoteBe(String guests) =>
+    '$guests. Больш тут ніхто не сядзіць.';
+
+String _keepGuestsBe(String guests) => 'Пакінуць: $guests';
+
+String _changeGuestsBe(String guests) => 'Змяніць: $guests';
+
 String _ticketCountBe(int count) => switch (pickerPluralCategory('be', count)) {
   PickerPluralCategory.one => '$count білет',
   PickerPluralCategory.few => '$count білеты',
@@ -276,6 +289,35 @@ String _soldTogetherBe(int count) =>
       _ => 'Гэтыя $count месцы прадаюцца разам.',
     };
 
+String _guestCountBe(int count) => switch (pickerPluralCategory('be', count)) {
+  PickerPluralCategory.one => '$count госць',
+  PickerPluralCategory.few => '$count госці',
+  PickerPluralCategory.many => '$count гасцей',
+  _ => '$count госця',
+};
+
+String _salesCloseHeldBe(int count) => switch (pickerPluralCategory(
+  'be',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваша $count месца яшчэ трымаецца для вас. Завяршыце аплату, каб захаваць яго.',
+  PickerPluralCategory.few =>
+    'Вашы $count месцы яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+  PickerPluralCategory.many =>
+    'Вашы $count месцаў яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+  _ =>
+    'Вашы $count месца яшчэ трымаюцца для вас. Завяршыце аплату, каб захаваць іх.',
+};
+
+String _addTicketsForBe(int count, String price) =>
+    switch (pickerPluralCategory('be', count)) {
+      PickerPluralCategory.one => 'Дадаць $count білет · $price',
+      PickerPluralCategory.few => 'Дадаць $count білеты · $price',
+      PickerPluralCategory.many => 'Дадаць $count білетаў · $price',
+      _ => 'Дадаць $count білета · $price',
+    };
+
 String _continueWithTotalBe(String money) => 'Працягнуць \u00b7 $money';
 
 /// The `be` defaults for the native picker chrome.
@@ -375,6 +417,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   salesClosed: 'Продаж закрыты',
   salesClosedCopy: 'Продаж білетаў на гэтую падзею завершаны.',
   salesClosedToast: 'Продаж на гэтую падзею закрыты.',
+  salesNotOpenPill: 'Продаж яшчэ не пачаўся',
+  salesNotOpenCopy: 'Білеты на гэтую падзею яшчэ не паступілі ў продаж.',
+  salesCloseTitle: 'Онлайн-продаж завершаны',
+  salesCloseVenue: 'Квіткі яшчэ можна купіць у касе на месцы.',
+  salesCloseSwitch:
+      'Онлайн-продаж толькі што завершаны. Схема залы цяпер толькі для прагляду.',
+  salesCloseTap: 'Месцы нельга выбраць: онлайн-продаж завершаны',
+  eventEndedTitle: 'Гэта падзея завяршылася',
+  eventEndedToast: 'Гэта падзея завяршылася.',
   soldOutEyebrow: 'Гэтая падзея',
   soldOutTitle: 'Усё прададзена',
   soldOutCopy: 'Зараз на гэтую падзею няма вольных нумараваных месцаў.',
@@ -486,6 +537,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   entrance: 'Уваход',
   resale: 'Перапродаж',
   resaleHolder: 'Уладальнік гэтага месца прадае яго.',
+  howManyTickets: 'Колькі білетаў?',
+  bookWholeArea: 'Забраніраваць усю зону',
+  bookWord: 'Забраніраваць',
+  addTable: 'Дадаць стол',
+  wholeTable: 'Увесь стол',
+  removeTable: 'Выдаліць стол',
+  changeWord: 'Змяніць',
   accessNeeds: <String, String>{
     'wheelchair': 'Месца для калянкі',
     'companion': 'Месца суправаджэння',
@@ -537,6 +595,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   listMiddle: _listMiddleBe,
   listLast: _listLastBe,
   priceEach: _priceEachBe,
+  perGuestPrice: _perGuestPriceBe,
+  addTableFor: _addTableForBe,
+  atThisTable: _atThisTableBe,
+  wholeTableNote: _wholeTableNoteBe,
+  keepGuests: _keepGuestsBe,
+  changeGuests: _changeGuestsBe,
   ticketCount: _ticketCountBe,
   findBestSeats: _findBestSeatsBe,
   reselectSeats: _reselectSeatsBe,
@@ -559,5 +623,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsBe = SeatLayerPickerStrings(
   addSeats: _addSeatsBe,
   removeSeats: _removeSeatsBe,
   soldTogether: _soldTogetherBe,
+  guestCount: _guestCountBe,
+  salesCloseHeld: _salesCloseHeldBe,
+  addTicketsFor: _addTicketsForBe,
   continueWithTotal: _continueWithTotalBe,
 );

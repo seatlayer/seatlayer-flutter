@@ -18,7 +18,6 @@ import 'picker_cart_list.dart';
 import 'seat_layer_picker.dart';
 import 'picker_seat_lift.dart';
 import 'picker_seat_over_card_3d.dart';
-import 'picker_spotlight_reach.dart';
 import 'picker_states.dart';
 import 'picker_status_views.dart';
 import 'picker_still_size.dart';
@@ -40,6 +39,7 @@ import 'picker_venue_places.dart';
 import 'picker_venue_sketch.dart';
 import 'picker_price_lines.dart';
 import 'picker_price_list.dart';
+import 'picker_waiting_line.dart';
 import 'picker_wide_panel.dart';
 import 'picker_wide_scene.dart';
 import 'picker_dock_bar.dart';
@@ -195,21 +195,6 @@ class _SeatLayerPickerAdaptiveLayoutState
     if (point == null) return null;
     final dy = _seatLift.anchorDy;
     return dy == 0 ? point : point.translate(0, dy);
-  }
-
-  /// How far that clear part reaches past the seat, over the others the card
-  /// asks about.
-  PickerSpotlightReach _spotlightReach(
-    SeatLayerPickerController controller,
-    SelectedSeat? seat, {
-    required bool removing,
-  }) {
-    if (seat == null) return pickerSpotlightOneSeat;
-    final asked = controller.askedAbout(seat, removing: removing);
-    return pickerSpotlightReach(
-      pressed: asked.first.screenPoint,
-      asked: asked.map((one) => one.screenPoint),
-    );
   }
 
   /// The map surface's box once it has been laid out.
@@ -399,7 +384,12 @@ class _SeatLayerPickerAdaptiveLayoutState
         final tray = pickerPart(
           context,
           widget.builders.selectionTray,
-          wide ? const SeatLayerWidePanelTickets() : const SeatLayerCartList(),
+          wide
+              ? const SeatLayerWidePanelTickets()
+              : SeatLayerCartList(
+                  changesGuests:
+                      pickerSeatCardIsReadyMade(options, widget.builders),
+                ),
         );
         final checkout = pickerPart(
           context,
@@ -495,7 +485,9 @@ class _SeatLayerPickerAdaptiveLayoutState
             pendingSeat == null ? controller.seatAwaitingRemoval : null;
         // A suite the buyer may ask for: a card about no seat of the cart.
         final asked = options.readOnly ? null : controller.suiteRequest;
-        final cardSeat = asked != null
+        // A standing area, which comes before every other question.
+        final area = options.readOnly ? null : state.generalAdmissionCandidate;
+        final cardSeat = asked != null || area != null
             ? null
             : pendingSeat ?? removalSeat ?? controller.addedSeat;
         final removing = removalSeat != null;
@@ -503,7 +495,8 @@ class _SeatLayerPickerAdaptiveLayoutState
         // covers the map the buyer is still choosing from. It does collapse
         // itself when a seat card opens over the map, which is the tap the
         // runtime does report to native chrome.
-        if ((asked != null || cardSeat != null) && _sheetExpanded) {
+        if ((asked != null || area != null || cardSeat != null) &&
+            _sheetExpanded) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted && _sheetExpanded) _setSheetExpanded(false);
           });
@@ -548,10 +541,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         // An immersive inspection takes the card off the picture, not the
         // question: its seat stays out of the totals until it is answered.
         controller.setConfirmCardSeat(
-          pendingSeat != null &&
-                  chrome.showConfirmCard &&
-                  state.generalAdmissionCandidate == null &&
-                  pendingSeat.bookingMode != 'variable'
+          area == null && pickerAsksFirst(options, widget.builders, pendingSeat)
               ? pendingSeat
               : null,
         );
@@ -607,19 +597,21 @@ class _SeatLayerPickerAdaptiveLayoutState
           ),
         );
 
-        final dismissSeatCard = !seatCardUp
+        final dismissPrompt = buyerPrompt == null || seatCardWide
             ? null
-            : asked != null
-                ? () => ignorePickerAction(_dismissSuite(controller))
-                : cardSeat != null
-                    ? () => ignorePickerAction(
-                          _dismissSeatCard(
-                            controller,
-                            cardSeat,
-                            removing: removing,
-                          ),
-                        )
-                    : null;
+            : area != null
+                ? () => controller.leaveStandingArea()
+                : asked != null
+                    ? () => ignorePickerAction(_dismissSuite(controller))
+                    : cardSeat != null
+                        ? () => ignorePickerAction(
+                              _dismissSeatCard(
+                                controller,
+                                cardSeat,
+                                removing: removing,
+                              ),
+                            )
+                        : null;
 
         // `‹ Back to venue` is drawn only once the scene is aimed at a seat,
         // so only then does anything stand in the badge's corner.
@@ -676,7 +668,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 end: _mapInset,
                                 child: SeatLayerMapChromeRegion(
                                     child: PickerControlsWhileAsking(
-                                        asking: seatCardUp || seatCardWide,
+                                        asking: buyerPrompt != null,
                                         child: controls))),
                             if (floorListUp(chrome, widget.builders,
                                 phone: false,
@@ -686,7 +678,7 @@ class _SeatLayerPickerAdaptiveLayoutState
                                 bottom: _mapInset,
                                 child: SeatLayerMapChromeRegion(
                                   child: PickerControlsWhileAsking(
-                                    asking: seatCardUp || seatCardWide,
+                                    asking: buyerPrompt != null,
                                     child: pickerPart(
                                       context,
                                       widget.builders.floorSelector,
@@ -716,10 +708,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                                           ),
                                     seatCard: seatCardUp,
                                     beside: seatCardWide
-                                        ? controller.screenPointOf(cardSeat!)
+                                        ? controller.placeOf(cardSeat!)
                                         : null,
                                     follow: seatFollow,
-                                    onDismiss: dismissSeatCard,
+                                    onDismiss: dismissPrompt,
                                     onCardTop: asked != null || seatCard3D
                                         ? _measuredCardTop
                                         : null,
@@ -778,8 +770,10 @@ class _SeatLayerPickerAdaptiveLayoutState
                                           child: floorStrip,
                                         ),
                                       sections,
-                                      SeatLayerWidePanelHeading.seats(
-                                          strings.yourSeats),
+                                      if (!state.saysSalesClosed ||
+                                          controller.confirmedTicketCount > 0)
+                                        SeatLayerWidePanelHeading.seats(
+                                            strings.yourSeats),
                                       // The card is the empty cart's way to
                                       // seats: a ticket takes its place.
                                       if (controller.confirmedTicketCount == 0)
@@ -1121,14 +1115,17 @@ class _SeatLayerPickerAdaptiveLayoutState
                                   : _spotlightAnchor(
                                       controller.screenPointOf(cardSeat),
                                     ),
-                              reach: _spotlightReach(
+                              veiled: prompt.area &&
+                                  !venue3DUp &&
+                                  chrome.seatCardGlass,
+                              reach: pickerCardReach(
                                 controller,
                                 cardSeat,
                                 removing: removing,
                               ),
                               follow: seatFollow,
                               topInset: topBand,
-                              onDismiss: dismissSeatCard,
+                              onDismiss: dismissPrompt,
                               onCardTop: seatCardUp ? _measuredCardTop : null,
                               // A page that has failed has nothing to ask about.
                               child: statusOverlay == null ? buyerPrompt : null,
@@ -1231,7 +1228,7 @@ class _SeatLayerPickerAdaptiveLayoutState
     if (_hasOpenPrompt(state)) {
       final pending = controller.seatAwaitingConfirmation;
       if (state.generalAdmissionCandidate != null) {
-        controller.dismissGeneralAdmissionCandidate();
+        controller.leaveStandingArea();
         return;
       }
       if (controller.suiteRequest != null) {
@@ -1239,6 +1236,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         return;
       }
       if (pending != null) {
+        if (controller.isAnswering) return;
         ignorePickerAction(_removeSeat(controller, pending.label));
         return;
       }
@@ -1439,6 +1437,7 @@ class _SeatLayerPickerAdaptiveLayoutState
     SelectedSeat seat, {
     bool removing = false,
   }) async {
+    if (controller.isAnswering) return;
     controller.emitHaptic(PickerHapticCue.cardCancelled);
     // Only where the seat was a candidate. Tapping around a REMOVE card is the
     // buyer not answering it, and the seat they already have stays theirs — a

@@ -1,6 +1,6 @@
 // The accessible-section tour, from the sheet's count to the map's stepper.
 //
-// The web menu is a popover: pressing "12 free" steps the camera while the
+// The web menu is a popover: pressing "12 available" steps the camera while the
 // menu stays open, so the walk never has to leave the surface it started on.
 // A phone's accessibility sheet is a modal that covers the map, so the same
 // press has to close the sheet and hand the walk to a control standing where
@@ -361,7 +361,7 @@ void main() {
         pickerSnapshot(accessNeeds: <Object?>[accessNeed('wheelchair', 15)]),
       );
 
-      await tester.tap(find.text('15 free'));
+      await tester.tap(find.text('15 available'));
       await tester.pumpAndSettle();
 
       expect(
@@ -378,7 +378,7 @@ void main() {
       );
       // The sheet is a modal over the map, and the walk it started happens on
       // the map: it has to be gone by the time the camera moves.
-      expect(find.text('15 free'), findsNothing);
+      expect(find.text('15 available'), findsNothing);
     });
 
     testWidgets('the count is not pressable without accessibility-focus-v1',
@@ -393,12 +393,12 @@ void main() {
         pickerSnapshot(accessNeeds: <Object?>[accessNeed('wheelchair', 15)]),
       );
 
-      await tester.tap(find.text('15 free'));
+      await tester.tap(find.text('15 available'));
       await tester.pumpAndSettle();
 
       expect(map.callsTo('picker.focusNextAccessibleSection'), isEmpty);
       // The sheet stays up: the number is a fact, not a button.
-      expect(find.text('15 free'), findsOneWidget);
+      expect(find.text('15 available'), findsOneWidget);
     });
 
     testWidgets('a sold-out provision offers no jump', (tester) async {

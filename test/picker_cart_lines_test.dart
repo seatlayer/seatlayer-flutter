@@ -75,11 +75,11 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// The words of the card's second line, with ordinary spaces.
+/// The words of the card, with ordinary spaces.
 String _facts(WidgetTester tester) => tester
     .widgetList<RichText>(
       find.descendant(
-        of: find.byType(PickerCartFactsLine),
+        of: find.byType(PickerCartText),
         matching: find.byType(RichText),
       ),
     )
@@ -90,8 +90,7 @@ void main() {
   testWidgets('the name, then the row and the seat with their words',
       (tester) async {
     await _pump(tester, _snapshot());
-    expect(find.text('Gallery'), findsOneWidget);
-    expect(_facts(tester), 'Row A · Seat 1');
+    expect(_facts(tester), 'Gallery · Row A · Seat 1');
     // The colour of the category leads the card, and the name is read out.
     expect(find.textContaining('Standard'), findsNothing);
     expect(
@@ -130,10 +129,10 @@ void main() {
   }
 
   for (final direction in TextDirection.values) {
-    testWidgets('the price and the actions end the second line, $direction',
+    testWidgets('the price and the actions end the line, $direction',
         (tester) async {
       await _pump(tester, _snapshot(), direction: direction);
-      final facts = tester.getRect(find.byType(PickerCartFactsLine));
+      final facts = tester.getRect(find.byType(PickerCartText));
       final price = tester.getRect(find.text('€25'));
       final eye = tester.getRect(find.byIcon(Icons.visibility_outlined));
       final cross = tester.getRect(find.byIcon(Icons.close_rounded));
@@ -158,11 +157,8 @@ void main() {
             box.size, const Size.square(SeatLayerSizeTokens.minimumHitTarget));
         expect(card.expandToInclude(box), card);
       }
-      // The name has a line of its own above them.
-      expect(
-        tester.getRect(find.text('Gallery')).bottom,
-        lessThanOrEqualTo(price.top),
-      );
+      // One line of words, one touch target high, inside the card's hairline.
+      expect(card.height, SeatLayerSizeTokens.minimumHitTarget + 2);
     });
   }
 
@@ -181,8 +177,7 @@ void main() {
         },
       ),
     );
-    expect(find.text('Standing floor'), findsOneWidget);
-    expect(_facts(tester), '2 tickets');
+    expect(_facts(tester), 'Standing floor · 2 tickets');
   });
 
   testWidgets('a chosen ticket type ends the facts', (tester) async {
@@ -197,7 +192,7 @@ void main() {
         line: <String, Object?>{'tierId': 'child'},
       ),
     );
-    expect(_facts(tester), 'Row A · Seat 1 · Child');
+    expect(_facts(tester), 'Gallery · Row A · Seat 1 · Child');
   });
 
   testWidgets('one ticket type is no choice, and is not said', (tester) async {
@@ -212,6 +207,6 @@ void main() {
         },
       ),
     );
-    expect(_facts(tester), 'Row A · Seat 1');
+    expect(_facts(tester), 'Gallery · Row A · Seat 1');
   });
 }

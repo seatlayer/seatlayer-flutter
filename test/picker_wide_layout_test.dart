@@ -442,7 +442,7 @@ void main() {
   });
 
   group('the wide seat card', () {
-    testWidgets('names a table booked as one by its guests and its name',
+    testWidgets('names a table booked as one, and says its guests',
         (tester) async {
       final snapshot = pickerSnapshot();
       final selection = Map<String, Object?>.from(
@@ -469,7 +469,11 @@ void main() {
       );
 
       expect(find.text('Table T2'), findsOneWidget);
-      expect(find.textContaining('· Guests 2–6'), findsOneWidget);
+      // This page cannot be told how many come.
+      expect(
+        find.text('2 guests. Nobody else sits here.'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Row'), findsNothing);
       expect(find.textContaining('Seat '), findsNothing);
     });

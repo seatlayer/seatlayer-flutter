@@ -79,6 +79,18 @@ String _listLastVi(String first, String second) => '$first và $second';
 
 String _priceEachVi(String price) => '$price mỗi ghế';
 
+String _perGuestPriceVi(String price) => '$price mỗi khách';
+
+String _addTableForVi(int count) => 'Thêm bàn cho $count';
+
+String _atThisTableVi(int min, int max) => '$min đến $max tại bàn này';
+
+String _wholeTableNoteVi(String guests) => '$guests. Không ai khác ngồi ở đây.';
+
+String _keepGuestsVi(String guests) => 'Giữ $guests';
+
+String _changeGuestsVi(String guests) => 'Đổi thành $guests';
+
 String _ticketCountVi(int count) => '$count vé';
 
 String _findBestSeatsVi(int count) => 'Tìm $count ghế tốt nhất';
@@ -127,6 +139,13 @@ String _addSeatsVi(int count) => 'Thêm $count ghế';
 String _removeSeatsVi(int count) => 'Bỏ $count ghế';
 
 String _soldTogetherVi(int count) => '$count ghế này được bán cùng nhau.';
+
+String _guestCountVi(int count) => '$count khách';
+
+String _salesCloseHeldVi(int count) =>
+    '$count ghế của bạn vẫn đang được giữ cho bạn. Hãy hoàn tất thanh toán để giữ ghế.';
+
+String _addTicketsForVi(int count, String price) => 'Thêm $count vé · $price';
 
 String _continueWithTotalVi(String money) => 'Tiếp tục \u00b7 $money';
 
@@ -227,6 +246,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   salesClosed: 'Đã ngừng bán vé',
   salesClosedCopy: 'Sự kiện này đã ngừng bán vé.',
   salesClosedToast: 'Sự kiện này đã ngừng bán vé.',
+  salesNotOpenPill: 'Chưa mở bán',
+  salesNotOpenCopy: 'Vé của sự kiện này chưa được mở bán.',
+  salesCloseTitle: 'Đã đóng bán vé trực tuyến',
+  salesCloseVenue: 'Bạn vẫn có thể mua vé tại quầy vé của địa điểm.',
+  salesCloseSwitch: 'Vừa đóng bán vé trực tuyến. Sơ đồ ghế giờ chỉ để xem.',
+  salesCloseTap: 'Không thể chọn ghế: đã đóng bán vé trực tuyến',
+  eventEndedTitle: 'Sự kiện này đã kết thúc',
+  eventEndedToast: 'Sự kiện này đã kết thúc.',
   soldOutEyebrow: 'Sự kiện này',
   soldOutTitle: 'Hết vé',
   soldOutCopy: 'Hiện không còn ghế có số nào cho sự kiện này.',
@@ -337,6 +364,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   entrance: 'Lối vào',
   resale: 'Bán lại',
   resaleHolder: 'Người giữ ghế này đang bán lại.',
+  howManyTickets: 'Bạn cần bao nhiêu vé?',
+  bookWholeArea: 'Đặt cả khu vực',
+  bookWord: 'Đặt',
+  addTable: 'Thêm bàn',
+  wholeTable: 'Cả bàn',
+  removeTable: 'Bỏ bàn',
+  changeWord: 'Đổi',
   accessNeeds: <String, String>{
     'wheelchair': 'Chỗ xe lăn',
     'companion': 'Ghế người đi kèm',
@@ -388,6 +422,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   listMiddle: _listMiddleVi,
   listLast: _listLastVi,
   priceEach: _priceEachVi,
+  perGuestPrice: _perGuestPriceVi,
+  addTableFor: _addTableForVi,
+  atThisTable: _atThisTableVi,
+  wholeTableNote: _wholeTableNoteVi,
+  keepGuests: _keepGuestsVi,
+  changeGuests: _changeGuestsVi,
   ticketCount: _ticketCountVi,
   findBestSeats: _findBestSeatsVi,
   reselectSeats: _reselectSeatsVi,
@@ -410,5 +450,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   addSeats: _addSeatsVi,
   removeSeats: _removeSeatsVi,
   soldTogether: _soldTogetherVi,
+  guestCount: _guestCountVi,
+  salesCloseHeld: _salesCloseHeldVi,
+  addTicketsFor: _addTicketsForVi,
   continueWithTotal: _continueWithTotalVi,
 );

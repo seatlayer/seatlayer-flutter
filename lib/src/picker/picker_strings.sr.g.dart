@@ -80,6 +80,18 @@ String _listLastSr(String first, String second) => '$first и $second';
 
 String _priceEachSr(String price) => '$price по месту';
 
+String _perGuestPriceSr(String price) => '$price по госту';
+
+String _addTableForSr(int count) => 'Додај сто за $count';
+
+String _atThisTableSr(int min, int max) => '$min до $max за овим столом';
+
+String _wholeTableNoteSr(String guests) => '$guests. Нико други не седи овде.';
+
+String _keepGuestsSr(String guests) => 'Задржи: $guests';
+
+String _changeGuestsSr(String guests) => 'Промени: $guests';
+
 String _ticketCountSr(int count) => switch (pickerPluralCategory('sr', count)) {
   PickerPluralCategory.one => '$count улазница',
   PickerPluralCategory.few => '$count улазнице',
@@ -249,6 +261,31 @@ String _soldTogetherSr(int count) =>
       _ => 'Ових $count места продаје се заједно.',
     };
 
+String _guestCountSr(int count) => switch (pickerPluralCategory('sr', count)) {
+  PickerPluralCategory.one => '$count гост',
+  PickerPluralCategory.few => '$count госта',
+  _ => '$count гостију',
+};
+
+String _salesCloseHeldSr(int count) => switch (pickerPluralCategory(
+  'sr',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваше $count место је и даље резервисано за вас. Завршите плаћање да бисте га задржали.',
+  PickerPluralCategory.few =>
+    'Ваша $count места су и даље резервисана за вас. Завршите плаћање да бисте их задржали.',
+  _ =>
+    'Ваших $count места је и даље резервисано за вас. Завршите плаћање да бисте их задржали.',
+};
+
+String _addTicketsForSr(int count, String price) =>
+    switch (pickerPluralCategory('sr', count)) {
+      PickerPluralCategory.one => 'Додај $count улазницу · $price',
+      PickerPluralCategory.few => 'Додај $count улазнице · $price',
+      _ => 'Додај $count улазница · $price',
+    };
+
 String _continueWithTotalSr(String money) => 'Настави \u00b7 $money';
 
 /// The `sr` defaults for the native picker chrome.
@@ -347,6 +384,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   salesClosed: 'Продаја је затворена',
   salesClosedCopy: 'Продаја улазница за овај догађај је завршена.',
   salesClosedToast: 'Продаја за овај догађај је затворена.',
+  salesNotOpenPill: 'Продаја још није почела',
+  salesNotOpenCopy: 'Улазнице за овај догађај још нису у продаји.',
+  salesCloseTitle: 'Онлајн продаја је затворена',
+  salesCloseVenue:
+      'Улазнице и даље можете купити на благајни на месту догађаја.',
+  salesCloseSwitch:
+      'Онлајн продаја је управо затворена. План седења је сада само за преглед.',
+  salesCloseTap: 'Места не могу да се изаберу: онлајн продаја је затворена',
+  eventEndedTitle: 'Овај догађај је завршен',
+  eventEndedToast: 'Овај догађај је завршен.',
   soldOutEyebrow: 'Овај догађај',
   soldOutTitle: 'Распродато',
   soldOutCopy: 'Тренутно нема доступних нумерисаних места за овај догађај.',
@@ -458,6 +505,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   entrance: 'Улаз',
   resale: 'Препродаја',
   resaleHolder: 'Власник овог места га продаје.',
+  howManyTickets: 'Колико улазница?',
+  bookWholeArea: 'Резервиши целу зону',
+  bookWord: 'Резервиши',
+  addTable: 'Додај сто',
+  wholeTable: 'Цео сто',
+  removeTable: 'Уклони сто',
+  changeWord: 'Промени',
   accessNeeds: <String, String>{
     'wheelchair': 'Место за колица',
     'companion': 'Место за пратњу',
@@ -509,6 +563,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   listMiddle: _listMiddleSr,
   listLast: _listLastSr,
   priceEach: _priceEachSr,
+  perGuestPrice: _perGuestPriceSr,
+  addTableFor: _addTableForSr,
+  atThisTable: _atThisTableSr,
+  wholeTableNote: _wholeTableNoteSr,
+  keepGuests: _keepGuestsSr,
+  changeGuests: _changeGuestsSr,
   ticketCount: _ticketCountSr,
   findBestSeats: _findBestSeatsSr,
   reselectSeats: _reselectSeatsSr,
@@ -531,5 +591,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsSr = SeatLayerPickerStrings(
   addSeats: _addSeatsSr,
   removeSeats: _removeSeatsSr,
   soldTogether: _soldTogetherSr,
+  guestCount: _guestCountSr,
+  salesCloseHeld: _salesCloseHeldSr,
+  addTicketsFor: _addTicketsForSr,
   continueWithTotal: _continueWithTotalSr,
 );

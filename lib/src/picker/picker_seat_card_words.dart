@@ -97,15 +97,11 @@ PickerSeatCardNames pickerSeatCardNames(
         if (tier.id == seat.tierId && tier.name.trim().isNotEmpty)
           tier.name.trim(),
   ];
-  if (pickerTableIdentity(seat, strings, inCart: inCart) case final table?) {
-    final (word, name) = table.last;
+  // The card has a line of its own for a table's guests.
+  if (pickerTableIdentity(seat, strings) case final table?) {
     return (
-      place: <String>[
-        ...facts,
-        for (final (word, value) in table.take(table.length - 1))
-          '$word $value',
-      ].join(pickerFactSeparator),
-      title: '$word $name',
+      place: facts.join(pickerFactSeparator),
+      title: pickerTableName(table.last.$2, strings),
     );
   }
   return (

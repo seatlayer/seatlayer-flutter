@@ -81,6 +81,18 @@ String _listLastDe(String first, String second) => '$first und $second';
 
 String _priceEachDe(String price) => '$price pro Platz';
 
+String _perGuestPriceDe(String price) => '$price pro Gast';
+
+String _addTableForDe(int count) => 'Tisch für $count hinzufügen';
+
+String _atThisTableDe(int min, int max) => '$min bis $max an diesem Tisch';
+
+String _wholeTableNoteDe(String guests) => '$guests. Sonst sitzt hier niemand.';
+
+String _keepGuestsDe(String guests) => '$guests behalten';
+
+String _changeGuestsDe(String guests) => 'Auf $guests ändern';
+
 String _ticketCountDe(int count) => switch (pickerPluralCategory('de', count)) {
   PickerPluralCategory.one => '$count Ticket',
   _ => '$count Tickets',
@@ -227,6 +239,27 @@ String _soldTogetherDe(int count) =>
       _ => 'Diese $count Plätze werden zusammen verkauft.',
     };
 
+String _guestCountDe(int count) => switch (pickerPluralCategory('de', count)) {
+  PickerPluralCategory.one => '$count Gast',
+  _ => '$count Gäste',
+};
+
+String _salesCloseHeldDe(int count) => switch (pickerPluralCategory(
+  'de',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ihr $count Platz ist weiterhin für Sie reserviert. Schließen Sie die Zahlung ab, um ihn zu behalten.',
+  _ =>
+    'Ihre $count Plätze sind weiterhin für Sie reserviert. Schließen Sie die Zahlung ab, um sie zu behalten.',
+};
+
+String _addTicketsForDe(int count, String price) =>
+    switch (pickerPluralCategory('de', count)) {
+      PickerPluralCategory.one => '$count Ticket hinzufügen · $price',
+      _ => '$count Tickets hinzufügen · $price',
+    };
+
 String _continueWithTotalDe(String money) => 'Weiter \u00b7 $money';
 
 /// The `de` defaults for the native picker chrome.
@@ -327,6 +360,17 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   salesClosed: 'Der Verkauf ist beendet',
   salesClosedCopy: 'Der Ticketverkauf für diese Veranstaltung ist beendet.',
   salesClosedToast: 'Der Verkauf für diese Veranstaltung ist beendet.',
+  salesNotOpenPill: 'Der Verkauf hat noch nicht begonnen',
+  salesNotOpenCopy:
+      'Tickets für diese Veranstaltung sind noch nicht im Verkauf.',
+  salesCloseTitle: 'Der Online-Verkauf ist beendet',
+  salesCloseVenue: 'Tickets gibt es weiterhin an der Kasse vor Ort.',
+  salesCloseSwitch:
+      'Der Online-Verkauf wurde gerade beendet. Der Saalplan ist jetzt nur zur Ansicht.',
+  salesCloseTap:
+      'Plätze können nicht gewählt werden: Der Online-Verkauf ist beendet',
+  eventEndedTitle: 'Diese Veranstaltung ist vorbei',
+  eventEndedToast: 'Diese Veranstaltung ist vorbei.',
   soldOutEyebrow: 'Diese Veranstaltung',
   soldOutTitle: 'Ausverkauft',
   soldOutCopy:
@@ -445,6 +489,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   entrance: 'Eingang',
   resale: 'Wiederverkauf',
   resaleHolder: 'Dieser Platz wird von seinem Inhaber verkauft.',
+  howManyTickets: 'Wie viele Tickets?',
+  bookWholeArea: 'Ganzen Bereich buchen',
+  bookWord: 'Buchen',
+  addTable: 'Tisch hinzufügen',
+  wholeTable: 'Der ganze Tisch',
+  removeTable: 'Tisch entfernen',
+  changeWord: 'Ändern',
   accessNeeds: <String, String>{
     'wheelchair': 'Rollstuhlplatz',
     'companion': 'Begleitplatz',
@@ -496,6 +547,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   listMiddle: _listMiddleDe,
   listLast: _listLastDe,
   priceEach: _priceEachDe,
+  perGuestPrice: _perGuestPriceDe,
+  addTableFor: _addTableForDe,
+  atThisTable: _atThisTableDe,
+  wholeTableNote: _wholeTableNoteDe,
+  keepGuests: _keepGuestsDe,
+  changeGuests: _changeGuestsDe,
   ticketCount: _ticketCountDe,
   findBestSeats: _findBestSeatsDe,
   reselectSeats: _reselectSeatsDe,
@@ -518,5 +575,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsDe = SeatLayerPickerStrings(
   addSeats: _addSeatsDe,
   removeSeats: _removeSeatsDe,
   soldTogether: _soldTogetherDe,
+  guestCount: _guestCountDe,
+  salesCloseHeld: _salesCloseHeldDe,
+  addTicketsFor: _addTicketsForDe,
   continueWithTotal: _continueWithTotalDe,
 );

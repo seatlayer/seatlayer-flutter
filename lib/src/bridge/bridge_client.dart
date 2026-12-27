@@ -205,6 +205,15 @@ class BridgeClient {
     );
   }
 
+  /// Name the event to ask for while the page is still loading. It has no
+  /// answer: whatever can't be prepared, the page asks for after `init`.
+  Future<void> sendPrepare(Object? payload) async {
+    if (_closed) return;
+    await _channel?.send(
+      Envelope(kind: EnvelopeKind.cmd, type: 'page.prepare', payload: payload),
+    );
+  }
+
   void _expire(String id, Duration limit) {
     final entry = _pending.remove(id);
     if (entry == null) return;

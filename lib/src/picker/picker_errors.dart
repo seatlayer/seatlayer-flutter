@@ -40,6 +40,7 @@ class SeatLayerPickerActionError extends StatelessWidget {
     final error = state.error;
     if (error == null ||
         state.phase != SeatLayerPickerPhase.ready ||
+        controller.isSaidOnCard(error) ||
         // A lost line and a server fault are told in amber by the toast
         // layer; the red line is for refusals.
         pickerFailureKind(error) != PickerFailureKind.other) {

@@ -7,10 +7,13 @@
 // still emits its bridge `hello`, and nothing is listening. The warm page
 // buffers it and the claiming view replays it, so a picker that mounts onto a
 // page which has already finished loading still completes its handshake.
+import 'dart:convert';
+
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/src/bridge/envelope.dart';
+import 'package:seatlayer/src/json.dart';
 import 'package:seatlayer/src/payloads.dart';
 import 'package:seatlayer/src/picker/seat_layer_picker.dart';
 import 'package:seatlayer/src/seat_layer_configuration.dart';
@@ -21,16 +24,21 @@ import 'package:seatlayer/src/seat_layer_view.dart';
 import 'fake_webview_platform.dart';
 
 /// What the runtime says the moment it boots, before anyone has asked.
-String _hello() => const Envelope(
+String _hello({bool canPrepare = false}) => Envelope(
       kind: EnvelopeKind.hello,
       type: 'hello',
       payload: <String, Object?>{
+        if (canPrepare) 'capabilities': <String>['page-prepare-v1'],
         'bundle': '0.71.3',
         'protocol': <String, Object?>{'min': 1, 'max': 1},
         'events': <String>['sys.ready'],
         'commands': <String>[],
       },
     ).encode();
+
+/// What a page says while its scripts are still on their way.
+String _opening() =>
+    const Envelope(kind: EnvelopeKind.evt, type: 'page.opening').encode();
 
 String _ready() => const Envelope(
       kind: EnvelopeKind.evt,
@@ -192,6 +200,98 @@ void main() {
     // …but the document is requested again, which is a cache hit.
     expect(fake.loads, hasLength(2));
     expect(fake.loads.last, SeatLayerConfiguration.defaultAssetPath);
+  });
+
+  group('a page that can ask for its event beforehand', () {
+    final configuration =
+        SeatLayerConfiguration(event: 'ev_test', publicKey: 'pk_live_1');
+
+    /// What the app sent the page, as `kind type` with the event it names.
+    List<String> sent(FakeWebViewPlatform fake) => <String>[
+          for (final script in fake.scripts)
+            if (RegExp(r'recv\((.*)\);').firstMatch(script)?.group(1)
+                case final literal?)
+              if (Envelope.decode(jsonDecode(literal)) case final envelope?)
+                <Object?>[
+                  envelope.type,
+                  jGet(envelope.payload, 'event') ??
+                      jGet(jGet(envelope.payload, 'config'), 'event'),
+                ].nonNulls.join(' '),
+        ];
+
+    testWidgets('is told the event at once, and again to make it wait',
+        (tester) async {
+      final fake = useFakeWebViewPlatform();
+      SeatLayerPicker.prewarm(configuration: configuration);
+      await tester.pump();
+
+      fake.postFromPage(_opening());
+      await tester.pump();
+      expect(sent(fake), <String>['page.prepare ev_test']);
+
+      fake.postFromPage(_hello(canPrepare: true));
+      await tester.pump();
+      expect(
+        sent(fake),
+        <String>['page.prepare ev_test', 'page.prepare ev_test'],
+      );
+      SeatLayerPicker.cancelPrewarm();
+    });
+
+    testWidgets('is opened as it stands, however long the buyer read',
+        (tester) async {
+      final fake = useFakeWebViewPlatform();
+      var clock = DateTime(2026);
+      SeatLayerRuntimePrewarm.now = () => clock;
+      SeatLayerPicker.prewarm(configuration: configuration);
+      await tester.pump();
+      fake.postFromPage(_opening());
+      fake.postFromPage(_hello(canPrepare: true));
+      await tester.pump();
+      clock = clock.add(const Duration(minutes: 2));
+
+      final controller = SeatLayerController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(_view(controller));
+      await tester.pump();
+      await tester.pump();
+
+      expect(fake.loads, hasLength(1));
+      expect(sent(fake).last, 'init ev_test');
+      fake.postFromPage(_ready());
+      await tester.pump();
+      expect(controller.readyInfo, isNotNull);
+    });
+
+    testWidgets('waits without an event too, and takes a later one',
+        (tester) async {
+      final fake = useFakeWebViewPlatform();
+      SeatLayerPicker.prewarm();
+      await tester.pump();
+      fake.postFromPage(_opening());
+      await tester.pump();
+      expect(sent(fake), isEmpty);
+      fake.postFromPage(_hello(canPrepare: true));
+      await tester.pump();
+      expect(sent(fake), <String>['page.prepare']);
+
+      SeatLayerPicker.prewarm(configuration: configuration);
+      SeatLayerPicker.prewarm(configuration: configuration);
+      await tester.pump();
+      expect(sent(fake), <String>['page.prepare', 'page.prepare ev_test']);
+      expect(fake.loads, hasLength(1));
+      SeatLayerPicker.cancelPrewarm();
+    });
+
+    testWidgets('hears nothing it does not know', (tester) async {
+      final fake = useFakeWebViewPlatform();
+      SeatLayerPicker.prewarm(configuration: configuration);
+      await tester.pump();
+      fake.postFromPage(_hello());
+      await tester.pump();
+      expect(fake.scripts, isEmpty);
+      SeatLayerPicker.cancelPrewarm();
+    });
   });
 
   testWidgets('a page nobody claimed is thrown away when its time is up',

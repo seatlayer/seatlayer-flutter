@@ -102,6 +102,48 @@ void main() {
     expect(place(const Offset(200, 340)).bottom, map.height - 12);
   });
 
+  test('clear of the chairs of a table', () {
+    const map = Size(820, 700);
+    const table = Size(214, 214);
+    const at = Offset(300, 350);
+    Rect place(Size card, {Size table = table}) =>
+        pickerBesideSeat(card: card, map: map, at: at, table: table) & card;
+    // Over it, by half of the table and a little more.
+    expect(place(const Size(330, 200)).bottom, 350 - 107 - 12);
+    // At its side, where a high card has no room over or under it.
+    expect(place(const Size(330, 420)).left, 300 + 107 + 12);
+    expect(pickerRoomBesideSeat(map: map, at: at, table: table), 700 - 24);
+    // A table that fills the map leaves its middle free.
+    const all = Size(800, 680);
+    expect(
+      place(const Size(330, 200), table: all),
+      pickerBesideSeat(card: const Size(330, 200), map: map, at: at) &
+          const Size(330, 200),
+    );
+    expect(
+      pickerRoomBesideSeat(map: map, at: at, table: all),
+      pickerRoomBesideSeat(map: map, at: at),
+    );
+  });
+
+  testWidgets('the picker keeps the chairs of its table free', (tester) async {
+    final map = await _layout(tester);
+    final seat = _seat(at: const Offset(300, 380));
+    final selection = seat['selection']! as Map<String, Object?>;
+    final drawn =
+        (selection['seats']! as List<Object?>).first! as Map<String, Object?>;
+    drawn['screenSize'] = <String, Object?>{'w': 214, 'h': 214};
+    map.emit(seat);
+    await pumpToRest(tester);
+    final card = _cardOnMap(tester);
+    final table = Rect.fromCenter(
+      center: const Offset(300, 380),
+      width: 214,
+      height: 214,
+    );
+    expect(card.overlaps(table), isFalse);
+  });
+
   testWidgets('a card too tall for its room scrolls and leaves its seat',
       (tester) async {
     tester.view.devicePixelRatio = 1;

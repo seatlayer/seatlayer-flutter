@@ -358,10 +358,12 @@ class SeatLayerPickerOptions {
     this.enableBestAvailable = true,
     this.enable3D = true,
     this.initialBuyerView = SeatLayerInitialBuyerView.chart,
+    this.open3DFromSeats,
     this.enableSeatView = true,
     this.max3DSeats,
     this.enable3DCrowd = true,
     this.prepare3D = true,
+    this.leaveSlow3D = false,
     this.touchNavigation3D,
     this.hideEventDetails = false,
     this.eventName,
@@ -398,6 +400,9 @@ class SeatLayerPickerOptions {
   final bool readOnly;
 
   /// Whether a seat tap opens a confirmation step before it joins the cart.
+  ///
+  /// A table that a party of any size can have is asked about without it too:
+  /// the buyer says how many come.
   final bool confirmSelection;
 
   /// What the card of a pressed seat shows, and your own words on it.
@@ -413,6 +418,14 @@ class SeatLayerPickerOptions {
   /// venue in 3D, or the list of seats. The buyer can always go to the map. A
   /// runtime without `first-view-v1` opens on the map.
   final SeatLayerInitialBuyerView initialBuyerView;
+
+  /// From how many seats on a chart opens in 3D whose author left "Opens in" on
+  /// Automatic. Standing places are not counted. Null opens such a chart in the
+  /// map.
+  ///
+  /// It decides only while [initialBuyerView] is [SeatLayerInitialBuyerView.chart].
+  /// Needs a page that names `first-view-by-size-v1`; an older one opens the map.
+  final int? open3DFromSeats;
 
   /// Whether the view-from-seat surface may be opened.
   final bool enableSeatView;
@@ -431,6 +444,15 @@ class SeatLayerPickerOptions {
   /// about 330 kB, also for a buyer who never opens 3D; false waits for the
   /// press. A page without `prepare-3d-v1` always waits for it.
   final bool prepare3D;
+
+  /// Whether a picker that opened in 3D goes back to the map on a device that
+  /// draws 3D too slowly: fewer than 8 pictures in each of the first 3 seconds
+  /// of movement.
+  ///
+  /// A buyer who chose a seat there, or pressed 3D, stays in it. A message says
+  /// that 3D is slow either way, once. Needs a page that names
+  /// `leave-slow-3d-v1`; an older one does nothing.
+  final bool leaveSlow3D;
 
   /// How fingers move the 3D venue. Null takes the runtime's default,
   /// [SeatLayer3DTouchNavigation.map].
@@ -556,10 +578,13 @@ class SeatLayerPickerOptions {
         'enable3D': enable3D,
         if (enable3D || initialBuyerView == SeatLayerInitialBuyerView.list)
           'initialBuyerView': initialBuyerView.raw,
+        if (enable3D && open3DFromSeats != null)
+          'open3DFromSeats': open3DFromSeats,
         'enableSeatView': enableSeatView,
         if (max3DSeats != null) 'max3DSeats': max3DSeats,
         if (!enable3DCrowd) 'enable3DCrowd': false,
         if (enable3D && prepare3D) 'prepare3D': true,
+        if (enable3D && leaveSlow3D) 'leaveSlow3D': true,
         if (touchNavigation3D != null)
           'touchNavigation3D': touchNavigation3D!.raw,
         'hideEventDetails': hideEventDetails,

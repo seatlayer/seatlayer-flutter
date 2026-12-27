@@ -5,7 +5,7 @@ import 'package:seatlayer/src/seat_layer_configuration.dart';
 
 void main() {
   test('hosted and fixture runtime versions remain explicitly pinned', () {
-    expect(seatLayerHostedWebVersion, '1.7.18');
+    expect(seatLayerHostedWebVersion, '1.7.19');
     expect(seatLayerLegacyFixtureWebVersion, '0.68.0');
     expect(
       seatLayerMobilePageUrl,
@@ -297,6 +297,7 @@ void main() {
           BuyerAccessToken(token: 'bse_${context.reason.raw}'),
       selectedObjects: const ['A-1'],
       selectableObjects: const ['A-1', 'A-2'],
+      unselectableAsUnavailable: true,
       numberOfPlacesToSelect: 2,
       selectionValidators: const [
         MinimumSelectedPlaces(2),
@@ -312,6 +313,7 @@ void main() {
     });
     expect(config['nativeAccessProvider'], isTrue);
     expect(config['selectedObjects'], ['A-1']);
+    expect(config['unselectableAsUnavailable'], isTrue);
     expect(config['numberOfPlacesToSelect'], 2);
     expect(config['selectionValidators'], [
       {'type': 'minimumSelectedPlaces', 'minimum': 2},

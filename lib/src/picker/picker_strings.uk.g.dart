@@ -80,6 +80,19 @@ String _listLastUk(String first, String second) => '$first і $second';
 
 String _priceEachUk(String price) => '$price за місце';
 
+String _perGuestPriceUk(String price) => '$price за гостя';
+
+String _addTableForUk(int count) => 'Додати стіл на $count';
+
+String _atThisTableUk(int min, int max) => 'Від $min до $max за цим столом';
+
+String _wholeTableNoteUk(String guests) =>
+    '$guests. Більше тут ніхто не сидить.';
+
+String _keepGuestsUk(String guests) => 'Залишити: $guests';
+
+String _changeGuestsUk(String guests) => 'Змінити: $guests';
+
 String _ticketCountUk(int count) => switch (pickerPluralCategory('uk', count)) {
   PickerPluralCategory.one => '$count квиток',
   PickerPluralCategory.few => '$count квитки',
@@ -273,6 +286,35 @@ String _soldTogetherUk(int count) =>
       _ => 'Ці $count місця продаються разом.',
     };
 
+String _guestCountUk(int count) => switch (pickerPluralCategory('uk', count)) {
+  PickerPluralCategory.one => '$count гість',
+  PickerPluralCategory.few => '$count гості',
+  PickerPluralCategory.many => '$count гостей',
+  _ => '$count гостя',
+};
+
+String _salesCloseHeldUk(int count) => switch (pickerPluralCategory(
+  'uk',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Ваше $count місце досі утримується для вас. Завершіть оплату, щоб зберегти його.',
+  PickerPluralCategory.few =>
+    'Ваші $count місця досі утримуються для вас. Завершіть оплату, щоб зберегти їх.',
+  PickerPluralCategory.many =>
+    'Ваші $count місць досі утримуються для вас. Завершіть оплату, щоб зберегти їх.',
+  _ =>
+    'Ваші $count місця досі утримуються для вас. Завершіть оплату, щоб зберегти їх.',
+};
+
+String _addTicketsForUk(int count, String price) =>
+    switch (pickerPluralCategory('uk', count)) {
+      PickerPluralCategory.one => 'Додати $count квиток · $price',
+      PickerPluralCategory.few => 'Додати $count квитки · $price',
+      PickerPluralCategory.many => 'Додати $count квитків · $price',
+      _ => 'Додати $count квитка · $price',
+    };
+
 String _continueWithTotalUk(String money) => 'Продовжити \u00b7 $money';
 
 /// The `uk` defaults for the native picker chrome.
@@ -371,6 +413,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   salesClosed: 'Продаж закрито',
   salesClosedCopy: 'Продаж квитків на цю подію завершено.',
   salesClosedToast: 'Продаж на цю подію закрито.',
+  salesNotOpenPill: 'Продаж ще не розпочався',
+  salesNotOpenCopy: 'Квитки на цю подію ще не надійшли у продаж.',
+  salesCloseTitle: 'Онлайн-продаж закрито',
+  salesCloseVenue: 'Квитки ще можна купити в касі на місці.',
+  salesCloseSwitch:
+      'Онлайн-продаж щойно закрито. Схема залу тепер лише для перегляду.',
+  salesCloseTap: 'Місця не можна вибрати: онлайн-продаж закрито',
+  eventEndedTitle: 'Ця подія завершилася',
+  eventEndedToast: 'Ця подія завершилася.',
   soldOutEyebrow: 'Ця подія',
   soldOutTitle: 'Розпродано',
   soldOutCopy: 'Зараз на цю подію немає вільних нумерованих місць.',
@@ -480,6 +531,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   entrance: 'Вхід',
   resale: 'Перепродаж',
   resaleHolder: 'Власник цього місця його продає.',
+  howManyTickets: 'Скільки квитків?',
+  bookWholeArea: 'Забронювати всю зону',
+  bookWord: 'Забронювати',
+  addTable: 'Додати стіл',
+  wholeTable: 'Увесь стіл',
+  removeTable: 'Видалити стіл',
+  changeWord: 'Змінити',
   accessNeeds: <String, String>{
     'wheelchair': 'Місце для візка',
     'companion': 'Місце для супроводу',
@@ -531,6 +589,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   listMiddle: _listMiddleUk,
   listLast: _listLastUk,
   priceEach: _priceEachUk,
+  perGuestPrice: _perGuestPriceUk,
+  addTableFor: _addTableForUk,
+  atThisTable: _atThisTableUk,
+  wholeTableNote: _wholeTableNoteUk,
+  keepGuests: _keepGuestsUk,
+  changeGuests: _changeGuestsUk,
   ticketCount: _ticketCountUk,
   findBestSeats: _findBestSeatsUk,
   reselectSeats: _reselectSeatsUk,
@@ -553,5 +617,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   addSeats: _addSeatsUk,
   removeSeats: _removeSeatsUk,
   soldTogether: _soldTogetherUk,
+  guestCount: _guestCountUk,
+  salesCloseHeld: _salesCloseHeldUk,
+  addTicketsFor: _addTicketsForUk,
   continueWithTotal: _continueWithTotalUk,
 );

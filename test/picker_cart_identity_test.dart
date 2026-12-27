@@ -14,7 +14,7 @@ import 'package:seatlayer/src/picker/picker_models.dart';
 import 'picker_test_fixture.dart';
 import 'picker_widget_harness.dart';
 
-/// A card's name is its own line; the line under it carries the rest.
+/// One run of words on a card, with ordinary spaces.
 Finder _identity(String value) => find.byWidgetPredicate(
       (widget) =>
           widget is Text &&
@@ -38,11 +38,11 @@ void main() {
     map.emit(bestAvailableHeldSnapshot());
     await tester.pumpAndSettle();
 
-    // One card per ticket — no folding — and the row keeps only its own name:
-    // the chart authored it `Choir A`, inside a section already named.
-    expect(_identity('Choir'), findsNWidgets(2));
-    expect(_identity('Row A · Seat 9'), findsOneWidget);
-    expect(_identity('Row A · Seat 10'), findsOneWidget);
+    // The two seats share the card of their row, and the row keeps only its own
+    // name: the chart authored it `Choir A`, inside a section already named.
+    expect(_identity('Choir · Row A'), findsOneWidget);
+    expect(_identity('9'), findsOneWidget);
+    expect(_identity('10'), findsOneWidget);
   });
 
   testWidgets('a line with no address of its own falls back to the join',
@@ -59,8 +59,7 @@ void main() {
     map.emit(pickerSnapshot());
     await tester.pumpAndSettle();
 
-    expect(_identity('Gallery'), findsOneWidget);
-    expect(_identity('Row A · Seat 1'), findsOneWidget);
+    expect(_identity('Gallery · Row A · Seat 1'), findsOneWidget);
   });
 
   testWidgets('an older runtime keeps the category name it always showed',
@@ -78,9 +77,8 @@ void main() {
 
     // Nothing knows the address, so the card reads as it did before: the
     // category names it, and the raw inventory label stands in for the seat.
-    expect(_identity('Standard'), findsNWidgets(2));
-    expect(_identity('A-9'), findsOneWidget);
-    expect(_identity('A-10'), findsOneWidget);
+    expect(_identity('Standard · A-9'), findsOneWidget);
+    expect(_identity('Standard · A-10'), findsOneWidget);
   });
 
   test('a line knows whether it carries an address', () {

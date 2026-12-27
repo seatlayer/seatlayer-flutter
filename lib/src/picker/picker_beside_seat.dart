@@ -8,19 +8,32 @@ import 'package:flutter/material.dart';
 
 import 'picker_tokens.g.dart';
 
+/// Where a seat is drawn on the map, and how much of the map it takes round
+/// that point where it is a table that is sold as one, its chairs included.
+typedef PickerSeatPlace = ({Offset at, Size? table});
+
 /// Places the wide layout's seat card over the seat at a point of the map,
 /// under it where the map has no room above, and at its side on a map too
 /// short for both. A card a little too tall gets the height there is and
 /// scrolls inside.
 ///
-/// The card never covers the seat it asks about. Without a point, or on a map
-/// with no room for it anywhere, it stands in the middle of the map.
+/// The card never covers the seat it asks about, nor the chairs of a table
+/// where the map has the room for that. Without a point, or on a map with no
+/// room for it anywhere, it stands in the middle of the map.
 class PickerBesideSeat extends StatelessWidget {
   /// Places [child] beside the seat at [at].
-  const PickerBesideSeat({super.key, required this.at, required this.child});
+  const PickerBesideSeat({
+    super.key,
+    required this.at,
+    this.table,
+    required this.child,
+  });
 
   /// The seat's centre on the map, in this widget's own coordinates.
   final Offset at;
+
+  /// What a table takes of the map round [at].
+  final Size? table;
 
   /// The card.
   final Widget child;
@@ -32,7 +45,7 @@ class PickerBesideSeat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomSingleChildLayout(
-        delegate: _BesideSeatLayout(at),
+        delegate: _BesideSeatLayout(at, table),
         child: _BesideSeat(child: child),
       );
 }
@@ -44,59 +57,97 @@ class _BesideSeat extends InheritedWidget {
   bool updateShouldNotify(_BesideSeat oldWidget) => false;
 }
 
-/// Where a card of [card]'s size belongs on a [map] beside the seat [at].
+const double _edge = SeatLayerSizeTokens.confirmCardTopInset;
+
+/// How far from the middle of a seat, or of a [table], its card stands.
+Offset _gap(Size? table) => Offset(
+      math.max(
+        SeatLayerSizeTokens.confirmCardWideSeatGap,
+        (table?.width ?? 0) / 2 + _edge,
+      ),
+      math.max(
+        SeatLayerSizeTokens.confirmCardWideSeatGap,
+        (table?.height ?? 0) / 2 + _edge,
+      ),
+    );
+
+/// Where a card of [card]'s size belongs on a [map] beside the seat [at], or
+/// beside a [table] of that size round it.
 Offset pickerBesideSeat({
   required Size card,
   required Size map,
   required Offset at,
+  Size? table,
 }) {
-  const gap = SeatLayerSizeTokens.confirmCardWideSeatGap;
-  const edge = SeatLayerSizeTokens.confirmCardTopInset;
+  final gap = _gap(table);
   final left = math.max<double>(
-    edge,
-    math.min(at.dx - card.width / 2, map.width - edge - card.width),
+    _edge,
+    math.min(at.dx - card.width / 2, map.width - _edge - card.width),
   );
-  final above = at.dy - gap - card.height;
-  if (above >= edge) return Offset(left, above);
-  final below = at.dy + gap;
-  if (below + card.height <= map.height - edge) return Offset(left, below);
+  final above = at.dy - gap.dy - card.height;
+  if (above >= _edge) return Offset(left, above);
+  final below = at.dy + gap.dy;
+  if (below + card.height <= map.height - _edge) return Offset(left, below);
   // At the side with more room, level with the seat as far as the map lets it.
   final level = math.max<double>(
-    edge,
-    math.min(at.dy - card.height / 2, map.height - edge - card.height),
+    _edge,
+    math.min(at.dy - card.height / 2, map.height - _edge - card.height),
   );
-  final side = at.dx <= map.width / 2 ? at.dx + gap : at.dx - gap - card.width;
-  if (side >= edge && side + card.width <= map.width - edge) {
+  final side =
+      at.dx <= map.width / 2 ? at.dx + gap.dx : at.dx - gap.dx - card.width;
+  if (side >= _edge && side + card.width <= map.width - _edge) {
     return Offset(side, level);
   }
+  // A table that fills the map: only its middle is kept free.
+  if (table != null) return pickerBesideSeat(card: card, map: map, at: at);
   return Offset(
     (map.width - card.width) / 2,
     math.max(0, (map.height - card.height) / 2),
   );
 }
 
+/// The most height a card beside the seat [at] may take, so that it fits over
+/// or under it, or null where neither side has room worth scrolling in. At the
+/// side of a [table] the whole height of the map is free.
+double? pickerRoomBesideSeat({
+  required Size map,
+  required Offset at,
+  Size? table,
+}) {
+  final gap = _gap(table);
+  if (table != null &&
+      math.max(at.dx, map.width - at.dx) - gap.dx - _edge >=
+          SeatLayerSizeTokens.confirmCardWideMaxWidth) {
+    return map.height - _edge * 2;
+  }
+  final room = math.max(at.dy, map.height - at.dy) - gap.dy - _edge;
+  if (room >= SeatLayerSizeTokens.confirmCardWideMinHeight) return room;
+  return table == null ? null : pickerRoomBesideSeat(map: map, at: at);
+}
+
 class _BesideSeatLayout extends SingleChildLayoutDelegate {
-  const _BesideSeatLayout(this.at);
+  const _BesideSeatLayout(this.at, this.table);
 
   final Offset at;
+  final Size? table;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
-    // A card taller than the room above and below its seat scrolls inside
-    // rather than cover it, as long as that room is enough to be useful.
-    final room = math.max(at.dy, constraints.maxHeight - at.dy) -
-        SeatLayerSizeTokens.confirmCardWideSeatGap -
-        SeatLayerSizeTokens.confirmCardTopInset;
+    // A card taller than its room scrolls inside rather than cover the seat, as
+    // long as that room is enough to be useful.
+    final room =
+        pickerRoomBesideSeat(map: constraints.biggest, at: at, table: table);
     final loose = constraints.loosen();
-    return room < SeatLayerSizeTokens.confirmCardWideMinHeight
+    return room == null
         ? loose
         : loose.copyWith(maxHeight: math.min(room, loose.maxHeight));
   }
 
   @override
   Offset getPositionForChild(Size size, Size childSize) =>
-      pickerBesideSeat(card: childSize, map: size, at: at);
+      pickerBesideSeat(card: childSize, map: size, at: at, table: table);
 
   @override
-  bool shouldRelayout(_BesideSeatLayout oldDelegate) => oldDelegate.at != at;
+  bool shouldRelayout(_BesideSeatLayout oldDelegate) =>
+      oldDelegate.at != at || oldDelegate.table != table;
 }

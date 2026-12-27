@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 
 import 'picker_internal.dart';
 import 'picker_models.dart';
+import 'picker_sales_closed.dart';
 import 'picker_strings.dart';
 import 'picker_waiting_line.dart';
 import 'seat_layer_picker_controller.dart';
@@ -143,9 +144,9 @@ SeatLayerCheckoutCtaState seatLayerCheckoutCtaState({
   }
 
   // 1. Nothing else is worth saying about an event that has stopped selling,
-  //    but seats already held can still be paid for.
-  if (state.saysSalesClosed && !holdActive) {
-    return reason(strings.salesClosedCta);
+  //    but seats already held can still be paid for until the event has ended.
+  if (state.closedForThisBuyer) {
+    return reason(PickerSalesClosedWords.of(state, strings).button);
   }
 
   // 2. A prompt the buyer has not answered. The places under it are already in

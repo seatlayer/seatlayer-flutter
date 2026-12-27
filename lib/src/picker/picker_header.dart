@@ -7,6 +7,7 @@ import 'picker_builders.dart';
 import 'picker_internal.dart';
 import 'picker_connection.dart';
 import 'picker_motion.dart';
+import 'picker_sales_closed.dart';
 import 'picker_styles.dart';
 import 'picker_strings.dart';
 import 'seat_layer_picker_scope.dart';
@@ -156,6 +157,77 @@ class SeatLayerHeaderBar extends StatelessWidget {
     // below its tallest piece — a minimum, not a fixed height, so a buyer who
     // has scaled their text up gets a taller header rather than a clipped one.
     final gap = SizedBox(width: compact ? 8 : 12);
+    // The event's name keeps at least the half that the notice leaves.
+    Widget line(double noticeRoom) => Row(
+          children: [
+            _air(
+              compact,
+              _PickerBrandMark(
+                theme: theme,
+                logoUrl: logoUrl,
+                markName: markName,
+                size: logoSize,
+              ),
+            ),
+            gap,
+            Expanded(
+              child: _air(
+                compact,
+                title != null
+                    // The event's name is the screen's heading, a node of
+                    // its own: merged with the close button it read as
+                    // part of that button.
+                    ? Semantics(
+                        container: true,
+                        header: true,
+                        child: _HeaderTitle(
+                          theme: theme,
+                          name: title!,
+                          details: details,
+                          compact: compact,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+            if (notice != null) ...[
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: noticeRoom),
+                child: _air(compact, notice!),
+              ),
+              gap,
+            ],
+            // The one clock in the picker: it
+            // stands here for as long as the hold does, and the Continue
+            // pill below stays a button. It used to step aside while the
+            // collapsed cart's pill carried the clock, the web's
+            // data-peek-clock rule; a clock inside the button read as
+            // clutter on the phone.
+            if (clock != null) ...[
+              _air(compact, clock!),
+              gap,
+            ],
+            if (onClose != null)
+              compact
+                  ? _CloseRing(
+                      theme: theme,
+                      onClose: onClose!,
+                      tooltip: strings.close,
+                    )
+                  : IconButton(
+                      tooltip: strings.close,
+                      onPressed: onClose,
+                      color: theme.text,
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 40,
+                        height: 40,
+                      ),
+                      padding: EdgeInsets.zero,
+                      icon: const Icon(Icons.close_rounded, size: 24),
+                    ),
+          ],
+        );
     return Material(
       // The header sits on the picker's ground, as the web's does; the rail
       // under it is the first surface.
@@ -175,73 +247,11 @@ class SeatLayerHeaderBar extends StatelessWidget {
             padding: compact
                 ? const EdgeInsetsDirectional.only(start: 12)
                 : const EdgeInsetsDirectional.fromSTEB(16, 12, 4, 12),
-            child: Row(
-              children: [
-                _air(
-                  compact,
-                  _PickerBrandMark(
-                    theme: theme,
-                    logoUrl: logoUrl,
-                    markName: markName,
-                    size: logoSize,
+            child: notice == null
+                ? line(0)
+                : LayoutBuilder(
+                    builder: (context, room) => line(room.maxWidth / 2),
                   ),
-                ),
-                gap,
-                Expanded(
-                  child: _air(
-                    compact,
-                    title != null
-                        // The event's name is the screen's heading, a node of
-                        // its own: merged with the close button it read as
-                        // part of that button.
-                        ? Semantics(
-                            container: true,
-                            header: true,
-                            child: _HeaderTitle(
-                              theme: theme,
-                              name: title!,
-                              details: details,
-                              compact: compact,
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-                if (notice != null) ...[
-                  _air(compact, notice!),
-                  gap,
-                ],
-                // The one clock in the picker: it
-                // stands here for as long as the hold does, and the Continue
-                // pill below stays a button. It used to step aside while the
-                // collapsed cart's pill carried the clock, the web's
-                // data-peek-clock rule; a clock inside the button read as
-                // clutter on the phone.
-                if (clock != null) ...[
-                  _air(compact, clock!),
-                  gap,
-                ],
-                if (onClose != null)
-                  compact
-                      ? _CloseRing(
-                          theme: theme,
-                          onClose: onClose!,
-                          tooltip: strings.close,
-                        )
-                      : IconButton(
-                          tooltip: strings.close,
-                          onPressed: onClose,
-                          color: theme.text,
-                          visualDensity: VisualDensity.compact,
-                          constraints: const BoxConstraints.tightFor(
-                            width: 40,
-                            height: 40,
-                          ),
-                          padding: EdgeInsets.zero,
-                          icon: const Icon(Icons.close_rounded, size: 24),
-                        ),
-              ],
-            ),
           ),
         ),
       ),
@@ -791,7 +801,8 @@ class _HoldDotState extends State<_HoldDot>
       );
 }
 
-/// "Sales are closed", stated in the header beside the event's name.
+/// Why tickets can not be bought now, stated in the header beside the event's
+/// name.
 class SeatLayerPickerSalesClosedPill extends StatelessWidget {
   /// Creates the sales-closed pill.
   const SeatLayerPickerSalesClosedPill({super.key, this.compact = false});
@@ -818,14 +829,20 @@ class SeatLayerPickerSalesClosedPill extends StatelessWidget {
           children: <Widget>[
             Icon(Icons.lock_outline_rounded, size: 13, color: theme.text),
             const SizedBox(width: 6),
-            Text(
-              strings.salesClosed,
-              maxLines: 1,
-              style: TextStyle(
-                color: theme.text,
-                fontSize: compact ? 11 : 12,
-                fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
-                fontFamily: theme.fontFamily,
+            Flexible(
+              child: Text(
+                PickerSalesClosedWords.of(
+                  SeatLayerPickerScope.stateOf(context),
+                  strings,
+                ).pill,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: theme.text,
+                  fontSize: compact ? 11 : 12,
+                  fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
+                  fontFamily: theme.fontFamily,
+                ),
               ),
             ),
           ],

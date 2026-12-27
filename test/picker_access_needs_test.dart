@@ -26,40 +26,40 @@ BundleInfo _accessBundle({
   bool access = true,
   bool limited = false,
   bool colorblind = true,
-}) => nativeChromeBundle(
-  capabilities: <String>[
-    'native-chrome-contract-v1',
-    if (access) 'access-needs-v1',
-    if (colorblind) 'colorblind-safe',
-  ],
-  commands: <String>[
-    'picker.setThemeMode',
-    if (access) 'picker.setAccessibilityFilter',
-    if (limited) 'picker.setLimitedViewFilter',
-    if (colorblind) 'picker.setColorblindSafe',
-  ],
-);
+}) =>
+    nativeChromeBundle(
+      capabilities: <String>[
+        'native-chrome-contract-v1',
+        if (access) 'access-needs-v1',
+        if (colorblind) 'colorblind-safe',
+      ],
+      commands: <String>[
+        'picker.setThemeMode',
+        if (access) 'picker.setAccessibilityFilter',
+        if (limited) 'picker.setLimitedViewFilter',
+        if (colorblind) 'picker.setColorblindSafe',
+      ],
+    );
 
 /// Every access-need row on the open sheet, in the order it is drawn.
 ///
 /// A row is read as `label` or `label · count`, which is the pair of things it
 /// draws — the provision and how much of it is left.
 List<String> _rowLabels(WidgetTester tester) => tester
-    .widgetList<Semantics>(
-      find.descendant(
-        of: find.byType(SingleChildScrollView),
-        matching: find.byType(Semantics),
-      ),
-    )
-    .where((row) => row.properties.toggled != null)
-    // The two switches over the map share the scroll; they are not needs.
-    .where((row) => !_mapSwitches.contains(row.properties.label))
-    .map((row) {
+        .widgetList<Semantics>(
+          find.descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Semantics),
+          ),
+        )
+        .where((row) => row.properties.toggled != null)
+        // The two switches over the map share the scroll; they are not needs.
+        .where((row) => !_mapSwitches.contains(row.properties.label))
+        .map((row) {
       final label = row.properties.label!;
       final count = _countFor(tester, label);
       return count == null ? label : '$label · $count';
-    })
-    .toList(growable: false);
+    }).toList(growable: false);
 
 final Set<String> _mapSwitches = <String>{
   const SeatLayerPickerStrings().hideLimitedView,
@@ -137,12 +137,11 @@ void main() {
     expect(
       _rowLabels(tester),
       <String>[
-        'Step-free · 12 free',
-        'Wheelchair · 4 free',
-        'Companion · 4 free',
+        'Step-free · 12 available',
+        'Wheelchair · 4 available',
+        'Companion · 4 available',
       ],
-      reason:
-          'the runtime already ordered these; re-sorting them here would '
+      reason: 'the runtime already ordered these; re-sorting them here would '
           'be a second opinion about the same venue',
     );
     expect(find.text('Hearing support'), findsNothing);
@@ -172,7 +171,7 @@ void main() {
       // column of numbers; it needed a chip to hold it and made the sold-out
       // row the loudest line in the sheet. The dimmed switch beside it is
       // what says it cannot be had.
-      <String>['Wheelchair · 0', 'Companion · 6 free'],
+      <String>['Wheelchair · 0', 'Companion · 6 available'],
     );
     expect(
       _rowEnabled(tester, 'Wheelchair'),
@@ -185,7 +184,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_rowLabels(tester), <String>[
       'Wheelchair · 0',
-      'Companion · 6 free',
+      'Companion · 6 available',
     ]);
   });
 
@@ -548,14 +547,14 @@ void main() {
 
     expect(
       _rowLabels(tester),
-      <String>['Rollstuhlplatz · 3 free', 'quiet-room · 1 free'],
-      reason:
-          'the override wins, and a need this table has no name for is '
+      <String>['Rollstuhlplatz · 3 available', 'quiet-room · 1 available'],
+      reason: 'the override wins, and a need this table has no name for is '
           'still reachable under its wire key',
     );
   });
 
-  testWidgets('the provisions sit under their own heading, after the map '
+  testWidgets(
+      'the provisions sit under their own heading, after the map '
       'switches', (tester) async {
     final map = FakePickerMap(bundle: _accessBundle(limited: true));
     addTearDown(map.dispose);
@@ -572,8 +571,8 @@ void main() {
     final headingY = tester.getTopLeft(heading).dy;
     expect(tester.getTopLeft(find.text('Hide limited-view seats')).dy,
         lessThan(headingY));
-    expect(tester.getTopLeft(find.text('Wheelchair')).dy,
-        greaterThan(headingY));
+    expect(
+        tester.getTopLeft(find.text('Wheelchair')).dy, greaterThan(headingY));
     final headingStyle = tester.widget<Text>(heading).style!;
     expect(headingStyle.fontSize, 11);
     expect(headingStyle.letterSpacing, closeTo(1.1, 1e-9),

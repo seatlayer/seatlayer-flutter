@@ -79,6 +79,19 @@ String _listLastId(String first, String second) => '$first, dan $second';
 
 String _priceEachId(String price) => '$price per kursi';
 
+String _perGuestPriceId(String price) => '$price per tamu';
+
+String _addTableForId(int count) => 'Tambah meja untuk $count';
+
+String _atThisTableId(int min, int max) => '$min sampai $max di meja ini';
+
+String _wholeTableNoteId(String guests) =>
+    '$guests. Tidak ada orang lain yang duduk di sini.';
+
+String _keepGuestsId(String guests) => 'Pertahankan $guests';
+
+String _changeGuestsId(String guests) => 'Ubah ke $guests';
+
 String _ticketCountId(int count) => '$count tiket';
 
 String _findBestSeatsId(int count) => 'Cari $count kursi terbaik';
@@ -129,6 +142,14 @@ String _addSeatsId(int count) => 'Tambah $count kursi';
 String _removeSeatsId(int count) => 'Hapus $count kursi';
 
 String _soldTogetherId(int count) => '$count kursi ini dijual bersama.';
+
+String _guestCountId(int count) => '$count tamu';
+
+String _salesCloseHeldId(int count) =>
+    '$count kursi Anda masih ditahan untuk Anda. Selesaikan pembayaran agar tetap menjadi milik Anda.';
+
+String _addTicketsForId(int count, String price) =>
+    'Tambah $count tiket · $price';
 
 String _continueWithTotalId(String money) => 'Lanjut \u00b7 $money';
 
@@ -230,6 +251,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   salesClosed: 'Penjualan ditutup',
   salesClosedCopy: 'Penjualan tiket untuk acara ini sudah berakhir.',
   salesClosedToast: 'Penjualan untuk acara ini sudah ditutup.',
+  salesNotOpenPill: 'Penjualan belum dibuka',
+  salesNotOpenCopy: 'Tiket untuk acara ini belum dijual.',
+  salesCloseTitle: 'Penjualan online telah ditutup',
+  salesCloseVenue: 'Anda masih bisa membeli tiket di loket tiket tempat acara.',
+  salesCloseSwitch:
+      'Penjualan online baru saja ditutup. Peta kursi sekarang hanya untuk dilihat.',
+  salesCloseTap: 'Kursi tidak bisa dipilih: penjualan online telah ditutup',
+  eventEndedTitle: 'Acara ini telah berakhir',
+  eventEndedToast: 'Acara ini telah berakhir.',
   soldOutEyebrow: 'Acara ini',
   soldOutTitle: 'Terjual habis',
   soldOutCopy:
@@ -342,6 +372,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   entrance: 'Pintu masuk',
   resale: 'Dijual kembali',
   resaleHolder: 'Pemegang kursi ini menjualnya.',
+  howManyTickets: 'Berapa tiket?',
+  bookWholeArea: 'Pesan seluruh area',
+  bookWord: 'Pesan',
+  addTable: 'Tambah meja',
+  wholeTable: 'Seluruh meja',
+  removeTable: 'Hapus meja',
+  changeWord: 'Ubah',
   accessNeeds: <String, String>{
     'wheelchair': 'Tempat kursi roda',
     'companion': 'Kursi pendamping',
@@ -393,6 +430,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   listMiddle: _listMiddleId,
   listLast: _listLastId,
   priceEach: _priceEachId,
+  perGuestPrice: _perGuestPriceId,
+  addTableFor: _addTableForId,
+  atThisTable: _atThisTableId,
+  wholeTableNote: _wholeTableNoteId,
+  keepGuests: _keepGuestsId,
+  changeGuests: _changeGuestsId,
   ticketCount: _ticketCountId,
   findBestSeats: _findBestSeatsId,
   reselectSeats: _reselectSeatsId,
@@ -415,5 +458,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   addSeats: _addSeatsId,
   removeSeats: _removeSeatsId,
   soldTogether: _soldTogetherId,
+  guestCount: _guestCountId,
+  salesCloseHeld: _salesCloseHeldId,
+  addTicketsFor: _addTicketsForId,
   continueWithTotal: _continueWithTotalId,
 );

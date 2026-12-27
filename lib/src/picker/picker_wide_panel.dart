@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 
 import 'picker_a11y.dart';
+import 'picker_builders.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_sheet.dart';
 import 'picker_checkout_cta.dart';
@@ -17,8 +18,10 @@ import 'picker_line_note.dart';
 import 'picker_motion.dart';
 import 'picker_offer_banner.dart';
 import 'picker_options.dart';
+import 'picker_states.dart';
 import 'picker_styles.dart';
 import 'picker_tokens.g.dart';
+import 'picker_waiting_line.dart';
 import 'seat_layer_picker_scope.dart';
 import 'seat_layer_picker_theme.dart';
 
@@ -141,6 +144,11 @@ class SeatLayerWidePanelFoot extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          if (SeatLayerPickerScope.stateOf(context).saysSalesClosed)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: SeatLayerPickerSalesClosedStatement(),
+            ),
           MediaQuery.removePadding(
             context: context,
             removeBottom: true,
@@ -305,7 +313,10 @@ class SeatLayerWidePanelTickets extends StatelessWidget {
           SeatLayerSizeTokens.widePanelPadX,
           0,
         ),
-        child: const SeatLayerCartList(compact: false),
+        child: SeatLayerCartList(
+          compact: false,
+          changesGuests: pickerSeatCardAsksAgain(context),
+        ),
       );
 }
 
@@ -435,6 +446,7 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
                 label: (context) =>
                     SeatLayerPickerScope.stringsOf(context).holdAndCheckout,
                 ticketCount: controller.confirmedTicketCount,
+                pendingCount: controller.unheldTicketCount,
                 // The gate the phone's button uses: the way to seats is
                 // offered only where the best-seats card can exist.
                 canOfferFind: options.enableBestAvailable && !options.readOnly,

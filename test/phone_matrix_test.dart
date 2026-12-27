@@ -123,7 +123,7 @@ void main() {
     }
   });
 
-  // A whole table: its party size and its name fit the card's cells.
+  // A whole table: its name and its party size fit the card.
   group('a table on the seat card', () {
     for (final phone in <Phone>[...uprightPhones, ...sidewaysPhones]) {
       for (final textScale in const <double>[1, 1.3, 2]) {
@@ -138,20 +138,21 @@ void main() {
               tableCard: true,
             );
             expectPhoneLayout(tester, phone, strings);
-            // Every word of the name, and none of it cut.
-            final name = tester
-                .renderObjectList<RenderParagraph>(
+            // Every word of the name and of the guests, and none of it cut.
+            final name = <RenderParagraph>[
+              for (final part in <Type>[PickerSeatCardHead, PickerCardBox])
+                ...tester.renderObjectList<RenderParagraph>(
                   find.descendant(
-                    of: find.byType(PickerSeatCardHead),
+                    of: find.byType(part),
                     matching: find.byType(RichText),
                   ),
-                )
-                .toList();
+                ),
+            ];
             final words = name
                 .map((text) => text.text.toPlainText())
                 .join(' ')
                 .replaceAll('\u00a0', ' ');
-            expect(words, contains('${strings.guestsWord} 8'));
+            expect(words, contains(strings.guestCount(8)));
             expect(words, contains('${strings.tableWord} T12'));
             for (final text in name) {
               expect(text.didExceedMaxLines, isFalse);

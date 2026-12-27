@@ -80,6 +80,18 @@ String _listLastFa(String first, String second) => '$first، و $second';
 
 String _priceEachFa(String price) => 'هر صندلی $price';
 
+String _perGuestPriceFa(String price) => '$price برای هر مهمان';
+
+String _addTableForFa(int count) => 'افزودن میز برای $count';
+
+String _atThisTableFa(int min, int max) => '$min تا $max نفر سر این میز';
+
+String _wholeTableNoteFa(String guests) => '$guests. کس دیگری اینجا نمی‌نشیند.';
+
+String _keepGuestsFa(String guests) => 'حفظ $guests';
+
+String _changeGuestsFa(String guests) => 'تغییر به $guests';
+
 String _ticketCountFa(int count) => switch (pickerPluralCategory('fa', count)) {
   PickerPluralCategory.one => '$count بلیت',
   _ => '$count بلیت',
@@ -219,6 +231,27 @@ String _soldTogetherFa(int count) =>
       _ => 'این $count صندلی با هم فروخته می‌شوند.',
     };
 
+String _guestCountFa(int count) => switch (pickerPluralCategory('fa', count)) {
+  PickerPluralCategory.one => '$count مهمان',
+  _ => '$count مهمان',
+};
+
+String _salesCloseHeldFa(int count) => switch (pickerPluralCategory(
+  'fa',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    '$count صندلی شما هنوز برایتان نگه داشته شده است. برای حفظ آن پرداخت را تمام کنید.',
+  _ =>
+    '$count صندلی شما هنوز برایتان نگه داشته شده است. برای حفظ آن‌ها پرداخت را تمام کنید.',
+};
+
+String _addTicketsForFa(int count, String price) =>
+    switch (pickerPluralCategory('fa', count)) {
+      PickerPluralCategory.one => 'افزودن $count بلیت · $price',
+      _ => 'افزودن $count بلیت · $price',
+    };
+
 String _continueWithTotalFa(String money) => 'ادامه \u00b7 $money';
 
 /// The `fa` defaults for the native picker chrome.
@@ -317,6 +350,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   salesClosed: 'فروش بسته شد',
   salesClosedCopy: 'فروش بلیت این رویداد به پایان رسیده است.',
   salesClosedToast: 'فروش این رویداد بسته است.',
+  salesNotOpenPill: 'فروش هنوز آغاز نشده است',
+  salesNotOpenCopy: 'بلیت‌های این رویداد هنوز به فروش نرسیده‌اند.',
+  salesCloseTitle: 'فروش آنلاین بسته شده است',
+  salesCloseVenue: 'هنوز می‌توانید از گیشه محل برگزاری بلیت بخرید.',
+  salesCloseSwitch:
+      'فروش آنلاین همین حالا بسته شد. نقشه صندلی‌ها اکنون فقط برای مشاهده است.',
+  salesCloseTap: 'نمی‌توان صندلی انتخاب کرد: فروش آنلاین بسته شده است',
+  eventEndedTitle: 'این رویداد به پایان رسیده است',
+  eventEndedToast: 'این رویداد به پایان رسیده است.',
   soldOutEyebrow: 'این رویداد',
   soldOutTitle: 'تمام شد',
   soldOutCopy: 'در حال حاضر صندلی شماره‌داری برای این رویداد موجود نیست.',
@@ -428,6 +470,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   entrance: 'ورودی',
   resale: 'فروش مجدد',
   resaleHolder: 'دارندهٔ این صندلی آن را می‌فروشد.',
+  howManyTickets: 'چند بلیت؟',
+  bookWholeArea: 'رزرو کل محوطه',
+  bookWord: 'رزرو',
+  addTable: 'افزودن میز',
+  wholeTable: 'کل میز',
+  removeTable: 'حذف میز',
+  changeWord: 'تغییر',
   accessNeeds: <String, String>{
     'wheelchair': 'جایگاه ویلچر',
     'companion': 'صندلی همراه',
@@ -479,6 +528,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   listMiddle: _listMiddleFa,
   listLast: _listLastFa,
   priceEach: _priceEachFa,
+  perGuestPrice: _perGuestPriceFa,
+  addTableFor: _addTableForFa,
+  atThisTable: _atThisTableFa,
+  wholeTableNote: _wholeTableNoteFa,
+  keepGuests: _keepGuestsFa,
+  changeGuests: _changeGuestsFa,
   ticketCount: _ticketCountFa,
   findBestSeats: _findBestSeatsFa,
   reselectSeats: _reselectSeatsFa,
@@ -501,5 +556,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   addSeats: _addSeatsFa,
   removeSeats: _removeSeatsFa,
   soldTogether: _soldTogetherFa,
+  guestCount: _guestCountFa,
+  salesCloseHeld: _salesCloseHeldFa,
+  addTicketsFor: _addTicketsForFa,
   continueWithTotal: _continueWithTotalFa,
 );

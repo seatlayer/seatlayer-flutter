@@ -57,6 +57,7 @@ class PickerPromptTransition extends StatelessWidget {
     this.seatCard = false,
     this.docked = false,
     this.anchor,
+    this.veiled = false,
     this.beside,
     this.reach = pickerSpotlightOneSeat,
     this.follow,
@@ -87,10 +88,14 @@ class PickerPromptTransition extends StatelessWidget {
   /// discussion stays visible while the map around it recedes.
   final Offset? anchor;
 
+  /// Whether the glass covers the whole map where there is no [anchor], behind
+  /// a card at the foot that asks about no one place on it.
+  final bool veiled;
+
   /// The seat a wide layout's card asks about, for a card that is not the
-  /// phone's: it stands beside this point, and the map keeps its picture,
+  /// phone's: it stands beside this place, and the map keeps its picture,
   /// because the card then never covers the seat.
-  final Offset? beside;
+  final PickerSeatPlace? beside;
 
   /// How far the hole reaches past the seat at [anchor], over the others the
   /// card asks about.
@@ -204,6 +209,7 @@ class PickerPromptTransition extends StatelessWidget {
                       // around, and in the immersive scene the seat IS the
                       // picture.
                       spotlight: seatCard ? anchor : null,
+                      veiled: seatCard && veiled,
                       reach: reach,
                       follow: follow,
                       onDismiss: onDismiss,
@@ -220,10 +226,13 @@ class PickerPromptTransition extends StatelessWidget {
                           : beside == null
                               ? Center(child: prompt)
                               : PickerSeatPoint(
-                                  at: beside!,
+                                  at: beside!.at,
                                   follow: follow,
-                                  builder: (at) =>
-                                      PickerBesideSeat(at: at, child: prompt),
+                                  builder: (at) => PickerBesideSeat(
+                                    at: at,
+                                    table: beside!.table,
+                                    child: prompt,
+                                  ),
                                 ),
                     ),
             )),
@@ -242,6 +251,7 @@ class PickerPromptTransition extends StatelessWidget {
         children: <Widget>[
           PickerSpotlightBlur(
             at: child != null && seatCard ? anchor : null,
+            whole: child != null && seatCard && veiled,
             reach: reach,
             follow: follow,
           ),
@@ -288,6 +298,7 @@ class _PromptBackdrop extends StatelessWidget {
     required this.onDismiss,
     required this.child,
     this.spotlight,
+    this.veiled = false,
     this.reach = pickerSpotlightOneSeat,
     this.follow,
   });
@@ -300,6 +311,9 @@ class _PromptBackdrop extends StatelessWidget {
   /// about a seat and can still see it. Absent — the immersive scene, or a
   /// prompt about no seat in particular — the backdrop is flat.
   final Offset? spotlight;
+
+  /// See [PickerPromptTransition.veiled].
+  final bool veiled;
 
   /// See [PickerPromptTransition.reach].
   final PickerSpotlightReach reach;
@@ -323,7 +337,9 @@ class _PromptBackdrop extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final backdrop = spotlight == null
-        ? ColoredBox(color: scrimColor)
+        ? veiled
+            ? const PickerSpotlightVeil()
+            : ColoredBox(color: scrimColor)
         : PickerSpotlightGlass(at: spotlight!, reach: reach, follow: follow);
     return Stack(
       children: [

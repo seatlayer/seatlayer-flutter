@@ -21,7 +21,7 @@ String _sightlineEn(String metres) => '≈ $metres m to stage';
 
 String _secureMoreAndCheckoutEn(int count) => 'Secure $count more & checkout';
 
-String _accessFreeCountEn(int count) => '$count free';
+String _accessFreeCountEn(int count) => '$count available';
 
 String _seatJustTakenByAnotherEn(String label) =>
     'Seat $label was just taken by another buyer.';
@@ -80,6 +80,18 @@ String _listLastEn(String first, String second) => '$first, and $second';
 
 String _priceEachEn(String price) => '$price each';
 
+String _perGuestPriceEn(String price) => '$price per guest';
+
+String _addTableForEn(int count) => 'Add table for $count';
+
+String _atThisTableEn(int min, int max) => '$min to $max at this table';
+
+String _wholeTableNoteEn(String guests) => '$guests. Nobody else sits here.';
+
+String _keepGuestsEn(String guests) => 'Keep $guests';
+
+String _changeGuestsEn(String guests) => 'Change to $guests';
+
 String _ticketCountEn(int count) => switch (pickerPluralCategory('en', count)) {
   PickerPluralCategory.one => '$count ticket',
   _ => '$count tickets',
@@ -108,21 +120,23 @@ String _seatsLeftInSectionEn(int count) =>
       _ => '$count seats left',
     };
 
-String _holdLapsedStillFreeEn(int count) =>
-    switch (pickerPluralCategory('en', count)) {
-      PickerPluralCategory.one =>
-        'Your hold ended while you were away. That seat is still free.',
-      _ => 'Your hold ended while you were away. Those seats are still free.',
-    };
+String _holdLapsedStillFreeEn(int count) => switch (pickerPluralCategory(
+  'en',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Your hold ended while you were away. That seat is still available.',
+  _ => 'Your hold ended while you were away. Those seats are still available.',
+};
 
 String _holdLapsedSomeTakenEn(int count) => switch (pickerPluralCategory(
   'en',
   count,
 )) {
   PickerPluralCategory.one =>
-    'Your hold ended while you were away, and $count of those seats has been taken. The rest are still free.',
+    'Your hold ended while you were away, and $count of those seats has been taken. The rest are still available.',
   _ =>
-    'Your hold ended while you were away, and $count of those seats have been taken. The rest are still free.',
+    'Your hold ended while you were away, and $count of those seats have been taken. The rest are still available.',
 };
 
 String _holdLapsedAllTakenEn(int count) => switch (pickerPluralCategory(
@@ -217,6 +231,26 @@ String _soldTogetherEn(int count) =>
     switch (pickerPluralCategory('en', count)) {
       PickerPluralCategory.one => 'This $count seat is sold together.',
       _ => 'These $count seats are sold together.',
+    };
+
+String _guestCountEn(int count) => switch (pickerPluralCategory('en', count)) {
+  PickerPluralCategory.one => '$count guest',
+  _ => '$count guests',
+};
+
+String _salesCloseHeldEn(int count) => switch (pickerPluralCategory(
+  'en',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Your $count seat is still held for you. Finish paying to keep it.',
+  _ => 'Your $count seats are still held for you. Finish paying to keep them.',
+};
+
+String _addTicketsForEn(int count, String price) =>
+    switch (pickerPluralCategory('en', count)) {
+      PickerPluralCategory.one => 'Add $count ticket · $price',
+      _ => 'Add $count tickets · $price',
     };
 
 String _continueWithTotalEn(String money) => 'Continue \u00b7 $money';
@@ -317,6 +351,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   salesClosed: 'Sales are closed',
   salesClosedCopy: 'Ticket sales for this event have ended.',
   salesClosedToast: 'Sales are closed for this event.',
+  salesNotOpenPill: 'Sales haven’t opened yet',
+  salesNotOpenCopy: 'Tickets for this event aren’t on sale yet.',
+  salesCloseTitle: 'Online sales have closed',
+  salesCloseVenue: 'You can still buy tickets at the venue box office.',
+  salesCloseSwitch: 'Online sales just closed. The seat map is now view-only.',
+  salesCloseTap: 'Seats can’t be picked: online sales have closed',
+  eventEndedTitle: 'This event has ended',
+  eventEndedToast: 'This event has ended.',
   soldOutEyebrow: 'This event',
   soldOutTitle: 'Sold out',
   soldOutCopy: 'No reserved seats are currently available for this event.',
@@ -425,6 +467,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   entrance: 'Entrance',
   resale: 'Resale',
   resaleHolder: 'The holder of this seat is selling it.',
+  howManyTickets: 'How many tickets?',
+  bookWholeArea: 'Book the whole area',
+  bookWord: 'Book',
+  addTable: 'Add table',
+  wholeTable: 'The whole table',
+  removeTable: 'Remove table',
+  changeWord: 'Change',
   accessNeeds: <String, String>{
     'wheelchair': 'Wheelchair space',
     'companion': 'Companion seat',
@@ -476,6 +525,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   listMiddle: _listMiddleEn,
   listLast: _listLastEn,
   priceEach: _priceEachEn,
+  perGuestPrice: _perGuestPriceEn,
+  addTableFor: _addTableForEn,
+  atThisTable: _atThisTableEn,
+  wholeTableNote: _wholeTableNoteEn,
+  keepGuests: _keepGuestsEn,
+  changeGuests: _changeGuestsEn,
   ticketCount: _ticketCountEn,
   findBestSeats: _findBestSeatsEn,
   reselectSeats: _reselectSeatsEn,
@@ -498,5 +553,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   addSeats: _addSeatsEn,
   removeSeats: _removeSeatsEn,
   soldTogether: _soldTogetherEn,
+  guestCount: _guestCountEn,
+  salesCloseHeld: _salesCloseHeldEn,
+  addTicketsFor: _addTicketsForEn,
   continueWithTotal: _continueWithTotalEn,
 );

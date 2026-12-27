@@ -19,10 +19,11 @@ extension SeatLayerPendingSeatCancel on SeatLayerPickerController {
   /// is about to cover the map calls this first.
   ///
   /// The seat goes back the way `Cancel` gives it back: out of the runtime's
-  /// selection. A no-op when nothing is pending.
+  /// selection. A no-op when nothing is pending, and once the buyer has pressed
+  /// the card's own button: that answer stands.
   Future<void> cancelPendingSeat() async {
     final seat = seatAwaitingConfirmation;
-    if (seat == null) return;
+    if (seat == null || isAnswering) return;
     // A tick, not an impact — the same cue the card's own Cancel emits.
     emitHaptic(PickerHapticCue.cardCancelled);
     await removeObject(seat.label);

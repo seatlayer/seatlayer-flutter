@@ -79,6 +79,18 @@ String _listLastTh(String first, String second) => '$first และ$second';
 
 String _priceEachTh(String price) => 'ที่นั่งละ $price';
 
+String _perGuestPriceTh(String price) => '$price ต่อคน';
+
+String _addTableForTh(int count) => 'เพิ่มโต๊ะสำหรับ $count คน';
+
+String _atThisTableTh(int min, int max) => 'โต๊ะนี้นั่งได้ $min ถึง $max คน';
+
+String _wholeTableNoteTh(String guests) => '$guests ไม่มีคนอื่นนั่งที่นี่';
+
+String _keepGuestsTh(String guests) => 'เก็บไว้: $guests';
+
+String _changeGuestsTh(String guests) => 'เปลี่ยนเป็น: $guests';
+
 String _ticketCountTh(int count) => '$count ใบ';
 
 String _findBestSeatsTh(int count) => 'หาที่นั่งที่ดีที่สุด $count ที่';
@@ -127,6 +139,13 @@ String _addSeatsTh(int count) => 'เพิ่ม $count ที่นั่ง';
 String _removeSeatsTh(int count) => 'นำ $count ที่นั่งออก';
 
 String _soldTogetherTh(int count) => 'ขายรวมกัน $count ที่นั่ง';
+
+String _guestCountTh(int count) => 'แขก $count คน';
+
+String _salesCloseHeldTh(int count) =>
+    'ที่นั่ง $count ที่ของคุณยังถูกกันไว้ให้คุณ ชำระเงินให้เสร็จเพื่อเก็บที่นั่งไว้';
+
+String _addTicketsForTh(int count, String price) => 'เพิ่ม $count ใบ · $price';
 
 String _continueWithTotalTh(String money) => 'ดำเนินการต่อ \u00b7 $money';
 
@@ -225,6 +244,14 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   salesClosed: 'ปิดการขายแล้ว',
   salesClosedCopy: 'การขายบัตรของงานนี้สิ้นสุดแล้ว',
   salesClosedToast: 'งานนี้ปิดการขายแล้ว',
+  salesNotOpenPill: 'ยังไม่เปิดขาย',
+  salesNotOpenCopy: 'บัตรของงานนี้ยังไม่เปิดขาย',
+  salesCloseTitle: 'การขายออนไลน์ปิดแล้ว',
+  salesCloseVenue: 'คุณยังซื้อบัตรได้ที่ช่องขายบัตรของสถานที่จัดงาน',
+  salesCloseSwitch: 'การขายออนไลน์เพิ่งปิด ตอนนี้ผังที่นั่งดูได้อย่างเดียว',
+  salesCloseTap: 'เลือกที่นั่งไม่ได้: การขายออนไลน์ปิดแล้ว',
+  eventEndedTitle: 'งานนี้จบแล้ว',
+  eventEndedToast: 'งานนี้จบแล้ว',
   soldOutEyebrow: 'งานนี้',
   soldOutTitle: 'บัตรหมด',
   soldOutCopy: 'ขณะนี้ไม่มีที่นั่งแบบระบุที่นั่งเหลือสำหรับงานนี้',
@@ -332,6 +359,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   entrance: 'ทางเข้า',
   resale: 'ขายต่อ',
   resaleHolder: 'ผู้ถือที่นั่งนี้กำลังขายต่อ',
+  howManyTickets: 'ต้องการกี่ใบ',
+  bookWholeArea: 'จองทั้งพื้นที่',
+  bookWord: 'จอง',
+  addTable: 'เพิ่มโต๊ะ',
+  wholeTable: 'ทั้งโต๊ะ',
+  removeTable: 'นำโต๊ะออก',
+  changeWord: 'เปลี่ยน',
   accessNeeds: <String, String>{
     'wheelchair': 'ที่สำหรับรถเข็น',
     'companion': 'ที่นั่งผู้ติดตาม',
@@ -383,6 +417,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   listMiddle: _listMiddleTh,
   listLast: _listLastTh,
   priceEach: _priceEachTh,
+  perGuestPrice: _perGuestPriceTh,
+  addTableFor: _addTableForTh,
+  atThisTable: _atThisTableTh,
+  wholeTableNote: _wholeTableNoteTh,
+  keepGuests: _keepGuestsTh,
+  changeGuests: _changeGuestsTh,
   ticketCount: _ticketCountTh,
   findBestSeats: _findBestSeatsTh,
   reselectSeats: _reselectSeatsTh,
@@ -405,5 +445,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   addSeats: _addSeatsTh,
   removeSeats: _removeSeatsTh,
   soldTogether: _soldTogetherTh,
+  guestCount: _guestCountTh,
+  salesCloseHeld: _salesCloseHeldTh,
+  addTicketsFor: _addTicketsForTh,
   continueWithTotal: _continueWithTotalTh,
 );

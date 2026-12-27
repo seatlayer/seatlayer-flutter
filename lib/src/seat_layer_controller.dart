@@ -169,6 +169,10 @@ class SeatLayerController
     return null;
   }
 
+  @override
+  Map<String, Object?>? preparePayload(SeatLayerConfiguration configuration) =>
+      configuration.preparePayload;
+
   // MARK: - Commands
 
   /// Hold the current selection.

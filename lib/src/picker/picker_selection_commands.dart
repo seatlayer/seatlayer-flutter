@@ -28,6 +28,36 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
     _controller._seatGivenBack(label, revision: jInt(jGet(result, 'revision')));
   }
 
+  /// Take several lines off the cart, by the labels of the lines: the standing
+  /// tickets of one area, for example.
+  ///
+  /// The server holds the rest of the cart again once for all of them. A map
+  /// page that does not name `cart-lines-remove-v1` does it once for each line.
+  Future<void> removeCartLines(List<String> labels) async {
+    final all = <String>[
+      for (final label in labels)
+        if (label.trim().isNotEmpty) label,
+    ];
+    final together = all.length > 1 &&
+        (_controller.mapController.bundleInfo
+                ?.supportsCapability(seatLayerCartLinesRemoveCapability) ??
+            false);
+    if (!together) {
+      for (final label in all) {
+        await removeObject(label);
+      }
+      return;
+    }
+    final result = await _controller._inventoryMutation(
+        'picker.removeCartLine',
+        <String, Object?>{'labels': all},
+        SeatLayerPickerBusyAction.removingCartLine);
+    final revision = jInt(jGet(result, 'revision'));
+    for (final label in all) {
+      _controller._seatGivenBack(label, revision: revision);
+    }
+  }
+
   Future<void> setSeatTier(String seatId, String? tierId) =>
       _controller._inventoryMutation(
         'picker.setSeatTier',
@@ -37,10 +67,12 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
 
   /// Select objects by their stable labels through the picker-v2 runtime.
   Future<List<SelectedSeat>> selectObjects(List<String> objects) async {
-    await _controller._inventoryMutation(
-      'picker.selectObjects',
-      <String, Object?>{'objects': List<String>.of(objects)},
-      SeatLayerPickerBusyAction.updatingSelection,
+    await _controller._whileChoosing(
+      () => _controller._inventoryMutation(
+        'picker.selectObjects',
+        <String, Object?>{'objects': List<String>.of(objects)},
+        SeatLayerPickerBusyAction.updatingSelection,
+      ),
     );
     return value.selection;
   }
@@ -57,12 +89,14 @@ mixin _PickerSelectionCommands on ValueNotifier<SeatLayerPickerState> {
   Future<List<SelectedSeat>> selectCategories(
     List<String> categoryKeys,
   ) async {
-    await _controller._inventoryMutation(
-      'picker.selectCategories',
-      <String, Object?>{
-        'categoryKeys': List<String>.of(categoryKeys),
-      },
-      SeatLayerPickerBusyAction.updatingSelection,
+    await _controller._whileChoosing(
+      () => _controller._inventoryMutation(
+        'picker.selectCategories',
+        <String, Object?>{
+          'categoryKeys': List<String>.of(categoryKeys),
+        },
+        SeatLayerPickerBusyAction.updatingSelection,
+      ),
     );
     return value.selection;
   }

@@ -80,6 +80,18 @@ String _listLastNo(String first, String second) => '$first og $second';
 
 String _priceEachNo(String price) => '$price per plass';
 
+String _perGuestPriceNo(String price) => '$price per gjest';
+
+String _addTableForNo(int count) => 'Legg til bord for $count';
+
+String _atThisTableNo(int min, int max) => '$min til $max ved dette bordet';
+
+String _wholeTableNoteNo(String guests) => '$guests. Ingen andre sitter her.';
+
+String _keepGuestsNo(String guests) => 'Behold $guests';
+
+String _changeGuestsNo(String guests) => 'Endre til $guests';
+
 String _ticketCountNo(int count) => switch (pickerPluralCategory('no', count)) {
   PickerPluralCategory.one => '$count billett',
   _ => '$count billetter',
@@ -222,6 +234,27 @@ String _soldTogetherNo(int count) =>
       _ => 'Disse $count plassene selges samlet.',
     };
 
+String _guestCountNo(int count) => switch (pickerPluralCategory('no', count)) {
+  PickerPluralCategory.one => '$count gjest',
+  _ => '$count gjester',
+};
+
+String _salesCloseHeldNo(int count) => switch (pickerPluralCategory(
+  'no',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Din $count plass er fortsatt holdt av til deg. Fullfør betalingen for å beholde den.',
+  _ =>
+    'Dine $count plasser er fortsatt holdt av til deg. Fullfør betalingen for å beholde dem.',
+};
+
+String _addTicketsForNo(int count, String price) =>
+    switch (pickerPluralCategory('no', count)) {
+      PickerPluralCategory.one => 'Legg til $count billett · $price',
+      _ => 'Legg til $count billetter · $price',
+    };
+
 String _continueWithTotalNo(String money) => 'Fortsett \u00b7 $money';
 
 /// The `no` defaults for the native picker chrome.
@@ -321,6 +354,16 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   salesClosed: 'Salget er stengt',
   salesClosedCopy: 'Billettsalget til dette arrangementet er avsluttet.',
   salesClosedToast: 'Salget til dette arrangementet er stengt.',
+  salesNotOpenPill: 'Salget har ikke åpnet ennå',
+  salesNotOpenCopy:
+      'Billetter til dette arrangementet er ikke lagt ut for salg ennå.',
+  salesCloseTitle: 'Nettsalget er stengt',
+  salesCloseVenue: 'Du kan fortsatt kjøpe billetter i billettluken på stedet.',
+  salesCloseSwitch:
+      'Nettsalget ble akkurat stengt. Salkartet er nå bare til visning.',
+  salesCloseTap: 'Plasser kan ikke velges: nettsalget er stengt',
+  eventEndedTitle: 'Dette arrangementet er over',
+  eventEndedToast: 'Dette arrangementet er over.',
   soldOutEyebrow: 'Dette arrangementet',
   soldOutTitle: 'Utsolgt',
   soldOutCopy:
@@ -431,6 +474,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   entrance: 'Inngang',
   resale: 'Videresalg',
   resaleHolder: 'Innehaveren av denne plassen selger den.',
+  howManyTickets: 'Hvor mange billetter?',
+  bookWholeArea: 'Book hele området',
+  bookWord: 'Book',
+  addTable: 'Legg til bord',
+  wholeTable: 'Hele bordet',
+  removeTable: 'Fjern bord',
+  changeWord: 'Endre',
   accessNeeds: <String, String>{
     'wheelchair': 'Rullestolplass',
     'companion': 'Ledsagerplass',
@@ -482,6 +532,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   listMiddle: _listMiddleNo,
   listLast: _listLastNo,
   priceEach: _priceEachNo,
+  perGuestPrice: _perGuestPriceNo,
+  addTableFor: _addTableForNo,
+  atThisTable: _atThisTableNo,
+  wholeTableNote: _wholeTableNoteNo,
+  keepGuests: _keepGuestsNo,
+  changeGuests: _changeGuestsNo,
   ticketCount: _ticketCountNo,
   findBestSeats: _findBestSeatsNo,
   reselectSeats: _reselectSeatsNo,
@@ -504,5 +560,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNo = SeatLayerPickerStrings(
   addSeats: _addSeatsNo,
   removeSeats: _removeSeatsNo,
   soldTogether: _soldTogetherNo,
+  guestCount: _guestCountNo,
+  salesCloseHeld: _salesCloseHeldNo,
+  addTicketsFor: _addTicketsForNo,
   continueWithTotal: _continueWithTotalNo,
 );

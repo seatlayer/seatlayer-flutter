@@ -80,6 +80,18 @@ String _listLastLt(String first, String second) => '$first ir $second';
 
 String _priceEachLt(String price) => '$price už vietą';
 
+String _perGuestPriceLt(String price) => '$price vienam svečiui';
+
+String _addTableForLt(int count) => 'Pridėti stalą, svečių: $count';
+
+String _atThisTableLt(int min, int max) => 'Prie šio stalo: $min–$max';
+
+String _wholeTableNoteLt(String guests) => '$guests. Niekas kitas čia nesėdi.';
+
+String _keepGuestsLt(String guests) => 'Palikti: $guests';
+
+String _changeGuestsLt(String guests) => 'Pakeisti: $guests';
+
 String _ticketCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
   PickerPluralCategory.one => '$count bilietas',
   PickerPluralCategory.few => '$count bilietai',
@@ -273,6 +285,35 @@ String _soldTogetherLt(int count) =>
       _ => 'Kartu parduodama $count vietų.',
     };
 
+String _guestCountLt(int count) => switch (pickerPluralCategory('lt', count)) {
+  PickerPluralCategory.one => '$count svečias',
+  PickerPluralCategory.few => '$count svečiai',
+  PickerPluralCategory.many => '$count svečio',
+  _ => '$count svečių',
+};
+
+String _salesCloseHeldLt(int count) => switch (pickerPluralCategory(
+  'lt',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Jūsų $count vieta vis dar laikoma jums. Užbaikite mokėjimą, kad ją išlaikytumėte.',
+  PickerPluralCategory.few =>
+    'Jūsų $count vietos vis dar laikomos jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+  PickerPluralCategory.many =>
+    'Jūsų $count vietos vis dar laikomos jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+  _ =>
+    'Jūsų $count vietų vis dar laikoma jums. Užbaikite mokėjimą, kad jas išlaikytumėte.',
+};
+
+String _addTicketsForLt(int count, String price) =>
+    switch (pickerPluralCategory('lt', count)) {
+      PickerPluralCategory.one => 'Pridėti $count bilietą · $price',
+      PickerPluralCategory.few => 'Pridėti $count bilietus · $price',
+      PickerPluralCategory.many => 'Pridėti $count bilieto · $price',
+      _ => 'Pridėti $count bilietų · $price',
+    };
+
 String _continueWithTotalLt(String money) => 'Tęsti \u00b7 $money';
 
 /// The `lt` defaults for the native picker chrome.
@@ -371,6 +412,15 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   salesClosed: 'Pardavimas uždarytas',
   salesClosedCopy: 'Šio renginio bilietų pardavimas baigėsi.',
   salesClosedToast: 'Šio renginio pardavimas uždarytas.',
+  salesNotOpenPill: 'Pardavimas dar neprasidėjo',
+  salesNotOpenCopy: 'Bilietai į šį renginį dar neparduodami.',
+  salesCloseTitle: 'Internetinė prekyba baigta',
+  salesCloseVenue: 'Bilietus vis dar galite įsigyti renginio vietos kasoje.',
+  salesCloseSwitch:
+      'Internetinė prekyba ką tik baigta. Salės schema dabar skirta tik peržiūrai.',
+  salesCloseTap: 'Vietų pasirinkti negalima: internetinė prekyba baigta',
+  eventEndedTitle: 'Šis renginys baigėsi',
+  eventEndedToast: 'Šis renginys baigėsi.',
   soldOutEyebrow: 'Šis renginys',
   soldOutTitle: 'Išparduota',
   soldOutCopy: 'Šiuo metu šiam renginiui nėra laisvų numeruotų vietų.',
@@ -481,6 +531,13 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   entrance: 'Įėjimas',
   resale: 'Perpardavimas',
   resaleHolder: 'Šios vietos turėtojas ją parduoda.',
+  howManyTickets: 'Kiek bilietų?',
+  bookWholeArea: 'Rezervuoti visą zoną',
+  bookWord: 'Rezervuoti',
+  addTable: 'Pridėti stalą',
+  wholeTable: 'Visas stalas',
+  removeTable: 'Pašalinti stalą',
+  changeWord: 'Keisti',
   accessNeeds: <String, String>{
     'wheelchair': 'Vieta vežimėliui',
     'companion': 'Palydovo vieta',
@@ -532,6 +589,12 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   listMiddle: _listMiddleLt,
   listLast: _listLastLt,
   priceEach: _priceEachLt,
+  perGuestPrice: _perGuestPriceLt,
+  addTableFor: _addTableForLt,
+  atThisTable: _atThisTableLt,
+  wholeTableNote: _wholeTableNoteLt,
+  keepGuests: _keepGuestsLt,
+  changeGuests: _changeGuestsLt,
   ticketCount: _ticketCountLt,
   findBestSeats: _findBestSeatsLt,
   reselectSeats: _reselectSeatsLt,
@@ -554,5 +617,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   addSeats: _addSeatsLt,
   removeSeats: _removeSeatsLt,
   soldTogether: _soldTogetherLt,
+  guestCount: _guestCountLt,
+  salesCloseHeld: _salesCloseHeldLt,
+  addTicketsFor: _addTicketsForLt,
   continueWithTotal: _continueWithTotalLt,
 );
