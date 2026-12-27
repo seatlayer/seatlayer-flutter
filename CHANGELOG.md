@@ -32,6 +32,7 @@
 **Fixed**
 
 - **Under the total a table is "Table 7".** It said "7", which reads like a row or a seat. The cart named it right already.
+- **A chair of table 5 says "Table 5, seat 3" on its card.** It said "Row 5".
 - **On a tablet a small hall can be zoomed out again.** `−` stayed off after `+` until a card was opened and closed.
 - **A seat nobody has is "available" in English, never "free".** "Free" is the word for a price of 0. It stood beside the kinds of seat in the accessibility list, and in the words after a hold has ended.
 - **The number of seats in the accessibility list is never cut.** Longer words, Greek ones for example, take their room from the name beside them, and in large type the number stands under the name.
