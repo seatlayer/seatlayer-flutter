@@ -119,7 +119,20 @@ void main() {
     expect(_chip, findsOneWidget);
     expect(picker.cartLanding, isTrue);
     final total = tester.getCenter(find.byType(SeatLayerWideTotalLine));
-    expect((await _landing(tester) - total).distance, lessThan(1));
+    // Past the total is the end of the screen: it never flies there.
+    final ticket = find.descendant(
+      of: _chip,
+      matching: find.byType(DecoratedBox),
+    );
+    for (var part = 0; part < 9; part += 1) {
+      await tester.pump(SeatLayerPickerMotion.confirmFlight * .1);
+      expect(tester.getCenter(ticket).dx, lessThan(total.dx + 1));
+    }
+    await tester.pump(
+      SeatLayerPickerMotion.confirmFlight * .1 -
+          const Duration(milliseconds: 1),
+    );
+    expect((tester.getCenter(ticket) - total).distance, lessThan(1));
 
     await pumpToRest(tester);
     expect(card, findsNothing);

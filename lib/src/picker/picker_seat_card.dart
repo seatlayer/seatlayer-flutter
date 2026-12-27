@@ -766,8 +766,9 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     // not bend its way.
     final spot = controller.cartSpot;
     // A card that does not stand at the foot has no cart under it to aim at.
-    final docked = SeatLayerConfirmCardRoomScope.maybeOf(context)?.docked;
-    if (spot == null && (widget.wide || docked == false)) return;
+    final beside = widget.wide ||
+        SeatLayerConfirmCardRoomScope.maybeOf(context)?.docked == false;
+    if (spot == null && beside) return;
     // The overlay's own coordinates: a picker may be a part of the screen.
     final start = space.globalToLocal(from);
     final end = spot != null
@@ -793,6 +794,10 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
             ? strings.ticketCount(taken.length)
             : widget.seat.suite?.name ?? widget.seat.buyerFacingLabel,
         fontFamily: theme.fontFamily,
+        // Past a cart beside the map is the end of the screen.
+        curve: beside
+            ? SeatLayerPickerMotion.easeEnter
+            : SeatLayerPickerMotion.spring,
         onDone: () {
           entry.remove();
           // The count swells and the map pulls back when the chip has landed.

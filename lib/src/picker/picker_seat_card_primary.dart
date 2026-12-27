@@ -253,6 +253,7 @@ class PickerFlyingSeat extends StatefulWidget {
     required this.color,
     required this.label,
     required this.fontFamily,
+    this.curve = SeatLayerPickerMotion.spring,
     required this.onDone,
   });
 
@@ -270,6 +271,9 @@ class PickerFlyingSeat extends StatefulWidget {
 
   /// The picker's own font.
   final String? fontFamily;
+
+  /// How it goes there. The spring takes it a tenth of its way past the end.
+  final Curve curve;
 
   /// Called when the chip has landed.
   final VoidCallback onDone;
@@ -299,7 +303,7 @@ class _PickerFlyingSeatState extends State<PickerFlyingSeat>
           final position = Offset.lerp(
             widget.from,
             widget.to,
-            SeatLayerPickerMotion.spring.transform(raw),
+            widget.curve.transform(raw),
           )!;
           // It appears at just over half size, reaches full size a fifth of
           // the way along, and shrinks as it lands.
