@@ -16,28 +16,28 @@ extension SeatLayerPickerCamera on SeatLayerPickerController {
   Future<void> focusSection(String sectionId) => runPickerMutation(
         'picker.focusSection',
         <String, Object?>{'sectionId': sectionId},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Leave any framed section and show the whole venue.
   Future<void> overview() => runPickerMutation(
         'picker.overview',
         null,
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Jump to a level of detail: `zones`, `sections` or `seats`.
   Future<void> setRung(String rung) => runPickerMutation(
         'picker.setRung',
         <String, Object?>{'rung': rung},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Step the camera in.
   Future<void> zoomIn() => runPickerMutation(
         'picker.zoomIn',
         null,
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Step the camera back out.
@@ -48,7 +48,7 @@ extension SeatLayerPickerCamera on SeatLayerPickerController {
   Future<void> zoomOut() => runPickerMutation(
         'picker.zoomOut',
         null,
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Whether the page lets the app take the view from a seat down.
@@ -63,7 +63,7 @@ extension SeatLayerPickerCamera on SeatLayerPickerController {
     await runPickerMutation(
       'picker.closeSeatView',
       null,
-      SeatLayerPickerBusyAction.updatingSelection,
+      SeatLayerPickerBusyAction.changingView,
     );
   }
 
@@ -71,6 +71,6 @@ extension SeatLayerPickerCamera on SeatLayerPickerController {
   Future<void> zoomToFit() => runPickerMutation(
         'picker.zoomToFit',
         null,
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 }

@@ -58,6 +58,22 @@ Future<Offset> _landing(WidgetTester tester) async {
   );
 }
 
+/// How large the panel draws its total now.
+double _swell(WidgetTester tester) => tester
+    .widget<Transform>(
+      find
+          .descendant(
+            of: find.descendant(
+              of: find.byType(SeatLayerWideTotalLine),
+              matching: find.byType(PickerCartSwell),
+            ),
+            matching: find.byType(Transform),
+          )
+          .last,
+    )
+    .transform
+    .getMaxScaleOnAxis();
+
 void main() {
   testWidgets('its name has no line under it', (tester) async {
     await _open(tester, size: phoneSize);
@@ -113,6 +129,8 @@ void main() {
     expect(card, findsOneWidget);
     expect(find.text('Added'), findsOneWidget);
     expect(_chip, findsNothing);
+    // The amount is right at once, and grows only under its ticket.
+    expect(_swell(tester), 1);
 
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pump();
@@ -129,14 +147,20 @@ void main() {
     for (var part = 0; part < 9; part += 1) {
       await tester.pump(SeatLayerPickerMotion.confirmFlight * .1);
       expect(tester.getCenter(ticket).dx, lessThan(total.dx + 1));
+      expect(_swell(tester), 1);
     }
     await tester.pump(
       SeatLayerPickerMotion.confirmFlight * .1 -
           const Duration(milliseconds: 1),
     );
     expect((tester.getCenter(ticket) - total).distance, lessThan(1));
+    for (var frame = 0; frame < 4; frame += 1) {
+      await tester.pump(const Duration(milliseconds: 30));
+    }
+    expect(_swell(tester), greaterThan(1.1));
 
     await pumpToRest(tester);
+    expect(_swell(tester), 1);
     expect(card, findsNothing);
     expect(_chip, findsNothing);
     expect(picker.cartLanding, isFalse);

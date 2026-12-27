@@ -13,9 +13,7 @@ import '../seat_layer_prewarm.dart';
 import '../seat_layer_view.dart';
 import 'picker_adaptive_layout.dart';
 import 'picker_availability.dart';
-import 'picker_best_seats.dart';
 import 'picker_builders.dart';
-import 'picker_cart_list.dart';
 import 'picker_internal.dart';
 import 'picker_map_region.dart';
 import 'picker_models.dart';
@@ -450,11 +448,3 @@ class _SeatLayerPickerMapState extends State<SeatLayerPickerMap>
 /// [SeatLayerPickerMap] and [SeatLayerChart] are the same widget; the short
 /// name is the one the composable recipe uses.
 typedef SeatLayerChart = SeatLayerPickerMap;
-
-/// The dense ticket list, under its dev.4 name.
-@Deprecated('Renamed to SeatLayerCartList; the alias goes away at 0.4.')
-typedef SeatLayerPickerSelectionTray = SeatLayerCartList;
-
-/// The best-available form, under its dev.4 name.
-@Deprecated('Renamed to SeatLayerBestSeatsForm; the alias goes away at 0.4.')
-typedef SeatLayerPickerBestAvailablePanel = SeatLayerBestSeatsForm;

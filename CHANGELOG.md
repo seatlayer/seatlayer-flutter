@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.0
+
+The picker looks and works as in 0.20, and from here on an update of 1.x builds without a change in your app: [what 1.x promises](README.md#what-1x-promises). Two or three lines are to be changed at most: [moving from 0.x to 1.0](README.md#moving-from-0x-to-10).
+
+**The map: 1.7.19 to 1.8.0**
+
+**Removed**
+
+- Three old names of widgets, `SeatLayerPickerSelectionTray`, `SeatLayerPickerBestAvailablePanel` and `SeatLayerPickerPriceRail`. Use `SeatLayerCartList`, `SeatLayerBestSeatsForm` and `SeatLayerPriceLegend`.
+- `SeatLayerPickerAttribution`, which drew nothing, and 18 sizes of `SeatLayerPickerLayout` that no part read any more.
+- The messages between the app and the map page, the names of page features and helpers of the ready-made parts are not public any more. The error types stay, and so does `EventSignal` for previews and tests.
+
+**Fixed**
+
+- **The checkout button keeps its colour while the buyer looks elsewhere.** It turned pale for a moment at a press on List or 3D, at a zoom and at a price.
+- **The total grows when its ticket lands in the cart.** The number was there while the card still said "Added".
+- **The view from a seat in 3D looks at the part above the card.** What the buyer wants to see stood behind it.
+- **A press on a section shows no seat's name first.** The name of the seat under the finger stood there for a moment.
+- **A turned tablet keeps the seat of an open card in sight.**
+- **The whole venue stays in the 3D picture** when the buyer presses a stand, a price or a ticket.
+- **A Season or a run on a phone:** the number of tickets in the cart is never cut, and a long date fits on its button.
+
 ## 0.20.0
 
 **The map: 1.7.16 to 1.7.19**

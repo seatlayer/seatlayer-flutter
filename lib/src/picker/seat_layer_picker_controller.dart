@@ -805,26 +805,26 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
           'categoryKeys': categoryKeys.isEmpty ? null : categoryKeys.toList(),
           if (focus) 'focus': true,
         },
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   Future<void> setLimitedViewHidden(bool hidden) => _mutation(
         'picker.setLimitedViewFilter',
         <String, Object?>{'on': hidden},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   Future<void> setAccessibilityFilter(Set<String> types) => _mutation(
         'picker.setAccessibilityFilter',
         <String, Object?>{'types': types.isEmpty ? null : types.toList()},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Draw only the floor [floorId].
   Future<void> setFloor(String floorId) => _mutation(
         'picker.setFloor',
         <String, Object?>{'floorId': floorId},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Whether the mounted runtime can stack every floor at once.
@@ -870,7 +870,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
   Future<void> setColorblindSafe(bool enabled) => _mutation(
         'picker.setColorblindSafe',
         <String, Object?>{'on': enabled},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Repaint the drawn map for [mode] without reloading the runtime.
@@ -1000,7 +1000,7 @@ class SeatLayerPickerController extends ValueNotifier<SeatLayerPickerState>
   Future<void> setViewMode(SeatLayerViewMode mode) => _mutation(
         'picker.setViewMode',
         <String, Object?>{'mode': mode.raw},
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Whether the page has the seats as a list too, [SeatLayerBuyerView.list].

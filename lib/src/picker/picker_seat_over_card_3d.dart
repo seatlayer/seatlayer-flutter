@@ -23,6 +23,10 @@ extension SeatLayerPickerSeatOverCard3D on SeatLayerPickerController {
   /// A seat the buyer pressed there comes out over the card, and a seat in
   /// sight stays where it is. Call it once the card has its height, and again
   /// when the height changes: the view goes to a seat once for its press.
+  ///
+  /// The view from a seat looks at the part over the card. Call it again when
+  /// the buyer goes to that view or comes back with the card up, and with a
+  /// [covered] of 0 once the card is gone.
   /// Nothing happens without [supportsSeatOverCard3D].
   Future<void> seatOverCard3D(String seatId, {required double covered}) async {
     if (!supportsSeatOverCard3D) return;
@@ -40,7 +44,8 @@ extension SeatLayerPickerSeatOverCard3D on SeatLayerPickerController {
 }
 
 /// Tells the 3D view how much of it the seat's card covers, once map and card
-/// hold still and again when the card's height changes.
+/// hold still, again when the card's height changes, and again when the buyer
+/// goes to the view from a seat or comes back from it.
 @internal
 class PickerSeatOver3D {
   /// Sends with [send].
@@ -51,18 +56,20 @@ class PickerSeatOver3D {
 
   static const Duration _settled = Duration(milliseconds: 50);
 
-  (String, double, double)? _said;
+  (String, double, double, bool)? _said;
   Timer? _timer;
 
   /// The card asks about [seatId] and covers the lowest [covered] px of a map
-  /// [mapHeight] tall. Null once it is gone.
+  /// [mapHeight] tall, [looking] from a seat or at the venue. Null once it is
+  /// gone.
   void sync({
     required String? seatId,
     required double mapHeight,
     required double covered,
+    required bool looking,
   }) {
     if (seatId == null) return forget();
-    final saying = (seatId, mapHeight, covered);
+    final saying = (seatId, mapHeight, covered, looking);
     if (!(covered > 0) || saying == _said) return;
     _said = saying;
     _timer?.cancel();

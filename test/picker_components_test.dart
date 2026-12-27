@@ -11,7 +11,6 @@ import 'package:seatlayer/src/picker/picker_options.dart';
 import 'package:seatlayer/src/picker/picker_status_views.dart';
 import 'package:seatlayer/src/picker/picker_toast.dart';
 import 'package:seatlayer/src/picker/picker_adaptive_layout.dart';
-import 'package:seatlayer/src/picker/picker_attribution.dart';
 import 'package:seatlayer/src/picker/picker_errors.dart';
 import 'package:seatlayer/src/picker/picker_motion.dart';
 import 'package:seatlayer/src/picker/picker_seat_confirmation.dart';
@@ -160,13 +159,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         map,
-        const Column(
-          children: <Widget>[
-            SeatLayerPickerTestModeIndicator(),
-            // ignore: deprecated_member_use_from_same_package
-            SeatLayerPickerAttribution(),
-          ],
-        ),
+        const SeatLayerPickerTestModeIndicator(),
       ),
     );
     // Even for a server that still asks for one.

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seatlayer/src/open_enums.dart';
+import 'package:seatlayer/src/picker/picker_camera_actions.dart';
 import 'package:seatlayer/src/picker/picker_cart_list.dart';
 import 'package:seatlayer/src/picker/picker_cart_removal.dart';
 import 'package:seatlayer/src/picker/picker_cart_sheet.dart';
@@ -204,6 +206,54 @@ void main() {
             name == 'picker.removeCartLine' || name == 'picker.continue')
         .toList();
     expect(order, <String>['picker.removeCartLine', 'picker.continue']);
+  });
+
+  testWidgets('the button stays as it is while the buyer looks elsewhere', (
+    tester,
+  ) async {
+    final map = FakePickerMap();
+    addTearDown(map.dispose);
+    final controller = SeatLayerPickerController(mapController: map);
+    addTearDown(controller.dispose);
+    usePhoneSurface(tester);
+
+    await tester.pumpWidget(
+      pickerHarness(
+        map,
+        Align(alignment: Alignment.bottomCenter, child: _sheet()),
+        controller: controller,
+      ),
+    );
+    map.emit(_runSnapshot());
+    await tester.pumpAndSettle();
+    final book = find.descendant(
+      of: find.byType(SeatLayerBookButton),
+      matching: find.byType(FilledButton),
+    );
+
+    final looks = <String, Future<void> Function()>{
+      'picker.setBuyerView': () =>
+          controller.setBuyerView(SeatLayerBuyerView.list),
+      'picker.zoomIn': controller.zoomIn,
+      'picker.setCategoryFilter': () =>
+          controller.setCategoryFilter(<String>{'standard'}),
+    };
+    for (final MapEntry(key: command, value: look) in looks.entries) {
+      final gate = Completer<void>();
+      map.gate(command, gate);
+      unawaited(look());
+      await tester.pump();
+      await tester.pump();
+      expect(map.callsTo(command), hasLength(1));
+      expect(controller.state.isBusy, isTrue, reason: command);
+      expect(
+        tester.widget<FilledButton>(book).onPressed,
+        isNotNull,
+        reason: command,
+      );
+      gate.complete();
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('a removal that fails puts the row back', (tester) async {

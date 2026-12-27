@@ -692,28 +692,31 @@ class SeatLayerWideTotalLine extends StatelessWidget {
                 ),
               ),
             ),
-            if (total.isNotEmpty)
-              PickerCartSwell(
-                token: summary,
-                anchor: AlignmentDirectional.centerEnd,
-                builder: (ink) => SeatLayerCrossFade(
-                  token: total,
-                  child: Text(
-                    total,
-                    softWrap: false,
-                    // design/tokens.json › type.footTotalAmount.
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 17,
-                      fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
-                      fontFamily: theme.fontFamily,
-                      fontFeatures: const <FontFeature>[
-                        FontFeature.tabularFigures(),
-                      ],
-                    ),
-                  ),
-                ),
+            // There before the first ticket too, so that it grows under that one.
+            PickerCartSwell(
+              token: summary,
+              anchor: AlignmentDirectional.centerEnd,
+              builder: (ink) => SeatLayerCrossFade(
+                token: total,
+                child: total.isEmpty
+                    ? const SizedBox.shrink()
+                    : Text(
+                        total,
+                        softWrap: false,
+                        // design/tokens.json › type.footTotalAmount.
+                        style: TextStyle(
+                          color: ink,
+                          fontSize: 17,
+                          fontWeight:
+                              seatLayerBoldWeight(context, FontWeight.w700),
+                          fontFamily: theme.fontFamily,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
+                      ),
               ),
+            ),
           ],
         ),
       ),

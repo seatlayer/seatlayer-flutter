@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seatlayer/seatlayer.dart';
+import 'package:seatlayer/src/bridge/envelope.dart';
 
 import 'fake_webview_platform.dart';
 import 'run_harness.dart';

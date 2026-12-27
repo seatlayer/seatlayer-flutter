@@ -243,10 +243,6 @@ Shader _edgeShader(
   ).createShader(bounds, textDirection: direction);
 }
 
-/// The price legend, under its dev.4 name.
-@Deprecated('Renamed to SeatLayerPriceLegend; the alias goes away at 0.4.')
-typedef SeatLayerPickerPriceRail = SeatLayerPriceLegend;
-
 class _LegendChip extends StatelessWidget {
   const _LegendChip({
     required this.style,

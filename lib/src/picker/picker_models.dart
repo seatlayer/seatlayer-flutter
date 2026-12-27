@@ -55,6 +55,8 @@ enum SeatLayerPickerBusyAction {
   creatingHold,
   releasingHold,
   refreshingAccess,
+
+  /// The camera, the view, a filter or the colours: nothing of the cart.
   changingView,
 
   /// One line on its way out of the cart.
@@ -1263,16 +1265,19 @@ class SeatLayerPickerState {
 
   /// Whether the work in flight stands between the cart and the checkout.
   ///
-  /// Every busy action does, with one exception. `picker.removeCartLine`
+  /// Every busy action does, with two exceptions. `picker.removeCartLine`
   /// re-holds the seats that are left before the server answers, which takes
   /// close to two seconds on a real event; greying the one button the buyer
   /// came for through all of it — over a line they have already been told is
   /// gone, and already offered back — reads as a sheet that has stopped
   /// working. It is safe because the controller serialises inventory
   /// mutations: a Continue pressed during a removal is sent after it, against
-  /// the cart the buyer can see.
+  /// the cart the buyer can see. What only shows the venue in another way
+  /// leaves the cart as it is, and the button with it.
   bool get blocksCheckout =>
-      isBusy && busyAction != SeatLayerPickerBusyAction.removingCartLine;
+      isBusy &&
+      busyAction != SeatLayerPickerBusyAction.removingCartLine &&
+      busyAction != SeatLayerPickerBusyAction.changingView;
 
   bool get canCheckout =>
       isReady &&
