@@ -56,6 +56,7 @@
 - **The ticket lands on the words of the cart that count it.** It flew past them to the foot of the screen, and its name had a double line under it. A picker that is only a part of the screen has it land in its own cart.
 - **On a tablet the seat card says "Added" too, and its ticket flies to the total in the side panel.**
 - **"Look around" and "Add table for 2" stand beside each other wherever both fit.** On a tablet they stood under one another, and the higher card covered chairs of its own table.
+- **A press right after a card has closed counts.** The map took none for half a second, so a buyer who closed one seat and pressed the next had to press again.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.
