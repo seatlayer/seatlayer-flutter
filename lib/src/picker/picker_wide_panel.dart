@@ -441,7 +441,9 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const PickerCartSpot(child: SeatLayerWideTotalLine()),
+              // An amount is about 56 wide.
+              const PickerCartSpot(
+                  fromEnd: 28, child: SeatLayerWideTotalLine()),
               const SizedBox(height: SeatLayerSizeTokens.footTotalGap),
               SeatLayerCheckoutCta(
                 label: (context) =>

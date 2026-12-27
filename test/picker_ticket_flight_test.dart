@@ -118,7 +118,9 @@ void main() {
     await tester.pump();
     expect(_chip, findsOneWidget);
     expect(picker.cartLanding, isTrue);
-    final total = tester.getCenter(find.byType(SeatLayerWideTotalLine));
+    // The amount ends the line.
+    final line = tester.getRect(find.byType(SeatLayerWideTotalLine));
+    final total = Offset(line.right - 28, line.center.dy);
     // Past the total is the end of the screen: it never flies there.
     final ticket = find.descendant(
       of: _chip,

@@ -162,24 +162,33 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
   }
 
   /// The words that count the tickets, in every layout that is up.
-  final List<BuildContext> _cartSpots = <BuildContext>[];
+  final List<({BuildContext words, double? fromEnd})> _cartSpots =
+      <({BuildContext words, double? fromEnd})>[];
 
-  /// The cart's words stand at [spot] now.
+  /// The cart's words stand at [spot] now. A ticket lands in the middle of
+  /// them, or [fromEnd] before the end of a line across a panel.
   @internal
-  void addCartSpot(BuildContext spot) => _cartSpots.add(spot);
+  void addCartSpot(BuildContext spot, {double? fromEnd}) =>
+      _cartSpots.add((words: spot, fromEnd: fromEnd));
 
   /// The cart's words at [spot] are gone.
   @internal
-  void removeCartSpot(BuildContext spot) => _cartSpots.remove(spot);
+  void removeCartSpot(BuildContext spot) =>
+      _cartSpots.removeWhere((item) => identical(item.words, spot));
 
-  /// The middle of the words that count the tickets, on the screen; null where
-  /// the picker draws none.
+  /// Where a ticket lands in the cart, on the screen; null where the picker
+  /// draws none.
   @internal
   Offset? get cartSpot {
-    for (final spot in _cartSpots.reversed) {
-      final box = spot.mounted ? spot.findRenderObject() : null;
+    for (final (:words, :fromEnd) in _cartSpots.reversed) {
+      final box = words.mounted ? words.findRenderObject() : null;
       if (box is RenderBox && box.attached && box.hasSize) {
-        return box.localToGlobal(box.size.center(Offset.zero));
+        final middle = box.size.center(Offset.zero);
+        if (fromEnd == null) return box.localToGlobal(middle);
+        final toTheLeft = Directionality.of(words) == TextDirection.rtl;
+        return box.localToGlobal(
+          Offset(toTheLeft ? fromEnd : box.size.width - fromEnd, middle.dy),
+        );
       }
     }
     return null;

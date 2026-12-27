@@ -10,7 +10,11 @@ import 'seat_layer_picker_scope.dart';
 /// flying ticket lands on them wherever the layout puts them.
 class PickerCartSpot extends StatefulWidget {
   /// Marks [child].
-  const PickerCartSpot({super.key, required this.child});
+  const PickerCartSpot({super.key, this.fromEnd, required this.child});
+
+  /// How far before the end of [child] the ticket lands, for a line across a
+  /// panel with the amount at its end; null for the middle of the words.
+  final double? fromEnd;
 
   /// The words.
   final Widget child;
@@ -28,7 +32,7 @@ class _PickerCartSpotState extends State<PickerCartSpot> {
     final controller = SeatLayerPickerScope.controllerOf(context);
     if (identical(controller, _controller)) return;
     _controller?.removeCartSpot(context);
-    _controller = controller..addCartSpot(context);
+    _controller = controller..addCartSpot(context, fromEnd: widget.fromEnd);
   }
 
   @override
