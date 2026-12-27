@@ -37,8 +37,8 @@ import 'seat_layer_picker_theme.dart';
 /// What a host or the picker does with the seat of a card.
 typedef PickerSeatAction = FutureOr<void> Function(SelectedSeat seat);
 
-/// How far above the foot of the screen the flying chip lands: on the
-/// collapsed cart's line, which is what the ticket has just changed.
+/// How far above the foot of the screen the flying chip lands where the cart's
+/// own words can not be measured: about where a collapsed cart has its line.
 const double _peekAim = 24;
 
 /// The card about [seat]. A card about another seat, or another question about
@@ -670,7 +670,7 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
         ? box.localToGlobal(box.size.center(Offset.zero))
         : null;
     final callbacks = SeatLayerPickerScope.callbacksOf(context);
-    final still = widget.wide || SeatLayerPickerMotion.reduced(context);
+    final still = SeatLayerPickerMotion.reduced(context);
     final seat = widget.seat;
     final tierId = _chosenTier;
     try {
@@ -759,11 +759,26 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     Offset from,
     List<SelectedSeat> taken,
   ) {
-    // The wide layout has its cart beside the map, and none at the foot.
-    final docked = SeatLayerConfirmCardRoomScope.maybeOf(context)?.docked;
     final overlay = Overlay.maybeOf(context);
-    if (overlay == null || docked == false) return;
-    final screen = MediaQuery.sizeOf(context);
+    final space = overlay?.context.findRenderObject();
+    if (overlay == null || space is! RenderBox || !space.hasSize) return;
+    // Measured once, as the ticket leaves: a count that reflows under it must
+    // not bend its way.
+    final spot = controller.cartSpot;
+    // A card that does not stand at the foot has no cart under it to aim at.
+    final beside = widget.wide ||
+        SeatLayerConfirmCardRoomScope.maybeOf(context)?.docked == false;
+    if (spot == null && beside) return;
+    // The overlay's own coordinates: a picker may be a part of the screen.
+    final start = space.globalToLocal(from);
+    final end = spot != null
+        ? space.globalToLocal(spot)
+        : Offset(
+            space.size.width / 2,
+            space.size.height -
+                MediaQuery.paddingOf(overlay.context).bottom -
+                _peekAim,
+          );
     final theme = seatLayerPickerThemeOf(context);
     final strings = SeatLayerPickerScope.stringsOf(context);
     final category = controller.state.categories
@@ -772,13 +787,17 @@ class _PickerSeatCardState extends State<PickerSeatCard> {
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (context) => PickerFlyingSeat(
-        from: from,
-        to: Offset(screen.width / 2, screen.height - _peekAim),
+        from: start,
+        to: end,
         color: pickerColor(category?.color) ?? theme.accent,
         label: taken.length > 1
             ? strings.ticketCount(taken.length)
             : widget.seat.suite?.name ?? widget.seat.buyerFacingLabel,
         fontFamily: theme.fontFamily,
+        // Past a cart beside the map is the end of the screen.
+        curve: beside
+            ? SeatLayerPickerMotion.easeEnter
+            : SeatLayerPickerMotion.spring,
         onDone: () {
           entry.remove();
           // The count swells and the map pulls back when the chip has landed.

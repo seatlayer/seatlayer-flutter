@@ -8,6 +8,7 @@
 
 - **Choose from a list.** With a map page that names `seat-list-v1` the Map | 3D control has a third part, List: the sections, the rows of the one that is open, and a button for every free seat. It is for a buyer who knows the row already, and for one who gets on better with a list than with a map. The seat card, the filters and the cart are the ones of the map, and Back goes from the rows to the sections and on to the map. A tablet has a button for it in the map's column, `SeatLayerPickerListButton`. In your own layout: `setBuyerView(SeatLayerBuyerView.list)`, `supportsSeatList` and `snapshot.map.isList`.
 - **`initialBuyerView: SeatLayerInitialBuyerView.list` opens the picker in the list,** with a map page that names `first-view-list-v1`. An older page opens on the map.
+- **`enableList: false` in `SeatLayerPickerOptions` takes the list out,** for a picker with only the map and 3D.
 - **3D opens at once from the map.** The venue is drawn behind the map while the buyer looks at it, and again when they come back to the app.
 - **A Season or a run opens with the seat card of any event:** the view from the seat, the price for the dates chosen, the ticket types and seats together. The dates open in the card, and a press on one leaves it out.
 - **A very large hall opens sooner in a Season or a run.**
@@ -30,6 +31,9 @@
 
 **Fixed**
 
+- **Under the total a table is "Table 7".** It said "7", which reads like a row or a seat. The cart named it right already.
+- **A chair of table 5 says "Table 5, seat 3" on its card.** It said "Row 5".
+- **On a tablet a small hall can be zoomed out again.** `−` stayed off after `+` until a card was opened and closed.
 - **A seat nobody has is "available" in English, never "free".** "Free" is the word for a price of 0. It stood beside the kinds of seat in the accessibility list, and in the words after a hold has ended.
 - **The number of seats in the accessibility list is never cut.** Longer words, Greek ones for example, take their room from the name beside them, and in large type the number stands under the name.
 - **The picker says why tickets can not be bought.** An event that has not opened yet reads "Sales haven't opened yet", one whose online sales are over "Online sales have closed" with the box office where it sells on, and a past one "This event has ended" with its date. All three read as an event that had ended. It needs a map page that sends `event.salesState`; an older page keeps the words it had. New: `SeatLayerPickerEventDetails.salesState` and `venueSelling`.
@@ -49,6 +53,10 @@
 - **The Back button and the edge swipe close the picker of a small hall.** Where all seats show with the whole hall on the screen they did nothing at all.
 - **The Back button and the edge swipe leave 3D before they close the picker.** They go back as the button in 3D does. They close the view from a seat first, with a map page that has `picker.closeSeatView`; `closeSeatView()` does so for a button of your own.
 - **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
+- **The ticket lands on the words of the cart that count it.** It flew past them to the foot of the screen, and its name had a double line under it. A picker that is only a part of the screen has it land in its own cart.
+- **On a tablet the seat card says "Added" too, and its ticket flies to the total in the side panel.**
+- **"Look around" and "Add table for 2" stand beside each other wherever both fit.** On a tablet they stood under one another, and the higher card covered chairs of its own table.
+- **A press right after a card has closed counts.** The map took none for half a second, so a buyer who closed one seat and pressed the next had to press again.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.

@@ -8,13 +8,15 @@ import 'picker_strings.dart';
 import 'picker_suites.dart';
 
 /// What the chart calls [seat]'s row, where it called it anything, else the
-/// buyer's word for a row.
+/// buyer's word for a row. A chair that is sold on its own stands at a table.
 String pickerRowWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>
     seat.displayType?.trim().isNotEmpty ?? false
         ? seat.displayType!.trim()
         : seat.rowType?.trim().isNotEmpty ?? false
             ? seat.rowType!.trim()
-            : strings.rowWord;
+            : seat.objectType == ObjectType.table
+                ? seatLayerSpokenWord(strings.tableWord)
+                : strings.rowWord;
 
 /// The buyer's word for [seat]: a place in a booth, else a seat.
 String pickerSeatWord(SelectedSeat seat, SeatLayerPickerStrings strings) =>

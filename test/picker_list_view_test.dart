@@ -52,6 +52,7 @@ Future<FakePickerMap> _mount(
   BundleInfo? bundle,
   Size surface = phoneSize,
   TextDirection direction = TextDirection.ltr,
+  SeatLayerPickerOptions options = const SeatLayerPickerOptions(),
 }) async {
   final map = FakePickerMap(bundle: bundle ?? _withList());
   addTearDown(map.dispose);
@@ -70,6 +71,7 @@ Future<FakePickerMap> _mount(
           ),
         ),
       ),
+      options: options,
     ),
   );
   map.emit(snapshot);
@@ -146,6 +148,68 @@ void main() {
     expect(find.text('Map'), findsOneWidget);
     expect(find.text('List'), findsOneWidget);
     expect(find.text('3D'), findsNothing);
+  });
+
+  for (final surface in const <Size>[phoneSize, _tablet]) {
+    testWidgets('an app can take the list out, ${surface.width}',
+        (tester) async {
+      final list = surface == _tablet
+          ? find.byType(SeatLayerPickerListButton)
+          : find.text('List');
+      final map = await _mount(
+        tester,
+        _snapshot(const <String, Object?>{}),
+        surface: surface,
+        options: const SeatLayerPickerOptions(enableList: false),
+      );
+      expect(list, findsNothing);
+      expect(
+        surface == _tablet
+            ? find.byType(SeatLayerPickerViewModeButton)
+            : find.text('3D'),
+        findsOneWidget,
+      );
+
+      // A list the app has opened all the same can be left.
+      map.emit(_snapshot(_list, revision: map.revision + 1));
+      await pumpToRest(tester);
+      expect(list, findsOneWidget);
+    });
+  }
+
+  testWidgets('there is no control with neither the list nor 3D',
+      (tester) async {
+    await _mount(
+      tester,
+      _snapshot(const <String, Object?>{}, venue3D: false),
+      options: const SeatLayerPickerOptions(enableList: false),
+    );
+    expect(find.text('Map'), findsNothing);
+    expect(find.text('List'), findsNothing);
+  });
+
+  test('the page hears that the list is out, and opens in the map', () {
+    expect(
+      const SeatLayerPickerOptions().toBridgeConfig(),
+      isNot(contains('enableList')),
+    );
+    expect(
+      const SeatLayerPickerOptions(enableList: false).toBridgeConfig(),
+      allOf(
+        containsPair('enableList', false),
+        containsPair('initialBuyerView', 'chart'),
+      ),
+    );
+    for (final enable3D in <bool>[true, false]) {
+      expect(
+        SeatLayerPickerOptions(
+          enable3D: enable3D,
+          enableList: false,
+          initialBuyerView: SeatLayerInitialBuyerView.list,
+        ).toBridgeConfig(),
+        containsPair('initialBuyerView', 'map'),
+      );
+    }
   });
 
   testWidgets('a page without the list is offered none', (tester) async {

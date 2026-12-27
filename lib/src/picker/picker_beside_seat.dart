@@ -59,15 +59,19 @@ class _BesideSeat extends InheritedWidget {
 
 const double _edge = SeatLayerSizeTokens.confirmCardTopInset;
 
-/// How far from the middle of a seat, or of a [table], its card stands.
-Offset _gap(Size? table) => Offset(
+/// How near a card comes to the chairs of a table where the map has no more room.
+const double _near = _edge / 3;
+
+/// How far from the middle of a seat, or of a [table], its card stands: [clear]
+/// from the chairs.
+Offset _gap(Size? table, [double clear = _edge]) => Offset(
       math.max(
         SeatLayerSizeTokens.confirmCardWideSeatGap,
-        (table?.width ?? 0) / 2 + _edge,
+        (table?.width ?? 0) / 2 + clear,
       ),
       math.max(
         SeatLayerSizeTokens.confirmCardWideSeatGap,
-        (table?.height ?? 0) / 2 + _edge,
+        (table?.height ?? 0) / 2 + clear,
       ),
     );
 
@@ -78,8 +82,22 @@ Offset pickerBesideSeat({
   required Size map,
   required Offset at,
   Size? table,
-}) {
-  final gap = _gap(table);
+}) =>
+    _free(card, map, at, _gap(table)) ??
+    // A table that fills the map: the card comes nearer to its chairs, and then
+    // only its middle is kept free.
+    (table == null
+        ? null
+        : _free(card, map, at, _gap(table, _near)) ??
+            _free(card, map, at, _gap(null))) ??
+    Offset(
+      (map.width - card.width) / 2,
+      math.max(0, (map.height - card.height) / 2),
+    );
+
+/// The place of [card] that leaves [gap] round [at] free, or null where the map
+/// has none.
+Offset? _free(Size card, Size map, Offset at, Offset gap) {
   final left = math.max<double>(
     _edge,
     math.min(at.dx - card.width / 2, map.width - _edge - card.width),
@@ -98,12 +116,7 @@ Offset pickerBesideSeat({
   if (side >= _edge && side + card.width <= map.width - _edge) {
     return Offset(side, level);
   }
-  // A table that fills the map: only its middle is kept free.
-  if (table != null) return pickerBesideSeat(card: card, map: map, at: at);
-  return Offset(
-    (map.width - card.width) / 2,
-    math.max(0, (map.height - card.height) / 2),
-  );
+  return null;
 }
 
 /// The most height a card beside the seat [at] may take, so that it fits over

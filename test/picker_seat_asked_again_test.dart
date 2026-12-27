@@ -130,6 +130,8 @@ void main() {
         // It is a card that can be answered, not the one that was.
         await tester.tap(find.text('Add seat'));
         await pumpToRest(tester);
+        // It has said "Added", and now it goes.
+        await pumpToRest(tester);
         expect(_card, findsNothing);
         expect(picker.confirmedTicketCount, 1);
       });

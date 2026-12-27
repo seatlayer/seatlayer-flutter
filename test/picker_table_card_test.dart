@@ -133,10 +133,10 @@ void main() {
     expect(find.textContaining('4 Gäste'), findsOneWidget);
   });
 
-  testWidgets('a seat at a table booked by the seat keeps row and seat',
+  testWidgets('a seat at a table booked by the seat names its table and seat',
       (tester) async {
     await _pumpTable(tester, bookingMode: '');
     expect(find.textContaining('uests'), findsNothing);
-    expect(find.text('Row T2, seat 3'), findsOneWidget);
+    expect(find.text('Table T2, seat 3'), findsOneWidget);
   });
 }

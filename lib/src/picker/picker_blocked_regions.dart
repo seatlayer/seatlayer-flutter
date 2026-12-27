@@ -138,7 +138,10 @@ class SeatLayerBlockedRegionRegistry {
   /// on its own tap — the seat card's Add button, the overview disc — would
   /// otherwise take its rectangle away before that late touch lands, and the
   /// runtime would be told to stop guarding exactly where the finger is.
-  static const Duration defaultLinger = Duration(milliseconds: 600);
+  ///
+  /// Much longer, and the next press of a buyer who closes a card and goes on
+  /// at once is lost.
+  static const Duration defaultLinger = Duration(milliseconds: 300);
 
   /// Delivers the whole list; the caller coalesces and de-duplicates.
   final void Function(List<SeatLayerBlockedRegion> rects) report;

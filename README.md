@@ -345,6 +345,7 @@ control has a third part, List: the sections, the rows of the one that is open,
 and a button for every free seat. `setBuyerView(SeatLayerBuyerView.list)` opens it
 from a button of your own, and `initialBuyerView: SeatLayerInitialBuyerView.list`
 opens the picker in it, with a page that names `first-view-list-v1`.
+`enableList: false` takes the list out, for a picker with only the map and 3D.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
 sending SeatLayer its load and error reports.

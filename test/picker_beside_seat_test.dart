@@ -113,6 +113,9 @@ void main() {
     // At its side, where a high card has no room over or under it.
     expect(place(const Size(330, 420)).left, 300 + 107 + 12);
     expect(pickerRoomBesideSeat(map: map, at: at, table: table), 700 - 24);
+    // A little nearer where the map has no more room.
+    expect(place(const Size(330, 200), table: const Size(620, 256)).bottom,
+        350 - 128 - 4);
     // A table that fills the map leaves its middle free.
     const all = Size(800, 680);
     expect(

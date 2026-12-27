@@ -306,9 +306,9 @@ class PickerCardLookButton extends StatelessWidget {
             : SeatLayerSizeTokens.confirmQuietFontSize,
       );
 
-  /// How wide it is beside the card's answer, with its words on one line.
-  static double widthBeside(BuildContext context, PickerCardLook look) =>
-      2 * SeatLayerSizeTokens.confirmBodyPadX +
+  /// How wide it is beside the card's answer, with its words on one line and
+  /// nothing at their sides.
+  static double wordsBeside(BuildContext context, PickerCardLook look) =>
       (look.icon == null
           ? 0
           : SeatLayerSizeTokens.confirmLookIconSize +
@@ -355,7 +355,7 @@ class PickerCardLookButton extends StatelessWidget {
               padding: EdgeInsets.symmetric(
                 horizontal: onPicture
                     ? SeatLayerSizeTokens.confirmLookPadX
-                    : SeatLayerSizeTokens.confirmBodyPadX,
+                    : PickerCardButtonPad.of(context),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -388,11 +388,37 @@ class PickerCardLookButton extends StatelessWidget {
   }
 }
 
+/// The least a button keeps free at each side of its words.
+const double _tightPadX = 8;
+
+/// What the buttons of the card's row keep free at each side of their words.
+class PickerCardButtonPad extends InheritedWidget {
+  /// Gives the buttons in [child] [side].
+  const PickerCardButtonPad({
+    super.key,
+    required this.side,
+    required super.child,
+  });
+
+  /// The room at each side.
+  final double side;
+
+  /// What a button at [context] keeps free.
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PickerCardButtonPad>()?.side ??
+      SeatLayerSizeTokens.confirmBodyPadX;
+
+  @override
+  bool updateShouldNotify(PickerCardButtonPad oldWidget) =>
+      oldWidget.side != side;
+}
+
 /// The card's button row: [answer], and before it the way to look where the
 /// card has no view for it to stand on.
 ///
-/// The two share the row in proportion to their words. Where they do not fit
-/// beside each other each has a row of its own.
+/// The two share the row in proportion to their words, and stand closer round
+/// them before they give up the row. Where they do not fit beside each other
+/// each has a row of its own.
 class PickerCardGo extends StatelessWidget {
   /// Lays the buttons out.
   const PickerCardGo({
@@ -452,14 +478,17 @@ class PickerCardGo extends StatelessWidget {
                     (at == 0 ? 0 : pickerPrimaryTickWidth);
                 return width > widest ? width : widest;
               });
-              final wants = words + 2 * SeatLayerSizeTokens.confirmBodyPadX;
-              final looks = PickerCardLookButton.widthBeside(context, look);
-              final spare = constraints.maxWidth - gap - wants - looks;
+              final looks = PickerCardLookButton.wordsBeside(context, look);
+              // What the words leave of the row: the four sides of the two
+              // buttons share it.
+              final free = constraints.maxWidth - gap - words - looks;
+              const wide = SeatLayerSizeTokens.confirmBodyPadX;
+              final side = free < 4 * wide ? _tightPadX : wide;
               final button = FocusTraversalOrder(
                 order: const NumericFocusOrder(3),
                 child: PickerCardLookButton(look: look, onPicture: false),
               );
-              return spare < 0
+              return free < 4 * _tightPadX
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -469,12 +498,15 @@ class PickerCardGo extends StatelessWidget {
                         first,
                       ],
                     )
-                  : Row(
-                      children: <Widget>[
-                        SizedBox(width: looks + spare / 2, child: button),
-                        const SizedBox(width: gap),
-                        Expanded(child: first),
-                      ],
+                  : PickerCardButtonPad(
+                      side: side,
+                      child: Row(
+                        children: <Widget>[
+                          SizedBox(width: looks + free / 2, child: button),
+                          const SizedBox(width: gap),
+                          Expanded(child: first),
+                        ],
+                      ),
                     );
             },
           ),

@@ -357,6 +357,7 @@ class SeatLayerPickerOptions {
     this.seatCard = const SeatLayerSeatCardOptions(),
     this.enableBestAvailable = true,
     this.enable3D = true,
+    this.enableList = true,
     this.initialBuyerView = SeatLayerInitialBuyerView.chart,
     this.open3DFromSeats,
     this.enableSeatView = true,
@@ -413,6 +414,14 @@ class SeatLayerPickerOptions {
 
   /// Whether the real venue 3D scene may be entered.
   final bool enable3D;
+
+  /// Whether the Map | 3D | List control offers the list.
+  ///
+  /// False makes a picker with only the map and 3D, and
+  /// [SeatLayerInitialBuyerView.list] then opens the map.
+  /// `SeatLayerPickerController.setBuyerView` still opens the list, and the
+  /// control names it for as long as it is up.
+  final bool enableList;
 
   /// What the picker opens on: the view the chart's author chose, the map, the
   /// venue in 3D, or the list of seats. The buyer can always go to the map. A
@@ -576,7 +585,10 @@ class SeatLayerPickerOptions {
         'confirmSelection': confirmSelection,
         'enableBestAvailable': enableBestAvailable,
         'enable3D': enable3D,
-        if (enable3D || initialBuyerView == SeatLayerInitialBuyerView.list)
+        if (!enableList) 'enableList': false,
+        if (!enableList && initialBuyerView == SeatLayerInitialBuyerView.list)
+          'initialBuyerView': SeatLayerInitialBuyerView.map.raw
+        else if (enable3D || initialBuyerView == SeatLayerInitialBuyerView.list)
           'initialBuyerView': initialBuyerView.raw,
         if (enable3D && open3DFromSeats != null)
           'open3DFromSeats': open3DFromSeats,

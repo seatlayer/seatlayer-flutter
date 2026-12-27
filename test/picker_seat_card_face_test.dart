@@ -60,6 +60,21 @@ void main() {
     expect(find.text('€25 each'), findsOneWidget);
   });
 
+  testWidgets('a chair that is sold on its own stands at its table',
+      (tester) async {
+    await show(
+      tester,
+      seat: <String, Object?>{
+        'objectType': 'table',
+        'displayType': null,
+        'rowLabel': '9',
+        'seatNumber': '1',
+      },
+    );
+
+    expect(find.text('Table 9, seat 1'), findsOneWidget);
+  });
+
   testWidgets('the seat is the headline, and its place a small line over it',
       (tester) async {
     await show(tester);

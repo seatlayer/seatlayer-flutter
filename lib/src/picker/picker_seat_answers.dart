@@ -161,11 +161,44 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     }
   }
 
+  /// The words that count the tickets, in every layout that is up.
+  final List<({BuildContext words, double? fromEnd})> _cartSpots =
+      <({BuildContext words, double? fromEnd})>[];
+
+  /// The cart's words stand at [spot] now. A ticket lands in the middle of
+  /// them, or [fromEnd] before the end of a line across a panel.
+  @internal
+  void addCartSpot(BuildContext spot, {double? fromEnd}) =>
+      _cartSpots.add((words: spot, fromEnd: fromEnd));
+
+  /// The cart's words at [spot] are gone.
+  @internal
+  void removeCartSpot(BuildContext spot) =>
+      _cartSpots.removeWhere((item) => identical(item.words, spot));
+
+  /// Where a ticket lands in the cart, on the screen; null where the picker
+  /// draws none.
+  @internal
+  Offset? get cartSpot {
+    for (final (:words, :fromEnd) in _cartSpots.reversed) {
+      final box = words.mounted ? words.findRenderObject() : null;
+      if (box is RenderBox && box.attached && box.hasSize) {
+        final middle = box.size.center(Offset.zero);
+        if (fromEnd == null) return box.localToGlobal(middle);
+        final toTheLeft = Directionality.of(words) == TextDirection.rtl;
+        return box.localToGlobal(
+          Offset(toTheLeft ? fromEnd : box.size.width - fromEnd, middle.dy),
+        );
+      }
+    }
+    return null;
+  }
+
   bool _cartLanding = false;
 
   /// Whether a ticket the buyer just added is still on its way to the footer.
   ///
-  /// On the phone the confirm card's chip flies from the seat to the count,
+  /// The confirm card's chip flies from the seat to the count,
   /// and the count swells only when it lands (web 0.84.1) — a number that
   /// changed before the chip arrived told the buyer the flight was decoration.
   /// While this is true the map's lift also stands: the pull-back after the
