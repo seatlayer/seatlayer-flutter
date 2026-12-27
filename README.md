@@ -672,6 +672,31 @@ What can come in any update:
 
 Each version of the SDK loads one fixed version of the map page. That page changes only when you update the SDK.
 
+## Moving from 0.x to 1.0
+
+1.0 is 0.20 without the names and settings that did nothing. An app that uses
+`SeatLayerPicker` with its options, theme and builders builds as it is. Flutter does
+not take 1.0 by itself, so set `seatlayer: ^1.0.0` in your `pubspec.yaml`.
+
+| 0.x | 1.0 |
+| --- | --- |
+| `SeatLayerPickerSelectionTray` | `SeatLayerCartList` |
+| `SeatLayerPickerBestAvailablePanel` | `SeatLayerBestSeatsForm` |
+| `SeatLayerPickerPriceRail` | `SeatLayerPriceLegend` |
+| `SeatLayerPickerAttribution` | Delete it: it drew nothing. |
+| 18 sizes of `SeatLayerPickerLayout` | Delete them: no part read them any more. |
+
+The sizes are `attributionHeight`, `confirmBandHeight`, `confirmCardClearance`,
+`confirmIdentityHeight`, `confirmRailHeight`, `findPillHeight`, `peekHeight`,
+`phoneBreakpoint`, `sheetGrabberHeight`, `sheetGrabberInset`, `sheetGrabberWidth`,
+`sheetHandleHeight`, `sheetHandleOverhang`, `sheetHandleWidth`, `sheetHeadHeight`,
+`sheetOpenHeadHeight`, `sheetToggleOpenSize` and `sheetToggleSize`.
+
+The messages between the app and the map page, the names of page features such as
+`seatLayerFloorStackCapability`, and helpers that only the ready-made parts use are
+not public any more. To know what a page can do, ask the controller, for example
+`controller.supportsSeatList`.
+
 ## Upgrading from 0.14
 
 - **Android:** add `ACCESS_NETWORK_STATE` to your app's manifest (see
