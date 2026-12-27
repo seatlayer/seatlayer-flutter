@@ -59,7 +59,8 @@ class _BesideSeat extends InheritedWidget {
 
 const double _edge = SeatLayerSizeTokens.confirmCardTopInset;
 
-/// How near a card comes to the chairs of a table where the map has no more room.
+/// How near a card comes to the chairs of a table, and to the edge of the map,
+/// where that has no more room.
 const double _near = _edge / 3;
 
 /// How far from the middle of a seat, or of a [table], its card stands: [clear]
@@ -84,36 +85,42 @@ Offset pickerBesideSeat({
   Size? table,
 }) =>
     _free(card, map, at, _gap(table)) ??
-    // A table that fills the map: the card comes nearer to its chairs, and then
-    // only its middle is kept free.
+    // A table that fills the map: the card comes nearer to its chairs and to
+    // the map's edge, and then only its middle is kept free.
     (table == null
         ? null
-        : _free(card, map, at, _gap(table, _near)) ??
+        : _free(card, map, at, _gap(table, _near), _near) ??
             _free(card, map, at, _gap(null))) ??
     Offset(
       (map.width - card.width) / 2,
       math.max(0, (map.height - card.height) / 2),
     );
 
-/// The place of [card] that leaves [gap] round [at] free, or null where the map
-/// has none.
-Offset? _free(Size card, Size map, Offset at, Offset gap) {
+/// The place of [card] that leaves [gap] round [at] and [edge] at the map's own
+/// edges free, or null where the map has none.
+Offset? _free(
+  Size card,
+  Size map,
+  Offset at,
+  Offset gap, [
+  double edge = _edge,
+]) {
   final left = math.max<double>(
-    _edge,
-    math.min(at.dx - card.width / 2, map.width - _edge - card.width),
+    edge,
+    math.min(at.dx - card.width / 2, map.width - edge - card.width),
   );
   final above = at.dy - gap.dy - card.height;
-  if (above >= _edge) return Offset(left, above);
+  if (above >= edge) return Offset(left, above);
   final below = at.dy + gap.dy;
-  if (below + card.height <= map.height - _edge) return Offset(left, below);
+  if (below + card.height <= map.height - edge) return Offset(left, below);
   // At the side with more room, level with the seat as far as the map lets it.
   final level = math.max<double>(
-    _edge,
-    math.min(at.dy - card.height / 2, map.height - _edge - card.height),
+    edge,
+    math.min(at.dy - card.height / 2, map.height - edge - card.height),
   );
   final side =
       at.dx <= map.width / 2 ? at.dx + gap.dx : at.dx - gap.dx - card.width;
-  if (side >= _edge && side + card.width <= map.width - _edge) {
+  if (side >= edge && side + card.width <= map.width - edge) {
     return Offset(side, level);
   }
   return null;
