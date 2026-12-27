@@ -520,10 +520,7 @@ class _SeatLayerPickerAdaptiveLayoutState
         final seatCardWide = prompt.cardBesideSeat;
         // The same card over the scene, in its own dimensions.
         final seatCard3D = seatCardUp && venue3DUp;
-        // Not while the buyer looks from a seat; back in the venue it is told
-        // anew.
-        final seat3D =
-            seatCard3D && !targeted ? asked?.seatId ?? cardSeat?.id : null;
+        final seat3D = seatCard3D ? asked?.seatId ?? cardSeat?.id : null;
         final venue3D = panoramaUp
             ? const SizedBox.shrink()
             : pickerPart(
@@ -628,7 +625,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             asked != null && !venue3DUp ? asked.seatId : null,
             revision: state.revision,
           );
-          _tellScene(seat3D, 0);
+          _tellScene(seat3D, 0, looking: targeted);
           _regions.remeasureAfterFrame();
           return SeatLayerBlockedRegionScope(
             registry: _regions,
@@ -897,7 +894,7 @@ class _SeatLayerPickerAdaptiveLayoutState
             revision: state.revision,
           );
         }
-        _tellScene(seat3D, topBand);
+        _tellScene(seat3D, topBand, looking: targeted);
         // Keep building while the map is still changing size under the card, or
         // while the lift is waiting for it to hold still: the cart collapsing to
         // peek is an animation, and each frame of it changes the height the card
@@ -1479,10 +1476,14 @@ class _SeatLayerPickerAdaptiveLayoutState
   }
 
   /// What the card about [seatId] covers of the 3D view.
-  void _tellScene(String? seatId, double topInset) {
+  void _tellScene(String? seatId, double topInset, {required bool looking}) {
     final height = _mapBox()?.size.height ?? 0;
-    final covered = _cardBand(height, topInset);
-    _seatOver3D.sync(seatId: seatId, mapHeight: height, covered: covered);
+    _seatOver3D.sync(
+      seatId: seatId,
+      mapHeight: height,
+      covered: _cardBand(height, topInset),
+      looking: looking,
+    );
   }
 
   Future<void> _removeSeat(

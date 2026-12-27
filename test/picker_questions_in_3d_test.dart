@@ -122,16 +122,22 @@ void main() {
         await pumpToRest(tester);
         expect(map.callsTo('picker.frameSeat'), hasLength(1));
 
-        // Not while the buyer looks from a seat, and again when they are back.
+        // Again for the view from the seat, and when the buyer is back.
         map.emit(_in3D(pickerSnapshot(revision: 10), from: 'seat-a-1'));
         await pumpToRest(tester);
-        expect(map.callsTo('picker.frameSeat'), hasLength(1));
-        map.emit(_in3D(pickerSnapshot(revision: 11)));
+        await tester.pump();
+        await pumpToRest(tester);
+        final looking = map.callsTo('picker.frameSeat').last.$2! as Map;
+        expect(looking['seatId'], 'seat-a-1');
+        expect(looking['covered'], greaterThan(0));
+        final heard = map.callsTo('picker.frameSeat').length;
+        expect(heard, greaterThan(1));
+        map.emit(_in3D(pickerSnapshot(revision: map.revision + 1)));
         await pumpToRest(tester);
         await tester.pump();
         await pumpToRest(tester);
         expect(map.callsTo('picker.frameSeat').last.$2, said);
-        expect(map.callsTo('picker.frameSeat'), hasLength(2));
+        expect(map.callsTo('picker.frameSeat').length, greaterThan(heard));
       });
     }
 
