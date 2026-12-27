@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'picker_a11y.dart';
 import 'picker_cart_bar_rule.dart';
 import 'picker_cart_list.dart';
+import 'picker_cart_spot.dart';
 import 'picker_checkout_cta.dart';
 import 'picker_money.dart';
 import 'picker_motion.dart';
@@ -404,9 +405,11 @@ class PickerCartBar extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       heightFactor: 1,
                       child: LayoutBuilder(
-                        builder: (context, constraints) => PickerCartBarWords(
-                          summary: summary,
-                          room: constraints.maxWidth,
+                        builder: (context, constraints) => PickerCartSpot(
+                          child: PickerCartBarWords(
+                            summary: summary,
+                            room: constraints.maxWidth,
+                          ),
                         ),
                       ),
                     ),

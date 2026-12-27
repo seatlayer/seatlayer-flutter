@@ -320,7 +320,7 @@ void main() {
     );
 
     await tester.tap(find.text('Add seat'));
-    await tester.pump();
+    await pumpToRest(tester);
     expect(confirmed, isTrue);
   });
 
@@ -345,7 +345,7 @@ void main() {
     expect(find.text('€60'), findsNWidgets(2));
 
     await tester.tap(find.text('Add seat'));
-    await tester.pump();
+    await pumpToRest(tester);
     expect(
       map.calls.where((call) => call.$1 == 'picker.setSeatTier').single.$2,
       <String, Object?>{'seatId': 'seat-a-1', 'tierId': 'child'},

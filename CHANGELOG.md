@@ -53,6 +53,9 @@
 - **The Back button and the edge swipe close the picker of a small hall.** Where all seats show with the whole hall on the screen they did nothing at all.
 - **The Back button and the edge swipe leave 3D before they close the picker.** They go back as the button in 3D does. They close the view from a seat first, with a map page that has `picker.closeSeatView`; `closeSeatView()` does so for a button of your own.
 - **"Add seat" says "Added", and the ticket flies to the cart.** The picker took the card away before either could be seen, so the cart only changed its number. A card of several seats keeps its words until it is gone.
+- **The ticket lands on the words of the cart that count it.** It flew past them to the foot of the screen, and its name had a double line under it. A picker that is only a part of the screen has it land in its own cart.
+- **On a tablet the seat card says "Added" too, and its ticket flies to the total in the side panel.**
+- **"Look around" and "Add table for 2" stand beside each other wherever both fit.** On a tablet they stood under one another, and the higher card covered chairs of its own table.
 - **"Back to venue" takes one press while a seat card is up,** and the card stays. The first press closed the card and gave the seat back.
 - **The dark buttons in 3D are round on an iPhone.** The blur behind them had square corners.
 - **The display options have two sliders as their mark,** as in the other SDKs. A palette said that they are only about colours.

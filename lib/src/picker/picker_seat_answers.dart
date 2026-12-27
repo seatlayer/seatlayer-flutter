@@ -161,11 +161,35 @@ mixin _PickerSeatAnswers on ValueNotifier<SeatLayerPickerState> {
     }
   }
 
+  /// The words that count the tickets, in every layout that is up.
+  final List<BuildContext> _cartSpots = <BuildContext>[];
+
+  /// The cart's words stand at [spot] now.
+  @internal
+  void addCartSpot(BuildContext spot) => _cartSpots.add(spot);
+
+  /// The cart's words at [spot] are gone.
+  @internal
+  void removeCartSpot(BuildContext spot) => _cartSpots.remove(spot);
+
+  /// The middle of the words that count the tickets, on the screen; null where
+  /// the picker draws none.
+  @internal
+  Offset? get cartSpot {
+    for (final spot in _cartSpots.reversed) {
+      final box = spot.mounted ? spot.findRenderObject() : null;
+      if (box is RenderBox && box.attached && box.hasSize) {
+        return box.localToGlobal(box.size.center(Offset.zero));
+      }
+    }
+    return null;
+  }
+
   bool _cartLanding = false;
 
   /// Whether a ticket the buyer just added is still on its way to the footer.
   ///
-  /// On the phone the confirm card's chip flies from the seat to the count,
+  /// The confirm card's chip flies from the seat to the count,
   /// and the count swells only when it lands (web 0.84.1) — a number that
   /// changed before the chip arrived told the buyer the flight was decoration.
   /// While this is true the map's lift also stands: the pull-back after the

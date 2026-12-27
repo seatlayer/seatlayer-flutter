@@ -121,8 +121,8 @@ class _PickerSeatCardPrimaryState extends State<PickerSeatCardPrimary>
                   minHeight: theme.layout.confirmActionHeight,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: SeatLayerSizeTokens.confirmBodyPadX,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: PickerCardButtonPad.of(context),
                     vertical: 8,
                   ),
                   child: Center(
@@ -239,7 +239,7 @@ class _Tick extends CustomPainter {
       oldDelegate.color != color || oldDelegate.drawn != drawn;
 }
 
-/// The ticket itself, on its way from the card to the collapsed cart.
+/// The ticket itself, on its way from the card to the words of the cart.
 ///
 /// A chip in the category's colour that says which seat it is, so that the
 /// buyer can read what the summary has just counted. [onDone] is called when
@@ -347,6 +347,10 @@ class _PickerFlyingSeatState extends State<PickerFlyingSeat>
                     height: 1,
                     fontWeight: seatLayerBoldWeight(context, FontWeight.w700),
                     fontFamily: widget.fontFamily,
+                    letterSpacing: 0,
+                    // The overlay stands outside every Material, where the
+                    // text around it is underlined as a warning.
+                    decoration: TextDecoration.none,
                   ),
                 ),
               ),

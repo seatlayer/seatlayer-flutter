@@ -12,6 +12,7 @@ import 'picker_a11y.dart';
 import 'picker_builders.dart';
 import 'picker_cart_list.dart';
 import 'picker_cart_sheet.dart';
+import 'picker_cart_spot.dart';
 import 'picker_checkout_cta.dart';
 import 'picker_internal.dart';
 import 'picker_line_note.dart';
@@ -440,7 +441,7 @@ class SeatLayerWideCheckoutFoot extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const SeatLayerWideTotalLine(),
+              const PickerCartSpot(child: SeatLayerWideTotalLine()),
               const SizedBox(height: SeatLayerSizeTokens.footTotalGap),
               SeatLayerCheckoutCta(
                 label: (context) =>
