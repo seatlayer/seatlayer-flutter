@@ -21,7 +21,7 @@ String _sightlineEn(String metres) => '≈ $metres m to stage';
 
 String _secureMoreAndCheckoutEn(int count) => 'Secure $count more & checkout';
 
-String _accessFreeCountEn(int count) => '$count free';
+String _accessFreeCountEn(int count) => '$count available';
 
 String _seatJustTakenByAnotherEn(String label) =>
     'Seat $label was just taken by another buyer.';
@@ -120,21 +120,23 @@ String _seatsLeftInSectionEn(int count) =>
       _ => '$count seats left',
     };
 
-String _holdLapsedStillFreeEn(int count) =>
-    switch (pickerPluralCategory('en', count)) {
-      PickerPluralCategory.one =>
-        'Your hold ended while you were away. That seat is still free.',
-      _ => 'Your hold ended while you were away. Those seats are still free.',
-    };
+String _holdLapsedStillFreeEn(int count) => switch (pickerPluralCategory(
+  'en',
+  count,
+)) {
+  PickerPluralCategory.one =>
+    'Your hold ended while you were away. That seat is still available.',
+  _ => 'Your hold ended while you were away. Those seats are still available.',
+};
 
 String _holdLapsedSomeTakenEn(int count) => switch (pickerPluralCategory(
   'en',
   count,
 )) {
   PickerPluralCategory.one =>
-    'Your hold ended while you were away, and $count of those seats has been taken. The rest are still free.',
+    'Your hold ended while you were away, and $count of those seats has been taken. The rest are still available.',
   _ =>
-    'Your hold ended while you were away, and $count of those seats have been taken. The rest are still free.',
+    'Your hold ended while you were away, and $count of those seats have been taken. The rest are still available.',
 };
 
 String _holdLapsedAllTakenEn(int count) => switch (pickerPluralCategory(

@@ -557,8 +557,12 @@ const double _rowHeight = 50;
 /// What keeps a row's text off its hairlines once it has grown.
 const double _rowPaddingY = 6;
 
-/// The width of the count column, right-aligned, wide enough for "999 free".
+/// The least width of the count column, right-aligned. Longer words widen it.
 const double _countColumn = 68;
+
+/// Past this text size a count stands under its name: beside it neither has
+/// room.
+const double _countUnderNameScale = 1.3;
 
 /// The width of the ⓘ column.
 const double _noteColumn = 36;
@@ -577,6 +581,16 @@ class _AccessOptionRowState extends State<_AccessOptionRow> {
     final value = widget.value;
     final onChanged = widget.onChanged;
     final enabled = onChanged != null;
+    final countUnder = MediaQuery.textScalerOf(context).scale(100) / 100 >
+        _countUnderNameScale;
+    final figure = count == null
+        ? null
+        : _AccessCount(
+            count: count,
+            label: countLabel,
+            onPressed: enabled ? onCountPressed : null,
+            theme: theme,
+          );
     final row = Semantics(
       toggled: value,
       enabled: enabled,
@@ -625,58 +639,69 @@ class _AccessOptionRowState extends State<_AccessOptionRow> {
                       // figure lines up down the sheet, and a gap holds it
                       // clear of the switch.
                       Expanded(
-                        child: Row(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Flexible(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: _rowPaddingY,
-                                ),
-                                child: Text(
-                                  label,
-                                  style: TextStyle(
-                                    color: theme.text,
-                                    fontSize: SeatLayerSizeTokens
-                                        .accessRowLabelFontSize,
-                                    fontWeight: seatLayerBoldWeight(
-                                      context,
-                                      FontWeight.w600,
+                            Row(
+                              children: <Widget>[
+                                Flexible(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: _rowPaddingY,
                                     ),
-                                    height: 1.25,
-                                    fontFamily: theme.fontFamily,
+                                    child: Text(
+                                      label,
+                                      style: TextStyle(
+                                        color: theme.text,
+                                        fontSize: SeatLayerSizeTokens
+                                            .accessRowLabelFontSize,
+                                        fontWeight: seatLayerBoldWeight(
+                                          context,
+                                          FontWeight.w600,
+                                        ),
+                                        height: 1.25,
+                                        fontFamily: theme.fontFamily,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                                if (note != null)
+                                  SizedBox(
+                                    width: _noteColumn,
+                                    child: Center(
+                                      child: _AccessNoteButton(
+                                        open: _noteOpen,
+                                        label: note,
+                                        theme: theme,
+                                        onPressed: () => setState(
+                                          () => _noteOpen = !_noteOpen,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
-                            if (note != null)
-                              SizedBox(
-                                width: _noteColumn,
-                                child: Center(
-                                  child: _AccessNoteButton(
-                                    open: _noteOpen,
-                                    label: note,
-                                    theme: theme,
-                                    onPressed: () =>
-                                        setState(() => _noteOpen = !_noteOpen),
-                                  ),
+                            if (countUnder && figure != null)
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: _rowPaddingY,
                                 ),
+                                child: figure,
                               ),
                           ],
                         ),
                       ),
-                      if (count != null || widget.reserveNoteSlot)
-                        SizedBox(
-                          width: _countColumn,
+                      if (!countUnder &&
+                          (figure != null || widget.reserveNoteSlot))
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minWidth: _countColumn,
+                          ),
                           child: Align(
+                            widthFactor: 1,
                             alignment: AlignmentDirectional.centerEnd,
-                            child: count == null
-                                ? const SizedBox.shrink()
-                                : _AccessCount(
-                                    count: count,
-                                    label: countLabel,
-                                    onPressed: enabled ? onCountPressed : null,
-                                    theme: theme,
-                                  ),
+                            child: figure,
                           ),
                         ),
                       const SizedBox(
@@ -806,6 +831,7 @@ class _AccessCount extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(
       count,
+      softWrap: false,
       style: TextStyle(
         // Ink, not the accent: twelve red figures down a list read as twelve
         // warnings. The pill's ground already says the number can be pressed.
@@ -837,8 +863,9 @@ class _AccessCount extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 child: Container(
-                  height: SeatLayerSizeTokens.accessStepHeight,
-                  alignment: Alignment.center,
+                  constraints: const BoxConstraints(
+                    minHeight: SeatLayerSizeTokens.accessStepHeight,
+                  ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: SeatLayerSizeTokens.accessStepPaddingX,
                   ),
@@ -849,7 +876,11 @@ class _AccessCount extends StatelessWidget {
                     color: pickerAlpha(theme.text, .06),
                     shape: const StadiumBorder(),
                   ),
-                  child: text,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: text,
+                  ),
                 ),
               ),
             ),

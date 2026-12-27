@@ -285,7 +285,7 @@ void main() {
 
     expect(find.text('Barrierefreiheit'), findsOneWidget);
     expect(find.text('Rollstuhl'), findsOneWidget);
-    expect(find.text('1 free'), findsOneWidget);
+    expect(find.text('1 available'), findsOneWidget);
     expect(find.text('Sicht eingeschränkt ausblenden'), findsOneWidget);
     expect(find.text('Farbenblind-freundlich'), findsOneWidget);
     // The table the host supplied is the table, not a patch over the default.

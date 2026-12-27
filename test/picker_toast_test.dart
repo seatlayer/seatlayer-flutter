@@ -207,7 +207,7 @@ void main() {
 
         seatLayerPickerToasts(controller).show(
           const SeatLayerPickerToast(
-            'Your hold ended while you were away. Those seats are still free.',
+            'Your hold ended while you were away. Those seats are still available.',
             tone: SeatLayerPickerToastTone.warning,
             actionLabel: 'Select them again',
             onAction: _noop,

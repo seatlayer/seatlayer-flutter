@@ -254,7 +254,9 @@ void main() {
       map.emit(
         pickerSnapshot(
           withSelection: false,
-          accessNeeds: <Object?>[for (final need in needs) accessNeed(need, 15)],
+          accessNeeds: <Object?>[
+            for (final need in needs) accessNeed(need, 15)
+          ],
         ),
       );
       await tester.pumpAndSettle();
@@ -347,7 +349,7 @@ void main() {
     testWidgets('a pressed count still walks the map', (tester) async {
       final map = await open(tester, wide: true);
 
-      await tester.tap(find.text('15 free'));
+      await tester.tap(find.text('15 available'));
       await tester.pumpAndSettle();
 
       expect(
@@ -437,7 +439,16 @@ void main() {
           addTearDown(
             tester.platformDispatcher.clearTextScaleFactorTestValue,
           );
-          for (final tag in <String>['en', 'de', 'fr', 'fi', 'ru', 'ar', 'ja']) {
+          for (final tag in <String>[
+            'en',
+            'de',
+            'fr',
+            'fi',
+            'el',
+            'ru',
+            'ar',
+            'ja'
+          ]) {
             final strings = SeatLayerPickerStrings.forLocale(Locale(tag));
             await open(
               tester,
@@ -461,6 +472,33 @@ void main() {
               expect(text.didExceedMaxLines, isFalse, reason: '$tag: $name');
               expect(text.maxLines, isNull, reason: '$tag: $name');
             }
+            // The number of seats keeps its words on one line, beside the name
+            // or, in large type, under it.
+            final first = find
+                .text(strings.accessNeeds.values.first, skipOffstage: false)
+                .first;
+            final count = find
+                .text(
+                  strings.accessFreeCount(15),
+                  skipOffstage: false,
+                )
+                .first;
+            final words = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: count,
+                matching: find.byType(RichText, skipOffstage: false),
+              ),
+            );
+            expect(
+              words.size.width + .5,
+              greaterThan(words.getMaxIntrinsicWidth(double.infinity)),
+              reason: '$tag: the count',
+            );
+            expect(
+              tester.getTopLeft(count).dy > tester.getBottomLeft(first).dy,
+              scale > 1.3,
+              reason: '$tag: where the count stands',
+            );
             await tester.pumpWidget(const SizedBox());
           }
         });

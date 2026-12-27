@@ -409,8 +409,8 @@ abstract final class SeatLayerStringTokens {
   /// Display options
   static const String displayOptions = 'Display options';
 
-  /// {count} free
-  static const String accessFreeCount = '{count} free';
+  /// {count} available
+  static const String accessFreeCount = '{count} available';
 
   /// {index} of {total}
   static const String accessibleStep = '{index} of {total}';
@@ -792,21 +792,21 @@ abstract final class SeatLayerStringTokens {
   static const String holdExpired =
       'Your hold expired and the seats were released. Pick again.';
 
-  /// Your hold ended while you were away. That seat is still free.
+  /// Your hold ended while you were away. That seat is still available.
   static const String holdLapsedStillFreeOne =
-      'Your hold ended while you were away. That seat is still free.';
+      'Your hold ended while you were away. That seat is still available.';
 
-  /// Your hold ended while you were away. Those seats are still free.
+  /// Your hold ended while you were away. Those seats are still available.
   static const String holdLapsedStillFreeOther =
-      'Your hold ended while you were away. Those seats are still free.';
+      'Your hold ended while you were away. Those seats are still available.';
 
-  /// Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.
+  /// Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.
   static const String holdLapsedSomeTakenOne =
-      'Your hold ended while you were away, and {count} of those seats has been taken. The rest are still free.';
+      'Your hold ended while you were away, and {count} of those seats has been taken. The rest are still available.';
 
-  /// Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.
+  /// Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.
   static const String holdLapsedSomeTakenOther =
-      'Your hold ended while you were away, and {count} of those seats have been taken. The rest are still free.';
+      'Your hold ended while you were away, and {count} of those seats have been taken. The rest are still available.';
 
   /// Your hold ended while you were away, and that seat has been taken.
   static const String holdLapsedAllTakenOne =

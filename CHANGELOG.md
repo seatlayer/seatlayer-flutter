@@ -30,6 +30,8 @@
 
 **Fixed**
 
+- **A seat nobody has is "available" in English, never "free".** "Free" is the word for a price of 0. It stood beside the kinds of seat in the accessibility list, and in the words after a hold has ended.
+- **The number of seats in the accessibility list is never cut.** Longer words, Greek ones for example, take their room from the name beside them, and in large type the number stands under the name.
 - **The picker says why tickets can not be bought.** An event that has not opened yet reads "Sales haven't opened yet", one whose online sales are over "Online sales have closed" with the box office where it sells on, and a past one "This event has ended" with its date. All three read as an event that had ended. It needs a map page that sends `event.salesState`; an older page keeps the words it had. New: `SeatLayerPickerEventDetails.salesState` and `venueSelling`.
 - The card about closed sales shows the event's date, and the venue only where there is no date.
 - "Find seats together" is not drawn while sales are closed, and the side panel of a tablet says why tickets can not be bought.
