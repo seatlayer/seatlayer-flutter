@@ -12,28 +12,15 @@ import 'picker_tokens.g.dart';
 class SeatLayerPickerLayout {
   /// Creates a layout token set; every field defaults to the phone spec.
   const SeatLayerPickerLayout({
-    this.phoneBreakpoint = SeatLayerSizeTokens.phoneBreakpoint,
     this.wideBreakpoint = SeatLayerSizeTokens.wideBreakpoint,
     this.headerHeight = SeatLayerSizeTokens.headerHeight,
     this.headerLogoSize = SeatLayerSizeTokens.headerLogoSize,
     this.topRailHeight = SeatLayerSizeTokens.topRailHeight,
     this.dockBarHeight = SeatLayerSizeTokens.dockBarHeight,
-    this.peekHeight = SeatLayerSizeTokens.peekHeight,
-    this.sheetOpenHeadHeight = SeatLayerSizeTokens.sheetOpenHeadHeight,
-    this.sheetGrabberWidth = SeatLayerSizeTokens.sheetGrabberWidth,
-    this.sheetGrabberHeight = SeatLayerSizeTokens.sheetGrabberHeight,
-    this.sheetGrabberInset = SeatLayerSizeTokens.sheetGrabberInset,
-    this.sheetToggleSize = SeatLayerSizeTokens.sheetToggleSize,
-    this.sheetToggleOpenSize = SeatLayerSizeTokens.sheetToggleOpenSize,
     this.sheetMaxHeight = SeatLayerSizeTokens.sheetMaxHeight,
     this.emptyTrayMaxHeightFraction =
         SeatLayerSizeTokens.emptyTrayMaxHeightFraction,
-    this.findPillHeight = SeatLayerSizeTokens.findPillHeight,
     this.checkoutButtonHeight = SeatLayerSizeTokens.checkoutButtonHeight,
-    this.sheetHandleWidth = SeatLayerSizeTokens.sheetHandleWidth,
-    this.sheetHandleHeight = SeatLayerSizeTokens.sheetHandleHeight,
-    this.sheetHandleOverhang = SeatLayerSizeTokens.sheetHandleOverhang,
-    this.sheetHeadHeight = SeatLayerSizeTokens.sheetHeadHeight,
     this.cartCardMinHeight = SeatLayerSizeTokens.cartCardMinHeight,
     this.cartCardGap = SeatLayerSizeTokens.cartCardGap,
     this.cartPeekMaxHeight = SeatLayerSizeTokens.cartPeekMaxHeight,
@@ -47,11 +34,7 @@ class SeatLayerPickerLayout {
     this.confirmCardRestInset = SeatLayerSizeTokens.confirmCardRestInset,
     this.confirmCardSeatGap = SeatLayerSizeTokens.confirmCardSeatGap,
     this.confirmCardTopInset = SeatLayerSizeTokens.confirmCardTopInset,
-    this.confirmCardClearance = SeatLayerSizeTokens.confirmCardClearance,
-    this.confirmIdentityHeight = SeatLayerSizeTokens.confirmIdentityHeight,
-    this.confirmBandHeight = SeatLayerSizeTokens.confirmBandHeight,
     this.confirmPhotoHeight = SeatLayerSizeTokens.confirmPhotoHeight,
-    this.confirmRailHeight = SeatLayerSizeTokens.confirmRailHeight,
     this.confirmPillHeight = SeatLayerSizeTokens.confirmPillHeight,
     this.confirmTierHeight = SeatLayerSizeTokens.confirmTierHeight,
     this.confirmActionHeight = SeatLayerSizeTokens.confirmActionHeight,
@@ -59,12 +42,8 @@ class SeatLayerPickerLayout {
     this.accessibilityControlSize =
         SeatLayerSizeTokens.accessibilityControlSize,
     this.mapControlSize = SeatLayerSizeTokens.mapControlSize,
-    this.attributionHeight = SeatLayerSizeTokens.attributionHeight,
     this.legendChipFontSize = SeatLayerSizeTokens.legendChipFontSize,
   });
-
-  /// Widths below this use the phone composition.
-  final double phoneBreakpoint;
 
   /// Widths at or above this use the two-pane wide composition.
   final double wideBreakpoint;
@@ -81,35 +60,11 @@ class SeatLayerPickerLayout {
   /// Height of the rung-2 dock bar, excluding the bottom safe area.
   final double dockBarHeight;
 
-  /// Height of the collapsed cart sheet, excluding the bottom safe area.
-  final double peekHeight;
-
-  /// Height of the cart sheet head once the sheet is open.
-  final double sheetOpenHeadHeight;
-
-  /// Width of the grabber drawn at the top of the sheet head.
-  final double sheetGrabberWidth;
-
-  /// Height of that grabber.
-  final double sheetGrabberHeight;
-
-  /// Distance from the top of the head to the grabber.
-  final double sheetGrabberInset;
-
-  /// Edge length of the sheet chevron while the sheet is collapsed.
-  final double sheetToggleSize;
-
-  /// Edge length of the chevron's ink once the sheet is open.
-  final double sheetToggleOpenSize;
-
   /// Absolute ceiling for the expanded cart sheet.
   final double sheetMaxHeight;
 
   /// Ceiling for the expanded sheet while the cart is empty, as a fraction of the screen height.
   final double emptyTrayMaxHeightFraction;
-
-  /// Height of the empty peek bar's "Find seats" ink.
-  final double findPillHeight;
 
   /// Height of the sheet footer's call to action.
   final double checkoutButtonHeight;
@@ -133,18 +88,6 @@ class SeatLayerPickerLayout {
   /// [sheetMaxHeight] allows: it is the buyer asking to see the rest of a long
   /// order, not a resting height the picker ever chooses for them.
   final double sheetFullHeightFraction;
-
-  /// Accepted and no longer used: the cart sheet has no handle on its edge.
-  final double sheetHandleWidth;
-
-  /// Accepted and no longer used: the cart sheet has no handle on its edge.
-  final double sheetHandleHeight;
-
-  /// Accepted and no longer used: the cart sheet has no handle on its edge.
-  final double sheetHandleOverhang;
-
-  /// Accepted and no longer used: the cart sheet has no head over its row.
-  final double sheetHeadHeight;
 
   /// Least height of one cart card, which is what its two full-size targets need.
   final double cartCardMinHeight;
@@ -173,33 +116,8 @@ class SeatLayerPickerLayout {
   /// The closest the card may come to the top of the map.
   final double confirmCardTopInset;
 
-  /// Retained for source compatibility; nothing reads it.
-  ///
-  /// It measured the band of low seats that sent the card to a raised home.
-  /// The card no longer moves to the seat — it is a fixed sheet, and the map
-  /// is framed above it instead — so there is no covered band to size.
-  final double confirmCardClearance;
-
-  /// Retained for source compatibility; nothing reads it.
-  ///
-  /// It was the smallest height of the confirm card's first lines, which are now
-  /// as tall as their words.
-  final double confirmIdentityHeight;
-
-  /// Has no effect: the confirm card names the category in a small line, not
-  /// in a band. Kept so that a layout that sets it still compiles.
-  final double confirmBandHeight;
-
   /// Height of the confirm card's seat-view photo strip.
   final double confirmPhotoHeight;
-
-  /// Height of the strip's stand-in rail when there is no photo to show.
-  ///
-  /// The phone card no longer draws that rail — with no photograph the strip
-  /// leaves the card and the 3D action moves into the answer row — so this
-  /// knob is inert on the SDK's own card. It is kept because it is public
-  /// API and a host composing its own card may still want the measure.
-  final double confirmRailHeight;
 
   /// Height of one pill riding the photo strip.
   final double confirmPillHeight;
@@ -219,41 +137,24 @@ class SeatLayerPickerLayout {
   /// Edge length of every other map corner control.
   final double mapControlSize;
 
-  /// Not used: the picker draws no credit line. Kept because a host may still
-  /// be passing it.
-  final double attributionHeight;
-
   /// Font size of a price legend chip.
   final double legendChipFontSize;
 
   /// A copy of this layout with the supplied fields replaced.
   SeatLayerPickerLayout copyWith({
-    double? phoneBreakpoint,
     double? wideBreakpoint,
     double? headerHeight,
     double? headerLogoSize,
     double? topRailHeight,
     double? dockBarHeight,
-    double? peekHeight,
-    double? sheetOpenHeadHeight,
-    double? sheetGrabberWidth,
-    double? sheetGrabberHeight,
-    double? sheetGrabberInset,
-    double? sheetToggleSize,
-    double? sheetToggleOpenSize,
     double? sheetMaxHeight,
     double? emptyTrayMaxHeightFraction,
-    double? findPillHeight,
     double? checkoutButtonHeight,
     double? bestSeatsSelectHeight,
     double? bestSeatsStepperWidth,
     double? sheetMaxHeightFraction,
     double? emptyTrayMaxHeight,
     double? sheetFullHeightFraction,
-    double? sheetHandleWidth,
-    double? sheetHandleHeight,
-    double? sheetHandleOverhang,
-    double? sheetHeadHeight,
     double? cartCardMinHeight,
     double? cartCardGap,
     double? cartPeekMaxHeight,
@@ -262,38 +163,24 @@ class SeatLayerPickerLayout {
     double? confirmCardRestInset,
     double? confirmCardSeatGap,
     double? confirmCardTopInset,
-    double? confirmCardClearance,
-    double? confirmIdentityHeight,
-    double? confirmBandHeight,
     double? confirmPhotoHeight,
-    double? confirmRailHeight,
     double? confirmPillHeight,
     double? confirmTierHeight,
     double? confirmActionHeight,
     double? selectorHeight,
     double? accessibilityControlSize,
     double? mapControlSize,
-    double? attributionHeight,
     double? legendChipFontSize,
   }) =>
       SeatLayerPickerLayout(
-        phoneBreakpoint: phoneBreakpoint ?? this.phoneBreakpoint,
         wideBreakpoint: wideBreakpoint ?? this.wideBreakpoint,
         headerHeight: headerHeight ?? this.headerHeight,
         headerLogoSize: headerLogoSize ?? this.headerLogoSize,
         topRailHeight: topRailHeight ?? this.topRailHeight,
         dockBarHeight: dockBarHeight ?? this.dockBarHeight,
-        peekHeight: peekHeight ?? this.peekHeight,
-        sheetOpenHeadHeight: sheetOpenHeadHeight ?? this.sheetOpenHeadHeight,
-        sheetGrabberWidth: sheetGrabberWidth ?? this.sheetGrabberWidth,
-        sheetGrabberHeight: sheetGrabberHeight ?? this.sheetGrabberHeight,
-        sheetGrabberInset: sheetGrabberInset ?? this.sheetGrabberInset,
-        sheetToggleSize: sheetToggleSize ?? this.sheetToggleSize,
-        sheetToggleOpenSize: sheetToggleOpenSize ?? this.sheetToggleOpenSize,
         sheetMaxHeight: sheetMaxHeight ?? this.sheetMaxHeight,
         emptyTrayMaxHeightFraction:
             emptyTrayMaxHeightFraction ?? this.emptyTrayMaxHeightFraction,
-        findPillHeight: findPillHeight ?? this.findPillHeight,
         checkoutButtonHeight: checkoutButtonHeight ?? this.checkoutButtonHeight,
         bestSeatsSelectHeight:
             bestSeatsSelectHeight ?? this.bestSeatsSelectHeight,
@@ -304,10 +191,6 @@ class SeatLayerPickerLayout {
         emptyTrayMaxHeight: emptyTrayMaxHeight ?? this.emptyTrayMaxHeight,
         sheetFullHeightFraction:
             sheetFullHeightFraction ?? this.sheetFullHeightFraction,
-        sheetHandleWidth: sheetHandleWidth ?? this.sheetHandleWidth,
-        sheetHandleHeight: sheetHandleHeight ?? this.sheetHandleHeight,
-        sheetHandleOverhang: sheetHandleOverhang ?? this.sheetHandleOverhang,
-        sheetHeadHeight: sheetHeadHeight ?? this.sheetHeadHeight,
         cartCardMinHeight: cartCardMinHeight ?? this.cartCardMinHeight,
         cartCardGap: cartCardGap ?? this.cartCardGap,
         cartPeekMaxHeight: cartPeekMaxHeight ?? this.cartPeekMaxHeight,
@@ -316,12 +199,7 @@ class SeatLayerPickerLayout {
         confirmCardRestInset: confirmCardRestInset ?? this.confirmCardRestInset,
         confirmCardSeatGap: confirmCardSeatGap ?? this.confirmCardSeatGap,
         confirmCardTopInset: confirmCardTopInset ?? this.confirmCardTopInset,
-        confirmCardClearance: confirmCardClearance ?? this.confirmCardClearance,
-        confirmIdentityHeight:
-            confirmIdentityHeight ?? this.confirmIdentityHeight,
-        confirmBandHeight: confirmBandHeight ?? this.confirmBandHeight,
         confirmPhotoHeight: confirmPhotoHeight ?? this.confirmPhotoHeight,
-        confirmRailHeight: confirmRailHeight ?? this.confirmRailHeight,
         confirmPillHeight: confirmPillHeight ?? this.confirmPillHeight,
         confirmTierHeight: confirmTierHeight ?? this.confirmTierHeight,
         confirmActionHeight: confirmActionHeight ?? this.confirmActionHeight,
@@ -329,39 +207,25 @@ class SeatLayerPickerLayout {
         accessibilityControlSize:
             accessibilityControlSize ?? this.accessibilityControlSize,
         mapControlSize: mapControlSize ?? this.mapControlSize,
-        attributionHeight: attributionHeight ?? this.attributionHeight,
         legendChipFontSize: legendChipFontSize ?? this.legendChipFontSize,
       );
 
   @override
   bool operator ==(Object other) =>
       other is SeatLayerPickerLayout &&
-      other.phoneBreakpoint == phoneBreakpoint &&
       other.wideBreakpoint == wideBreakpoint &&
       other.headerHeight == headerHeight &&
       other.headerLogoSize == headerLogoSize &&
       other.topRailHeight == topRailHeight &&
       other.dockBarHeight == dockBarHeight &&
-      other.peekHeight == peekHeight &&
-      other.sheetOpenHeadHeight == sheetOpenHeadHeight &&
-      other.sheetGrabberWidth == sheetGrabberWidth &&
-      other.sheetGrabberHeight == sheetGrabberHeight &&
-      other.sheetGrabberInset == sheetGrabberInset &&
-      other.sheetToggleSize == sheetToggleSize &&
-      other.sheetToggleOpenSize == sheetToggleOpenSize &&
       other.sheetMaxHeight == sheetMaxHeight &&
       other.emptyTrayMaxHeightFraction == emptyTrayMaxHeightFraction &&
-      other.findPillHeight == findPillHeight &&
       other.checkoutButtonHeight == checkoutButtonHeight &&
       other.bestSeatsSelectHeight == bestSeatsSelectHeight &&
       other.bestSeatsStepperWidth == bestSeatsStepperWidth &&
       other.sheetMaxHeightFraction == sheetMaxHeightFraction &&
       other.emptyTrayMaxHeight == emptyTrayMaxHeight &&
       other.sheetFullHeightFraction == sheetFullHeightFraction &&
-      other.sheetHandleWidth == sheetHandleWidth &&
-      other.sheetHandleHeight == sheetHandleHeight &&
-      other.sheetHandleOverhang == sheetHandleOverhang &&
-      other.sheetHeadHeight == sheetHeadHeight &&
       other.cartCardMinHeight == cartCardMinHeight &&
       other.cartCardGap == cartCardGap &&
       other.cartPeekMaxHeight == cartPeekMaxHeight &&
@@ -370,48 +234,30 @@ class SeatLayerPickerLayout {
       other.confirmCardRestInset == confirmCardRestInset &&
       other.confirmCardSeatGap == confirmCardSeatGap &&
       other.confirmCardTopInset == confirmCardTopInset &&
-      other.confirmCardClearance == confirmCardClearance &&
-      other.confirmIdentityHeight == confirmIdentityHeight &&
-      other.confirmBandHeight == confirmBandHeight &&
       other.confirmPhotoHeight == confirmPhotoHeight &&
-      other.confirmRailHeight == confirmRailHeight &&
       other.confirmPillHeight == confirmPillHeight &&
       other.confirmTierHeight == confirmTierHeight &&
       other.confirmActionHeight == confirmActionHeight &&
       other.selectorHeight == selectorHeight &&
       other.accessibilityControlSize == accessibilityControlSize &&
       other.mapControlSize == mapControlSize &&
-      other.attributionHeight == attributionHeight &&
       other.legendChipFontSize == legendChipFontSize;
 
   @override
   int get hashCode => Object.hashAll(<Object>[
-        phoneBreakpoint,
         wideBreakpoint,
         headerHeight,
         headerLogoSize,
         topRailHeight,
         dockBarHeight,
-        peekHeight,
-        sheetOpenHeadHeight,
-        sheetGrabberWidth,
-        sheetGrabberHeight,
-        sheetGrabberInset,
-        sheetToggleSize,
-        sheetToggleOpenSize,
         sheetMaxHeight,
         emptyTrayMaxHeightFraction,
-        findPillHeight,
         checkoutButtonHeight,
         bestSeatsSelectHeight,
         bestSeatsStepperWidth,
         sheetMaxHeightFraction,
         emptyTrayMaxHeight,
         sheetFullHeightFraction,
-        sheetHandleWidth,
-        sheetHandleHeight,
-        sheetHandleOverhang,
-        sheetHeadHeight,
         cartCardMinHeight,
         cartCardGap,
         cartPeekMaxHeight,
@@ -420,18 +266,13 @@ class SeatLayerPickerLayout {
         confirmCardRestInset,
         confirmCardSeatGap,
         confirmCardTopInset,
-        confirmCardClearance,
-        confirmIdentityHeight,
-        confirmBandHeight,
         confirmPhotoHeight,
-        confirmRailHeight,
         confirmPillHeight,
         confirmTierHeight,
         confirmActionHeight,
         selectorHeight,
         accessibilityControlSize,
         mapControlSize,
-        attributionHeight,
         legendChipFontSize,
       ]);
 }

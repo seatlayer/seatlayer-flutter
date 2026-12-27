@@ -135,8 +135,7 @@ class _TestModeDot extends StatelessWidget {
 Color seatLayerWarningText(SeatLayerResolvedPickerTheme theme) =>
     seatLayerWarnPillInk(theme.warning, theme.text, theme.surface);
 
-/// The dense ticket list, under its dev.4 name.
-@Deprecated('Renamed to SeatLayerCartList; the alias goes away at 0.4.')
+/// The total and the button to checkout on one line, for a layout of your own.
 class SeatLayerPickerCheckoutBar extends StatelessWidget {
   const SeatLayerPickerCheckoutBar({
     super.key,

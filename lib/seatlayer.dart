@@ -42,7 +42,6 @@ export 'src/picker/picker_accessibility_focus.dart'
         seatLayerSectionAccessibleFree;
 export 'src/picker/picker_adaptive_layout.dart'
     show SeatLayerPickerAdaptiveLayout;
-export 'src/picker/picker_attribution.dart' show SeatLayerPickerAttribution;
 export 'src/picker/picker_availability.dart'
     show
         SeatLayerAvailabilityRefresh,
@@ -95,8 +94,7 @@ export 'src/picker/picker_header.dart'
 export 'src/picker/picker_hold_lapse.dart' show SeatLayerHoldLapseNotice;
 export 'src/picker/picker_layout.dart' show SeatLayerPickerLayout;
 export 'src/picker/picker_sheet_drag.dart' show SeatLayerSheetDetent;
-export 'src/picker/picker_legend.dart'
-    show SeatLayerPickerPriceRail, SeatLayerPriceLegend;
+export 'src/picker/picker_legend.dart' show SeatLayerPriceLegend;
 export 'src/picker/picker_line_note.dart' show SeatLayerPickerLineNote;
 export 'src/picker/picker_level_button.dart' show SeatLayerPickerFloorSelector;
 export 'src/picker/picker_map_controls.dart'
@@ -178,12 +176,7 @@ export 'src/picker/picker_styles.dart'
 export 'src/picker/picker_system_overlay.dart' show seatLayerPickerOverlayStyle;
 export 'src/picker/picker_venue_3d.dart' show SeatLayerVenue3D;
 export 'src/picker/seat_layer_picker.dart'
-    show
-        SeatLayerChart,
-        SeatLayerPicker,
-        SeatLayerPickerBestAvailablePanel,
-        SeatLayerPickerMap,
-        SeatLayerPickerSelectionTray;
+    show SeatLayerChart, SeatLayerPicker, SeatLayerPickerMap;
 export 'src/picker/seat_layer_picker_controller.dart'
     show SeatLayerPickerController;
 export 'src/picker/seat_layer_picker_presentation.dart'

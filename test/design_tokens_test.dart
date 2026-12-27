@@ -63,16 +63,13 @@ void main() {
   test('the layout defaults are design/tokens.json', () {
     const layout = SeatLayerPickerLayout();
     final size = _section('size');
-    expect(layout.phoneBreakpoint, size['phoneBreakpoint']);
     expect(layout.headerHeight, size['headerHeight']);
     expect(layout.topRailHeight, size['topRailHeight']);
     expect(layout.dockBarHeight, size['dockBarHeight']);
-    expect(layout.peekHeight, size['peekHeight']);
     expect(layout.sheetMaxHeightFraction, size['sheetMaxHeightFraction']);
     expect(layout.confirmPhotoHeight, size['confirmPhotoHeight']);
     expect(layout.cartCardMinHeight, size['cartCardMinHeight']);
     expect(layout.cartPeekMaxHeight, size['cartPeekMaxHeight']);
-    expect(layout.sheetHandleWidth, size['sheetHandleWidth']);
     expect(layout.accessibilityControlSize, size['accessibilityControlSize']);
   });
 
