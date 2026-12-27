@@ -48,7 +48,7 @@ extension SeatLayerPickerAccessibilityFocus on SeatLayerPickerController {
   Future<void> focusAccessibilityFilter() => runPickerMutation(
         'picker.focusAccessibilityFilter',
         null,
-        SeatLayerPickerBusyAction.updatingSelection,
+        SeatLayerPickerBusyAction.changingView,
       );
 
   /// Frame the next section holding a matching free space.
@@ -65,7 +65,7 @@ extension SeatLayerPickerAccessibilityFocus on SeatLayerPickerController {
       <String, Object?>{
         if (types != null && types.isNotEmpty) 'types': types.toList(),
       },
-      SeatLayerPickerBusyAction.updatingSelection,
+      SeatLayerPickerBusyAction.changingView,
     );
     return SeatLayerAccessibleStep.fromJson(jGet(result, 'step'));
   }
