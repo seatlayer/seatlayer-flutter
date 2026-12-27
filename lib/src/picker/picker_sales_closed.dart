@@ -14,7 +14,8 @@ class PickerSalesClosedWords {
     required this.pill,
     required this.button,
     required this.toast,
-  });
+    String? press,
+  }) : press = press ?? toast;
 
   /// Reads the reason from the event.
   ///
@@ -45,6 +46,7 @@ class PickerSalesClosedWords {
           pill: strings.salesClosed,
           button: strings.salesClosedCta,
           toast: strings.salesCloseSwitch,
+          press: strings.salesCloseTap,
         );
       case 'ended':
         return PickerSalesClosedWords._(
@@ -80,6 +82,10 @@ class PickerSalesClosedWords {
 
   /// Said once, when the sale closes while the picker is open.
   final String toast;
+
+  /// Said about a press that is given back. The sale may have closed long
+  /// before it.
+  final String press;
 }
 
 /// What closed sales mean for this buyer.

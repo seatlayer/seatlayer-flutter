@@ -177,6 +177,7 @@ class SeatLayerPickerStrings {
     this.salesCloseTitle = SeatLayerStringTokens.salesCloseTitle,
     this.salesCloseVenue = SeatLayerStringTokens.salesCloseVenue,
     this.salesCloseSwitch = SeatLayerStringTokens.salesCloseSwitch,
+    this.salesCloseTap = SeatLayerStringTokens.salesCloseTap,
     this.eventEndedTitle = SeatLayerStringTokens.eventEndedTitle,
     this.eventEndedToast = SeatLayerStringTokens.eventEndedToast,
     this.soldOutEyebrow = SeatLayerStringTokens.soldOutEyebrow,
@@ -1017,6 +1018,10 @@ class SeatLayerPickerStrings {
   /// "Online sales just closed. The seat map is now view-only.": said once,
   /// when it happens while the picker is open.
   final String salesCloseSwitch;
+
+  /// "Seats can’t be picked: online sales have closed": a press on the map is
+  /// given back.
+  final String salesCloseTap;
 
   /// "This event has ended": over the event's own date.
   final String eventEndedTitle;

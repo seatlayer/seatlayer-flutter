@@ -362,6 +362,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKu = SeatLayerPickerStrings(
       'Tu hîn jî dikarî bilêtan ji bilêtfiroşa cihê bûyerê bikirî.',
   salesCloseSwitch:
       'Firotina serhêl niha hate girtin. Nexşeya cihan êdî tenê ji bo dîtinê ye.',
+  salesCloseTap: 'Cih nayên hilbijartin: firotina serhêl girtî ye',
   eventEndedTitle: 'Ev bûyer bi dawî bû',
   eventEndedToast: 'Ev bûyer bi dawî bû.',
   soldOutEyebrow: 'Ev çalakî',

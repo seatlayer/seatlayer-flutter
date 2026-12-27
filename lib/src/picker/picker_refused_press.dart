@@ -26,7 +26,7 @@ enum PickerRefusedPress {
   /// What the buyer is told.
   String words(SeatLayerPickerState state, SeatLayerPickerStrings strings) =>
       switch (this) {
-        salesClosed => PickerSalesClosedWords.of(state, strings).toast,
+        salesClosed => PickerSalesClosedWords.of(state, strings).press,
         soldOut => strings.soldOutTitle,
         inCheckout => strings.holdInCheckoutTitle,
         orderLimit => pickerOrderLimitWords(

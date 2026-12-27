@@ -238,6 +238,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHant =
       salesCloseTitle: '線上售票已結束',
       salesCloseVenue: '你仍可在場館售票處購票。',
       salesCloseSwitch: '線上售票剛剛結束。座位圖現在僅供檢視。',
+      salesCloseTap: '無法選位：線上售票已結束',
       eventEndedTitle: '本活動已結束',
       eventEndedToast: '本活動已結束。',
       soldOutEyebrow: '本場活動',

@@ -366,6 +366,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsNl = SeatLayerPickerStrings(
   salesCloseVenue: 'Je kunt nog kaarten kopen aan de kassa van de locatie.',
   salesCloseSwitch:
       'De online verkoop is net gesloten. De zaalplattegrond is nu alleen om te bekijken.',
+  salesCloseTap:
+      'Plaatsen kunnen niet gekozen worden: de online verkoop is gesloten',
   eventEndedTitle: 'Dit evenement is voorbij',
   eventEndedToast: 'Dit evenement is voorbij.',
   soldOutEyebrow: 'Dit evenement',

@@ -418,6 +418,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsLt = SeatLayerPickerStrings(
   salesCloseVenue: 'Bilietus vis dar galite įsigyti renginio vietos kasoje.',
   salesCloseSwitch:
       'Internetinė prekyba ką tik baigta. Salės schema dabar skirta tik peržiūrai.',
+  salesCloseTap: 'Vietų pasirinkti negalima: internetinė prekyba baigta',
   eventEndedTitle: 'Šis renginys baigėsi',
   eventEndedToast: 'Šis renginys baigėsi.',
   soldOutEyebrow: 'Šis renginys',

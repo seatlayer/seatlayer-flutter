@@ -354,6 +354,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEn = SeatLayerPickerStrings(
   salesCloseTitle: 'Online sales have closed',
   salesCloseVenue: 'You can still buy tickets at the venue box office.',
   salesCloseSwitch: 'Online sales just closed. The seat map is now view-only.',
+  salesCloseTap: 'Seats can’t be picked: online sales have closed',
   eventEndedTitle: 'This event has ended',
   eventEndedToast: 'This event has ended.',
   soldOutEyebrow: 'This event',

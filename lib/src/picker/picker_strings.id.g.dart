@@ -257,6 +257,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsId = SeatLayerPickerStrings(
   salesCloseVenue: 'Anda masih bisa membeli tiket di loket tiket tempat acara.',
   salesCloseSwitch:
       'Penjualan online baru saja ditutup. Peta kursi sekarang hanya untuk dilihat.',
+  salesCloseTap: 'Kursi tidak bisa dipilih: penjualan online telah ditutup',
   eventEndedTitle: 'Acara ini telah berakhir',
   eventEndedToast: 'Acara ini telah berakhir.',
   soldOutEyebrow: 'Acara ini',

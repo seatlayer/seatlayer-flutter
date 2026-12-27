@@ -358,6 +358,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsEt = SeatLayerPickerStrings(
   salesCloseVenue: 'Pileteid saab endiselt osta toimumiskoha kassast.',
   salesCloseSwitch:
       'Veebimüük lõppes just. Saaliplaani saab nüüd ainult vaadata.',
+  salesCloseTap: 'Kohti ei saa valida: veebimüük on lõppenud',
   eventEndedTitle: 'See sündmus on lõppenud',
   eventEndedToast: 'See sündmus on lõppenud.',
   soldOutEyebrow: 'See sündmus',

@@ -423,6 +423,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsPl = SeatLayerPickerStrings(
   salesCloseVenue: 'Bilety nadal można kupić w kasie na miejscu.',
   salesCloseSwitch:
       'Sprzedaż online właśnie została zamknięta. Plan sali jest teraz tylko do podglądu.',
+  salesCloseTap: 'Nie można wybrać miejsc: sprzedaż online została zamknięta',
   eventEndedTitle: 'To wydarzenie się zakończyło',
   eventEndedToast: 'To wydarzenie się zakończyło.',
   soldOutEyebrow: 'To wydarzenie',

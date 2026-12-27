@@ -486,6 +486,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCy = SeatLayerPickerStrings(
       'Gallwch chi brynu tocynnau o hyd yn swyddfa docynnau’r lleoliad.',
   salesCloseSwitch:
       'Mae gwerthiant ar-lein newydd gau. Dim ond i edrych arno mae’r map seddi nawr.',
+  salesCloseTap: 'Does dim modd dewis seddi: mae gwerthiant ar-lein wedi cau',
   eventEndedTitle: 'Mae’r digwyddiad hwn wedi dod i ben',
   eventEndedToast: 'Mae’r digwyddiad hwn wedi dod i ben.',
   soldOutEyebrow: 'Y digwyddiad hwn',

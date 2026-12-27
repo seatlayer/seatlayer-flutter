@@ -419,6 +419,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsUk = SeatLayerPickerStrings(
   salesCloseVenue: 'Квитки ще можна купити в касі на місці.',
   salesCloseSwitch:
       'Онлайн-продаж щойно закрито. Схема залу тепер лише для перегляду.',
+  salesCloseTap: 'Місця не можна вибрати: онлайн-продаж закрито',
   eventEndedTitle: 'Ця подія завершилася',
   eventEndedToast: 'Ця подія завершилася.',
   soldOutEyebrow: 'Ця подія',

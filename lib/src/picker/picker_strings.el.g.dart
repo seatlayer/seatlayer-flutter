@@ -366,6 +366,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsEl = SeatLayerPickerStrings(
       'Μπορείτε ακόμη να αγοράσετε εισιτήρια από το ταμείο του χώρου.',
   salesCloseSwitch:
       'Οι διαδικτυακές πωλήσεις μόλις έκλεισαν. Ο χάρτης θέσεων είναι πλέον μόνο για προβολή.',
+  salesCloseTap:
+      'Δεν μπορείτε να επιλέξετε θέσεις: οι διαδικτυακές πωλήσεις έκλεισαν',
   eventEndedTitle: 'Αυτή η εκδήλωση έχει τελειώσει',
   eventEndedToast: 'Αυτή η εκδήλωση έχει τελειώσει.',
   soldOutEyebrow: 'Αυτή η εκδήλωση',

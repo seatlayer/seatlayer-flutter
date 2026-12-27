@@ -251,6 +251,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsVi = SeatLayerPickerStrings(
   salesCloseTitle: 'Đã đóng bán vé trực tuyến',
   salesCloseVenue: 'Bạn vẫn có thể mua vé tại quầy vé của địa điểm.',
   salesCloseSwitch: 'Vừa đóng bán vé trực tuyến. Sơ đồ ghế giờ chỉ để xem.',
+  salesCloseTap: 'Không thể chọn ghế: đã đóng bán vé trực tuyến',
   eventEndedTitle: 'Sự kiện này đã kết thúc',
   eventEndedToast: 'Sự kiện này đã kết thúc.',
   soldOutEyebrow: 'Sự kiện này',

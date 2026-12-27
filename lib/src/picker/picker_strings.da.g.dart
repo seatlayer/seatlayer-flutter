@@ -359,6 +359,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsDa = SeatLayerPickerStrings(
   salesCloseTitle: 'Onlinesalget er lukket',
   salesCloseVenue: 'Du kan stadig købe billetter i billetkontoret på stedet.',
   salesCloseSwitch: 'Onlinesalget er lige lukket. Salsplanen kan nu kun ses.',
+  salesCloseTap: 'Pladser kan ikke vælges: onlinesalget er lukket',
   eventEndedTitle: 'Denne begivenhed er slut',
   eventEndedToast: 'Denne begivenhed er slut.',
   soldOutEyebrow: 'Dette arrangement',

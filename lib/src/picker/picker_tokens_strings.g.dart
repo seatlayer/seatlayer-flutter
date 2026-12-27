@@ -768,6 +768,10 @@ abstract final class SeatLayerStringTokens {
   static const String salesCloseSwitch =
       'Online sales just closed. The seat map is now view-only.';
 
+  /// Seats can’t be picked: online sales have closed
+  static const String salesCloseTap =
+      'Seats can’t be picked: online sales have closed';
+
   /// This event has ended
   static const String eventEndedTitle = 'This event has ended';
 

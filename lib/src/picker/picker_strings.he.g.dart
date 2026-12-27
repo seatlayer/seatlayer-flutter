@@ -380,6 +380,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHe = SeatLayerPickerStrings(
   salesCloseVenue: 'עדיין אפשר לקנות כרטיסים בקופה במקום.',
   salesCloseSwitch:
       'המכירה המקוונת נסגרה עכשיו. מפת המושבים מוצגת לצפייה בלבד.',
+  salesCloseTap: 'אי אפשר לבחור מושבים: המכירה המקוונת נסגרה',
   eventEndedTitle: 'האירוע הזה הסתיים',
   eventEndedToast: 'האירוע הזה הסתיים.',
   soldOutEyebrow: 'האירוע הזה',

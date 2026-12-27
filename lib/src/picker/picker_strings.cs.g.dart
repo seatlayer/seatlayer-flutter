@@ -421,6 +421,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCs = SeatLayerPickerStrings(
   salesCloseVenue: 'Vstupenky stále můžete koupit na pokladně v místě konání.',
   salesCloseSwitch:
       'Online prodej byl právě ukončen. Plánek sálu je teď jen pro prohlížení.',
+  salesCloseTap: 'Místa nelze vybrat: online prodej je ukončen',
   eventEndedTitle: 'Tato akce skončila',
   eventEndedToast: 'Tato akce skončila.',
   soldOutEyebrow: 'Tato akce',

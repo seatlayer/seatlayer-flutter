@@ -424,6 +424,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSl = SeatLayerPickerStrings(
   salesCloseVenue: 'Vstopnice lahko še vedno kupite na blagajni prizorišča.',
   salesCloseSwitch:
       'Spletna prodaja se je pravkar zaprla. Načrt sedežev je zdaj samo za ogled.',
+  salesCloseTap: 'Sedežev ni mogoče izbrati: spletna prodaja je zaprta',
   eventEndedTitle: 'Ta dogodek se je končal',
   eventEndedToast: 'Ta dogodek se je končal.',
   soldOutEyebrow: 'Ta dogodek',

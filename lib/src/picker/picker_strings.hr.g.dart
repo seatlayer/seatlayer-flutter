@@ -393,6 +393,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHr = SeatLayerPickerStrings(
       'Ulaznice još uvijek možete kupiti na blagajni na mjestu događaja.',
   salesCloseSwitch:
       'Internetska prodaja upravo je zatvorena. Plan sjedenja sada je samo za pregled.',
+  salesCloseTap: 'Mjesta se ne mogu odabrati: internetska prodaja je zatvorena',
   eventEndedTitle: 'Ovaj događaj je završio',
   eventEndedToast: 'Ovaj događaj je završio.',
   soldOutEyebrow: 'Ovaj događaj',

@@ -238,6 +238,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsZhHans =
       salesCloseTitle: '在线售票已结束',
       salesCloseVenue: '你仍可在场馆售票处购票。',
       salesCloseSwitch: '在线售票刚刚结束。座位图现在仅供查看。',
+      salesCloseTap: '无法选座：在线售票已结束',
       eventEndedTitle: '本活动已结束',
       eventEndedToast: '本活动已结束。',
       soldOutEyebrow: '本场活动',

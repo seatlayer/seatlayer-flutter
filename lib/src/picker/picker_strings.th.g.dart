@@ -249,6 +249,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTh = SeatLayerPickerStrings(
   salesCloseTitle: 'การขายออนไลน์ปิดแล้ว',
   salesCloseVenue: 'คุณยังซื้อบัตรได้ที่ช่องขายบัตรของสถานที่จัดงาน',
   salesCloseSwitch: 'การขายออนไลน์เพิ่งปิด ตอนนี้ผังที่นั่งดูได้อย่างเดียว',
+  salesCloseTap: 'เลือกที่นั่งไม่ได้: การขายออนไลน์ปิดแล้ว',
   eventEndedTitle: 'งานนี้จบแล้ว',
   eventEndedToast: 'งานนี้จบแล้ว',
   soldOutEyebrow: 'งานนี้',

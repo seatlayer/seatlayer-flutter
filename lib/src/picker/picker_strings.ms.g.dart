@@ -260,6 +260,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsMs = SeatLayerPickerStrings(
       'Anda masih boleh membeli tiket di kaunter tiket tempat acara.',
   salesCloseSwitch:
       'Jualan dalam talian baru sahaja ditutup. Peta tempat duduk kini untuk dilihat sahaja.',
+  salesCloseTap:
+      'Tempat duduk tidak boleh dipilih: jualan dalam talian telah ditutup',
   eventEndedTitle: 'Acara ini telah tamat',
   eventEndedToast: 'Acara ini telah tamat.',
   soldOutEyebrow: 'Acara ini',

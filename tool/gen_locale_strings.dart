@@ -122,6 +122,7 @@ const List<String> _plainFields = <String>[
   'salesCloseTitle',
   'salesCloseVenue',
   'salesCloseSwitch',
+  'salesCloseTap',
   'eventEndedTitle',
   'eventEndedToast',
   'soldOutEyebrow',

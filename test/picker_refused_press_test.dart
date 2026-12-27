@@ -271,14 +271,20 @@ void main() {
       });
     }
 
-    testWidgets('an event that is over says so', (tester) async {
-      final page = _Page(closed: true, salesState: 'ended');
-      await page.open(tester);
-      await page.press(tester, _seat(1));
-      await _settle(tester);
-      expect(find.text(_en.eventEndedToast), findsOneWidget);
-      await pumpToRest(tester);
-    });
+    for (final (salesState, words) in <(String, String)>[
+      ('ended', _en.eventEndedToast),
+      // Not "just closed": it may have closed long before this press.
+      ('paused', 'Seats can’t be picked: online sales have closed'),
+    ]) {
+      testWidgets('$salesState: the press says why', (tester) async {
+        final page = _Page(closed: true, salesState: salesState);
+        await page.open(tester);
+        await page.press(tester, _seat(1));
+        await _settle(tester);
+        expect(find.text(words), findsOneWidget);
+        await pumpToRest(tester);
+      });
+    }
 
     testWidgets('the reason is said once for each press', (tester) async {
       final page = _Page(closed: true);

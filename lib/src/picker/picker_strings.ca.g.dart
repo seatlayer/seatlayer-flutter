@@ -396,6 +396,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsCa = SeatLayerPickerStrings(
   salesCloseVenue: 'Encara pots comprar entrades a la taquilla del recinte.',
   salesCloseSwitch:
       'Les vendes en línia s’acaben de tancar. El mapa de seients ara només es pot consultar.',
+  salesCloseTap: 'No es poden triar seients: les vendes en línia s’han tancat',
   eventEndedTitle: 'Aquest esdeveniment ha acabat',
   eventEndedToast: 'Aquest esdeveniment ha acabat.',
   soldOutEyebrow: 'Aquest esdeveniment',

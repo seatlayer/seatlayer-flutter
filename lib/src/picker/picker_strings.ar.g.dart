@@ -468,6 +468,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsAr = SeatLayerPickerStrings(
   salesCloseVenue: 'لا يزال بإمكانك شراء التذاكر من شباك التذاكر في المكان.',
   salesCloseSwitch:
       'أُغلقت المبيعات عبر الإنترنت للتو. أصبحت خريطة المقاعد للعرض فقط.',
+  salesCloseTap: 'لا يمكن اختيار المقاعد: أُغلقت المبيعات عبر الإنترنت',
   eventEndedTitle: 'انتهت هذه الفعالية',
   eventEndedToast: 'انتهت هذه الفعالية.',
   soldOutEyebrow: 'هذه الفعالية',

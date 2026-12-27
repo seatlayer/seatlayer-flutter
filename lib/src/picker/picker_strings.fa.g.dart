@@ -356,6 +356,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFa = SeatLayerPickerStrings(
   salesCloseVenue: 'هنوز می‌توانید از گیشه محل برگزاری بلیت بخرید.',
   salesCloseSwitch:
       'فروش آنلاین همین حالا بسته شد. نقشه صندلی‌ها اکنون فقط برای مشاهده است.',
+  salesCloseTap: 'نمی‌توان صندلی انتخاب کرد: فروش آنلاین بسته شده است',
   eventEndedTitle: 'این رویداد به پایان رسیده است',
   eventEndedToast: 'این رویداد به پایان رسیده است.',
   soldOutEyebrow: 'این رویداد',

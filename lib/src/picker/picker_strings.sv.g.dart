@@ -361,6 +361,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsSv = SeatLayerPickerStrings(
       'Du kan fortfarande köpa biljetter i biljettkassan på plats.',
   salesCloseSwitch:
       'Onlineförsäljningen har just stängt. Platskartan är nu bara för visning.',
+  salesCloseTap: 'Platser kan inte väljas: onlineförsäljningen har stängt',
   eventEndedTitle: 'Det här evenemanget är över',
   eventEndedToast: 'Det här evenemanget är över.',
   soldOutEyebrow: 'Det här evenemanget',

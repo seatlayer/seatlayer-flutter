@@ -356,6 +356,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsTr = SeatLayerPickerStrings(
   salesCloseVenue: 'Biletleri hâlâ mekânın gişesinden alabilirsiniz.',
   salesCloseSwitch:
       'Çevrimiçi satış az önce kapandı. Oturma planı artık yalnızca görüntülemek için.',
+  salesCloseTap: 'Koltuk seçilemez: çevrimiçi satış kapandı',
   eventEndedTitle: 'Bu etkinlik sona erdi',
   eventEndedToast: 'Bu etkinlik sona erdi.',
   soldOutEyebrow: 'Bu etkinlik',

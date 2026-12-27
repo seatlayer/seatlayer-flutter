@@ -357,6 +357,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsFi = SeatLayerPickerStrings(
   salesCloseVenue: 'Lippuja voi yhä ostaa tapahtumapaikan lipunmyynnistä.',
   salesCloseSwitch:
       'Verkkomyynti päättyi juuri. Paikkakarttaa voi nyt vain katsella.',
+  salesCloseTap: 'Paikkoja ei voi valita: verkkomyynti on päättynyt',
   eventEndedTitle: 'Tämä tapahtuma on päättynyt',
   eventEndedToast: 'Tämä tapahtuma on päättynyt.',
   soldOutEyebrow: 'Tämä tapahtuma',

@@ -393,6 +393,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsRo = SeatLayerPickerStrings(
       'Poți cumpăra în continuare bilete de la casa de bilete a locației.',
   salesCloseSwitch:
       'Vânzarea online tocmai s-a încheiat. Harta locurilor este acum doar pentru vizualizare.',
+  salesCloseTap: 'Locurile nu pot fi alese: vânzarea online s-a încheiat',
   eventEndedTitle: 'Acest eveniment s-a încheiat',
   eventEndedToast: 'Acest eveniment s-a încheiat.',
   soldOutEyebrow: 'Acest eveniment',

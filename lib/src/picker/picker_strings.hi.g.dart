@@ -355,6 +355,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsHi = SeatLayerPickerStrings(
   salesCloseVenue: 'आप अब भी आयोजन स्थल के बॉक्स ऑफ़िस से टिकट खरीद सकते हैं।',
   salesCloseSwitch:
       'ऑनलाइन बिक्री अभी बंद हुई है। सीट मैप अब सिर्फ़ देखने के लिए है।',
+  salesCloseTap: 'सीटें नहीं चुनी जा सकतीं: ऑनलाइन बिक्री बंद हो गई है',
   eventEndedTitle: 'यह कार्यक्रम खत्म हो गया है',
   eventEndedToast: 'यह कार्यक्रम खत्म हो गया है।',
   soldOutEyebrow: 'यह इवेंट',

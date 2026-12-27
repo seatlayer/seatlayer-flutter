@@ -358,6 +358,8 @@ const SeatLayerPickerStrings seatLayerPickerStringsHu = SeatLayerPickerStrings(
   salesCloseVenue: 'Jegyet továbbra is vehet a helyszíni jegypénztárban.',
   salesCloseSwitch:
       'Az online jegyértékesítés épp most zárult le. Az ülésrend most már csak megtekinthető.',
+  salesCloseTap:
+      'Nem lehet helyet választani: az online jegyértékesítés lezárult',
   eventEndedTitle: 'Ez az esemény véget ért',
   eventEndedToast: 'Ez az esemény véget ért.',
   soldOutEyebrow: 'Ez az esemény',

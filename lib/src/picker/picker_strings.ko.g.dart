@@ -247,6 +247,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsKo = SeatLayerPickerStrings(
   salesCloseTitle: '온라인 판매가 종료되었습니다',
   salesCloseVenue: '현장 매표소에서는 아직 티켓을 구매할 수 있습니다.',
   salesCloseSwitch: '온라인 판매가 방금 종료되었습니다. 이제 좌석 배치도는 보기만 할 수 있습니다.',
+  salesCloseTap: '좌석을 선택할 수 없습니다: 온라인 판매가 종료되었습니다',
   eventEndedTitle: '이 이벤트는 종료되었습니다',
   eventEndedToast: '이 이벤트는 종료되었습니다.',
   soldOutEyebrow: '이 공연',

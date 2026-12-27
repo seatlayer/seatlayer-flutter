@@ -241,6 +241,7 @@ const SeatLayerPickerStrings seatLayerPickerStringsJa = SeatLayerPickerStrings(
   salesCloseTitle: 'オンライン販売は終了しました',
   salesCloseVenue: '会場のチケット売り場では引き続きチケットを購入できます。',
   salesCloseSwitch: 'オンライン販売がたった今終了しました。座席マップは閲覧のみになりました。',
+  salesCloseTap: '座席を選べません：オンライン販売は終了しました',
   eventEndedTitle: 'このイベントは終了しました',
   eventEndedToast: 'このイベントは終了しました。',
   soldOutEyebrow: 'このイベント',
