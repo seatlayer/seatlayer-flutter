@@ -382,7 +382,8 @@ opens the picker in it, with a page that names `first-view-list-v1`.
 `enableList: false` takes the list out, for a picker with only the map and 3D.
 
 **Telemetry.** `SeatLayerConfiguration(telemetry: false)` stops the map page
-sending SeatLayer its load and error reports.
+sending SeatLayer its load and error reports, and which parts of the hall were
+looked at.
 
 **Only some seats.** `SeatLayerConfiguration(selectableObjects: ['A-1', 'A-2'])`
 lets this buyer choose those seats and no others, a guest's own for example.

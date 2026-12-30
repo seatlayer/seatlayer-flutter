@@ -1,10 +1,20 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
+
+Nothing in your app has to change.
+
+**The map: 1.8.0 to 1.11.0**
 
 **Added**
 
-- **`SeatLayerStaffMap` shows your own staff the live map of an event,** to pick seats on for a sale at the counter: every seat with its state, sold and held ones too, and no buyer's name. `SeatLayerStaffMapController` says what a person taps (`onSelection`, `onAreaTapped`, `onSelectionLimit`) and keeps the map in line with your cart (`setSelection`, `setMarkedObjects`, `setUnavailableObjects`, `setCategoryPrices`, `setCategoryFilter`). It opens with a manage grant from your backend: [show your own staff the live map](README.md#show-your-own-staff-the-live-map). It needs a map page that names `staff-surface-v1`.
+- **`SeatLayerStaffMap` shows your own staff the live map of an event,** to pick seats on for a sale at the counter: every seat with its state, sold and held ones too, and no buyer's name. `SeatLayerStaffMapController` says what a person taps (`onSelection`, `onAreaTapped`, `onSelectionLimit`) and keeps the map in line with your cart (`setSelection`, `setMarkedObjects`, `setUnavailableObjects`, `setCategoryPrices`, `setCategoryFilter`). It opens with a manage grant from your backend: [show your own staff the live map](README.md#show-your-own-staff-the-live-map). It needs a map page that names `staff-surface-v1`, as this version's does.
+- **Your Analytics page in SeatLayer shows which parts of the hall buyers look at:** sections, tables, booths, standing areas, and rows in a hall without sections. The map page sends the ids of these parts when the buyer leaves it, and nothing about the buyer. `telemetry: false` switches it off.
+- **Three more seat shapes on the map and in 3D:** a recliner for two, a lounger and a daybed. In 3D a sofa for two is one sofa and a bench is one long bench.
+
+**Fixed**
+
+- **A hall without sections shows its wheelchair and companion signs.**
 
 ## 1.0.0
 
