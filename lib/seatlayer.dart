@@ -203,3 +203,9 @@ export 'src/season/seat_layer_season_picker.dart'
         SeatLayerSeasonPickerState,
         showSeatLayerSeasonPicker;
 export 'src/season/seat_layer_season_view.dart' show SeatLayerSeasonView;
+export 'src/staff/seat_layer_staff_map.dart' show SeatLayerStaffMap;
+export 'src/staff/seat_layer_staff_map_controller.dart'
+    show SeatLayerStaffMapController;
+export 'src/staff/staff_map_configuration.dart'
+    show SeatLayerStaffMapConfiguration, seatLayerStaffPageUrl;
+export 'src/staff/staff_models.dart';
