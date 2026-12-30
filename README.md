@@ -202,6 +202,40 @@ final handoff = await showSeatLayerRunPicker(
 
 More: [open a Season or a run](https://docs.seatlayer.io/buyer-sdk/flutter/#open-a-season-or-a-run).
 
+## Show your own staff the live map
+
+`SeatLayerStaffMap` is the map for the people who sell at the counter: every
+seat with its state, sold and held ones too, and what they tap comes to your
+app. It holds nothing, sells nothing and names no buyer. Your backend sells, and
+decides what the person at the counter may sell.
+
+```dart
+final map = SeatLayerStaffMapController();
+
+map.onSelection.listen((seats) => cart.setSeats([for (final s in seats) s.label]));
+map.onAreaTapped.listen((area) => askHowMany(area.label));
+
+SeatLayerStaffMap(
+  controller: map,
+  configuration: SeatLayerStaffMapConfiguration(
+    event: 'ev_your_event',
+    manageAccessProvider: () => yourBackend.mintStaffMapGrant('ev_your_event'),
+  ),
+)
+```
+
+- Your backend mints the grant (`mse_…`) for one event with
+  [a manage session](https://docs.seatlayer.io/platform/embedded-control-room/), the `event:view`
+  capability and `https://cdn.seatlayer.io` (`seatLayerMobileOrigin`) as
+  `allowedOrigin`. It stays in memory, and the map asks for the next one before
+  it ends. Never put a secret key in the app.
+- `setSelection` makes the map follow your cart, `setMarkedObjects` puts a ring
+  around the seats a buyer has now, `setUnavailableObjects` shows the seats you
+  keep back, and `setCategoryFilter`, `setCategoryPrices`, `focusSection`,
+  `showObjects`, `setThemeMode` and `setMapInsets` do what they say.
+- `onStaffConnection` says whether the map is live. After `hasEnded` it shows its
+  last state only: open it again with a new grant.
+
 ## Works as a native picker
 
 **In the event picker, every piece of chrome is a Flutter widget.** The header,
@@ -610,8 +644,8 @@ with a typed `read_only` error rather than relying on hidden UI. Continue with
 ## Widget catalogue
 
 Every widget below works standalone inside a `SeatLayerPickerScope`, except the
-last two rows: a Season and a run have their own controllers, outside the event
-scope.
+last three rows: a Season, a run and the staff map have their own controllers,
+outside the event scope.
 
 | Widget | What it draws |
 | --- | --- |
@@ -639,6 +673,7 @@ scope.
 | `SeatLayerPickerTestModeIndicator` | The one test-event badge |
 | `SeatLayerSeasonPicker` / `SeatLayerSeasonView` | The Season picker, and its page alone |
 | `SeatLayerRunPicker` / `SeatLayerRunView` | The run picker, and its page alone |
+| `SeatLayerStaffMap` | The live map for your own staff, to pick seats on at the counter |
 
 The individual corner controls (`…ZoomInButton`, `…ZoomToFitButton`,
 `…ViewModeControl`, `…ListButton`, `…ColorblindButton`, `…OverviewButton`,

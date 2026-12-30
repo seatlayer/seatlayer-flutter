@@ -4,8 +4,8 @@ import '../payloads.dart';
 import '../seat_layer_surface_configuration.dart';
 import 'bridge_protocol.dart';
 
-/// Internal handshake profile: the raw chart, the high-level picker and the
-/// Season page.
+/// Internal handshake profile: the raw chart, the high-level picker, the Season
+/// and run pages, and the staff map.
 ///
 /// The raw [SeatLayerView] keeps its original profile. The additive picker
 /// profile fails closed when the renderer cannot provide the state/action
@@ -100,6 +100,16 @@ class SeatLayerBridgeProfile {
         ],
         config: Map<String, Object?>.unmodifiable(config),
       );
+
+  /// The staff map (`staff.html`): one event's live map for an organizer's own
+  /// staff.
+  static const SeatLayerBridgeProfile staff = SeatLayerBridgeProfile._(
+    surface: 'staff',
+    protocolRange: ProtocolRange(min: 2, max: 2),
+    destroyCommand: 'staff.destroy',
+    surfaceInit: <String, Object?>{'kind': 'staff'},
+    requiredCapabilities: <String>['staff-surface-v1'],
+  );
 
   final String surface;
   final ProtocolRange protocolRange;

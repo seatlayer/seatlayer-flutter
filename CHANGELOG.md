@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+**Added**
+
+- **`SeatLayerStaffMap` shows your own staff the live map of an event,** to pick seats on for a sale at the counter: every seat with its state, sold and held ones too, and no buyer's name. `SeatLayerStaffMapController` says what a person taps (`onSelection`, `onAreaTapped`, `onSelectionLimit`) and keeps the map in line with your cart (`setSelection`, `setMarkedObjects`, `setUnavailableObjects`, `setCategoryPrices`, `setCategoryFilter`). It opens with a manage grant from your backend: [show your own staff the live map](README.md#show-your-own-staff-the-live-map). It needs a map page that names `staff-surface-v1`.
+
 ## 1.0.0
 
 The picker looks and works as in 0.20, and from here on an update of 1.x builds without a change in your app: [what 1.x promises](README.md#what-1x-promises). Two or three lines are to be changed at most: [moving from 0.x to 1.0](README.md#moving-from-0x-to-10).
